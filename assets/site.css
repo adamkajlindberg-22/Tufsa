@@ -1095,6 +1095,114 @@ html.vt main>*,html.vt .pop>img,html.vt .pop>svg{animation:none}
 .chat .msgs{min-height:150px}
 .hm-demo .a4{outline:1px solid rgba(60,40,20,.28);background:#fff}
 
+/* ===== Runda 19: lekfull premium ===== */
+
+/* Förtroenderaden som rullande band */
+.tick{overflow:hidden;position:relative}
+.tick-in{display:flex;width:max-content;animation:tick 42s linear infinite}
+.tick:hover .tick-in{animation-play-state:paused}
+.tick .trust{display:flex;flex:none;border:0}
+.tick .trust li{border:0;padding:15px 34px 15px 0;white-space:nowrap;font-size:15px}
+.tick .trust li::after{content:"";width:7px;height:7px;border-radius:50%;background:var(--pine);opacity:.35;margin-left:34px}
+@keyframes tick{to{transform:translateX(-50%)}}
+
+/* Hyllan: produkter som kliver ut ur färgade kort */
+.shelf{--gut:max(clamp(18px,4vw,48px),calc((100% - 1280px)/2 + 48px));display:flex;gap:clamp(16px,2vw,26px);overflow-x:auto;scroll-snap-type:x proximity;padding:clamp(64px,7vw,92px) var(--gut) 34px;scrollbar-width:none;cursor:grab;scroll-padding-inline:var(--gut)}
+.shelf::-webkit-scrollbar{display:none}
+.shelf.dragging{cursor:grabbing;scroll-snap-type:none}
+.shelf.dragging .pop{pointer-events:none}
+.pop{--c:var(--sun);--rot:-4deg;position:relative;flex:0 0 clamp(236px,23vw,292px);aspect-ratio:.76;border-radius:32px;background:var(--c);scroll-snap-align:start;display:flex;flex-direction:column;justify-content:flex-end;padding:22px;isolation:isolate;transform:perspective(1100px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .6s var(--ease),box-shadow .5s;box-shadow:0 1px 0 rgba(20,36,28,.04)}
+.pop.t1{--c:var(--sage);--rot:5deg} .pop.t2{--c:var(--blush);--rot:-6deg} .pop.t3{--c:var(--sky);--rot:4deg} .pop.t4{--c:#EBDDC2;--rot:-2deg}
+.pop:hover{box-shadow:0 30px 50px -30px rgba(20,36,28,.45)}
+.pop-a{position:absolute;inset:0;z-index:3;border-radius:inherit}
+.pop-a:focus-visible{outline:3px solid var(--pine);outline-offset:4px}
+.pop-disc{position:absolute;left:50%;top:13%;width:64%;aspect-ratio:1;border-radius:50%;background:rgba(255,255,255,.42);transform:translateX(-50%) scale(.92);transition:transform .7s cubic-bezier(.3,1.5,.5,1);z-index:-1}
+.pop-im{position:absolute;left:50%;top:-14%;width:88%;height:74%;object-fit:contain;transform:translateX(-50%) rotate(var(--rot));filter:drop-shadow(0 24px 18px rgba(20,36,28,.26));transition:transform .7s cubic-bezier(.3,1.55,.5,1),filter .5s;pointer-events:none;user-select:none}
+.pop:hover .pop-im,.pop:focus-within .pop-im{transform:translateX(-50%) translateY(-16px) rotate(calc(var(--rot) * -1.4)) scale(1.07);filter:drop-shadow(0 38px 24px rgba(20,36,28,.3))}
+.pop:hover .pop-disc{transform:translateX(-50%) scale(1.08)}
+.pop::after{content:"";position:absolute;inset:0;border-radius:inherit;background:radial-gradient(260px circle at var(--mx,50%) var(--my,30%),rgba(255,255,255,.45),transparent 65%);opacity:0;transition:opacity .35s;pointer-events:none;z-index:-1}
+.pop:hover::after{opacity:1}
+.pop .fav{z-index:4;top:14px;right:14px}
+.pop-b{position:relative}
+.pop-b h3{font:400 clamp(21px,1.8vw,25px)/1.1 var(--display);letter-spacing:-.01em;margin:0 0 4px}
+.pop .fit{color:var(--ink);opacity:.78}
+.pop-f{display:flex;justify-content:space-between;align-items:center;margin-top:12px}
+.pop-f b{background:rgba(255,253,248,.72);padding:7px 13px;border-radius:99px;font-size:15px}
+.pop-go{width:42px;height:42px;border-radius:50%;background:var(--pine);display:grid;place-items:center;transition:transform .45s cubic-bezier(.3,1.6,.5,1)}
+.pop-go svg{width:18px;height:18px;fill:none;stroke:var(--on-pine);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.pop:hover .pop-go{transform:rotate(-35deg) scale(1.08)}
+
+/* Kategorierna som glidande ordrader */
+.kin-b .head{margin-bottom:clamp(14px,2vw,26px)}
+.kin{overflow:hidden;padding:4px 0}
+.kin+.kin{margin-top:-.04em}
+.kin-in{display:flex;width:max-content;will-change:transform}
+.kin-it{display:flex;align-items:center;gap:.18em;padding:0 .32em 0 0;text-decoration:none;color:var(--pine);font:400 clamp(50px,8vw,128px)/1.08 var(--display);letter-spacing:-.035em;white-space:nowrap}
+.kin[data-dir="-1"] .kin-it span{color:transparent;-webkit-text-stroke:max(1.5px,.018em) var(--pine)}
+.kin-it span{transition:color .3s}
+.kin-it:hover span,.kin-it:focus-visible span{color:var(--berry);-webkit-text-stroke-color:var(--berry)}
+.kin-it img{height:.95em;width:1.15em;object-fit:contain;filter:drop-shadow(0 10px 10px rgba(20,36,28,.18));transform:rotate(-6deg);transition:transform .6s cubic-bezier(.3,1.6,.5,1)}
+.kin-it:nth-child(even) img{transform:rotate(7deg)}
+.kin-it:hover img,.kin-it:focus-visible img{transform:rotate(-16deg) scale(1.22) translateY(-6%)}
+.kin-it:focus-visible{outline:3px solid var(--pine);outline-offset:-6px;border-radius:12px}
+
+/* Vågformade kanter mellan avsnitten */
+.wave{position:relative}
+.wave::before,.dark.wave::after{content:"";position:absolute;left:0;right:0;height:46px;background:inherit;pointer-events:none;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 46' preserveAspectRatio='none'%3E%3Cpath d='M0 46V26C120 8 260 2 420 14s300 30 480 22 300-30 420-28 120 8 120 8v30z'/%3E%3C/svg%3E") bottom/100% 100% no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 46' preserveAspectRatio='none'%3E%3Cpath d='M0 46V26C120 8 260 2 420 14s300 30 480 22 300-30 420-28 120 8 120 8v30z'/%3E%3C/svg%3E") bottom/100% 100% no-repeat}
+.wave::before{top:-45px}
+.dark.wave::after{bottom:-45px;transform:scale(-1,-1)}
+
+/* Ljuskägla under pekaren i verktygen */
+.tool::after{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(420px circle at var(--mx,50%) var(--my,50%),rgba(247,190,56,.32),transparent 62%);opacity:0;transition:opacity .35s;mix-blend-mode:screen;pointer-events:none}
+.tool:hover::after{opacity:1}
+.tool .go{display:inline-flex;align-items:center;gap:8px}
+
+/* Tassmoln, studs och varukorgens skutt */
+.pawpop{position:fixed;z-index:300;width:22px;height:22px;margin:-11px 0 0 -11px;pointer-events:none;animation:pawpop 1s cubic-bezier(.15,.75,.25,1) both}
+.pawpop svg{display:block;width:100%;height:100%;fill:currentColor}
+@keyframes pawpop{0%{transform:translate(0,0) scale(.2) rotate(0);opacity:0}15%{opacity:1}70%{opacity:1}100%{transform:translate(var(--dx),var(--dy)) scale(var(--s)) rotate(var(--r));opacity:0}}
+.boing{animation:boing .55s cubic-bezier(.3,1.6,.5,1)}
+@keyframes boing{0%{transform:scale(1)}35%{transform:scale(.78)}100%{transform:scale(1)}}
+.bump{animation:bump .6s cubic-bezier(.3,1.6,.5,1)}
+@keyframes bump{0%{transform:none}30%{transform:translateY(-6px) rotate(-10deg) scale(1.12)}60%{transform:translateY(0) rotate(6deg)}100%{transform:none}}
+
+/* Den stora ordbilden i sidfoten */
+.foot-logo{display:none}
+.foot-mega{display:flex;align-items:flex-end;justify-content:center;font:400 clamp(104px,25vw,400px)/.78 var(--display);letter-spacing:-.055em;color:var(--sun);overflow:hidden;padding:.12em .1em 0;margin:clamp(36px,6vw,80px) auto calc(-1 * clamp(40px,6vw,84px));max-width:1440px;user-select:none}
+.foot-mega span{display:inline-block;transform:translateY(102%);transition:transform 1s cubic-bezier(.2,.85,.2,1) calc(var(--i) * 75ms)}
+.foot-mega.in span{transform:none}
+.fm-paw{align-self:flex-start;width:.36em;height:.36em;margin:.04em 0 0 .06em;background:var(--on-pine);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cellipse cx='9' cy='17' rx='3.6' ry='4.8' transform='rotate(-24 9 17)'/%3E%3Cellipse cx='16' cy='9' rx='3.8' ry='5.2' transform='rotate(-8 16 9)'/%3E%3Cellipse cx='25' cy='9' rx='3.8' ry='5.2' transform='rotate(8 25 9)'/%3E%3Cellipse cx='32' cy='17' rx='3.6' ry='4.8' transform='rotate(24 32 17)'/%3E%3Cpath d='M20.5 18c-6 0-10.5 6.6-10.5 10.8 0 3.6 3.2 5.2 6.2 4.4 1.8-.5 2.9-1.2 4.3-1.2s2.5.7 4.3 1.2c3 .8 6.2-.8 6.2-4.4C31 24.6 26.5 18 20.5 18z'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cellipse cx='9' cy='17' rx='3.6' ry='4.8' transform='rotate(-24 9 17)'/%3E%3Cellipse cx='16' cy='9' rx='3.8' ry='5.2' transform='rotate(-8 16 9)'/%3E%3Cellipse cx='25' cy='9' rx='3.8' ry='5.2' transform='rotate(8 25 9)'/%3E%3Cellipse cx='32' cy='17' rx='3.6' ry='4.8' transform='rotate(24 32 17)'/%3E%3Cpath d='M20.5 18c-6 0-10.5 6.6-10.5 10.8 0 3.6 3.2 5.2 6.2 4.4 1.8-.5 2.9-1.2 4.3-1.2s2.5.7 4.3 1.2c3 .8 6.2-.8 6.2-4.4C31 24.6 26.5 18 20.5 18z'/%3E%3C/svg%3E") center/contain no-repeat;transform:translateY(60%) scale(.2) rotate(-40deg);opacity:0;transition:transform .8s cubic-bezier(.3,1.6,.5,1) .55s,opacity .3s .55s}
+.foot-mega.in .fm-paw{transform:rotate(-12deg);opacity:1}
+.foot{overflow:hidden}
+
+@media (max-width:860px){
+  .pop{flex-basis:72vw;max-width:300px}
+  .tick .trust li{font-size:14px;padding-block:13px}
+}
+@media (prefers-reduced-motion:reduce){
+  .tick-in{animation:none;width:auto}
+  .tick .trust[aria-hidden]{display:none}
+  .tick .trust{flex-wrap:wrap;justify-content:center}
+  .kin-in{flex-wrap:wrap;width:auto;transform:none!important}
+  .kin-it[aria-hidden]{display:none}
+  .pop-im,.pop-disc,.kin-it img,.foot-mega span,.fm-paw{transition:none}
+  .foot-mega span{transform:none}.fm-paw{transform:rotate(-12deg);opacity:1}
+}
+
+/* Produktkorten: produkten kliver ut mot en färgad yta under pekaren */
+.pc.has-cut{--c:var(--sun);--rot:-5deg}
+.pc.t1{--c:var(--sage);--rot:5deg} .pc.t2{--c:var(--blush);--rot:-4deg} .pc.t3{--c:var(--sky);--rot:6deg} .pc.t4{--c:#EBDDC2;--rot:-3deg}
+.pc-tint{position:absolute;inset:0;z-index:1;background:radial-gradient(circle at 50% 46%,rgba(255,255,255,.5) 0 30%,transparent 31%),var(--c,transparent);opacity:0;transition:opacity .4s var(--ease)}
+.pc-img .pc-cut{position:absolute;inset:8% 6%;width:88%;height:84%;object-fit:contain;z-index:2;opacity:0;transform:translateY(16px) scale(.88) rotate(0);filter:drop-shadow(0 22px 16px rgba(20,36,28,.28));transition:opacity .35s var(--ease),transform .7s cubic-bezier(.3,1.55,.5,1)}
+@media (hover:hover) and (pointer:fine){
+  .pc.has-cut:hover .pc-tint{opacity:1}
+  .pc.has-cut:hover .pc-img .pc-cut{opacity:1;transform:translateY(-6px) scale(1.02) rotate(var(--rot))}
+  .pc.has-cut:hover .pc-img img:not(.pc-cut){transform:scale(1.12);filter:blur(2px)}
+}
+@media (prefers-reduced-motion:reduce){.pc-img .pc-cut{transition:opacity .2s}}
+.pc-on{z-index:3}
+
+
 /* Webbversionen: installationskort */
 #installCard{position:fixed;z-index:80;left:50%;transform:translateX(-50%);bottom:24px;width:min(440px,calc(100% - 24px));display:flex;align-items:center;gap:12px;padding:12px 12px 12px 14px;background:var(--panel);border:1px solid var(--line);border-radius:18px;box-shadow:0 18px 40px -18px rgba(14,42,30,.45);animation:icIn .4s ease both}
 #installCard img{border-radius:11px;flex:none}
