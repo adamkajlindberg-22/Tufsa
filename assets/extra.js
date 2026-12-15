@@ -78,5 +78,19 @@
     T.addCart("presentkort", 0, null, note, false, a);
   };
 
-  T.route(); /* sista skriptet: nu finns alla vyer */
+  /* sista skriptet: nu finns alla vyer. Med en Shopify-butik väntar vi in sortimentet först. */
+  if (window.TS && TS.on) {
+    var mainEl = document.getElementById("main");
+    if (mainEl) mainEl.innerHTML = '<div class="wrap"><header class="page-head"><span class="eyebrow">Butiken</span><h1>Hämtar sortimentet…</h1></header></div>';
+    TS.ready.then(function (ok) {
+      var S = T.S;
+      if (ok) {
+        /* varor och önskemål som inte finns i butiken tas bort */
+        S.cart = S.cart.filter(function (i) { return i.id === "presentkort" || T.D.P.some(function (p) { return p.id === i.id; }); });
+        S.fav = S.fav.filter(function (id) { return T.D.P.some(function (p) { return p.id === id; }); });
+        T.chrome();
+      } else T.toast("Butiken gick inte att nå. Exempelsortimentet visas i stället.");
+      T.route();
+    });
+  } else T.route();
 })();

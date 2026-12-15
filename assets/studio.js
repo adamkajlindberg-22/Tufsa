@@ -68,12 +68,12 @@
   }
   function catalogue() {
     var ph = photo(), q = T.norm ? T.norm(ai.q) : ai.q.toLowerCase();
-    var l = D.P.filter(function (p) { return cutOK(p) && (ai.all || fits(p, ph)) && (!ai.cat || p.cat === ai.cat); });
+    var l = T.toolList().filter(function (p) { return cutOK(p) && (ai.all || fits(p, ph)) && (!ai.cat || p.cat === ai.cat); });
     if (q) l = l.filter(function (p) { var h = (p.n + " " + (p.t || []).join(" ") + " " + p.cat).toLowerCase(); return q.split(/\s+/).every(function (w) { return h.indexOf(w) >= 0; }); });
-    var key = { bast: function (p) { return (fits(p, ph) ? 0 : 1e6) + (exFor(ph, p.id).length ? 0 : 1000) + D.P.indexOf(p); }, billig: function (p) { return p.pr; }, dyr: function (p) { return -p.pr; }, namn: null }[ai.sort];
+    var key = { bast: function (p) { return (fits(p, ph) ? 0 : 1e6) + (exFor(ph, p.id).length ? 0 : 1000) + T.toolList().indexOf(p); }, billig: function (p) { return p.pr; }, dyr: function (p) { return -p.pr; }, namn: null }[ai.sort];
     return l.slice().sort(function (a, b) { return key ? key(a) - key(b) : a.n.localeCompare(b.n, "sv"); });
   }
-  function cats() { var ph = photo(), seen = {}; D.P.forEach(function (p) { if (cutOK(p) && (ai.all || fits(p, ph))) seen[p.cat] = 1; }); return D.CATS.filter(function (c) { return seen[c.id]; }); }
+  function cats() { var ph = photo(), seen = {}; T.toolList().forEach(function (p) { if (cutOK(p) && (ai.all || fits(p, ph))) seen[p.cat] = 1; }); return D.CATS.filter(function (c) { return seen[c.id]; }); }
   function cutAr(p, ci) { var d = T.cutDim(p, ci); return d ? d[1] / d[0] : 1; }
   function sizeKey(p, ph) { if (!p.dim) return null; var ks = Object.keys(p.dim), f = p.sizes ? T.fit(p, petOf(ph)).size : null; return ks.indexOf(f) >= 0 ? f : ks[ks.length > 1 ? 1 : 0]; }
 

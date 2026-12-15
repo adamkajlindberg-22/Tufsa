@@ -12,13 +12,12 @@
   var hm = { src: null, ar: 1.6, ex: false, a: { x: 0.3, y: 0.82 }, b: { x: 0.6, y: 0.82 }, kind: "a4", cm: 29.7, label: "", set: false, pid: "moln-badd", ci: 0, sz: null, pos: { x: 0.5, y: 0.8 }, flip: false, dir: 1, tone: 1, auto: true, meas: null, blob: null, px: null, aiBusy: false, extra: [], pet: false, petPos: { x: 0.25, y: 0.86 } };
   var MAXN = 4, PETAR = { hund: 680 / 488, katt: 680 / 437 }, dl = null;
   /* nedladdning går via plattformen; finns den inte visas ingen knapp */
-  if (!window.claude) dl = { save: function (o) { var u = URL.createObjectURL(o.data), a = document.createElement("a"); a.href = u; a.download = o.filename; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(u); }, 4000); return Promise.resolve(); } };
   try { if (window.claude && claude.use) claude.use("downloads").then(function (d) { dl = d; var b = $("#hmDl"); if (b) b.hidden = !dl; }, function () { }); } catch (e) { }
   function canShare() { try { return !!(navigator.canShare && navigator.share && navigator.canShare({ files: [new File([new Blob(["x"])], "t.jpg", { type: "image/jpeg" })] })); } catch (e) { return false; } }
   var sv = function (n) { return String(Math.round(n * 10) / 10).replace(".", ","); };
   var num = function (v) { return parseFloat(String(v).replace(",", ".")) || 0; };
   var clamp = function (v, a, b) { return Math.min(b, Math.max(a, v)); };
-  function list() { return D.P.filter(function (p) { return p.room && p.dim && D.CUT[p.id]; }); }
+  function list() { return T.toolList().filter(function (p) { return p.room && p.dim && D.CUT[p.id]; }); }
   function can(id) { return list().some(function (p) { return p.id === id; }); }
   function P() { if (!can(hm.pid)) hm.pid = list()[0].id; return prod(hm.pid); }
   function sizeKey(p) { var ks = Object.keys(p.dim); if (ks.indexOf(hm.sz) < 0) { var f = p.sizes ? T.fit(p, T.who(p)).size : null; hm.sz = ks.indexOf(f) >= 0 ? f : ks[ks.length > 1 ? 1 : 0]; } return hm.sz; }

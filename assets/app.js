@@ -23,13 +23,17 @@ window.T = (function () {
     var c = JSON.parse(JSON.stringify(S)); if (!c.chatSave) c.chat = [];
     try { localStorage.setItem(LS, JSON.stringify(c)); } catch (e) { try { c.pets.forEach(function (p) { delete p.photo; delete p.model; }); localStorage.setItem(LS, JSON.stringify(c)); } catch (e2) { } }
   }
-  var kr = function (n) { return Math.round(n).toLocaleString("sv-SE") + " kr"; };
+  var kr = function (n) { var c = window.TS && TS.on && TS.currency; if (c && c !== "SEK") return Number(n).toLocaleString("sv-SE", { style: "currency", currency: c, maximumFractionDigits: n % 1 ? 2 : 0 }); return Math.round(n).toLocaleString("sv-SE") + " kr"; };
   var pets = function () { return S.pets.length ? S.pets : EX; };
   var cur = function () { var l = pets(); return l.filter(function (p) { return p.id === S.act; })[0] || l[0]; };
   var isEx = function () { return !S.pets.length; };
   function petFor(sp) { var c = cur(); if (c.species === sp) return c; return pets().filter(function (p) { return p.species === sp; })[0] || EX[sp === "katt" ? 1 : 0]; }
   var GIFT = { id: "presentkort", gift: 1, n: "Presentkort", pr: 500, a: "alla", cat: "present", t: [], col: [{ n: "Digitalt", hex: "#1A4A36" }], d: "Ett presentkort på valfritt belopp, med en egen hälsning.", m: "Digitalt, skickas med e-post" };
-  var prod = function (id) { if (id === "presentkort") return GIFT; return D.P.filter(function (p) { return p.id === id; })[0]; };
+  var prod = function (id) { if (id === "presentkort") return GIFT; return D.P.filter(function (p) { return p.id === id; })[0] || (D.PX || []).filter(function (p) { return p.id === id; })[0]; };
+  var shopOn = function () { return !!(window.TS && TS.on); };
+  /* Verktygen (Studion, Prova hemma) behöver frilagda bilder. Saknar butikens produkter sådana visas exemplen i verktygen. */
+  function toolList() { return D.P.some(function (p) { return D.CUT[p.id]; }) || !D.PX ? D.P : D.PX; }
+  function inShop(id) { return !shopOn() || id === "presentkort" || D.P.some(function (p) { return p.id === id; }); }
   var price = function (i) { return i.amt || prod(i.id).pr; };
   var giftOnly = function () { return S.cart.length && S.cart.every(function (i) { return i.id === "presentkort"; }); };
   /* leveransdatum i vardagar, med brytpunkt kl. 15 och röda dagar */
@@ -48,7 +52,7 @@ window.T = (function () {
     if (p.ing && pet.allergy) { var hit = p.ing.filter(function (i) { return pet.allergy.indexOf(i) >= 0; }); if (hit.length) r.warn = "Innehåller " + hit.join(", ") + ". " + pet.name + " är allergisk."; }
     if (p.sz) {
       var key = p.sz; if (pet.species === "katt" && key === "chest") key = "catchest";
-      var v = /chest/.test(key) ? pet.chest : /neck/.test(key) ? pet.neck : pet.weight;
+      var v = /chest/.test(key) ? pet.chest : /neck/.test(key) ? pet.neck : /back/.test(key) ? pet.back : pet.weight;
       r.size = sizeOf(key, v, p.sizes);
       r.msg = r.size ? "Passar " + pet.name + " · " + (r.size === "En storlek" ? "en storlek" : "storlek " + r.size) : "Finns inte i " + gen(pet.name) + " storlek";
       if (!r.size) r.none = 1;
@@ -203,11 +207,11 @@ window.T = (function () {
       '<rect width="' + W + '" height="' + H + '" fill="url(#' + id + 'l)" mask="url(#' + id + 'm)"/>' + (o.extra || "") + "</svg>";
   }
   function mmStamp(pet) { var m = model(pet); return m && m.ex ? "Montage på AI-genererat exempelfoto" : "Montage på ditt foto av " + pet.name; }
-  function hasCP(p, ci) { return !ci || (D.CP[p.id] || []).indexOf(ci) >= 0; }
-  function psrc(p, ci, big) { return IMG + "p-" + p.id + (ci && hasCP(p, ci) ? "-c" + ci : "") + (big ? "" : "-480") + ".webp"; }
+  function hasCP(p, ci) { if (p.ext) return !ci || !!p.imgs[ci]; return !ci || (D.CP[p.id] || []).indexOf(ci) >= 0; }
+  function psrc(p, ci, big) { if (p.ext) return TS.img(p.imgs[ci || 0] || p.imgs[0], big ? 1400 : 560); return IMG + "p-" + p.id + (ci && hasCP(p, ci) ? "-c" + ci : "") + (big ? "" : "-480") + ".webp"; }
   function thumb(p, big, ci) { return '<img src="' + psrc(p, ci, big) + '" alt="" loading="lazy" decoding="async">'; }
   /* frilagda produktbilder: samma foto utan bakgrund */
-  function cut(p, ci) { return D.CUT[p.id] ? IMG + "c-" + p.id + (ci && hasCP(p, ci) ? "-c" + ci : "") + ".webp" : ""; }
+  function cut(p, ci) { if (p.ext) return p.cuts ? p.cuts[ci || 0] || p.cuts[0] : ""; return D.CUT[p.id] ? IMG + "c-" + p.id + (ci && hasCP(p, ci) ? "-c" + ci : "") + ".webp" : ""; }
   function cutDim(p, ci) { return D.CUT[p.id + "-c" + ci] || D.CUT[p.id]; }
   function limg(name, alt) { return '<img src="' + IMG + name + '.webp" srcset="' + IMG + name + "-800.webp 800w, " + IMG + name + '.webp 1536w" sizes="(max-width:860px) 100vw, 50vw" alt="' + esc(alt || "") + '" loading="lazy" decoding="async">'; }
   function picksFor(n) { var c = cur(); return D.P.filter(function (p) { var f = fit(p, c); return !p.gift && !f.no && !f.none && !f.warn; }).sort(function (a, b) { return (b.best || 0) - (a.best || 0); }).slice(0, n); }
@@ -389,6 +393,7 @@ window.T = (function () {
   ACT.close = closeAll;
   function cartTotal() { return S.cart.reduce(function (a, i) { return a + price(i) * i.qty; }, 0); }
   function addCart(id, ci, size, note, quiet, amt) {
+    if (!inShop(id)) { toast("Det här är en exempelprodukt som inte finns i butiken"); return; }
     var k = S.cart.filter(function (i) { return i.id === id && i.ci === (ci || 0) && i.size === (size || null) && i.note === (note || null) && (i.amt || 0) === (amt || 0); })[0];
     if (k) k.qty++; else { var it = { id: id, ci: ci || 0, size: size || null, note: note || null, qty: 1 }; if (amt) it.amt = amt; S.cart.push(it); }
     save(); chrome(); if (!quiet) { fly(id, ci); toast(prod(id).n + " ligger i varukorgen", function () { ACT.cart(); }, "Visa varukorgen"); }
@@ -627,6 +632,7 @@ window.T = (function () {
   ACT.pdLike = function () { pd.like = !pd.like; render(); };
   var ORIG = { selar: ["Portugal", "Sys i ett familjeägt textilföretag. Spännen i aluminium som inte rostar."], halsband: ["Portugal", "Sys av samma band som selarna, med spännen som inte rostar."], koppel: ["Portugal", "Samma band och spännen som selarna, så de håller lika länge."], tacken: ["Litauen", "Sys i liten serie. Tvättas i 30 grader och torkar fort."], reflex: ["Portugal", "Reflexmaterialet behåller sin effekt efter tvätt."], kattmobler: ["Sverige", "Stomme i svensk furu. Sisalrepet kan bytas när det är slitet."], baddar: ["Polen", "Överdraget går att ta av och tvätta. Fyllningen går att köpa separat."], skalar: ["Sverige", "Stengods från en keramikverkstad. Tål diskmaskin."], leksaker: ["Danmark", "Naturgummi och bomull, utan PVC och ftalater."], personligt: ["Sverige", "Tillverkas efter beställning."], godis: ["Sverige", "Ett enda protein, torkat. Varje påse visar råvarans ursprung."], skotsel: ["Sverige", "Tillverkas i Sverige."] };
   function origin(p) {
+    if (p.ext) { var u = p.orig; return u ? "<p><b>Tillverkad i " + esc(u.land) + ".</b> " + esc(u.text || "") + "</p>" + (p.m ? "<p><b>Material:</b> " + esc(p.m) + ".</p>" : "") + (u.sortering ? "<p><b>När den är uttjänt:</b> " + esc(u.sortering) + "</p>" : "") : "<p>" + (p.m ? "<b>Material:</b> " + esc(p.m) + ". " : "") + "Tillverkningsland och sortering finns på förpackningen.</p>"; }
     var o = ORIG[p.cat] || ["EU", "Uppgiften finns på förpackningen."];
     return "<p><b>Tillverkad i " + o[0] + ".</b> " + esc(o[1]) + "</p><p><b>Material:</b> " + esc(p.m) + ".</p><p><b>När den är uttjänt:</b> " + (/selar|halsband|koppel|tacken|reflex|baddar/.test(p.cat) ? "lämna tyget till textilinsamling och spännen till metallåtervinningen." : "sortera den efter materialet på förpackningen.") + "</p><p class=\"note\">Exempeluppgifter i visningsversionen. I butiken står den riktiga fabriken och dess land här.</p>";
   }
@@ -640,7 +646,7 @@ window.T = (function () {
     return '<div class="flock"><div class="fl-avs" aria-hidden="true">' + l.map(function (x) { return avatar(x.q); }).join("") + '</div><div><b>Till hela flocken</b><span>' + l.map(function (x) { return esc(x.q.name) + (x.f.size && x.f.size !== "En storlek" ? " " + x.f.size : ""); }).join(", ") + '</span></div><button class="btn sm sun" data-act="pdFlock">Lägg i ' + l.length + " st</button></div>";
   }
   ACT.pdFlock = function () { var p = prod(pd.id), l = flockList(p); l.forEach(function (x, i) { addCart(p.id, pd.ci, x.f.size || null, "till " + x.q.name, i < l.length - 1); }); };
-  ACT.pdAdd = function () { var p = prod(pd.id); if (p.sizes && !pd.size) { toast("Välj storlek först"); return; } addCart(p.id, pd.ci, pd.size); };
+  ACT.pdAdd = function () { var p = prod(pd.id); if (p.sizes && !pd.size) { toast("Välj storlek först"); return; } if (p.ext) { var v = TS.variant(p, pd.ci, pd.size, who(p)); if (!v || !v.ok) { toast(v ? "Den här finns inte i lager just nu" : "Den kombinationen finns inte"); return; } } addCart(p.id, pd.ci, pd.size); };
   function gallery(p, w, c, onPet) {
     var nord = p.id === "nord-sele", skiss = art(p, pd.ci, w, { label: p.n + " i " + c.n + (onPet ? " på " + w.name : "") }), items = [];
     if (nord) items.push(["doris", '<img src="' + IMG + "doris-" + DK[pd.ci] + '-900.webp" alt="">', '<img src="' + IMG + "doris-" + DK[pd.ci] + '.webp" alt="Exempelhunden Doris i ' + esc(p.n) + ", färg " + c.n + '"><span class="ai-stamp">AI-genererad förhandsvisning på exempelhunden Doris</span><span class="wm">tufsa.se</span>']);
@@ -661,7 +667,7 @@ window.T = (function () {
     preCol = null;
     var c = p.col[pd.ci], fav = S.fav.indexOf(id) >= 0, onPet = p.wear && p.kind !== "bricka";
     var tKey = p.sz === "chest" && w.species === "katt" ? "catchest" : p.sz, tab = p.sz ? D.SIZES[tKey] : null;
-    var unit = /chest/.test(p.sz || "") ? "Bröstomfång" : /neck/.test(p.sz || "") ? "Halsomfång" : "Vikt", u2 = p.sz === "weight" ? "kg" : "cm";
+    var unit = /chest/.test(p.sz || "") ? "Bröstomfång" : /neck/.test(p.sz || "") ? "Halsomfång" : /back/.test(p.sz || "") ? "Rygglängd" : "Vikt", u2 = /weight/.test(p.sz || "") ? "kg" : "cm";
     var sim = D.P.filter(function (q) { return q.id !== id && D.CUT[q.id] && (q.cat === p.cat || (q.a === p.a && q.t.some(function (t) { return p.t.indexOf(t) >= 0; }))); }).slice(0, 8);
     var revs = D.REV.filter(function (r) { return !pd.like || Math.abs(A.BREEDS[r[2]].w - w.weight) < 9; });
     var ai = (onPet && wearable(p)) || (p.room && p.dim) ? '<a class="btn sun wide ai-cta" href="#studion" data-act="aiTry" data-id="' + id + '" data-ci="' + pd.ci + '"><span class="ai-spark" aria-hidden="true"></span>' + (p.room ? "Se den i ditt rum med AI" : "Se den på " + esc(w.name) + " med AI") + "</a>" : "";
@@ -669,7 +675,7 @@ window.T = (function () {
     return '<div class="wrap"><nav class="note" style="padding-top:18px" aria-label="Brödsmulor"><a href="#butik">Butik</a> / ' + esc(D.CATS.filter(function (k) { return k.id === p.cat; })[0].n) + '</nav><div class="pdp">' + gallery(p, w, c, onPet) +
       '<div class="pdp-info"><div class="stack" style="gap:10px"><span class="eyebrow">' + (p.a === "alla" ? "Hund och katt" : p.a === "hund" ? "Hund" : "Katt") + "</span><h1 style=\"font-size:clamp(30px,4vw,46px)\">" + esc(p.n) + '</h1><p class="price">' + kr(p.pr) + "</p>" + (f.warn ? '<span class="pill warn">' + esc(f.warn) + "</span>" : '<span class="pill ' + (f.no || f.none ? "no" : "ok") + '">' + esc(f.msg) + "</span>") + "</div><p>" + esc(p.d) + "</p>" +
       (p.col.length > 1 ? '<div class="stack" style="gap:8px"><b>Färg: ' + c.n + '</b><div class="dots">' + p.col.map(function (k, i) { return '<button class="dot" style="--c:' + k.hex + '" data-act="pdCol" data-i="' + i + '" aria-pressed="' + (i === pd.ci) + '" aria-label="' + k.n + '"></button>'; }).join("") + "</div></div>" : "") +
-      (p.sizes && p.sizes.length > 1 ? '<div class="stack" style="gap:8px"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><b>Storlek</b><a class="linkbtn note" href="#storleksguiden">Osäker? Öppna Storleksguiden</a></div><div class="chips">' + p.sizes.map(function (s) { return '<button class="chip" data-act="pdSize" data-s="' + s + '" aria-pressed="' + (pd.size === s) + '">' + s + (f.size === s ? " <small>rekommenderad för " + esc(w.name) + "</small>" : "") + "</button>"; }).join("") + "</div></div>" : "") +
+      (p.sizes && p.sizes.length > 1 ? '<div class="stack" style="gap:8px"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><b>Storlek</b><a class="linkbtn note" href="#storleksguiden">Osäker? Öppna Storleksguiden</a></div><div class="chips">' + p.sizes.map(function (s) { var v = p.ext ? TS.variant(p, pd.ci, s, w) : null, out = v && !v.ok; return '<button class="chip' + (out ? " out" : "") + '" data-act="pdSize" data-s="' + esc(s) + '" aria-pressed="' + (pd.size === s) + '">' + esc(s) + (out ? " <small>slut just nu</small>" : f.size === s ? " <small>rekommenderad för " + esc(w.name) + "</small>" : "") + "</button>"; }).join("") + "</div></div>" : "") +
       '<div class="stack" style="gap:10px"><div style="display:flex;gap:10px"><button class="btn pri" style="flex:1" data-act="pdAdd" id="pdMain">Lägg i varukorgen</button><button class="fav" style="position:static;border:1.5px solid var(--line);width:48px;height:48px" data-act="fav" data-id="' + id + '" aria-pressed="' + fav + '" aria-label="Spara i önskelistan">' + HEART + "</button></div>" + flock(p) + tool + '<a class="askus" href="#kundservice"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6h14v10H10l-5 4z"/></svg><span>Osäker på storlek eller material? <b>Fråga oss</b>, en person svarar.</span></a></div>' +
       '<dl class="kv"><dt>Leverans</dt><dd>' + (p.studio ? "Tillverkas efter beställning inom EU. Hemma <b>" + eta(5, 8) + "</b>." : "Hemma <b>" + eta(2, 4) + "</b> om du beställer " + cutoff() + ". Skickas från lager i EU.") + "</dd><dt>Material</dt><dd>" + esc(p.m) + "</dd>" + (p.dim ? "<dt>Mått</dt><dd>" + Object.keys(p.dim).map(function (k) { var d = p.dim[k]; return k + ": " + d[0] + " × " + d[1] + " × " + d[2] + " cm (b × h × d)"; }).join("<br>") + "</dd>" : "") + "<dt>Byte</dt><dd>" + (p.studio ? "Personliga produkter kan inte ångras, men vi gör om dem om något blivit fel." : p.sizes ? "Fritt storleksbyte första gången." : "30 dagars öppet köp.") + "</dd></dl>" +
       '<div class="faq">' + (tab ? "<details><summary>Storlekstabell</summary><div class=\"tscroll\"><table class=\"t\" style=\"margin-top:10px\"><thead><tr><th>Storlek</th><th>" + unit + "</th></tr></thead><tbody>" + p.sizes.map(function (s) { return '<tr class="' + (f.size === s ? "me" : "") + '"><td>' + s + (f.size === s ? " · " + esc(w.name) : "") + "</td><td>" + tab[s][0] + "–" + tab[s][1] + " " + u2 + "</td></tr>"; }).join("") + "</tbody></table></div></details>" : "") + "<details><summary>Ursprung och hållbarhet</summary>" + origin(p) + "</details><details><summary>Produktsäkerhet</summary><p>" + esc(WARN[p.cat] || "Använd produkten som den är avsedd och kontrollera den regelbundet.") + '</p><p>Tillverkare: Exempeltillverkare AB, Exempelgatan 1, 111 11 Stockholm. Ansvarig i EU: Tufsa AB. Artikelnummer TU-' + p.id.toUpperCase().slice(0, 8) + ". Uppgifterna är exempel i visningsversionen.</p></details></div></div></div>" +
@@ -704,7 +710,19 @@ window.T = (function () {
     if (g && g.checked) o.gift = ($("#kMsg").value || "").slice(0, 200) || "Present";
     S.orders.unshift(o); S.orders = S.orders.slice(0, 5); S.cart = []; ko = {}; save(); go("tack");
   };
+  /* Med en Shopify-butik inkopplad: varukorgen går till Shopifys säkra kassa. */
+  function shopKassa() {
+    var t = cartTotal(), gifts = S.cart.filter(function (i) { return prod(i.id).gift; }).length;
+    return '<div class="wrap"><header class="page-head"><span class="eyebrow">Kassa</span><h1>Nästan klart.</h1><p class="lead">Du betalar i ' + esc(TS.name || "butikens") + ' säkra kassa. Där väljer du leverans och betalsätt.</p>' + (TS.test ? '<p class="ex-note">Testbutik från Shopify: kassan är på låtsas, ingen betalning görs.</p>' : "") + '</header><div class="two"><div class="stack"><div class="panel stack ko-sum"><h3>Din order</h3>' + S.cart.map(function (i) { var p = prod(i.id), x = p.ext ? TS.extra(p, i.ci, i.size, who(p)) : ""; return '<div class="ko-row"><span class="th">' + thumb(p, 0, i.ci) + '</span><span>' + i.qty + " × " + esc(p.n) + '<br><span class="note">' + esc([p.col.length > 1 ? p.col[i.ci].n : "", i.size && i.size !== "En storlek" ? "storlek " + i.size : "", x].filter(Boolean).join(" · ")) + "</span></span><b>" + kr(price(i) * i.qty) + "</b></div>"; }).join("") + '<hr style="border:0;border-top:1px solid var(--line);width:100%"><div style="display:flex;justify-content:space-between"><span>Summa varor</span><b class="price">' + kr(t) + '</b></div><p class="note">Frakt räknas i kassan.</p></div>' + (gifts ? '<p class="note">Presentkort säljs inte i butiken än och följer inte med till kassan.</p>' : "") + '<button class="btn pri wide" data-act="shopPay" id="shopPay">Gå till betalningen · ' + kr(t) + '</button><p class="note">Genom att gå vidare godkänner du <a href="#villkor">villkoren</a>.</p></div></div></div>';
+  }
+  ACT.shopPay = function (el) {
+    el.disabled = true; el.textContent = "Öppnar kassan…";
+    TS.checkout(S.cart.map(function (i) { return { p: prod(i.id).ext ? prod(i.id) : null, id: i.id, ci: i.ci, size: i.size, qty: i.qty, note: i.note }; }), cur()).then(function (r) {
+      location.assign(r.url);
+    }).catch(function (e) { el.disabled = false; el.textContent = "Försök igen"; toast("Kassan gick inte att öppna: " + e.message); });
+  };
   V.kassa = function () {
+    if (shopOn() && S.cart.length) return shopKassa();
     if (!S.cart.length) return '<div class="wrap"><header class="page-head"><span class="eyebrow">Varukorg</span><h1>Varukorgen är tom.</h1><p class="lead">Här är några saker som passar ' + esc(cur().name) + ', med rätt storlek redan vald.</p></header>' + emptyCart(false) + '<div class="block tight"></div></div>';
     var t = cartTotal(), ship = shipFor(t), sized = S.cart.some(function (i) { return i.size; }), a = S.acct, ad = S.addr || {}, go1 = giftOnly(), d = delOf();
     var who = a ? '<div class="ko-who"><span class="pp-i">' + esc((a.name || "K").charAt(0).toUpperCase()) + "</span><span><b>Inloggad som " + esc(a.name) + "</b><small>Ordern sparas på ditt konto.</small></span></div>"
@@ -745,5 +763,5 @@ window.T = (function () {
   ACT.swapSize = function (el) { sw.size = el.dataset.s; swapModal(); };
   ACT.swapDo = function () { orders()[sw.o].items[sw.i].swap = sw.size; save(); closeAll(); render(); toast("Storleksbytet till " + sw.size + " är registrerat"); };
 
-  return { model: model, setModel: setModel, onModel: onModel, mmStamp: mmStamp, wearable: wearable, aff: aff, EXM: EXM, STK: STK, eta: eta, cutoff: cutoff, price: price, FREE: FREE, chrome: chrome, reveal: reveal, HEART: HEART, onSave: function (f) { saveHooks.push(f); }, onLeave: function (f) { cleanups.push(f); }, passCard: passCard, PAW: PAW, A: A, D: D, S: S, $: $, $$: $$, esc: esc, kr: kr, V: V, AFTER: AFTER, ACT: ACT, ON: ON, save: save, render: render, go: go, route: route, modal: modal, toast: toast, closeAll: closeAll, pets: pets, cur: cur, isEx: isEx, petFor: petFor, prod: prod, gen: gen, sizeOf: sizeOf, fit: fit, fitLine: fitLine, art: art, card: card, avatar: avatar, who: who, bday: bday, age: age, breedName: breedName, addCart: addCart, thumb: thumb, cut: cut, cutDim: cutDim, hasCP: hasCP, psrc: psrc, limg: limg, IMG: IMG, DK: DK, exNote: exNote, seasonPanel: seasonPanel, faq: faq, journalCards: journalCards, EX: EX, TOOLS: TOOLS, view: function () { return view; }, ARROW: ARROW };
+  return { toolList: toolList, inShop: inShop, shopOn: shopOn, model: model, setModel: setModel, onModel: onModel, mmStamp: mmStamp, wearable: wearable, aff: aff, EXM: EXM, STK: STK, eta: eta, cutoff: cutoff, price: price, FREE: FREE, chrome: chrome, reveal: reveal, HEART: HEART, onSave: function (f) { saveHooks.push(f); }, onLeave: function (f) { cleanups.push(f); }, passCard: passCard, PAW: PAW, A: A, D: D, S: S, $: $, $$: $$, esc: esc, kr: kr, V: V, AFTER: AFTER, ACT: ACT, ON: ON, save: save, render: render, go: go, route: route, modal: modal, toast: toast, closeAll: closeAll, pets: pets, cur: cur, isEx: isEx, petFor: petFor, prod: prod, gen: gen, sizeOf: sizeOf, fit: fit, fitLine: fitLine, art: art, card: card, avatar: avatar, who: who, bday: bday, age: age, breedName: breedName, addCart: addCart, thumb: thumb, cut: cut, cutDim: cutDim, hasCP: hasCP, psrc: psrc, limg: limg, IMG: IMG, DK: DK, exNote: exNote, seasonPanel: seasonPanel, faq: faq, journalCards: journalCards, EX: EX, TOOLS: TOOLS, view: function () { return view; }, ARROW: ARROW };
 })();

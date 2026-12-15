@@ -229,7 +229,7 @@
   }
   function readout() { var p = prod(rm.pid), d = rmDim(p), free = rm.ceil - d[1] - (p.kind === "hylla" ? 55 : 0); return "<b>" + esc(p.n) + "</b>: " + d[0] + " × " + d[1] + " × " + d[2] + " cm (bredd × höjd × djup). " + (free < 0 ? '<span class="pill warn">Får inte plats under taket</span>' : "Fri höjd till taket: " + free + " cm.") + " Golvyta: " + sv(d[0] * d[2] / 10000) + " m²."; }
   V.rumsprovning = function () {
-    var list = D.P.filter(function (p) { return p.room && RBY[p.kind] && D.CUT[p.id]; }); if (!prod(rm.pid) || !prod(rm.pid).room) rm.pid = list[0].id;
+    var list = T.toolList().filter(function (p) { return p.room && RBY[p.kind] && D.CUT[p.id]; }); if (!prod(rm.pid) || !prod(rm.pid).room) rm.pid = list[0].id;
     var p = prod(rm.pid), d = rmDim(p), szs = Object.keys(p.dim), c = T.petFor(p.a === "hund" ? "hund" : "katt");
     if (rm.ovFor !== p.id) { var cd = T.cutDim(p, 0); rm.ov.s = Math.min(0.5, 0.4 * cd[0] / cd[1]); rm.ovFor = p.id; }
     var stage = rm.mode === "rum" ? '<div class="stage dio-stage" data-tilt="4">' + roomSvg() + '<span class="ai-stamp">Förhandsvisning i skala<span class="wide-only">· dra möbeln i sidled</span></span></div><div class="row"><label class="f" for="rmX">Flytta möbeln<input id="rmX" type="range" min="0" max="1" step="0.01" value="' + rm.x + '" data-on="rmX"></label><label class="f" for="rmC">Takhöjd: <span id="rmCeilV">' + rm.ceil + ' cm</span><input id="rmC" type="range" min="210" max="320" step="5" value="' + rm.ceil + '" data-on="rmCeil"></label></div><label class="check"><input type="checkbox" data-ch="rmPet"' + (rm.pet ? " checked" : "") + "> Visa " + (c.ex ? esc(c.name) : "en silhuett i " + esc(gen(c.name)) + " storlek") + " bredvid, i ungefärlig skala</label>"

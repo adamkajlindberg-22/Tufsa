@@ -1,0 +1,90 @@
+# Tufsa och Shopify: produktfält och koppling
+
+Tufsas sida hämtar produkter, lager och priser från Shopify via Storefront API. Betalningen sker i Shopifys kassa. Det som är unikt för Tufsa, alltså storlek efter djurets mått, provning på djuret och i rummet samt allergivarningar, läggs in som produktfält (metafält) med namnrymden `tufsa`.
+
+Alla fält är frivilliga. Saknas ett fält gissar sidan så gott den kan från produktens namn, typ, taggar och alternativ. Med fälten ifyllda blir storleksförslagen och provningen exakta.
+
+## Det Shopify redan har
+
+| I Shopify | Används till |
+|---|---|
+| Titel, beskrivning, taggar | Namn, text, sökning |
+| Pris (lägsta variantpris) | Pris i butiken |
+| Alternativet **Färg** (eller Colour/Color) | Färgväljaren. Färgprovet (swatch) ger färgen på pricken. |
+| Variantbild per färg | Fotot som visas när kunden byter färg |
+| Ett storleksalternativ, t.ex. **Storlek** eller **Bröstomfång** | Storleksväljaren |
+| Lager per variant | "Slut just nu" på storleken, och spärr mot att lägga i varukorgen |
+
+### Namnge alternativen så här
+
+- **Färg:** alternativet ska heta `Färg`.
+- **Storlek:** antingen
+  - ett alternativ som säger vilket mått det gäller, med intervall som värden. Exempel: `Bröstomfång` med värdena `40–52 cm`, `52–66 cm`. Då räknas storleken fram utan några extra fält.
+  - eller ett alternativ som heter `Storlek` med värdena `XS`, `S`, `M` …, plus fälten `tufsa.matt` och `tufsa.storlekstabell` nedan.
+- **Två mått**, till exempel bröstomfång och rygglängd på ett täcke: båda kan vara alternativ. Det som anges i `tufsa.matt` visas som storlek. Det andra väljs automatiskt efter djurets mått i Djurpasset.
+
+## Tufsas fält
+
+Alla fält ägs av produkten (PRODUCT) och ska vara läsbara för Storefront API (`access.storefront = PUBLIC_READ`). Skriptet `skapa-metafalt.mjs` skapar dem.
+
+| Fält | Typ | Innehåll | Exempel |
+|---|---|---|---|
+| `tufsa.djur` | Enradstext, val | `hund`, `katt` eller `alla` | `hund` |
+| `tufsa.typ` | Enradstext, val | Produkttyp. Styr hur produkten provas: på djuret eller i rummet. | `sele` |
+| `tufsa.kategori` | Enradstext, val | Kategori i butiken. Tom = räknas fram från typen. | `selar` |
+| `tufsa.matt` | Enradstext, val | Måttet storleken gäller: `chest` (bröst), `neck` (hals), `back` (rygg), `weight` (vikt) | `chest` |
+| `tufsa.storlekstabell` | JSON | Min och max per storlek i cm, eller kg för vikt. Nycklarna är storlekarnas namn i Shopify. | `{"S":[40,52],"M":[52,66],"L":[66,82]}` |
+| `tufsa.verkliga_matt` | JSON | Bredd, höjd, djup i cm per storlek. `"*"` gäller alla storlekar. Krävs för att produkten ska kunna ställas in i ett rum. | `{"M":[85,22,65],"L":[110,24,80]}` |
+| `tufsa.frilagda_bilder` | Lista med filer (bilder) | Produkten utan bakgrund, PNG eller WebP med genomskinlighet. En bild per färg, i samma ordning som färgerna. | Tre bilder för tre färger |
+| `tufsa.allergener` | Lista med enradstext | Råvaror med små bokstäver. Jämförs med allergierna i Djurpasset. | `kyckling`, `vete` |
+| `tufsa.material` | Enradstext | Material, kort | `Återvunnen polyester, aluminiumspännen` |
+| `tufsa.ursprung` | JSON | Land, en mening om tillverkningen och hur produkten sorteras | `{"land":"Portugal","text":"Sys i ett familjeägt textilföretag.","sortering":"Tyget till textilinsamling, spännen till metall."}` |
+| `tufsa.manader` | Lista med heltal | Månader då produkten lyfts fram (1–12) | `11, 12, 1, 2` |
+| `tufsa.basta` | Sant/falskt | Visas först bland förslagen | `true` |
+| `tufsa.prenumeration` | Sant/falskt | Kan läggas i Påfyllning | `true` |
+
+### Produkttyper
+
+| Prova på djuret | Prova i rummet | Övrigt |
+|---|---|---|
+| `sele`, `halsband`, `bandana`, `koppel`, `tacke`, `regn`, `kyl`, `vast`, `lampa` | `badd`, `klostrad`, `klostrad-liten`, `hylla`, `skal` | `boll`, `rep`, `vippa`, `matta`, `leksak`, `bricka`, `pase`, `ben`, `burk`, `sack`, `rulle`, `ovrigt` |
+
+Kategorierna i butiken är i dag `selar`, `halsband`, `koppel`, `tacken`, `reflex`, `kattmobler`, `baddar`, `skalar`, `leksaker`, `personligt`, `godis` och `skotsel`. En ny kategori, till exempel resa, läggs till i `assets/data.js` och som nytt val i fältet.
+
+### Frilagda bilder
+
+Studion och Prova hemma lägger produkten i kundens eget foto. Därför behöver varje färg en bild av produkten utan bakgrund, ungefär 1000–1600 pixlar på längsta sidan, rakt framifrån eller snett ovanifrån. Produkter utan frilagd bild visas i butiken men inte i verktygen. Har ingen produkt i butiken en frilagd bild visar verktygen exempelprodukterna.
+
+## Koppla in butiken
+
+1. **Skapa fälten.** Skapa en egen app i Shopify (Inställningar, Appar, Utveckla appar) med Admin API-behörigheten `write_products`, och kör sedan:
+   ```
+   SHOPIFY_STORE=dinbutik.myshopify.com SHOPIFY_ADMIN_TOKEN=… node shopify/skapa-metafalt.mjs
+   ```
+   Admin-nyckeln får aldrig ligga i sidans filer.
+2. **Hämta Storefront-nyckeln.** Installera Shopifys kanal **Headless** och skapa en Storefront. Den publika nyckeln (public access token) är gjord för att ligga i webbläsaren och ger bara läsrätt till publicerade produkter och rätt att skapa varukorgar.
+3. **Fyll i `assets/config.js`:**
+   ```js
+   window.TUFSA_SHOP = { domain: "dinbutik.myshopify.com", token: "<publik Storefront-nyckel>", apiVersion: "2026-07", country: "SE", language: "SV" };
+   ```
+4. **Publicera produkterna** i Headless-kanalen. Bara publicerade produkter syns.
+
+När `domain` är ifyllt hämtas sortimentet från butiken, och "Till kassan" skapar en varukorg i Shopify och skickar kunden till Shopifys kassa. När `domain` är tomt visas exempelsortimentet som förut.
+
+## Prova utan egen butik
+
+Lägg till `?butik=dog-adventure-gear.mock.shop` efter adressen till sidan. Då hämtas produkterna från Shopifys öppna testbutik med hundprodukter, i dollar och på engelska. Kassan där är på låtsas. `?butik=av` stänger av testläget.
+
+## Vad som händer i sidan
+
+- **Storlek:** storleken räknas fram från Djurpassets mått och storlekstabellen. Finns ingen tabell läses intervallen i storleksnamnen, till exempel `65–85 cm`.
+- **Lager:** storlekar som är slut märks "slut just nu" och kan inte läggas i varukorgen.
+- **Kassa:** varukorgen skickas med `cartCreate`. Kunden betalar, väljer frakt och får orderbekräftelse i Shopify.
+- **Varukorgen** sparas fortfarande i webbläsaren tills kunden går till kassan. Varor som inte längre finns i butiken tas bort när sidan laddas.
+- **Exempelinnehåll** som bygger på exempelhunden Doris finns kvar: filmen, färgbilderna på Nord-selen och Studions exempelbilder. Exempelprodukter kan inte läggas i varukorgen när en butik är inkopplad.
+
+## Inte byggt än
+
+- **Ordrar och spårning** från Shopify på sidan Ordrar. Det kräver inloggning via Shopifys Customer Account API.
+- **Presentkort** säljs inte via Shopify än.
+- **Filter** på storlek, färg och pris för stora sortiment.
