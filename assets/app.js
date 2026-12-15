@@ -267,7 +267,7 @@ window.T = (function () {
   ACT.add = function (el) { addCart(el.dataset.id, +(el.dataset.ci || 0), el.dataset.size || null); };
 
   /* ---------- START ---------- */
-  var DK = ["gran", "lingon", "hav", "senap"], swx = 1, filmURL = null;
+  var DK = ["gran", "lingon", "hav", "senap"], swx = 1;
   function dimg(k, alt, on) { return '<img src="' + IMG + "doris-" + k + '.webp" srcset="' + IMG + "doris-" + k + "-900.webp 900w, " + IMG + "doris-" + k + '.webp 1800w" sizes="100vw" alt="' + esc(alt) + '"' + (on ? ' class="on"' : ' loading="lazy"') + ' decoding="async">'; }
   function exNote() { return isEx() ? '<div class="ex-note"><span><b>' + esc(cur().name) + " är ett exempeldjur.</b> Skapa ett Djurpass, så anpassas storlekar, tips och bilder efter ditt eget djur.</span><a class=\"btn sm pri\" href=\"#djurpasset\">Skapa Djurpass</a></div>" : ""; }
   function seasonPanel(m, full) {
@@ -336,12 +336,25 @@ window.T = (function () {
   ACT.wait = function (f) { S.wait = true; S.mail = $("input", f).value; save(); render(); toast("Du står på väntelistan"); };
 
   /* scrollfilmen: skrubbad video på dator, loopad film på mobil, stillbilder vid reducerad rörelse */
-  function fetchBlob(url, on) {
-    return fetch(url).then(function (r) {
-      if (!r.ok || !r.body) throw new Error("film");
-      var len = +r.headers.get("content-length") || 4.1e6, got = 0, parts = [], rd = r.body.getReader();
-      return (function pump() { return rd.read().then(function (x) { if (x.done) return URL.createObjectURL(new Blob(parts, { type: "video/mp4" })); parts.push(x.value); got += x.value.length; on(Math.min(1, got / len)); return pump(); }); })();
-    });
+  /* På dator är filmen en följd av stillbilder (97, eller 49 större på stora skärmar) som ritas på en canvas. En video måste avkoda flera rutor för varje hopp och hackar,
+     bilderna ritas direkt och tonas mjukt in i varandra. De laddas grovt först (var åttonde) och fylls sedan i. */
+  var SEQ = null;
+  function seqLoad(dir, n, onFirst) {
+    if (SEQ && SEQ.dir === dir) { if (SEQ.first) onFirst(1); else SEQ.wait.push(onFirst); return SEQ; }
+    var q = SEQ = { dir: dir, n: n, imgs: [], first: false, wait: [onFirst], prog: null }, order = [], seen = {}, step = n > 60 ? 8 : 4;
+    [16, 8, 4, 2, 1].forEach(function (st) { for (var k = 0; k < n; k += st) if (!seen[k]) { seen[k] = 1; order.push(k); } });
+    var firstN = order.filter(function (k) { return k % step === 0; }).length, done = 0, next = 0, live = 0;
+    function pump() {
+      while (live < 6 && next < order.length) (function (k) {
+        live++; var im = new Image(); im.decoding = "async"; im.src = dir + (k < 10 ? "0" : "") + k + ".webp";
+        (im.decode ? im.decode() : Promise.resolve()).then(function () { q.imgs[k] = im; }, function () { }).then(function () {
+          live--; done++;
+          if (!q.first) { if (q.prog) q.prog(Math.min(1, done / firstN)); if (done >= firstN) { q.first = true; q.wait.forEach(function (f) { f(1); }); q.wait = []; } }
+          pump();
+        });
+      })(order[next++]);
+    }
+    pump(); return q;
   }
   AFTER.hem = function () {
     var sf = $("#sf"); if (!sf) return;
@@ -349,10 +362,29 @@ window.T = (function () {
     var reduce = matchMedia("(prefers-reduced-motion: reduce)").matches, small = innerWidth <= 820, lite = (navigator.connection || {}).saveData;
     var mode = reduce || lite ? "static" : small ? "loop" : "scrub", shown = 0, target = 0, raf = 0, dead = false;
     function still() { mode = "static"; ring.classList.add("done"); read(); }
+    var cv = null, ctx = null, seq = null, fx = .7, fy = .5, cr = null;
+    function near(i, d) { for (var k = i; k >= 0 && k < seq.n; k += d) if (seq.imgs[k]) return k; return -1; }
+    /* Canvasen har bildens egna pixlar för den synliga delen, så varje ruta ritas 1:1 och grafikkortet skalar upp den. */
+    function cover(im, a) { ctx.globalAlpha = a; ctx.drawImage(im, cr[0], cr[1], cr[2], cr[3], 0, 0, cr[2], cr[3]); }
+    function paint() {
+      if (!seq || !cv) return;
+      var pos = shown * (seq.n - 1), a = near(Math.floor(pos), -1), b = near(Math.ceil(pos), 1);
+      if (a < 0) a = b; if (b < 0) b = a; if (a < 0) return;
+      cover(seq.imgs[a], 1);
+      if (b !== a) { var f = (pos - a) / (b - a); if (f > .004) cover(seq.imgs[b], f); }
+      ctx.globalAlpha = 1;
+    }
+    function size() {
+      if (!cv) return; var r = cv.getBoundingClientRect(), im = seq.imgs[near(0, 1)], iw = im.naturalWidth, ih = im.naturalHeight;
+      var op = getComputedStyle(vid).objectPosition.split(" "); fx = (parseFloat(op[0]) || 70) / 100; fy = (parseFloat(op[1]) || 50) / 100;
+      var s = Math.max(r.width / iw, r.height / ih), sw = Math.min(iw, Math.round(r.width / s)), sh = Math.min(ih, Math.round(r.height / s));
+      cr = [Math.round((iw - sw) * fx), Math.round((ih - sh) * fy), sw, sh];
+      if (cv.width !== sw) cv.width = sw; if (cv.height !== sh) cv.height = sh; paint();
+    }
     function frame() {
-      raf = 0; if (dead || mode !== "scrub" || !vid.duration) return;
-      shown += (target - shown) * .14; if (Math.abs(target - shown) < .0004) shown = target;
-      var t = shown * (vid.duration - .05); if (Math.abs(vid.currentTime - t) > .008) vid.currentTime = t;
+      raf = 0; if (dead || mode !== "scrub" || !cv) return;
+      shown += (target - shown) * .16; if (Math.abs(target - shown) < .0003) shown = target;
+      paint();
       if (shown !== target) raf = requestAnimationFrame(frame);
     }
     function read() {
@@ -364,7 +396,7 @@ window.T = (function () {
       });
       prog.style.transform = "scaleX(" + p + ")"; cue.style.opacity = p > .02 ? 0 : 1;
       if (mode === "static") imgB.style.opacity = Math.max(0, Math.min(1, (p - .1) / .6));
-      target = p; if (mode === "scrub" && !raf) raf = requestAnimationFrame(frame);
+      target = p; if (mode === "scrub" && cv && !raf) raf = requestAnimationFrame(frame);
       if (fin && !reduce) { var fr = finBox.getBoundingClientRect(); if (fr.top < innerHeight && fr.bottom > 0) fin.style.transform = "translateY(" + (-(fr.top / innerHeight) * 6 - 6) + "%)"; }
     }
     if (mode === "static") { sf.classList.add("static"); ring.classList.add("done"); }
@@ -374,12 +406,19 @@ window.T = (function () {
       var pr = vid.play(); if (pr && pr.catch) pr.catch(still);
     }
     if (mode === "scrub") {
-      var use = function (u) { vid.addEventListener("loadeddata", function () { vid.classList.add("ready"); ring.classList.add("done"); shown = target; vid.currentTime = target * (vid.duration - .05); }, { once: true }); vid.addEventListener("error", still, { once: true }); vid.src = u; vid.load(); };
-      if (filmURL) use(filmURL);
-      else fetchBlob(innerWidth * (devicePixelRatio || 1) > 2300 && !(navigator.connection && navigator.connection.saveData) ? "assets/video/hero-4k.mp4" : "assets/video/hero.mp4", function (f) { ring.querySelector(".p").style.strokeDashoffset = 101 * (1 - f); }).then(function (u) { filmURL = u; if (!dead) use(u); }).catch(function () { if (!dead) still(); });
+      var xl = innerWidth * (devicePixelRatio || 1) > 2300, ringP = ring.querySelector(".p");
+      seq = seqLoad("assets/seq/" + (xl ? "xl" : "hd") + "/", xl ? 49 : 97, function () {
+        if (dead) return; seq = SEQ;
+        cv = document.createElement("canvas"); cv.className = "sf-cv"; cv.setAttribute("aria-hidden", "true"); ctx = cv.getContext("2d");
+        vid.insertAdjacentElement("afterend", cv); shown = target; size();
+        requestAnimationFrame(function () { if (!dead) { cv.classList.add("ready"); ring.classList.add("done"); } });
+      });
+      if (!seq.first) seq.prog = function (f) { ringP.style.strokeDashoffset = 101 * (1 - f); };
+      setTimeout(function () { if (!dead && !cv && !(seq.imgs[0])) still(); }, 20000);
     }
-    addEventListener("scroll", read, { passive: true }); addEventListener("resize", read);
-    cleanups.push(function () { dead = true; cancelAnimationFrame(raf); removeEventListener("scroll", read); removeEventListener("resize", read); document.body.classList.remove("over"); try { vid.pause(); } catch (e) { } });
+    function rs() { size(); read(); }
+    addEventListener("scroll", read, { passive: true }); addEventListener("resize", rs);
+    cleanups.push(function () { dead = true; cancelAnimationFrame(raf); if (seq) seq.prog = null; removeEventListener("scroll", read); removeEventListener("resize", rs); document.body.classList.remove("over"); try { vid.pause(); } catch (e) { } });
     read();
   };
 

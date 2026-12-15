@@ -1,12 +1,12 @@
 /* Tufsa: enkel offline-cache. Filmer hämtas alltid från nätet (spolning kräver byte-intervall). */
-var V = "tufsa-v3";
+var V = "tufsa-v4";
 var SHELL = ["./", "index.html", "manifest.webmanifest", "assets/site.css", "assets/art.js", "assets/data.js", "assets/app.js", "assets/views.js", "assets/konto.js", "assets/hemma.js", "assets/extra.js", "assets/wow.js", "assets/web.js", "icons/icon-192.png"];
 self.addEventListener("install", function (e) { e.waitUntil(caches.open(V).then(function (c) { return c.addAll(SHELL); }).then(function () { return self.skipWaiting(); })); });
 self.addEventListener("activate", function (e) { e.waitUntil(caches.keys().then(function (ks) { return Promise.all(ks.filter(function (k) { return k !== V; }).map(function (k) { return caches.delete(k); })); }).then(function () { return self.clients.claim(); })); });
 self.addEventListener("fetch", function (e) {
   var r = e.request, u = new URL(r.url);
   if (r.method !== "GET" || u.origin !== location.origin || /\.mp4$/.test(u.pathname) || r.headers.has("range")) return;
-  if (/\/assets\/img\//.test(u.pathname) || /\/icons\//.test(u.pathname)) {
+  if (/\/assets\/(img|seq)\//.test(u.pathname) || /\/icons\//.test(u.pathname)) {
     e.respondWith(caches.open(V).then(function (c) { return c.match(r).then(function (hit) { return hit || fetch(r).then(function (res) { if (res.ok) c.put(r, res.clone()); return res; }); }); }));
     return;
   }

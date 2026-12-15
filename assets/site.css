@@ -1291,6 +1291,10 @@ html.vt main>*,html.vt .popin>img,html.vt .popin>svg{animation:none}
 
 @media (prefers-reduced-motion:reduce){.stk,.phx-ring,.phx-cut,.pg-disc,.frx-disc,.dot[aria-pressed="true"]{animation:none}}
 
+/* Runda 21: scrollfilmen ritas på en canvas */
+.sf-media canvas{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .8s}
+.sf-media canvas.ready{opacity:1}
+
 /* Webbversionen: installationskort */
 #installCard{position:fixed;z-index:80;left:50%;transform:translateX(-50%);bottom:24px;width:min(440px,calc(100% - 24px));display:flex;align-items:center;gap:12px;padding:12px 12px 12px 14px;background:var(--panel);border:1px solid var(--line);border-radius:18px;box-shadow:0 18px 40px -18px rgba(14,42,30,.45);animation:icIn .4s ease both}
 #installCard img{border-radius:11px;flex:none}
