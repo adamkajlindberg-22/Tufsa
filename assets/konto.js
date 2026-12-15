@@ -14,9 +14,9 @@
     try { localStorage.setItem(SK, JSON.stringify(shots)); }
     catch (e) { try { localStorage.setItem(SK, JSON.stringify(shots.slice(0, 3))); } catch (e2) { } }
   }
-  function sig() { return JSON.stringify([KEYS.map(function (k) { return S[k]; }), S.acct && [S.acct.name, S.acct.mail, S.acct.news]], function (k, v) { return k === "photo" || k === "photoAt" ? undefined : v; }); }
+  function sig() { return JSON.stringify([KEYS.map(function (k) { return S[k]; }), S.acct && [S.acct.name, S.acct.mail, S.acct.news]], function (k, v) { return k === "photo" || k === "photoAt" || k === "model" ? undefined : v; }); }
   function payload() {
-    var o = JSON.parse(JSON.stringify({ k: KEYS.map(function (k) { return S[k]; }) }, function (k, v) { return k === "photo" || k === "photoAt" ? undefined : v; })), d = { v: 1, at: S.acct.at || Date.now(), acct: { name: S.acct.name, mail: S.acct.mail, news: !!S.acct.news, since: S.acct.since } };
+    var o = JSON.parse(JSON.stringify({ k: KEYS.map(function (k) { return S[k]; }) }, function (k, v) { return k === "photo" || k === "photoAt" || k === "model" ? undefined : v; })), d = { v: 1, at: S.acct.at || Date.now(), acct: { name: S.acct.name, mail: S.acct.mail, news: !!S.acct.news, since: S.acct.since } };
     KEYS.forEach(function (k, i) { d[k] = o.k[i]; }); return d;
   }
   function str(v, n) { return typeof v === "string" ? v.slice(0, n) : ""; }

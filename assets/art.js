@@ -201,6 +201,16 @@ window.TA = (function () {
     return wrap(all, o);
   }
   function pet(p, o) { return (p && p.species === "katt") ? cat(p, o) : dog(p, o); }
+  /* Tre fästpunkter i ritningens koordinater (400 x 320). Hund i profil: hals, manke, bröstets nederkant fram, svansrot.
+     Katt framifrån: halsens mitt, vänster och höger axel i bilden. Kunden pekar ut samma tre punkter på sitt foto. */
+  function anchors(p) {
+    if (p && p.species === "katt") return [[222, 161], [166, 198], [262, 199]];
+    var b = BREEDS[(p || {}).breed] || BREEDS.blandras;
+    var G = 280, rx = 85 * b.L, cx = 182 - (b.L - 1) * 34, B = b.B, H = b.H, bb = G - H + 8, cy = bb - B, top = cy - B;
+    var fx = cx + rx - 30, hcx = cx + rx + 16, hcy = top - 18 - (H > 60 ? 8 : 0);
+    var nx0 = fx + 2, ny0 = cy - 6, nx1 = hcx - 10, ny1 = hcy + 12;
+    return [[nx0 + (nx1 - nx0) * 0.62, ny0 + (ny1 - ny0) * 0.62], [fx + 8, top + 4], [fx + 8, bb - 4], [cx - rx + 8, cy - B * 0.45]];
+  }
 
   /* ---------- PRODUKTER SOM INTE BÄRS ---------- */
   function txt(x, y, s, size, fill, extra) { return '<text x="' + x + '" y="' + y + '" text-anchor="middle" font-family="Bricolage Grotesque, system-ui, sans-serif" font-weight="700" font-size="' + size + '" fill="' + fill + '" ' + (extra || "") + ">" + esc(s) + "</text>"; }
@@ -302,5 +312,5 @@ window.TA = (function () {
   }
   function object(kind, c, x, o) { o = o || {}; o.shw = o.shw || 120; if (kind === "hylla" || kind === "poster" || kind === "canvas") o.noShadow = true; return wrap(obj(kind, c, x), o); }
 
-  return { dog: dog, cat: cat, pet: pet, obj: obj, object: object, BREEDS: BREEDS, CATS: CATS, COATS: COATS, sh: sh, lum: lum, esc: esc };
+  return { dog: dog, cat: cat, pet: pet, anchors: anchors, obj: obj, object: object, BREEDS: BREEDS, CATS: CATS, COATS: COATS, sh: sh, lum: lum, esc: esc };
 })();
