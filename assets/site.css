@@ -1674,6 +1674,64 @@ html.vt main>*,html.vt .popin>img,html.vt .popin>svg{animation:none}
 .chip.out{border-style:dashed}
 .chip.out small{color:var(--berry,#C8432F)}
 
+/* ---------- Butiksfilter: storlek, färg, pris ---------- */
+.facets{max-height:calc(100vh - 100px);overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;padding-right:4px}
+.fsheet{display:contents}
+.fs-head,.fs-foot,.ftog,.fs-scrim{display:none}
+.fs-body{display:grid;gap:24px;border-top:1px solid var(--line);padding-top:20px}
+.fsec{display:grid;gap:12px}
+.fsec h2{margin:0;font:400 15px/1 var(--display);color:var(--brass);letter-spacing:0}
+@media (max-width:820px){.fsec h2{font-size:17px}}
+.fit-check{align-items:flex-start;gap:10px;padding:12px;border-radius:var(--r-s);background:var(--soft)}
+.fit-check span{display:grid;gap:2px}.fit-check b{font-weight:600;font-size:15px}.fit-check small{font-size:13px;color:var(--muted);line-height:1.35}
+.mtf{display:grid;gap:8px}
+.mtf-l{font-size:14px;color:var(--muted)}
+.mtf-row{display:grid;grid-template-columns:minmax(0,1fr) 92px;gap:6px}
+.mtf-row .field{min-height:42px;padding:8px 10px;font-size:15px}
+.mtf-v{position:relative}.mtf-v .field{padding-right:34px;width:100%}.mtf-v span{position:absolute;right:10px;top:50%;transform:translateY(-50%);font-size:14px;color:var(--muted);pointer-events:none}
+.mtf .linkbtn{justify-self:start;font-size:14px}
+.mtf .note{font-size:13px}
+.szchips{gap:6px}.szchips .chip{padding:6px 12px;font-size:14px;min-width:44px;justify-content:center}
+.fam{width:100%}
+.fam span{flex:1}
+.fam small{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.pr-out{font:400 20px/1.1 var(--display);color:var(--ink)}
+.prange{position:relative;height:28px;--a:0%;--b:100%}
+.pr-track{position:absolute;left:11px;right:11px;top:12px;height:4px;border-radius:4px;background:var(--line)}
+.pr-track i{position:absolute;top:0;bottom:0;left:var(--a);right:calc(100% - var(--b));background:var(--brand);border-radius:4px}
+.prange input:focus-visible{outline:0}
+.prange input{position:absolute;inset:0;width:100%;margin:0;background:none;pointer-events:none;-webkit-appearance:none;appearance:none;height:28px}
+.prange input::-webkit-slider-runnable-track{background:none;height:28px}
+.prange input::-moz-range-track{background:none}
+.prange input::-webkit-slider-thumb{-webkit-appearance:none;pointer-events:auto;width:22px;height:22px;margin-top:3px;border-radius:50%;background:var(--panel);border:2px solid var(--brand);box-shadow:0 2px 6px rgba(20,36,28,.18);cursor:grab}
+.prange input::-moz-range-thumb{pointer-events:auto;width:18px;height:18px;border-radius:50%;background:var(--panel);border:2px solid var(--brand);box-shadow:0 2px 6px rgba(20,36,28,.18);cursor:grab}
+.prange input:focus-visible::-webkit-slider-thumb{outline:3px solid var(--sun);outline-offset:2px}
+.prange input:focus-visible::-moz-range-thumb{outline:3px solid var(--sun);outline-offset:2px}
+.pr-ends{display:flex;justify-content:space-between;font-size:13px;color:var(--muted)}
+.factive{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:-6px 0 20px}
+.fpick{display:inline-flex;align-items:center;gap:6px;border:0;border-radius:99px;padding:7px 10px 7px 14px;background:var(--brand);color:var(--on-brand);font-size:14px;cursor:pointer}
+.fpick svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.fpick:hover{background:#0F3527}
+.ftog svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round}
+.ftog .pill{padding:1px 7px;font-size:12px}
+@media (max-width:820px){
+  .facets{max-height:none;overflow:visible;padding-right:0}
+  .ftog{display:inline-flex;align-items:center;gap:6px}
+  .bar{flex-wrap:wrap}.bar label.note{margin-left:auto}
+  .fsheet{display:none}
+  .fsheet.on{display:flex;flex-direction:column;position:fixed;left:0;right:0;bottom:0;z-index:80;max-height:88vh;background:var(--bg);border-radius:22px 22px 0 0;box-shadow:0 -12px 40px rgba(20,36,28,.25);animation:fsUp .32s var(--ease)}
+  .fsheet.on .fs-head{display:flex;justify-content:space-between;align-items:center;padding:16px 20px 8px}
+  .fsheet.on .fs-head h2{font:400 24px/1 var(--display);color:var(--ink);margin:0}
+  .fsheet.on .fs-body{overflow:auto;padding:8px 20px 20px;border-top:0;overscroll-behavior:contain}
+  .fsheet.on .fs-foot{display:grid;grid-template-columns:auto 1fr;gap:10px;padding:12px 20px calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:var(--panel)}
+  html.fs-on .tabbar{display:none}
+  html.fs-on body{overflow:hidden}
+  .fs-scrim{display:block;position:fixed;inset:0;z-index:79;background:rgba(20,36,28,.42)}
+  .famrow{display:grid;gap:2px}.fam{border:0;background:none;padding:8px 0;border-radius:8px;font-size:15px}
+}
+@keyframes fsUp{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.fsheet.on{animation:none}}
+
 /* Webbversionen: installationskort */
 #installCard{position:fixed;z-index:80;left:50%;transform:translateX(-50%);bottom:24px;width:min(440px,calc(100% - 24px));display:flex;align-items:center;gap:12px;padding:12px 12px 12px 14px;background:var(--panel);border:1px solid var(--line);border-radius:18px;box-shadow:0 18px 40px -18px rgba(14,42,30,.45);animation:icIn .4s ease both}
 #installCard img{border-radius:11px;flex:none}
