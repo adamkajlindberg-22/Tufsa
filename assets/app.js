@@ -559,7 +559,7 @@ window.T = (function () {
       var pr = vid.play(); if (pr && pr.catch) pr.catch(still);
     }
     if (mode === "scrub") {
-      var xl = innerWidth * (devicePixelRatio || 1) > 2300, ringP = ring.querySelector(".p");
+      var xl = !(window.claude && claude.use) && innerWidth * (devicePixelRatio || 1) > 2300, ringP = ring.querySelector(".p");
       seq = seqLoad("assets/seq/" + (xl ? "xl" : "hd") + "/", xl ? 49 : 97, function () {
         if (dead) return; seq = SEQ;
         cv = document.createElement("canvas"); cv.className = "sf-cv"; cv.setAttribute("aria-hidden", "true"); ctx = cv.getContext("2d");

@@ -14,11 +14,12 @@
     { id: "ex-sixten", mode: "djur", name: "Sixten, katt", sp: "katt", src: IMG + "ai-sixten-fore.webp", w: 1197, h: 1600, ex: 1 },
     { id: "ex-rum", mode: "rum", name: "Exempelrummet", src: IMG + "ai-rum-fore.webp", w: 1600, h: 1067, ex: 1, meas: { a: { x: 0.04, y: 0.82 }, b: { x: 0.96, y: 0.82 }, cm: 290, ref: "vagg" } }
   ];
-  var DONE = {
-    "ex-doris|nord-sele|0": "ai-doris-nord-sele", "ex-doris|rimfrost-tacke|0": "ai-doris-rimfrost-tacke", "ex-doris|skur-regnjacka|0": "ai-doris-skur-regnjacka",
-    "ex-sixten|tur-kattsele|0": "ai-sixten-tur-kattsele",
-    "ex-rum|tall-klostrad|0": "ai-rum-tall-klostrad", "ex-rum|moln-badd|0": "ai-rum-moln-badd", "ex-rum|klatter-hylla|0": "ai-rum-klatter-hylla"
-  };
+  var DONE = {};
+  [["ex-doris", "doris", "nord-sele", [0, 1, 2, 3]], ["ex-doris", "doris", "rimfrost-tacke", [0, 1]], ["ex-doris", "doris", "skur-regnjacka", [0, 1]], ["ex-doris", "doris", "stig-sele", [0]], ["ex-doris", "doris", "fjall-halsband", [0]], ["ex-doris", "doris", "mys-fleece", [0]], ["ex-doris", "doris", "sval-kylvast", [0]], ["ex-doris", "doris", "syns-vast", [0]], ["ex-doris", "doris", "glad-bandana", [0]],
+   ["ex-sixten", "sixten", "tur-kattsele", [0, 1]], ["ex-sixten", "sixten", "pling-halsband", [0]],
+   ["ex-rum", "rum", "tall-klostrad", [0, 1]], ["ex-rum", "rum", "moln-badd", [0, 1]], ["ex-rum", "rum", "klatter-hylla", [0]], ["ex-rum", "rum", "stubbe-klostrad", [0]], ["ex-rum", "rum", "bulle-badd", [0]], ["ex-rum", "rum", "sten-skal", [0]]
+  ].forEach(function (r) { r[3].forEach(function (ci) { DONE[r[0] + "|" + r[2] + "|" + ci] = "ai-" + r[1] + "-" + r[2] + (ci ? "-c" + ci : ""); }); });
+  function exFor(ph, pid) { return Object.keys(DONE).filter(function (k) { return k.indexOf(ph.id + "|" + pid + "|") === 0; }).map(function (k) { return +k.split("|")[2]; }); }
   /* var exempelprodukten står i exempelbilden, så att första placeringen hamnar rätt */
   var EXPOS = { "ex-doris": { x: 0.6, y: 0.62, s: 0.3 }, "ex-sixten": { x: 0.5, y: 0.62, s: 0.36 }, "ex-rum": { x: 0.62, y: 0.88 } };
   var REFS = [["a4", "A4-papper", 29.7], ["dorr", "Innerdörr", 204], ["eget", "Eget mått", 100]];
@@ -59,6 +60,7 @@
   function photo() { var l = photos(), p = l.filter(function (x) { return x.id === ai.ph; })[0]; if (!p) { p = l[l.length - 1]; ai.ph = p.id; } return p; }
   function spOf(ph) { if (ph.sp) return ph.sp; var pet = T.pets().filter(function (x) { return x.id === ph.pet; })[0]; return pet ? pet.species : "hund"; }
   function petOf(ph) { if (ph.id === "ex-doris" || ph.id === "ex-sixten") return T.pets().filter(function (x) { return x.id === ph.id; })[0] || T.petFor(ph.sp); return T.pets().filter(function (x) { return x.id === ph.pet; })[0] || T.cur(); }
+  function demoEx(ph) { return !live() && ph.ex; }
   function cutOK(p) { return !!D.CUT[p.id]; }
   function fits(p, ph) {
     if (ai.mode === "rum") return !!(p.room && p.dim);
@@ -68,7 +70,7 @@
     var ph = photo(), q = T.norm ? T.norm(ai.q) : ai.q.toLowerCase();
     var l = D.P.filter(function (p) { return cutOK(p) && (ai.all || fits(p, ph)) && (!ai.cat || p.cat === ai.cat); });
     if (q) l = l.filter(function (p) { var h = (p.n + " " + (p.t || []).join(" ") + " " + p.cat).toLowerCase(); return q.split(/\s+/).every(function (w) { return h.indexOf(w) >= 0; }); });
-    var key = { bast: function (p) { return (fits(p, ph) ? 0 : 1e6) + (DONE[ph.id + "|" + p.id + "|0"] ? 0 : 1000) + D.P.indexOf(p); }, billig: function (p) { return p.pr; }, dyr: function (p) { return -p.pr; }, namn: null }[ai.sort];
+    var key = { bast: function (p) { return (fits(p, ph) ? 0 : 1e6) + (exFor(ph, p.id).length ? 0 : 1000) + D.P.indexOf(p); }, billig: function (p) { return p.pr; }, dyr: function (p) { return -p.pr; }, namn: null }[ai.sort];
     return l.slice().sort(function (a, b) { return key ? key(a) - key(b) : a.n.localeCompare(b.n, "sv"); });
   }
   function cats() { var ph = photo(), seen = {}; D.P.forEach(function (p) { if (cutOK(p) && (ai.all || fits(p, ph))) seen[p.cat] = 1; }); return D.CATS.filter(function (c) { return seen[c.id]; }); }
@@ -123,7 +125,7 @@
       var size = ai.mode === "rum" && p.dim ? (Object.keys(p.dim).length > 1 ? '<div class="chips">' + Object.keys(p.dim).map(function (k) { return '<button type="button" class="chip" data-act="aiSz" data-n="' + i + '" data-v="' + k + '" aria-pressed="' + (k === it.sz) + '">' + k + "</button>"; }).join("") + "</div>" : '<small class="note">' + esc(Object.keys(p.dim)[0]) + ", " + p.dim[it.sz || Object.keys(p.dim)[0]].join(" × ") + " cm</small>")
         : ai.mode === "djur" ? '<label class="ai-scale">Storlek i bilden<input type="range" min="8" max="90" value="' + Math.round((it.s || 0.3) * 100) + '" data-on="aiScale" data-n="' + i + '"></label>' : "";
       return '<div class="ai-row' + (on ? " on" : "") + '"><button type="button" class="ai-row-h" data-act="aiSel" data-n="' + i + '" aria-pressed="' + on + '"><i class="ai-num">' + (i + 1) + '</i><img src="' + T.cut(p, it.ci) + '" alt=""><span><b>' + esc(p.n) + "</b><small>" + p.col[it.ci].n + " · " + kr(p.pr) + "</small></span></button>" +
-        (on ? '<div class="ai-row-b"><div class="dots">' + p.col.map(function (k, j) { return '<button type="button" class="dot" style="--c:' + k.hex + '" data-act="aiCol" data-n="' + i + '" data-i="' + j + '" aria-pressed="' + (j === it.ci) + '" aria-label="' + esc(k.n) + '"></button>'; }).join("") + "</div>" + size + '<button type="button" class="linkbtn" data-act="aiRm" data-n="' + i + '">Ta bort</button></div>' : "") + "</div>";
+        (on ? '<div class="ai-row-b"><div class="dots">' + p.col.map(function (k, j) { var off = demoEx(ph) && exFor(ph, p.id).length && !DONE[ph.id + "|" + p.id + "|" + j]; return '<button type="button" class="dot" style="--c:' + k.hex + '" data-act="aiCol" data-n="' + i + '" data-i="' + j + '" aria-pressed="' + (j === it.ci) + '" aria-label="' + esc(k.n) + (off ? ", ingen AI-bild i visningsversionen" : "") + '"' + (off ? " disabled" : "") + "></button>"; }).join("") + "</div>" + size + (ph.ex && !live() ? '<small class="ai-exn">' + (DONE[ph.id + "|" + p.id + "|" + it.ci] ? "Färdig AI-bild för exempelbilden." + (exFor(ph, p.id).length < p.col.length ? " Exempelbilderna har AI-bilder i de färger som går att välja." : "") : "Ingen färdig AI-bild för den här produkten. Den blir ett montage i visningsversionen.") + "</small>" : "") + '<button type="button" class="linkbtn" data-act="aiRm" data-n="' + i + '">Ta bort</button></div>' : "") + "</div>";
     }).join("") + "</div>";
   }
   function measPanel(ph) {
@@ -145,8 +147,8 @@
       '<div class="ai-cat-f"><input class="field" type="search" placeholder="Sök, till exempel täcke eller bädd" value="' + esc(ai.q) + '" data-on="aiQ" aria-label="Sök i sortimentet"><select class="field" data-ch="aiSort" aria-label="Sortera"><option value="bast"' + (ai.sort === "bast" ? " selected" : "") + '>Passar bäst</option><option value="billig"' + (ai.sort === "billig" ? " selected" : "") + '>Lägsta pris</option><option value="dyr"' + (ai.sort === "dyr" ? " selected" : "") + '>Högsta pris</option><option value="namn"' + (ai.sort === "namn" ? " selected" : "") + ">Namn</option></select></div>" +
       '<div class="chips ai-cats"><button type="button" class="chip" data-act="aiCat" data-v="" aria-pressed="' + !ai.cat + '">Alla</button>' + cats().map(function (c) { return '<button type="button" class="chip" data-act="aiCat" data-v="' + c.id + '" aria-pressed="' + (ai.cat === c.id) + '">' + esc(c.n) + "</button>"; }).join("") + "</div>" +
       (l.length ? '<div class="ai-grid" id="aiGrid">' + l.map(function (p) {
-        var inn = ai.items.some(function (it) { return it.pid === p.id; }), ex = DONE[ph.id + "|" + p.id + "|0"];
-        return '<button type="button" class="ai-pc' + (inn ? " in" : "") + '" data-act="aiPick" data-id="' + p.id + '" aria-pressed="' + inn + '"><span class="ai-pc-i"><img src="' + T.cut(p, 0) + '" alt="" loading="lazy"></span><b>' + esc(p.n) + "</b><small>" + kr(p.pr) + (ex ? " · AI-exempel finns" : !fits(p, ph) ? " · placeras bredvid" : "") + "</small></button>";
+        var inn = ai.items.some(function (it) { return it.pid === p.id; }), ex = exFor(ph, p.id).length;
+        return '<button type="button" class="ai-pc' + (inn ? " in" : "") + '" data-act="aiPick" data-id="' + p.id + '" aria-pressed="' + inn + '"><span class="ai-pc-i"><img src="' + T.cut(p, 0) + '" alt="" loading="lazy"></span><b>' + esc(p.n) + "</b><small>" + kr(p.pr) + (ex ? " · AI-bild finns" + (ex < p.col.length ? " i " + (ex > 1 ? ex + " färger" : p.col[0].n.toLowerCase()) : "") : !fits(p, ph) ? " · placeras bredvid" : "") + "</small></button>";
       }).join("") + "</div>" : '<p class="note">Inget i sortimentet matchar sökningen.</p>') + "</div>";
   }
   function whoPanel() {
@@ -156,7 +158,7 @@
   }
   T.aiStudio = function () {
     var ph = photo();
-    var how = live() ? "Bilden skickas till vår bildserver för att skapa förhandsvisningen och sparas inte där." : "Visningsversion: AI-bilder finns för exempelbilderna. På dina egna bilder görs ett märkt montage tills AI-tjänsten är påkopplad.";
+    var how = live() ? "Bilden skickas till vår bildserver för att skapa förhandsvisningen och sparas inte där." : "Visningsversion: exempelbilderna har färdiga AI-bilder, en produkt i taget. På dina egna bilder görs ett märkt montage tills AI-tjänsten är påkopplad.";
     return '<div class="ai-studio">' +
       '<div class="ai-top"><div class="seg" role="tablist" aria-label="Vad vill du prova?"><button role="tab" type="button" data-act="aiMode" data-v="djur" aria-selected="' + (ai.mode === "djur") + '">På djuret</button><button role="tab" type="button" data-act="aiMode" data-v="rum" aria-selected="' + (ai.mode === "rum") + '">I rummet</button></div>' + strip() + "</div>" + whoPanel() +
       '<div class="ai-main"><div class="stack ai-left">' + stage(ph) + selPanel(ph) + measPanel(ph) +
@@ -170,6 +172,8 @@
     var p = prod(pid), ph = photo(); if (!p) return;
     var have = ai.items.map(function (it) { return it.pid; }).indexOf(pid);
     if (have >= 0) { ai.sel = have; return; }
+    /* i visningsversionen har exempelbilderna färdiga AI-bilder: en produkt i taget, i en färg som har en AI-bild */
+    if (demoEx(ph)) { ai.items = []; var exs = exFor(ph, pid); if (exs.length && exs.indexOf(ci || 0) < 0) ci = exs[0]; }
     if (ai.items.length >= MAXI) { toast("Högst tre produkter i samma bild. Ta bort en först."); return; }
     var pos = EXPOS[ph.id] || { x: 0.5, y: ai.mode === "rum" ? 0.86 : 0.62, s: 0.3 }, n = ai.items.length;
     var it = { pid: pid, ci: ci || 0, x: Math.min(0.85, pos.x + (n ? (n % 2 ? -0.26 : 0.2) : 0)), y: pos.y, s: pos.s || 0.3, sz: sizeKey(p, ph) };
@@ -265,10 +269,12 @@
   async function montage(ph) {
     var c = document.createElement("canvas"), k = Math.min(1, 1600 / Math.max(ph.w, ph.h)); c.width = Math.round(ph.w * k); c.height = Math.round(ph.h * k);
     var x = c.getContext("2d"); x.drawImage(await loadImg(ph.src), 0, 0, c.width, c.height);
+    /* produkten får bildens ljus: ljushet och värme tas från fotot runt platsen */
+    function tone(cx, cy, r) { var sx = Math.max(0, Math.round(cx - r)), sy = Math.max(0, Math.round(cy - r)), sw = Math.max(1, Math.min(c.width - sx, Math.round(r * 2))), sh = Math.max(1, Math.min(c.height - sy, Math.round(r * 2))), d = x.getImageData(sx, sy, sw, sh).data, R = 0, G = 0, B = 0, n = 0; for (var k = 0; k < d.length; k += 16) { R += d[k]; G += d[k + 1]; B += d[k + 2]; n++; } R /= n; G /= n; B /= n; var lum = (0.299 * R + 0.587 * G + 0.114 * B) / 255; return { br: Math.min(1.06, Math.max(0.72, 0.55 + lum * 0.6)), warm: Math.min(0.22, Math.max(0, (R - B) / 255)) }; }
     for (var i = 0; i < ai.items.length; i++) {
-      var it = ai.items[i], p = prod(it.pid), im = await loadImg(T.cut(p, it.ci)), w = itemW(it, ph) * c.width, h = w * im.naturalHeight / im.naturalWidth, l = it.x * c.width - w / 2, tp = it.y * c.height - h;
-      if (ai.mode === "rum") { x.save(); x.fillStyle = "rgba(40,30,20,.22)"; x.filter = "blur(" + Math.round(w * 0.03) + "px)"; x.beginPath(); x.ellipse(it.x * c.width, it.y * c.height, w * 0.46, Math.max(4, w * 0.05), 0, 0, Math.PI * 2); x.fill(); x.restore(); }
-      x.drawImage(im, l, tp, w, h);
+      var it = ai.items[i], p = prod(it.pid), im = await loadImg(T.cut(p, it.ci)), w = itemW(it, ph) * c.width, h = w * im.naturalHeight / im.naturalWidth, l = it.x * c.width - w / 2, tp = it.y * c.height - h, tn = tone(it.x * c.width, it.y * c.height - h / 2, Math.max(w, h) * 0.6);
+      x.save(); x.fillStyle = "rgba(40,30,20," + (ai.mode === "rum" ? 0.24 : 0.16) + ")"; x.filter = "blur(" + Math.max(2, Math.round(w * 0.035)) + "px)"; x.beginPath(); x.ellipse(it.x * c.width, it.y * c.height - (ai.mode === "rum" ? 0 : h * 0.02), w * 0.44, Math.max(4, w * 0.05), 0, 0, Math.PI * 2); x.fill(); x.restore();
+      x.save(); x.filter = "brightness(" + tn.br.toFixed(2) + ") sepia(" + tn.warm.toFixed(2) + ") contrast(.96)"; x.drawImage(im, l, tp, w, h); x.restore();
     }
     return c.toDataURL("image/jpeg", 0.88);
   }

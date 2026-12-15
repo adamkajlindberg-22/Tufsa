@@ -1667,6 +1667,8 @@ html.vt main>*,html.vt .popin>img,html.vt .popin>svg{animation:none}
 @media (max-width:900px){.ai-cat,.ai-grid{width:100%}}
 .ai-studio{grid-template-columns:minmax(0,1fr)}
 @media (max-width:900px){.ai-go .btn.big{width:100%}.ai-go.idle{position:static;background:none;padding-top:0}}
+.ai-exn{font-size:12.5px;color:var(--muted);flex-basis:100%}
+.ai-row-b .dot[disabled]{opacity:.3;cursor:not-allowed}
 
 /* Webbversionen: installationskort */
 #installCard{position:fixed;z-index:80;left:50%;transform:translateX(-50%);bottom:24px;width:min(440px,calc(100% - 24px));display:flex;align-items:center;gap:12px;padding:12px 12px 12px 14px;background:var(--panel);border:1px solid var(--line);border-radius:18px;box-shadow:0 18px 40px -18px rgba(14,42,30,.45);animation:icIn .4s ease both}
