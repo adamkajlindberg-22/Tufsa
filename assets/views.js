@@ -24,13 +24,26 @@
   }
 
   /* ---------- SÖK och MENY ---------- */
-  ACT.search = function () { modal('<h2>Sök i butiken</h2><label class="f" for="sq">Produkt, kategori eller behov<input class="field" id="sq" data-on="searchQ" placeholder="Till exempel sele, regn eller klösträd" autocomplete="off"></label><div id="sres" class="plist"></div>'); };
+  /* Sök: produkter, kategorier och sidor. Alla ord måste finnas med; tomt fält visar förslag. */
+  var PAGES = [["djurpasset", "Djurpasset", "mått vikt allergi pass storlek mitt djur"], ["modell", "Min modell", "foto modell prova på mitt djur bild"], ["provrummet", "Provrummet", "prova kläder sele färg på djuret"], ["provahemma", "Prova hemma", "rum bild säng bädd klösträd plats mått kamera"], ["storleksguiden", "Storleksguiden", "storlek mäta måttband bröst hals rygg"], ["omsorg", "Omsorg", "vaktkort hundvakt kattvakt påminnelse kalender vaccin klor efterlysning borta försvunnen borttappad id register"], ["studion", "Studion", "gravyr id-bricka namnskål porträtt födelsedag present"], ["djurguiden", "AI-djurguiden", "fråga råd tips chatt"], ["kundservice", "Kundservice", "hjälp kontakt telefon chatt retur reklamation"], ["ordrar", "Ordrar och byten", "order spåra paket byta storlek retur"], ["pafyllning", "Påfyllning", "prenumeration godis bajspåsar kattsand automatiskt"], ["sasong", "Säsongskalendern", "säsong vinter sommar fästing nyår månad"], ["start", "Valpstart", "valp kattunge ny första"], ["presentkort", "Presentkort", "present gåva"], ["villkor", "Villkor", "köp leverans frakt ångerrätt integritet"]];
+  var SUGG = ["Sele", "Bädd", "Klösträd", "Regnjacka", "Valp", "Vaktkort"];
+  var COLW = { Gran: "grön", Lingon: "röd", Hav: "blå", Senap: "gul", Ljung: "lila", Natt: "svart blå", Brun: "brun", Cognac: "brun", Rost: "röd orange brun", Havre: "beige", Regngul: "gul", Oliv: "grön", Is: "blå", Rosa: "rosa", Neongul: "gul", Orange: "orange", Varmvit: "vit", Röd: "röd", Blå: "blå", Sand: "beige", Grå: "grå", Vit: "vit", Silver: "grå", Guld: "gul", Roséguld: "rosa" };
+  function norm(s) { return String(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, ""); }
+  ACT.search = function () { modal('<h2>Sök i Tufsa</h2><label class="f" for="sq">Produkt, kategori eller behov<input class="field" id="sq" type="search" enterkeyhint="search" data-on="searchQ" placeholder="Till exempel sele, regn eller vaktkort" autocomplete="off"></label><div id="sres" class="plist">' + suggest() + "</div>"); var i = $("#sq"); if (i) i.addEventListener("keydown", function (e) { if (e.key === "Enter") { var a = $("#sres a"); if (a) { e.preventDefault(); a.click(); } } }); };
+  function suggest() { return '<div class="s-sugg"><span class="note">Vanliga sökningar</span><div class="chips">' + SUGG.map(function (w) { return '<button class="chip" data-act="searchSet" data-q="' + w + '">' + w + "</button>"; }).join("") + "</div></div>"; }
+  ACT.searchSet = function (el) { var i = $("#sq"); if (!i) return; i.value = el.dataset.q; ON.searchQ(i); i.focus(); };
   ON.searchQ = function (el) {
-    var q = el.value.trim().toLowerCase(), hit = q.length < 2 ? [] : D.P.filter(function (p) { return (p.n + " " + p.t.join(" ") + " " + p.cat + " " + p.d).toLowerCase().indexOf(q) >= 0; }).slice(0, 8);
-    $("#sres").innerHTML = hit.map(function (p) { return '<a class="pick" href="#p-' + p.id + '" style="text-decoration:none"><span class="th">' + T.thumb(p) + "</span><span><b>" + esc(p.n) + "</b><small>" + esc(T.fit(p, T.who(p)).msg) + "</small></span><b>" + kr(p.pr) + "</b></a>"; }).join("") || (q.length > 1 ? '<p class="note">Inga träffar. Prova ett annat ord eller fråga Djurguiden.</p>' : "");
+    var q = norm(el.value.trim()), words = q.split(/\s+/).filter(Boolean);
+    if (q.length < 2) { $("#sres").innerHTML = suggest(); return; }
+    var has = function (txt) { txt = norm(txt); return words.every(function (w) { return txt.indexOf(w) >= 0; }); };
+    var hit = D.P.filter(function (p) { return has(p.n + " " + p.t.join(" ") + " " + p.cat + " " + p.kind + " " + p.d + " " + p.m + " " + p.col.map(function (c) { return c.n + " " + (COLW[c.n] || ""); }).join(" ") + " " + (p.a === "alla" ? "hund katt" : p.a)); }).slice(0, 8);
+    var pages = PAGES.filter(function (g) { return has(g[1] + " " + g[2]); }).slice(0, 3);
+    var cats = D.CATS.filter(function (k) { return has(k.n + " " + k.id); }).slice(0, 2);
+    var links = cats.map(function (k) { return '<a class="pick s-pg" href="#butik" data-act="shopCat" data-cat="' + k.id + '"><span><b>' + esc(k.n) + "</b><small>Kategori i butiken</small></span></a>"; }).concat(pages.map(function (g) { return '<a class="pick s-pg" href="#' + g[0] + '"><span><b>' + esc(g[1]) + "</b><small>Sida och verktyg</small></span></a>"; })).join("");
+    $("#sres").innerHTML = (links ? links : "") + hit.map(function (p) { return '<a class="pick" href="#p-' + p.id + '" style="text-decoration:none"><span class="th">' + T.thumb(p) + "</span><span><b>" + esc(p.n) + "</b><small>" + esc(T.fit(p, T.who(p)).msg) + "</small></span><b>" + kr(p.pr) + "</b></a>"; }).join("") || '<p class="note">Inga träffar på "' + esc(el.value.trim()) + '". Prova ett annat ord eller <a href="#djurguiden">fråga Djurguiden</a>.</p>' + suggest();
   };
   ACT.menu = function () {
-    var g = [["Handla", [["butik", "Butik", "Hela sortimentet"], ["sasong", "Säsong", "Rätt saker för månaden"], ["start", "Valpstart", "Paket för första månaden"], ["pafyllning", "Påfyllning", "Pausa när du vill"]]], ["Prova", [["provrummet", "Provrummet", "Se det på ditt djur"], ["provahemma", "Prova hemma", "Din bild eller vårt exempelrum"], ["storleksguiden", "Storleksguiden", "Hitta rätt storlek"], ["studion", "Studion", "Gravyr och porträtt"]]], ["Mitt", [["konto", "Mitt konto", "Djur, bilder och ordrar"], ["djurpasset", "Djurpasset", "Mått och allergier"], ["onskelista", "Önskelista", "Sparat och bevakat"], ["ordrar", "Ordrar och byten", "Spåra paket, byt storlek"]]], ["Hjälp", [["kundservice", "Kundservice", "Chatt, telefon och frågor"], ["djurguiden", "AI-djurguiden", "Fråga om produkter"], ["presentkort", "Presentkort", "Valfritt belopp"]]], ["Tufsa", [["om", "Om oss", "Så jobbar vi"], ["journal", "Journalen", "Korta guider"], ["villkor", "Villkor", "Köp, retur och integritet"]]]];
+    var g = [["Handla", [["butik", "Butik", "Hela sortimentet"], ["sasong", "Säsong", "Rätt saker för månaden"], ["start", "Valpstart", "Paket för första månaden"], ["pafyllning", "Påfyllning", "Pausa när du vill"]]], ["Prova", [["modell", "Min modell", "Ditt djur som modell"], ["provrummet", "Provrummet", "Se det på ditt djur"], ["provahemma", "Prova hemma", "Din bild eller vårt exempelrum"], ["storleksguiden", "Storleksguiden", "Hitta rätt storlek"], ["studion", "Studion", "Gravyr och porträtt"]]], ["Mitt", [["konto", "Mitt konto", "Djur, bilder och ordrar"], ["djurpasset", "Djurpasset", "Mått och allergier"], ["omsorg", "Omsorg", "Vaktkort, påminnelser, efterlysning"], ["onskelista", "Önskelista", "Sparat och bevakat"], ["ordrar", "Ordrar och byten", "Spåra paket, byt storlek"]]], ["Hjälp", [["kundservice", "Kundservice", "Chatt, telefon och frågor"], ["djurguiden", "AI-djurguiden", "Fråga om produkter"], ["presentkort", "Presentkort", "Valfritt belopp"]]], ["Tufsa", [["om", "Om oss", "Så jobbar vi"], ["journal", "Journalen", "Korta guider"], ["villkor", "Villkor", "Köp, retur och integritet"]]]];
     modal('<h2>Meny</h2><div class="menu-grid">' + g.map(function (c) { return '<div><span class="eyebrow">' + c[0] + "</span>" + c[1].map(function (l) { return '<a href="#' + l[0] + '">' + l[1] + "<small>" + l[2] + "</small></a>"; }).join("") + "</div>"; }).join("") + "</div>");
     $("#menuBtn").setAttribute("aria-expanded", "true");
   };
@@ -51,7 +64,7 @@
     grab(); var d = dp.d; if (!d.name.trim()) { toast("Skriv djurets namn"); return; }
     var e = est(d.species, d.breed, num(d.weight)), b = (d.species === "katt" ? A.CATS : A.BREEDS)[d.breed];
     d.name = d.name.trim().slice(0, 20); d.weight = num(d.weight) || b.w; d.chest = num(d.chest) || e.chest; d.neck = num(d.neck) || e.neck; d.back = num(d.back) || e.back; d.ex = undefined; d.typ = undefined;
-    var i = S.pets.map(function (p) { return p.id; }).indexOf(d.id); if (i >= 0) S.pets[i] = d; else S.pets.push(d);
+    var i = S.pets.map(function (p) { return p.id; }).indexOf(d.id); if (i >= 0) S.pets[i] = d; else { S.pets.push(d); dp.fresh = d.id; }
     S.act = d.id; dp.d = null; save(); render(); toast(gen(d.name) + " Djurpass är sparat");
   };
   ON.petPhoto = function (el) { if (!$("#petOk").checked) { el.value = ""; toast("Kryssa i samtycket först"); return; } grab(); readPhoto(el.files[0], function (u) { dp.d.photo = u; dp.d.photoAt = Date.now(); render(); }); };
@@ -107,6 +120,18 @@
     if (b) t.push(b.days === 0 ? c.name + " fyller " + b.age + " i dag." : c.name + " fyller " + b.age + " om " + b.days + " dagar.");
     return t;
   }
+  /* Efter ett nytt Djurpass: fyra tydliga nästa steg i stället för en tom sida. */
+  function nextSteps(c) {
+    var hund = c.species === "hund", s = [
+      ["#butik", "Se butiken i rätt storlek", "Varje produkt visar om den passar " + c.name + ".", "t0"],
+      ["#modell", "Gör " + c.name + " till modell", "Ett foto, några punkter. Sedan bär " + c.name + " hela butiken.", "t1"],
+      ["#omsorg", "Vaktkort och påminnelser", (hund ? "Hundvakt" : "Kattvakt") + ", klor, vaccin och ID-registret.", "t2"],
+      ["#provahemma", "Prova hemma", "Se bädden eller " + (hund ? "skålen" : "klösträdet") + " i ditt eget rum.", "t3"]
+    ];
+    return '<section class="nx" aria-label="Nästa steg"><div class="nx-h"><span class="eyebrow">Klart</span><h2>' + esc(gen(c.name)) + ' Djurpass är sparat.</h2><p>Det här kan du göra nu.</p><button class="linkbtn" data-act="nxClose">Stäng</button></div><div class="nx-g">' +
+      s.map(function (x) { return '<a class="nx-c ' + x[3] + '" href="' + x[0] + '"' + (x[0] === "#omsorg" ? ' data-act="omGo" data-t="vakt"' : "") + "><b>" + esc(x[1]) + "</b><span>" + esc(x[2]) + '</span><i aria-hidden="true">' + T.ARROW + "</i></a>"; }).join("") + "</div></section>";
+  }
+  ACT.nxClose = function () { dp.fresh = null; render(); };
   V.djurpasset = function () {
     if (dp.d) return '<div class="wrap">' + head("Djurpasset", "Ett pass. Allt blir rätt.", "") + petForm() + '<div class="block tight"></div></div>';
     var c = cur(), ex = T.isEx(), hund = c.species === "hund";
@@ -114,7 +139,7 @@
     var looks = S.looks.filter(function (l) { return l.pet === c.id && prod(l.pid); }), favs = S.fav.map(prod).filter(Boolean);
     return '<div class="wrap">' + head("Djurpasset", "Ett pass. Allt blir rätt.", "Mått, allergier och foto på ett ställe. Butiken visar rätt storlek, varnar för fel innehåll och ritar produkterna på ditt djur.") +
       '<div class="tabs">' + T.pets().map(function (p) { return '<button class="chip" data-act="petSel" data-v="' + p.id + '" aria-pressed="' + (p.id === c.id) + '">' + esc(p.name) + (p.ex ? " <small>exempel</small>" : "") + "</button>"; }).join("") + '<button class="chip" data-act="petNew">+ Lägg till djur</button></div>' +
-      (ex ? '<div class="ex-note" style="margin-bottom:16px"><span><b>' + esc(c.name) + " är ett exempeldjur.</b> Så här ser ett ifyllt Djurpass ut. Skapa ditt eget på en minut.</span><button class=\"btn sm pri\" data-act=\"petNew\">Skapa Djurpass</button></div>" : "") +
+      (dp.fresh === c.id ? nextSteps(c) : "") + (ex ? '<div class="ex-note" style="margin-bottom:16px"><span><b>' + esc(c.name) + " är ett exempeldjur.</b> Så här ser ett ifyllt Djurpass ut. Skapa ditt eget på en minut.</span><button class=\"btn sm pri\" data-act=\"petNew\">Skapa Djurpass</button></div>" : "") +
       '<div class="two"><div class="stack">' + T.passCard(c, 9) + '<p class="note pass-hint">Kortet går att vända. Baksidan visar måtten som väljer storlek åt dig.</p>' +
       '<div class="panel stack"><h3>' + esc(gen(c.name)) + ' storlekar</h3><div class="sizegrid">' + sz.map(function (s) { return "<div><b>" + (s[1] || "–") + "</b>" + s[0] + "</div>"; }).join("") + '</div><div class="acts">' + (ex ? "" : '<button class="btn sm ghost" data-act="petEdit">Redigera</button>') + '<a class="btn sm ghost" href="#storleksguiden">Mät om i Storleksguiden</a>' + (ex ? "" : '<button class="linkbtn" data-act="petDel">Ta bort Djurpasset</button>') + "</div></div>" + "</div>" +
       '<div class="stack">' + mmPanel(c) + (T.omsorgPanel ? T.omsorgPanel(c) : "") + '<div class="panel stack"><h3>Tips för ' + esc(c.name) + '</h3><ul class="ticks">' + tips(c).map(function (t) { return "<li>" + esc(t) + "</li>"; }).join("") + '</ul></div><div class="panel stack"><span class="eyebrow">Tufspoäng</span><p class="bignum">' + S.points + '</p><p class="note">1 poäng per 10 kronor. 500 poäng ger ett porträtt på köpet. Poängen sparas i visningsversionen bara i din webbläsare.</p></div>' + (T.growthPanel ? T.growthPanel(ex ? [] : [c]) : "") + '<a class="panel kjump" href="#konto"><span><b>Sparade bilder, provningar och önskelistan</b><small>' + (looks.length + favs.length ? looks.length + " provningar och " + favs.length + " produkter i önskelistan. " : "") + 'Allt finns samlat i Mitt konto.</small></span><span class="go">Öppna</span></a></div></div>' +

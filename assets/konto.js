@@ -224,8 +224,8 @@
   }
   function growthPanel(list) {
     var g = list.map(function (p) { return [p, growth(p)]; }).filter(function (x) { return x[1]; });
-    if (!g.length) return '<section class="panel stack"><h3>Påminnelser</h3><ul class="ticks"><li>Födelsedagen, med en bild i partyhatt.</li><li>Fästingsäsong, nyår och reflextid enligt säsongskalendern.</li><li>Nästa storlek, för valpar och kattungar under ett år.</li></ul></section>';
-    return g.map(function (x) { var p = x[0], gr = x[1]; return '<section class="panel stack grow"><span class="eyebrow">Växer just nu</span><h3>' + esc(gr.txt) + "</h3><p class=\"note\">" + (p.remind ? "Nästa påminnelse " + gr.next + ". Visningsversion: inga mejl skickas." : "Vi kan påminna dig, så slipper du gissa när selen börjar sitta tight.") + '</p><div class="acts"><button class="btn sm ' + (p.remind ? "ghost" : "pri") + '" data-act="remind" data-id="' + esc(p.id) + '" aria-pressed="' + !!p.remind + '">' + (p.remind ? "Stäng av påminnelsen" : "Påminn mig var fjärde vecka") + '</button><a class="btn sm ghost" href="#storleksguiden">Mät nu</a></div></section>'; }).join("");
+    if (!g.length) return "";
+    return g.map(function (x) { var p = x[0], gr = x[1]; return '<section class="panel stack grow"><span class="eyebrow">Växer just nu</span><h3>' + esc(gr.txt) + '</h3><p class="note">Valpar och kattungar växer fort. Mät om var fjärde vecka, så stämmer storleken i hela butiken.</p><div class="acts"><a class="btn sm pri" href="#omsorg" data-act="omGo" data-t="pamin">Påminn mig i kalendern</a><a class="btn sm ghost" href="#storleksguiden">Mät nu</a></div></section>'; }).join("");
   }
   T.growthPanel = growthPanel;
   function shotsGrid() {
