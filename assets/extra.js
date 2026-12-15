@@ -6,6 +6,7 @@
   /* ---------- appmenyn: Prova öppnar ett val ---------- */
   ACT.provaSheet = function () {
     modal('<span class="eyebrow">Prova innan du köper</span><h2>Vad vill du prova?</h2><div class="prova-pick">' +
+      '<a href="#studion" data-act="aiOpen" data-v="djur" class="pp-ai"><img src="' + T.IMG + 'ai-doris-nord-sele.webp" alt="" loading="lazy"><span><b>Studion med AI</b><small>Ditt eget foto av djuret eller rummet. AI:n lägger in produkten, och du sparar före och efter.</small></span></a>' +
       '<a href="#provrummet"><img class="cut" src="' + T.IMG + 'c-nord-sele.webp" alt="" loading="lazy"><span><b>Provrummet</b><small>Selar, täcken och halsband på ditt djur, i alla färger.</small></span></a>' +
       '<a href="#provahemma"><img class="cut" src="' + T.IMG + 'c-moln-badd.webp" alt="" loading="lazy"><span><b>Prova hemma</b><small>Bäddar och klösträd i din egen bild, i rätt storlek.</small></span></a></div>', "prova-box");
   };
