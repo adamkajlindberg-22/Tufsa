@@ -268,7 +268,7 @@
     if (kt === "djur") {
       var petsH = own.length ? own.map(function (p) { return '<a class="acct-pet" href="#djurpasset" data-act="petGo" data-id="' + esc(p.id) + '">' + T.avatar(p) + "<span><b>" + esc(p.name) + "</b><small>" + esc(T.breedName(p)) + " · " + String(p.weight).replace(".", ",") + " kg · " + esc(T.age(p)) + '</small></span><span class="go">Öppna</span></a>'; }).join("") + '<a class="acct-pet add" href="#djurpasset" data-act="petAdd">Lägg till ett djur</a>'
         : '<div class="acct-empty"><p>Du har inget eget Djurpass än. Skapa ett, så visar hela butiken rätt storlek för ditt djur.</p><a class="btn pri sm" href="#djurpasset" data-act="petAdd">Skapa Djurpass</a></div>';
-      pane = '<div class="kdjur' + (a ? "" : " nocard") + '">' + (a ? '<div class="kd-card">' + T.passCard(c, 9) + '<p class="note pass-hint">' + (T.isEx() ? esc(c.name) + " är ett exempeldjur." : "Kortet går att vända.") + "</p></div>" : "") + '<div class="stack"><section class="panel stack"><h3>Mina djur</h3><div class="acct-pets">' + petsH + "</div></section>" + growthPanel(own) + "</div></div>";
+      pane = '<div class="kdjur' + (a ? "" : " nocard") + '">' + (a ? '<div class="kd-card">' + T.passCard(c, 9) + '<p class="note pass-hint">' + (T.isEx() ? esc(c.name) + " är ett exempeldjur." : "Kortet går att vända.") + "</p></div>" : "") + '<div class="stack"><section class="panel stack"><h3>Mina djur</h3><div class="acct-pets">' + petsH + "</div></section>" + growthPanel(own) + (T.omsorgPanel ? T.omsorgPanel(c) : "") + "</div></div>";
     } else if (kt === "bilder") pane = shotsGrid() + looksGrid();
     else if (kt === "fav") pane = favPane();
     else if (kt === "ordrar") pane = ordPane();
