@@ -87,7 +87,7 @@ window.TD = (function () {
     { id: "foder", k: "Mat", h: "Så läser du en utfodringstabell", p: "Tabellen på påsen är en start, inte ett facit.", b: ["Tabellen anger gram per dag efter hundens eller kattens vikt. Väg maten på en köksvåg de första veckorna, ett mått slår ofta fel.", "Dra av för godis och tuggben. Känn över revbenen varje vecka: du ska känna dem lätt utan att trycka.", "Byt foder stegvis under ungefär en vecka. Portionsräknaren visar en övergångsplan dag för dag."] }
   ];
   var FAQ = [
-    ["Är bilderna i Provrummet riktiga foton?", "Nej. Bilderna skapas av AI och är förhandsvisningar. De visar färg och ungefärlig passform, men de ersätter inte att mäta. Varje bild är märkt som AI-genererad."],
+    ["Är bilderna i Provrummet riktiga foton?", "Nej. Bilderna skapas av AI och är förhandsvisningar. De visar färg och ungefärlig passform, men de ersätter inte att mäta."],
     ["Vad händer med fotot jag laddar upp?", "Vi frågar om samtycke innan du laddar upp. Fotot används bara för din förhandsvisning och raderas efter 30 dagar. I visningsversionen lämnar fotot aldrig din webbläsare."],
     ["Vad är passformsgarantin?", "Passar inte storleken byter du till en annan utan kostnad första gången. Vi skickar en returetikett och den nya storleken samma dag som returen skannas in."],
     ["Kan AI-djurguiden svara på hälsofrågor?", "Nej. Guiden är en AI och hjälper dig med produkter, storlekar, aktivering och träning. Vid symtom som kräkningar, hälta, andningsproblem eller misstänkt förgiftning ska du kontakta veterinär direkt."],
