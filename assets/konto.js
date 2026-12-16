@@ -234,7 +234,7 @@
   }
   function looksGrid() {
     var l = S.looks.filter(function (x) { return prod(x.pid); }); if (!l.length) return "";
-    return '<div class="acct-h"><h3>Från Provrummet</h3><a class="btn ghost sm" href="#provrummet">Prova fler</a></div><div class="looks">' + l.map(function (x) { var p = prod(x.pid), pet = T.pets().filter(function (q) { return q.id === x.pet; })[0] || T.cur(); return '<a class="look" href="#p-' + p.id + '">' + T.art(p, x.ci, pet, { noShadow: 1 }) + "<span>" + esc(p.n) + " · " + esc(p.col[x.ci] ? p.col[x.ci].n : "") + " på " + esc(pet.name) + "</span></a>"; }).join("") + "</div>";
+    return '<div class="acct-h"><h3>Från Provrummet</h3><a class="btn ghost sm" href="#provrummet">Prova fler</a></div><div class="looks">' + l.map(function (x) { var p = prod(x.pid), pet = T.pets().filter(function (q) { return q.id === x.pet; })[0] || T.cur(); return '<a class="look" href="#p-' + p.id + '">' + (T.aiShot && T.aiShot(pet.species, p.id, x.ci) ? '<img src="' + T.aiShot(pet.species, p.id, x.ci) + '" alt="" loading="lazy">' : T.thumb(p, 0, x.ci)) + "<span>" + esc(p.n) + " · " + esc(p.col[x.ci] ? p.col[x.ci].n : "") + "</span></a>"; }).join("") + "</div>";
   }
   function favPane() {
     var favs = S.fav.map(prod).filter(Boolean), c = T.cur();

@@ -19,6 +19,9 @@
    ["ex-sixten", "sixten", "tur-kattsele", [0, 1]], ["ex-sixten", "sixten", "pling-halsband", [0]],
    ["ex-rum", "rum", "tall-klostrad", [0, 1]], ["ex-rum", "rum", "moln-badd", [0, 1]], ["ex-rum", "rum", "klatter-hylla", [0]], ["ex-rum", "rum", "stubbe-klostrad", [0]], ["ex-rum", "rum", "bulle-badd", [0]], ["ex-rum", "rum", "sten-skal", [0]]
   ].forEach(function (r) { r[3].forEach(function (ci) { DONE[r[0] + "|" + r[2] + "|" + ci] = "ai-" + r[1] + "-" + r[2] + (ci ? "-c" + ci : ""); }); });
+  /* samma färdiga bilder används i Provrummet och på produktsidan */
+  T.aiShot = function (sp, pid, ci) { var n = DONE[(sp === "rum" ? "ex-rum" : sp === "katt" ? "ex-sixten" : "ex-doris") + "|" + pid + "|" + (ci || 0)]; return n ? IMG + n + ".webp" : ""; };
+  T.aiCols = function (sp, pid) { return exFor({ id: sp === "rum" ? "ex-rum" : sp === "katt" ? "ex-sixten" : "ex-doris" }, pid).sort(function (a, b) { return a - b; }); };
   function exFor(ph, pid) { return Object.keys(DONE).filter(function (k) { return k.indexOf(ph.id + "|" + pid + "|") === 0; }).map(function (k) { return +k.split("|")[2]; }); }
   /* var exempelprodukten står i exempelbilden, så att första placeringen hamnar rätt */
   var EXPOS = { "ex-doris": { x: 0.6, y: 0.62, s: 0.3 }, "ex-sixten": { x: 0.5, y: 0.62, s: 0.36 }, "ex-rum": { x: 0.62, y: 0.88 } };

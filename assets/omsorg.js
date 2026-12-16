@@ -89,11 +89,13 @@
   }
   function every(d) { if (!d.every) return d.fixed || d.yearly || d.bday ? "Varje år" : "En gång"; var n = d.every[0], u = d.every[1]; return u === "w" ? (n === 1 ? "Varje vecka" : "Var " + (n === 4 ? "fjärde" : n + ":e") + " vecka") : (n === 1 ? "Varje månad" : "Var " + (n === 6 ? "sjätte" : n + ":e") + " månad"); }
 
+  /* födelsedagen visas som själva dagen, inte som dagen då påminnelsen går en vecka innan */
+  function when(x, pet) { if (x.d.bday) { var b = T.bday(pet); if (b) return nice(addDays(today(), b.days)); } return nice(x.at); }
   function reminders(pet) {
     var list = defs(pet), act = active(pet);
     var up = act.slice(0, 3);
     return '<div class="om-grid"><div class="stack">' +
-      '<div class="panel stack om-next"><h3>Nästa på tur</h3>' + (up.length ? '<ol class="om-up">' + up.map(function (x) { return '<li><b>' + esc(x.d.h) + "</b><span>" + nice(x.at) + "</span></li>"; }).join("") + "</ol>" : '<p class="note">Slå på en påminnelse så hamnar den här.</p>') +
+      '<div class="panel stack om-next"><h3>Nästa på tur</h3>' + (up.length ? '<ol class="om-up">' + up.map(function (x) { return '<li><b>' + esc(x.d.h) + "</b><span>" + when(x, pet) + "</span></li>"; }).join("") + "</ol>" : '<p class="note">Slå på en påminnelse så hamnar den här.</p>') +
       '<div class="acts"><button class="btn pri" data-act="omIcs"' + (act.length ? "" : " disabled") + '>Lägg i min kalender</button></div><p class="note">Du får en kalenderfil med ' + act.length + " påminnelse" + (act.length === 1 ? "" : "r") + ". Den fungerar i telefonens kalender, Google Kalender och Outlook. Påminnelserna kommer klockan 9 på morgonen.</p>" + (pet.ex ? '<p class="note">' + esc(pet.name) + " är ett exempeldjur. Ändringar sparas bara tills sidan laddas om.</p>" : "") + "</div>" +
       '<div class="panel stack om-why"><h3>Varför påminnelser i en butik?</h3><p>Vi ser till att mått, halsband och ID-uppgifter hålls aktuella. Det är det som gör att storleken blir rätt och att en upphittare når dig. Vi skickar inga reklamutskick från kalendern.</p></div></div>' +
       '<ul class="om-list">' + list.map(function (d) {
@@ -300,13 +302,13 @@
   /* Små ingångar på andra sidor */
   T.omsorgPanel = function (pet) {
     var a = active(pet), n = a[0];
-    return '<div class="panel stack om-mini"><span class="eyebrow">Omsorg</span><h3>' + (n ? esc(n.d.h) + " " + nice(n.at) : "Påminnelser för " + esc(pet.name)) + '</h3><p class="note">' + (n ? (a.length > 1 ? "Och " + (a.length - 1) + " påminnelse" + (a.length > 2 ? "r" : "") + " till. " : "") + "Lägg dem i din egen kalender med ett klick." : "Klor, mått, vaccin och ID-registret. Lägg dem i din egen kalender.") + '</p><div class="acts"><a class="btn sm ghost" href="#omsorg" data-act="omGo" data-t="pamin">Påminnelser</a><a class="btn sm ghost" href="#omsorg" data-act="omGo" data-t="vakt">Vaktkortet</a><a class="btn sm ghost" href="#omsorg" data-act="omGo" data-t="borta">Om ' + esc(pet.name) + " försvinner</a></div></div>";
+    return '<div class="panel stack om-mini"><span class="eyebrow">Omsorg</span><h3>' + (n ? esc(n.d.h) + " " + when(n, pet) : "Påminnelser för " + esc(pet.name)) + '</h3><p class="note">' + (n ? (a.length > 1 ? "Och " + (a.length - 1) + " påminnelse" + (a.length > 2 ? "r" : "") + " till. " : "") + "Lägg dem i din egen kalender med ett klick." : "Klor, mått, vaccin och ID-registret. Lägg dem i din egen kalender.") + '</p><div class="acts"><a class="btn sm ghost" href="#omsorg" data-act="omGo" data-t="pamin">Påminnelser</a><a class="btn sm ghost" href="#omsorg" data-act="omGo" data-t="vakt">Vaktkortet</a><a class="btn sm ghost" href="#omsorg" data-act="omGo" data-t="borta">Om ' + esc(pet.name) + " försvinner</a></div></div>";
   };
   T.omsorgHome = function (pet) {
     var a = active(pet), n = a[0];
     var cards = [
       ["vakt", "Vaktkortet", "Mat, rutiner, veterinär och nödkontakt på ett kort till den som passar " + pet.name + ".", "t0"],
-      ["pamin", n ? n.d.h + " " + nice(n.at) : "Påminnelser", "Klor, mått, vaccin och ID-registret, direkt i din egen kalender.", "t1"],
+      ["pamin", n ? n.d.h + " " + when(n, pet) : "Påminnelser", "Klor, mått, vaccin och ID-registret, direkt i din egen kalender.", "t1"],
       ["borta", "Om " + pet.name + " försvinner", "En efterlysning med foto och telefonnummer, klar på en minut. Och vad du gör först.", "t2"]
     ];
     return '<section class="block tight om-home"><div class="wrap"><div class="head rv"><div><span class="eyebrow">Omsorg</span><h2>Mer än en butik.</h2><p class="lead">Hjälp med vardagen runt omkring, inte bara med det du köper.</p></div><a class="btn ghost sm" href="#omsorg" data-act="omGo" data-t="vakt">Öppna Omsorg</a></div><div class="omh rv">' +
