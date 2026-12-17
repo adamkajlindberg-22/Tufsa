@@ -1,0 +1,349 @@
+/* Tufsa – Nosa, butikens AI-assistent.
+   Nosa läser butikens egna sidor och sortiment med verktyg, och söker på webben när frågan gäller djurs kost, skötsel eller beteende.
+   Utan Claude (till exempel på den publika webbversionen) svarar Nosa från en inbyggd kunskapsbank. Laddas efter views.js. */
+(function () {
+  "use strict";
+  var A = T.A, D = T.D, S = T.S, $ = T.$, $$ = T.$$, esc = T.esc, kr = T.kr, V = T.V, AFTER = T.AFTER, ACT = T.ACT, ON = T.ON;
+  var save = T.save, toast = T.toast, cur = T.cur, prod = T.prod;
+  var MAIL = "support@tufs.se";
+  var PAW = '<svg viewBox="0 0 48 48" aria-hidden="true">' + T.PAW + "</svg>";
+
+  /* ---------- butikens sidor, så som Nosa beskriver och länkar dem ---------- */
+  var PG = [
+    ["butik", "Butiken", "Hela sortimentet för hund och katt, med filter för djur, kategori, storlek, färg och pris."],
+    ["djurpasset", "Djurpasset", "Djurets ras, vikt, mått, allergier, födelsedag och foto. Väljer rätt storlek i hela butiken och varnar för innehåll djuret inte tål. Flera djur går att lägga in."],
+    ["studion", "Studion", "Ladda upp ett foto på ditt djur eller ditt rum. AI:n lägger in produkten med rätt ljus, skala och placering, och du sparar före och efter. Här görs också graverade ID-brickor, namnskålar, porträtt och födelsedagspaket."],
+    ["provrummet", "Provrummet", "Prova selar, täcken och halsband i alla färger på ditt djur."],
+    ["provahemma", "Prova hemma", "Ta en bild av rummet och placera bäddar, klösträd och skålar i rätt skala efter produkternas verkliga mått."],
+    ["storleksguiden", "Storleksguiden", "Så mäter du bröst, hals och rygg med måttband. Uppskattar måtten från ras och vikt."],
+    ["omsorg", "Omsorg", "Vaktkort till hund- eller kattvakten, påminnelser i kalendern om klor, fästingar, vaccin och födelsedag, och en färdig efterlysning om djuret försvinner."],
+    ["start", "Valpstart", "Paket för första månaden med valp eller kattunge, efter storlek och boende."],
+    ["pafyllning", "Påfyllning", "Godis, tuggben, bajspåsar och kattsand var 2:a, 4:e, 6:e eller 8:e vecka. Ingen bindningstid."],
+    ["sasong", "Säsongskalendern", "Vad som är klokt att tänka på varje månad i Sverige: fästingar, värme, mörker och nyårsraketer."],
+    ["journal", "Journalen", "Korta guider om skötsel, träning och vardag."],
+    ["presentkort", "Presentkort", "Valfritt belopp mellan 100 och 5 000 kr, med egen hälsning. Gäller i två år och skickas med e-post."],
+    ["ordrar", "Ordrar och byten", "Följ paketet och byt storlek själv."],
+    ["konto", "Mitt konto", "Spara Djurpass, bilder, önskelista och ordrar på alla enheter."],
+    ["onskelista", "Önskelistan", "Spara produkter och få besked när priset sjunker eller varan kommer tillbaka."],
+    ["kundservice", "Kundservice", "Fixa det själv, vanliga frågor och e-post till " + MAIL + "."],
+    ["villkor", "Villkor", "Köp, leverans, retur, garanti, integritet och AI."],
+    ["om", "Om Tufsa", "Vilka vi är och hur vi jobbar."],
+    ["nosa", "Nosa", "AI-assistenten i helsida."]
+  ];
+  var PGM = {}; PG.forEach(function (p) { PGM[p[0]] = p; });
+
+  function delText() { return T.DEL.map(function (d) { return d[1] + " " + (d[2] ? "+" + d[2] + " kr" : "utan tillägg") + ", " + (d[3] === d[4] ? d[3] + " vardag" : d[3] + "–" + d[4] + " vardagar"); }).join("; "); }
+  function facts() {
+    return [
+      "Frakt: " + T.SHIP + " kr, fri frakt när varorna kostar " + T.FREE + " kr eller mer. Leveranssätt: " + delText() + ". Presentkort skickas med e-post utan frakt.",
+      "Leveranstid: lagervaror 2–4 vardagar från lager inom EU. Personliga produkter (gravyr, porträtt, namnskål) tillverkas efter beställning, 5–8 vardagar.",
+      "Betalning: Swish, Klarna eller kort. Priser i kronor inklusive moms.",
+      "Retur: 14 dagars ångerrätt enligt lag och 30 dagars öppet köp. Personliga produkter och öppnat godis kan inte returneras. Passformsgaranti: första storleksbytet per produkt är gratis, vi skickar returetikett och den nya storleken samma dag som returen skannas in. Tre års reklamationsrätt.",
+      "Påfyllning: välj intervall 2, 4, 6 eller 8 veckor. Mejl tre dagar före varje leverans. Pausa, hoppa över eller avsluta med ett klick, ingen bindningstid.",
+      "Poäng: 1 poäng per 10 kronor. 500 poäng ger ett porträtt på köpet.",
+      "Foder: Tufsa säljer inte foder än. Sortimentet är tillbehör, bäddar, kattmöbler, personliga produkter, godis och tugg.",
+      "Kontakt: Nosa svarar dygnet runt. Om en order: e-post " + MAIL + ", svar inom ett dygn. Ingen telefon eller mänsklig chatt.",
+      "Foton som laddas upp används bara för förhandsvisningar och raderas efter 30 dagar. Chatten med Nosa sparas bara om kunden väljer det.",
+      "Visningsversion: produkter, priser och omdömen är exempel och inga köp genomförs."
+    ].join("\n");
+  }
+  function petLine() {
+    var c = cur();
+    return c.name + (T.isEx() ? " (exempeldjur)" : "") + ", " + c.species + ", " + T.breedName(c) + ", " + T.age(c) + ", " + c.weight + " kg, bröst " + c.chest + " cm, hals " + c.neck + " cm, rygg " + c.back + " cm, allergier: " + ((c.allergy || []).join(", ") || "inga") + ", aktivitet " + c.activity + ", bor i " + c.home;
+  }
+  function catalogLines() {
+    return D.P.map(function (p) { return p.id + " | " + p.n + " | " + p.a + " | " + kr(p.pr); }).join("\n");
+  }
+  function prodInfo(p) {
+    var c = cur(), f = T.fit(p, c);
+    return {
+      id: p.id, namn: p.n, kategori: p.cat, for: p.a, pris: kr(p.pr), beskrivning: p.d || "", material: p.m || "",
+      farger: (p.col || []).map(function (k) { return k.n; }), storlekar: p.sizes || [], innehaller: p.ing || [],
+      passar_djuret: f.no ? "Nej, för " + p.a : f.warn ? f.warn : f.msg || "", vaxer: f.grow || "", pafyllning: !!p.sub,
+      lank: "[[" + p.id + "]]"
+    };
+  }
+  /* Läser en av butikens sidor som text, precis som den visas för kunden. */
+  function pageText(name) {
+    if (!V[name] || name === "nosa" || name === "produkt") return "";
+    try {
+      var html = V[name](), doc = new DOMParser().parseFromString("<div>" + html + "</div>", "text/html");
+      $$("script,style,svg,button.dot", doc).forEach(function (n) { n.parentNode.removeChild(n); });
+      return doc.body.textContent.replace(/[ \t]+/g, " ").replace(/\s*\n\s*/g, "\n").trim().slice(0, 5000);
+    } catch (e) { return ""; }
+  }
+
+  /* ---------- inbyggd kunskapsbank: svar när Claude inte finns ---------- */
+  var VET = /kräk|spy[re]|diarr|\bhalt\b|hälta|andnöd|andas tungt|flämtar|förgift|ätit choklad|åt choklad|druv|russin|xylitol|blöder|blod i|kramp|svull|feber|är slö|verkar slö|äter inte|dricker inte|\bdos\b|dosering|\bmg\b|tablett|ormbett|huggorm|getingstick|bistick|skadat sig|skadad|har ont|haltar|medvetslös|krampar|kissar blod|bajsar blod|uppsväld|magomvridning/i;
+  var VETMSG = "Det där behöver en veterinär bedöma, och ju tidigare desto bättre. Jag är en AI och kan inte bedöma symtom, ställa diagnos eller ge doser.\n\nRing din veterinär, en digital veterinärtjänst eller närmaste djursjukhus. Vid andningsproblem, kramper, misstänkt förgiftning, uppsvälld mage eller kraftig blödning: åk in akut.\n\nNär det lugnat sig hjälper jag gärna till med annat.";
+  var KB = [
+    /* butiken och verktygen */
+    [["djurpass", "pass\\b", "mitt djur", "lägga in", "flera djur"], "Djurpasset är ditt djurs profil: ras, vikt, mått, allergier, födelsedag och foto. Fyll i det en gång, så väljer butiken rätt storlek överallt och varnar för innehåll ditt djur inte tål. Du kan lägga in flera djur och byta mellan dem uppe i menyn. {{djurpasset}}"],
+    [["studion", "studio", "ai-bild", "egen bild", "eget foto", "ladda upp", "före och efter"], "I Studion laddar du upp ett foto på ditt djur eller ditt rum, väljer en produkt ur sortimentet och placerar den. AI:n lägger in produkten med rätt ljus och skala, och du sparar före- och efterbilder på kontot. Där gör du också graverade ID-brickor, namnskålar, porträtt och födelsedagspaket. {{studion}}"],
+    [["provrum", "prova färg", "färger på"], "I Provrummet provar du selar, täcken och halsband i alla färger på ditt djur innan du bestämmer dig. Vill du se dem på ditt eget foto gör du det i Studion. {{provrummet}} {{studion}}"],
+    [["prova hemma", "får plats", "i rummet", "rumsprov", "skala"], "Prova hemma visar bäddar, klösträd och skålar i ditt rum i rätt skala. Ta en bild, ange takhöjden och flytta runt produkten, så ser du om den får plats. {{provahemma}}"],
+    [["mäta", "mäter", "måttband", "bröstomfång", "halsomfång", "vilken storlek", "storleksguide", "mellan två storlekar"], "Mät bröstomfånget runt den bredaste delen av bröstkorgen, strax bakom frambenen, och halsen där halsbandet sitter. Lägg till två fingrar så att det inte blir för tajt. Hamnar du mellan två storlekar säger vi det, och första storleksbytet är alltid gratis. {{storleksguiden}} {{djurpasset}}"],
+    [["omsorg", "vaktkort", "hundvakt", "kattvakt", "påminnels", "kalender"], "Under Omsorg gör du ett vaktkort till hund- eller kattvakten med mat, rutiner och nödkontakter, lägger påminnelser om klor, fästingar och vaccin i din kalender och har en färdig efterlysning om djuret skulle försvinna. {{omsorg}}"],
+    [["borta", "försvunnen", "försvunnit", "sprungit", "rymt", "efterlys", "borttappad"], "Agera direkt. Gör en efterlysning med foto och telefonnummer under Omsorg och dela den i lokala grupper. Anmäl till polisen på 114 14, ring veterinärkliniker och djurhem i närheten och kontrollera att ditt nummer står rätt i ID-registret. Hundar: stanna kvar och ropa lugnt. Katter gömmer sig ofta nära hemmet, så leta i buskar och förråd när det är tyst, gärna i skymningen. {{omsorg}}"],
+    [["valpstart", "kattungestart", "ny valp", "ny kattunge", "valp\\b", "valpen", "kattunge"], "Första tiden räcker det med lugn, rutiner och några få saker: en mjuk sele, ett lätt koppel, en bädd som luktar hemma, något att tugga på och skålar. Valpstart sätter ihop paketet efter storlek och boende, så du slipper köpa sådant som inte behövs. {{start}} [[stig-sele]] [[moln-badd]]"],
+    [["påfyllning", "prenumer", "automatiskt", "återkommande"], "Med Påfyllning kommer godis, tuggben, bajspåsar och kattsand av sig själva var 2:a, 4:e, 6:e eller 8:e vecka. Vi mejlar tre dagar före varje leverans, och du pausar, hoppar över eller avslutar med ett klick. Ingen bindningstid. {{pafyllning}}"],
+    [["presentkort", "\\bpresent(er)?\\b", "presenten", "gåva", "ge bort"], "Ett presentkort kan vara på valfritt belopp mellan 100 och 5 000 kr, med din egen hälsning. Det gäller i två år i hela butiken och skickas med e-post direkt. Graverade ID-brickor och porträtt från Studion är också populära presenter. {{presentkort}} [[id-bricka]]"],
+    [["retur", "returnera", "ångra", "öppet köp", "ångerrätt", "skicka tillbaka", "pengarna tillbaka"], "Du har 14 dagars ångerrätt och 30 dagars öppet köp. Personliga produkter som gravyr och porträtt, och öppnat godis, kan inte returneras. Fel storlek? Första storleksbytet är gratis: du startar det under Ordrar och byten, så skickar vi returetikett och den nya storleken samma dag som returen skannas in. {{ordrar}} {{villkor}}"],
+    [["byta storlek", "byt storlek", "fel storlek", "passformsgaranti", "för liten", "för stor"], "Första storleksbytet per produkt är gratis. Gå till Ordrar och byten, välj ordern och den nya storleken. Vi skickar returetiketten och den nya storleken samma dag som returen skannas in. {{ordrar}}"],
+    [["spåra", "var är mitt paket", "mitt paket", "ordern", "min order", "leveransstatus"], "Under Ordrar och byten följer du paketet steg för steg och kan byta storlek själv. Gäller det något annat med ordern, mejla " + MAIL + " med ordernumret, så svarar vi inom ett dygn. {{ordrar}}"],
+    [["betal", "swish", "klarna", "\\bkort\\b", "kortet", "faktura", "delbetal"], "Du betalar med Swish, Klarna eller kort. Med Klarna kan du välja faktura eller delbetalning. Priserna är i kronor inklusive moms."],
+    [["poäng", "bonus", "rabatt", "lojalitet"], "Du får 1 poäng per 10 kronor du handlar för. 500 poäng ger ett porträtt på köpet. Poängen syns på ditt konto. {{konto}}"],
+    [["konto", "logga in", "skapa konto", "registrera", "lösenord", "synka"], "Med ett Tufsa-konto finns Djurpasset, bilderna från Studion och Prova hemma, önskelistan och ordrarna kvar på mobilen och datorn. Det tar en halv minut att skapa. {{konto}}"],
+    [["önskelist", "spara produkt", "bevaka", "prisbevakning", "tillbaka i lager"], "Tryck på hjärtat på en produkt så hamnar den på önskelistan. Där kan du bevaka pris och lager, så säger vi till när den blir billigare eller kommer tillbaka. {{onskelista}}"],
+    [["kontakt", "mejl", "e-post", "maila", "support", "kundtjänst", "kundservice", "människa", "ringa", "telefon"], "Jag svarar direkt, dygnet runt. Gäller det en order eller något jag inte kan lösa, mejla " + MAIL + " och skriv gärna ordernumret, så svarar vi inom ett dygn. Det vanligaste fixar du själv under Kundservice. {{kundservice}}"],
+    [["foder", "torrfoder", "våtfoder", "säljer ni mat"], "Vi säljer inte foder än, men godis och tugg finns. Välj ett helfoder som är märkt som fullständigt för ditt djurs ålder och storlek, och följ utfodringstabellen på förpackningen som en startpunkt. Justera efter hullet: du ska kunna känna revbenen utan att trycka. {{journal}}"],
+    [["integritet", "personuppgift", "gdpr", "foto sparas", "mina bilder", "radera"], "Foton du laddar upp används bara för dina förhandsvisningar och raderas efter 30 dagar. Chatten med mig sparas bara om du väljer det. Vi säljer inga personuppgifter, och du kan när som helst begära utdrag eller radering. {{villkor}}"],
+    [["vem är du", "vad är nosa", "vad kan du", "är du en ai", "är du människa", "robot"], "Jag är Nosa, Tufsas AI-assistent. Jag kan butiken utan och innan: produkter, storlekar, frakt, retur och alla verktyg. Jag svarar också på allmänna frågor om kost, skötsel, träning och beteende hos hundar och katter. Jag är ingen veterinär och ställer inga diagnoser."],
+    /* djur: kost och skötsel */
+    [["hund.*(äta|\\bmat\\b|maten|matas|utfodr)", "(äta|\\bmat\\b|maten|matas|utfodr).*hund", "hur mycket mat", "hur ofta.*mat"], "En vuxen hund äter oftast två mål om dagen, valpar tre till fyra. Utgå från utfodringstabellen på fodret och justera efter hullet: revbenen ska gå att känna men inte synas. Godis räknas in i dagsransonen, högst runt en tiondel. Färskt vatten ska alltid finnas. Är du osäker på vikten, be veterinären om en hullbedömning."],
+    [["katt.*(äta|\\bmat\\b|maten|matas|utfodr)", "(äta|\\bmat\\b|maten|matas|utfodr).*katt", "våtmat", "katt.*vatten", "dricker för lite"], "Katter mår bra av flera små mål om dagen och av våtfoder, som ger mer vätska. Placera vattnet en bit från matskålen och kattlådan, och testa en vattenfontän om katten dricker lite. Katter behöver kött: vegetariskt foder passar inte. Mjölk ger ofta dålig mage. [[sten-skal]]"],
+    [["giftig", "farlig mat", "får hund äta", "får katt äta", "choklad", "lök", "vitlök", "avokado", "liljor", "lilja"], "Giftigt för hundar och katter är bland annat choklad, vindruvor och russin, lök och vitlök, xylitol (sötningsmedel i tuggummi), alkohol och koffein. Liljor är mycket giftiga för katter, även pollen och vattnet i vasen. Har ditt djur ätit något av detta: ring veterinären eller djursjukhuset direkt, vänta inte på symtom."],
+    [["godis", "tugg", "belöning", "tuggben"], "Godis fungerar bäst som belöning i träningen och ska räknas in i dagsransonen. Välj små bitar och se efter allergier i Djurpasset, så varnar butiken för fel innehåll. Tuggben ger sysselsättning och är bra för tänderna, men låt hunden tugga under uppsikt. [[lax-godis]] [[hjort-tuggben]]"],
+    [["övervikt", "för tjock", "gå ner i vikt", "banta", "hull"], "Lägg handen platt mot sidan: revbenen ska gå att känna utan att trycka, och midjan ska synas uppifrån. För att gå ner: minska fodret med cirka tio procent, räkna in godiset och öka promenaderna eller leken gradvis. Väg varannan vecka. Låt veterinären bedöma hullet om du är osäker."],
+    [["borst", "päls", "fäll", "tovor", "ryktning"], "Borsta korthåriga djur en gång i veckan och långhåriga flera gånger, mer under fällningen på våren och hösten. Börja med korta, lugna stunder och belöna. Tovor nära huden klipps försiktigt eller tas av en trimmare. Regelbunden borstning minskar hår i hemmet och hårbollar hos katter."],
+    [["bada", "schampo", "tvätta hund"], "De flesta hundar behöver bara badas när de är smutsiga, några gånger om året. Använd schampo för hund, ljummet vatten och skölj noga. Katter tvättar sig själva och behöver sällan bad. Torka tassarna efter blöta promenader och skölj bort vägsalt på vintern. [[tassvax]]"],
+    [["klo", "klor", "klipp"], "Klorna ska inte klicka mot golvet. Klipp lite i taget med en vass klotång och undvik den rosa delen med blodkärl. Vänj djuret med en klo i taget och godis. Katter behöver ett stadigt klösträd för att slita klorna naturligt. Lägg en påminnelse under Omsorg. {{omsorg}} [[tall-klostrad]]"],
+    [["tänder", "tandborst", "tandsten", "dålig andedräkt"], "Tandborstning några gånger i veckan med tandkräm för djur är det bästa skyddet mot tandsten. Börja med en finger-tandborste och korta stunder. Tuggben hjälper också. Dålig andedräkt, rött tandkött eller att djuret tuggar på ena sidan ska veterinären titta på. [[hjort-tuggben]]"],
+    [["fästing"], "Fästingar blir aktiva när det är runt fem plusgrader. Gå igenom pälsen efter promenader, särskilt huvud, öron, armhålor och ljumskar. Ta bort fästingen med en fästingplockare nära huden. Fråga veterinär eller apotek om fästingmedel som passar ditt djur. {{sasong}}"],
+    [["varm", "värme", "sommar", "värmeslag", "bil.*varm", "kylväst"], "Hundar tål värme sämre än vi. Gå tidigt och sent, undvik varm asfalt och ha alltid vatten med. Lämna aldrig djuret i bilen, inte ens en kort stund. En kylväst hjälper vid aktivitet. Flämtar hunden kraftigt, dreglar mycket eller blir vinglig: kyl ner med svalt vatten och ring veterinären. [[sval-kylvast]]"],
+    [["\\bkall", "kyla", "vinter", "snö", "frys", "täcke", "salt"], "Korthåriga och små hundar behöver ofta täcke när det är under noll. Vägsalt och is sliter på trampdynorna, så smörj tassarna före och skölj dem efter promenaden. Det är mörkt tidigt, så använd reflex. [[rimfrost-tacke]] [[tassvax]] [[syns-vast]]"],
+    [["nyår", "fyrverk", "raket", "smäll", "åskrädd", "ljudkänslig", "rädd för ljud"], "Inför nyår: gå långa promenader tidigt på dagen, stäng fönster och dra för gardinerna, ha på radio eller tv och skapa en lugn vrå. Låt djuret söka tröst och trösta lugnt. Kopplet ska sitta i, eftersom rädda hundar kan rymma. Är rädslan stark, prata med veterinären i god tid. {{sasong}}"],
+    [["ensam", "lämna hemma", "separation", "ylar när", "skäller när jag går"], "Träna ensamhet i små steg: gå ut en minut, kom tillbaka lugnt och öka tiden gradvis. Gör avfärder och hemkomster odramatiska. Ge något att göra, som en slickmatta eller ett tuggben, och låt hunden vara trött efter en promenad. Vuxna hundar bör inte vara ensamma mer än några timmar. [[slick-matta]] [[hjort-tuggben]]"],
+    [["drar", "koppelträn", "drar i kopplet", "går fint"], "Stanna när kopplet sträcks och gå vidare när det slaknar, och belöna när hunden går bredvid dig. En Y-sele med fäste fram ger bättre styrning utan tryck mot halsen. Korta pass varje dag ger mest. [[nord-sele]] [[jogg-koppel]]"],
+    [["aktiver", "uttråk", "hjärngympa", "nosarbete", "regnig dag", "inomhus"], "Nosarbete tröttar mer än spring. Göm godis i ett rep eller under koppar, smörj en slickmatta eller lägg ut ett spår i lägenheten. Fem till tio minuter räcker långt. Katter vill jaga: lek med en vippa i korta omgångar och avsluta med att de får fånga. [[slick-matta]] [[knut-rep]] [[fjader-vippa]]"],
+    [["klöser", "klösa", "soffan", "möblerna"], "Katter klöser för att slita klorna och markera. Ställ ett stadigt klösträd precis vid stället katten klöser på, gärna nära där den sover, och belöna när den använder det. Det ska vara högre än katten är lång när den sträcker sig. Täck soffan tillfälligt med en filt. [[tall-klostrad]] [[stubbe-klostrad]]"],
+    [["kattlåd", "kattsand", "kissar utanför", "kissar inne"], "Ha en kattlåda per katt plus en, på lugna platser och inte bredvid maten. Ta bort klumpar varje dag och byt sanden regelbundet. Kissar katten plötsligt utanför lådan kan det vara stress eller urinvägsbesvär, så låt veterinären undersöka den. [[klump-kattsand]]"],
+    [["innekatt", "utekatt", "gå ut", "katt.*koppel", "kattsele"], "Innekatter mår bra med klätterhöjd, fönsterplatser och daglig lek. Vill du ta ut katten kan den vänjas vid sele: låt den ha selen på sig inne i korta stunder först och belöna. Utekatter ska vara ID-märkta och registrerade. [[tur-kattsele]] [[klatter-hylla]]"],
+    [["vaccin", "avmask", "kastrer", "sterilis", "id-märk", "chip", "försäkr"], "Vaccinationsprogram, avmaskning och kastrering beror på ålder, livsstil och var ni bor, så det bestämmer du med veterinären. Alla hundar i Sverige ska vara ID-märkta och registrerade i Jordbruksverkets hundregister. Katter bör också märkas och registreras. En djurförsäkring tas helst medan djuret är ungt och friskt. Lägg påminnelser under Omsorg. {{omsorg}}"],
+    [["resa", "bilen", "åka bil", "flyg", "semester", "utomlands"], "I bil ska hunden sitta i bur eller med säkerhetssele, och katten i en transportbur. Ta pauser varannan timme och ha vatten med. Ska ni utomlands gäller särskilda regler om pass, ID-märkning och vaccinationer, så kolla Jordbruksverket i god tid. Se till att ID-brickan har rätt nummer. [[id-bricka]]"],
+    [["hund och katt", "ny katt", "ny hund", "introducera", "presentera djur", "flytt"], "Introducera djur långsamt: låt dem först lukta på varandras saker, sedan träffas genom en grind eller dörrspringa. Katten behöver alltid en flyktväg upp högt. Belöna lugnt beteende och ge det tid, ibland veckor. Vid flytt: ställ i ordning ett lugnt rum med djurets egna saker först. [[klatter-hylla]]"],
+    [["äldre", "senior", "gammal hund", "gammal katt", "ålder"], "Äldre djur behöver mjukare liggplatser, kortare men fler promenader och regelbundna hälsokontroller hos veterinären, gärna en gång om året. Håll vikten nere, det skonar lederna. En ortopedisk bädd hjälper stela leder. [[moln-badd]]"],
+    [["\\bras(en|er)?\\b", "vilken hund", "vilken katt", "skaffa hund", "skaffa katt"], "Välj ras efter hur ni lever: hur mycket tid ni har för motion, hur ni bor och om någon är allergisk. Prata med uppfödare och rasklubbar, och fundera på en vuxen omplaceringshund eller katt. Lägg sedan in djuret i Djurpasset, så får du rätt storlekar direkt. {{djurpasset}}"]
+  ];
+  var CATW = { selar: /\bsele|selar|selen\b/, halsband: /halsband/, koppel: /koppel/, tacken: /täcke|jacka|regnjack|vintertäck|tröja|fleece/, reflex: /reflex|lampa|syns/, kattmobler: /klösträd|klätter|kattmöbl|kratsträd/, baddar: /bädd|säng|liggplats/, skalar: /skål/, leksaker: /leksak|boll|rep\b|vippa/, personligt: /bricka|gravyr|namnskål|porträtt/, godis: /godis|tugg|snack/, skotsel: /tassvax|skötsel|bajspås/ };
+  function norm(s) { return String(s).toLowerCase(); }
+  function namedProduct(q) {
+    var best = null, bl = 0;
+    D.P.forEach(function (p) {
+      var n = norm(p.n), w = n.split(/[ -]/)[0];
+      if (q.indexOf(n) >= 0 && n.length > bl) { best = p; bl = n.length; }
+      else if (w.length >= 4 && !/^(graverad|porträtt|personlig)$/.test(w) && new RegExp("(^|[^a-zåäö])" + w + "([^a-zåäö]|$)").test(q) && w.length > bl) { best = p; bl = w.length; }
+    });
+    return best;
+  }
+  function prodAnswer(p, q) {
+    var c = cur(), f = T.fit(p, c), out = p.n + " kostar " + kr(p.pr) + ".";
+    if (p.col && p.col.length > 1) out += " Den finns i " + p.col.map(function (k) { return k.n; }).join(", ").replace(/, ([^,]*)$/, " och $1") + ".";
+    if (p.sizes && p.sizes.length > 1) out += " Storlekar: " + p.sizes.join(", ") + ".";
+    if (f.no) out += " Den är gjord för " + (p.a === "hund" ? "hundar" : "katter") + ", så den passar inte " + c.name + ".";
+    else if (f.warn) out += " Obs: " + f.warn;
+    else if (f.size) out += " För " + c.name + " blir det " + (f.size === "En storlek" ? "en storlek" : "storlek " + f.size) + "." + (f.grow ? " " + f.grow + "." : "");
+    else if (f.none) out += " " + f.msg + ".";
+    if (/material|gjord av|tvätt|sköt/.test(q) && p.m) out += " Material: " + p.m + ".";
+    if (p.d && !/kostar|pris/.test(q)) out += " " + p.d;
+    return out + " [[" + p.id + "]]";
+  }
+  function shipAnswer() {
+    var t = T.cartTotal ? T.cartTotal() : 0, left = T.FREE - t;
+    return "Frakten kostar " + T.SHIP + " kr och är fri när varorna kostar " + T.FREE + " kr eller mer. Du väljer leveranssätt i kassan: " + T.DEL.map(function (d) { return d[1].toLowerCase() + " (" + (d[2] ? "+" + d[2] + " kr" : "inget tillägg") + ", " + (d[3] === d[4] ? d[3] + " vardag" : d[3] + "–" + d[4] + " vardagar") + ")"; }).join(", ") + ". Personliga produkter tillverkas efter beställning och tar 5–8 vardagar." + (t > 0 ? (left > 0 ? " Du har " + kr(t) + " i varukorgen, så det fattas " + kr(left) + " till fri frakt." : " Din varukorg har redan fri frakt.") : "");
+  }
+  function breedAnswer(q) {
+    var hit = null, sp = "hund";
+    Object.keys(A.BREEDS).forEach(function (k) { var n = norm(A.BREEDS[k].n).split(" ")[0]; if (k !== "blandras" && q.indexOf(n) >= 0) hit = k; });
+    Object.keys(A.CATS).forEach(function (k) { var n = norm(A.CATS[k].n); if (k !== "huskatt" && k !== "svartvit" && q.indexOf(n.split(" ").pop()) >= 0) { hit = k; sp = "katt"; } });
+    if (!hit || !/storlek|väg|mått|stor|sele/.test(q)) return "";
+    var b = (sp === "katt" ? A.CATS : A.BREEDS)[hit], key = sp === "katt" ? "catchest" : "chest", s = T.sizeOf(key, b.ch);
+    return "En vuxen " + b.n.toLowerCase() + " väger ofta runt " + String(b.w).replace(".", ",") + " kg och har ett bröstomfång kring " + b.ch + " cm" + (s ? ", vilket brukar bli storlek " + s + " i selar" : "") + ". Individer skiljer sig, så mät gärna med måttband. Lägg in djuret i Djurpasset, så väljs rätt storlek automatiskt. {{storleksguiden}} {{djurpasset}}";
+  }
+  function catAnswer(q) {
+    var c = cur(), cat = null;
+    Object.keys(CATW).forEach(function (k) { if (!cat && CATW[k].test(q)) cat = k; });
+    if (!cat) return "";
+    var list = D.P.filter(function (p) { var f = T.fit(p, c); return p.cat === cat && !f.no && !f.warn && !f.none; }).sort(function (a, b) { return (b.best || 0) - (a.best || 0); }).slice(0, 3);
+    if (!list.length) list = D.P.filter(function (p) { return p.cat === cat; }).slice(0, 3);
+    if (!list.length) return "";
+    return "Det här passar " + c.name + " bäst just nu i " + (D.CATS.filter(function (x) { return x.id === cat; })[0] || { n: cat }).n.toLowerCase() + ": " + list.map(function (p) { return p.n + " för " + kr(p.pr) + " [[" + p.id + "]]"; }).join(", ") + ". Öppna produkten för storlek och färger, eller prova den på ditt eget foto i Studion. {{studion}}";
+  }
+  function local(q) {
+    var ql = norm(q), v = T.view(), here = v.name === "produkt" ? prod(v.arg) : null;
+    if (VET.test(ql)) return { t: VETMSG, alert: 1 };
+    if (/frakt|leverans|leveranstid|när kommer|skickas|hemleverans|ombud|express|paketbox/.test(ql) && !/retur|byt/.test(ql)) return { t: shipAnswer() };
+    var p = namedProduct(ql);
+    if (!p && here && /den här|denna|den\b|storlek|passar|kostar|pris|färg|material|finns den/.test(ql)) p = here;
+    if (p && !/retur|byt|frakt/.test(ql)) return { t: prodAnswer(p, ql) };
+    var b = breedAnswer(ql); if (b) return { t: b };
+    var best = null, bs = 0;
+    KB.forEach(function (e) { var s = 0; e[0].forEach(function (k) { if (new RegExp(k, "i").test(ql)) s++; }); if (s > bs) { bs = s; best = e; } });
+    if (best && (bs >= 1)) {
+      var ca = /rekommend|vilken|vilket|bäst|tips på|förslag|behöver jag/.test(ql) ? catAnswer(ql) : "";
+      return { t: ca && !/[[]/.test(best[1]) ? best[1] + "\n\n" + ca : best[1] };
+    }
+    var ca2 = catAnswer(ql); if (ca2) return { t: ca2 };
+    return { t: "Det kan jag inte svara säkert på här. Fråga mig gärna om produkter, storlekar, frakt, retur eller verktygen, eller om kost, skötsel, träning och beteende hos hundar och katter. Gäller det en order når du oss på " + MAIL + ".", plain: 1 };
+  }
+
+  /* ---------- Claude: läser butikens sidor med verktyg, söker på webben om djur ---------- */
+  var SITE = /frakt|leverans|retur|byt|order|paket|pris|kost(ar|nad)|\bkr\b|rabatt|poäng|presentkort|konto|logga|djurpass|studio|provrum|prova|storleksguid|omsorg|vaktkort|påfyllning|valpstart|säsong|journal|kassa|betal|swish|klarna|tufsa|sortiment|köp|produkt|sele|halsband|koppel|täcke|jacka|bädd|klösträd|skål|leksak|tassvax|bricka|lager|önskelist|ni har|har ni|säljer|nosa/i;
+  var lim = null;
+  function rules(web) {
+    var c = cur();
+    return "Du är Nosa, AI-assistenten i Tufsa, en svensk nätbutik för hund- och kattägare. Butiken är en visningsversion.\n" +
+      "Svara på svenska, varmt, konkret och kort: oftast 50–150 ord, korta stycken, inga rubriker och inga emojier. Punktlista bara när det verkligen hjälper.\n" +
+      "Du hjälper med butiken, produkterna, verktygen, priser, frakt, retur och konto, och med allmänna frågor om hundar och katter: kost, skötsel, träning, beteende, aktivering och säkerhet.\n\n" +
+      "REGLER\n- Du är en AI och ingen veterinär. Ställ aldrig diagnos, ge aldrig doser av läkemedel eller kosttillskott och bedöm inga symtom. Vid tecken på sjukdom, skada eller förgiftning: hänvisa direkt till veterinär eller djursjukhus och rekommendera inga produkter.\n" +
+      "- Fakta om butiken (priser, frakt, villkor, verktyg) tar du bara från BUTIKSFAKTA" + (web ? "" : ", katalogen och verktygen") + ". Står det inte där: säg att du inte vet och hänvisa till " + MAIL + ". Hitta aldrig på produkter, priser eller villkor.\n" +
+      "- Produkter: rekommendera bara ur KATALOGEN, högst tre, och skriv produktens id inom dubbla hakparenteser direkt efter, till exempel [[nord-sele]]. Rekommendera aldrig något med djurets allergener. Tvinga inte in produkter när de inte hjälper.\n" +
+      "- Länka till butikens sidor genom att skriva sidans namn inom dubbla klammerparenteser, till exempel {{djurpasset}}. Tillåtna sidor: " + PG.map(function (p) { return p[0]; }).join(", ") + ".\n" +
+      "- Det finns ingen telefon och ingen mänsklig chatt. Kontakt om ordrar sker via " + MAIL + ".\n" +
+      (web ? "- För frågor om djurs kost, skötsel, hälsa och beteende: sök på webben och lita främst på veterinärer, djursjukhus, SVA, Jordbruksverket, Svenska Kennelklubben och Sveriges Kattklubbars Riksförbund. Sammanfatta med egna ord. Källorna visas för kunden automatiskt, skriv inga länkar i texten.\n" : "- Använd verktygen för att läsa butikens sidor och produkter när frågan gäller dem. Läs hellre en sida för mycket än att gissa.\n") +
+      "\nBUTIKSFAKTA\n" + facts() + "\n\nSIDOR\n" + PG.map(function (p) { return p[0] + ": " + p[1] + ". " + p[2]; }).join("\n") +
+      "\n\nKUNDENS DJUR (från Djurpasset)\n" + petLine() + (T.pets().length > 1 ? "\nAndra djur: " + T.pets().filter(function (x) { return x !== c; }).map(function (x) { return x.name + " (" + x.species + ")"; }).join(", ") : "") +
+      "\n\nVARUKORG: " + (T.cartTotal ? kr(T.cartTotal()) : "0 kr") +
+      "\nKUNDEN TITTAR PÅ: " + (function () { var v = T.view(); if (v.name === "produkt") { var p = prod(v.arg); return p ? "produkten " + p.n + " [[" + p.id + "]]" : "en produkt"; } return (PGM[v.name] || [v.name, v.name])[1]; })() +
+      "\n\nKATALOG (id | namn | för | pris)\n" + catalogLines();
+  }
+  var TOOLS = [
+    { name: "search_products", description: "Söker i Tufsas sortiment på ord, kategori eller behov. Returnerar upp till 8 produkter med pris och om de passar kundens djur.", inputSchema: { type: "object", properties: { query: { type: "string", description: "Sökord, till exempel 'sele som inte trycker' eller 'klösträd'" }, species: { type: "string", enum: ["hund", "katt", "alla"] } }, required: ["query"] },
+      execute: function (inp) {
+        var w = norm(inp.query || "").split(/\s+/).filter(function (x) { return x.length > 2; }), sp = inp.species;
+        var hits = D.P.map(function (p) { var hay = norm(p.n + " " + p.cat + " " + (p.t || []).join(" ") + " " + (p.d || "") + " " + (p.m || "")), s = 0; w.forEach(function (x) { if (hay.indexOf(x) >= 0) s++; }); return [s, p]; })
+          .filter(function (x) { return x[0] > 0 && (!sp || sp === "alla" || x[1].a === sp || x[1].a === "alla"); }).sort(function (a, b) { return b[0] - a[0]; }).slice(0, 8);
+        return hits.map(function (x) { var i = prodInfo(x[1]); return { id: i.id, namn: i.namn, pris: i.pris, for: i.for, passar_djuret: i.passar_djuret }; });
+      } },
+    { name: "get_product", description: "Hämtar allt om en produkt: pris, färger, storlekar, material, beskrivning och vilken storlek som passar kundens djur.", inputSchema: { type: "object", properties: { id: { type: "string" } }, required: ["id"] },
+      execute: function (inp) { var p = prod(inp.id); if (!p) throw new Error("Ingen produkt med id " + inp.id); return prodInfo(p); } },
+    { name: "read_page", description: "Läser en av Tufsas sidor som text, så som kunden ser den. Sidor: " + PG.map(function (p) { return p[0]; }).join(", ") + ".", inputSchema: { type: "object", properties: { page: { type: "string" } }, required: ["page"] },
+      execute: function (inp) { var t = pageText(inp.page); if (!t) throw new Error("Sidan finns inte"); return { sida: inp.page, text: t }; } },
+    { name: "faq", description: "Butikens vanliga frågor och svar.", inputSchema: { type: "object", properties: {} },
+      execute: function () { return D.FAQ.map(function (f) { return { fraga: f[0], svar: f[1] }; }); } }
+  ];
+
+  /* ---------- samtalet ---------- */
+  var busy = false, live = "", ctl = null;
+  function addMsg(m) { S.chat.push(m); if (S.chat.length > 40) S.chat = S.chat.slice(-40); save(); }
+  async function ask(q) {
+    q = String(q || "").trim().slice(0, 600); if (!q || busy) return;
+    addMsg({ r: "me", t: q });
+    var ql = norm(q);
+    if (VET.test(ql)) { addMsg({ r: "alert", t: VETMSG }); draw(); return; }
+    busy = true; live = ""; draw();
+    var out = null;
+    try {
+      var sample = window.claude && await claude.use("sample"); if (!sample) throw { code: "none" };
+      if (!lim) { try { lim = await sample.limits(); } catch (e) { lim = {}; } }
+      var web = !!(lim && lim.webSearch) && !SITE.test(ql);
+      var hist = S.chat.slice(-10).filter(function (m) { return m.r === "me" || m.r === "ai"; }).map(function (m) { return { role: m.r === "me" ? "user" : "assistant", content: m.t }; });
+      while (hist.length && hist[0].role !== "user") hist.shift();
+      hist[0] = { role: "user", content: rules(web) + "\n\nSAMTALET BÖRJAR HÄR.\n\nKund: " + hist[0].content };
+      ctl = new AbortController();
+      var opts = { cache: false, signal: ctl.signal, onText: function (e) { live = e.text || ""; drawLive(); } };
+      if (web) opts.webSearch = true; else opts.tools = TOOLS;
+      var r = await sample(hist, opts);
+      var txt = (r && r.text || "").trim(); if (!txt) throw { code: "empty" };
+      out = { r: "ai", t: txt, src: (r.sources || []).filter(function (s) { return /^https:\/\//.test(s.url || ""); }).slice(0, 4).map(function (s) { return { url: s.url, title: s.title || s.url }; }) };
+    } catch (e) {
+      if (e && e.name === "AbortError") { busy = false; live = ""; draw(); return; }
+      if (e && e.code === "rate_limited") out = { r: "ai", t: "Jag har fått väldigt många frågor just nu. Vänta en liten stund och fråga igen." };
+      else { var l = local(q); out = { r: l.alert ? "alert" : "ai", t: l.t }; }
+    }
+    busy = false; live = ""; ctl = null; addMsg(out); draw();
+  }
+  function hello() {
+    var c = cur();
+    return "Hej! Jag är Nosa, Tufsas AI-assistent. Fråga mig om produkter, storlekar, frakt och verktygen, eller om kost, skötsel och träning" + (T.isEx() ? "." : " för " + c.name + ".") + " Jag är ingen veterinär, men jag säger till när du behöver en.";
+  }
+  function sugg() {
+    var c = cur(), v = T.view(), p = v.name === "produkt" ? prod(v.arg) : null, hund = c.species !== "katt";
+    if (p) return ["Vilken storlek passar " + c.name + "?", "Vad kostar frakten?", "Kan jag byta om den inte passar?", hund ? "Hur vänjer jag hunden vid sele?" : "Hur vänjer jag katten vid nya saker?"];
+    return hund ? ["Hur mycket mat behöver en vuxen hund?", "Vad kostar frakten?", "Hur fungerar Studion?", "Hur vänjer jag hunden vid att vara ensam?"] : ["Hur får jag katten att dricka mer?", "Vad kostar frakten?", "Hur fungerar Studion?", "Hur får jag katten att sluta klösa på soffan?"];
+  }
+  function clean(t) { return t.replace(/\[\[[a-z0-9-]+\]\]/g, "").replace(/\{\{[a-z]+\}\}/g, "").replace(/\*\*([^*]+)\*\*/g, "$1").replace(/[ \t]+\n/g, "\n").replace(/ {2,}/g, " ").replace(/ ([.,])/g, "$1").trim(); }
+  function msgEl(m) {
+    var d = document.createElement("div"); d.className = "msg " + (m.r === "me" ? "me" : m.r === "alert" ? "ai alert" : "ai");
+    var ids = [], pages = [];
+    if (m.r !== "me") {
+      m.t.replace(/\[\[([a-z0-9-]+)\]\]/g, function (_, id) { if (prod(id) && ids.indexOf(id) < 0) ids.push(id); return ""; });
+      m.t.replace(/\{\{([a-z]+)\}\}/g, function (_, pg) { if (PGM[pg] && pages.indexOf(pg) < 0 && pg !== "nosa") pages.push(pg); return ""; });
+    }
+    var tx = document.createElement("div"); tx.className = "msg-t"; tx.textContent = m.r === "me" ? m.t : clean(m.t); d.appendChild(tx);
+    if (ids.length) { var r = document.createElement("div"); r.className = "recs"; ids.slice(0, 4).forEach(function (id) { var p = prod(id), a = document.createElement("a"); a.href = "#p-" + id; var n = document.createElement("span"); n.textContent = p.n; var b = document.createElement("span"); b.textContent = kr(p.pr); a.appendChild(n); a.appendChild(b); r.appendChild(a); }); d.appendChild(r); }
+    if (pages.length) { var g = document.createElement("div"); g.className = "nosa-go"; pages.slice(0, 3).forEach(function (pg) { var a = document.createElement("a"); a.href = "#" + pg; a.textContent = PGM[pg][1]; g.appendChild(a); }); d.appendChild(g); }
+    if (m.src && m.src.length) { var s = document.createElement("div"); s.className = "nosa-src"; var h = document.createElement("span"); h.textContent = "Källor"; s.appendChild(h); m.src.forEach(function (x) { var a = document.createElement("a"); a.href = x.url; a.target = "_blank"; a.rel = "noopener noreferrer"; try { a.textContent = x.title && x.title !== x.url ? x.title : new URL(x.url).hostname.replace(/^www\./, ""); } catch (e) { a.textContent = x.url; } s.appendChild(a); }); d.appendChild(s); }
+    return d;
+  }
+  function draw() {
+    $$(".nosa-msgs").forEach(function (box) {
+      box.textContent = "";
+      [{ r: "ai", t: hello() }].concat(S.chat).forEach(function (m) { box.appendChild(msgEl(m)); });
+      if (busy) { var w = document.createElement("div"); w.className = "msg ai nosa-live"; w.setAttribute("aria-hidden", live ? "false" : "true"); if (live) { var t = document.createElement("div"); t.className = "msg-t"; t.textContent = clean(live); w.appendChild(t); } else w.innerHTML = '<span class="nosa-dots"><i></i><i></i><i></i></span>'; box.appendChild(w); }
+      box.scrollTop = box.scrollHeight;
+    });
+    $$(".nosa-sugg").forEach(function (el) { el.hidden = S.chat.length > 0; });
+    $$(".nosa-form button[type=submit]").forEach(function (b) { b.disabled = busy; });
+    $$(".nosa-stop").forEach(function (b) { b.hidden = !busy; });
+  }
+  function drawLive() {
+    $$(".nosa-msgs").forEach(function (box) {
+      var w = $(".nosa-live", box); if (!w) return;
+      var t = $(".msg-t", w); if (!t) { w.textContent = ""; t = document.createElement("div"); t.className = "msg-t"; w.appendChild(t); w.setAttribute("aria-hidden", "false"); }
+      t.textContent = clean(live); box.scrollTop = box.scrollHeight;
+    });
+  }
+  function chatUI(full) {
+    return '<div class="nosa-msgs msgs" aria-live="polite" aria-label="Samtalet med Nosa"></div>' +
+      '<div class="nosa-foot"><div class="chips nosa-sugg">' + sugg().map(function (s) { return '<button type="button" class="chip" data-act="nosaSug">' + esc(s) + "</button>"; }).join("") + "</div>" +
+      '<form class="chat-in nosa-form" data-act="nosaSend"><input class="field" aria-label="Fråga Nosa" placeholder="Fråga om produkter, kost, skötsel …" maxlength="600" autocomplete="off" enterkeyhint="send"><button type="button" class="btn ghost nosa-stop" data-act="nosaStop" hidden>Stoppa</button><button type="submit" class="btn pri">Skicka</button></form>' +
+      '<p class="note nosa-note">Nosa är en AI och kan ha fel. Ingen veterinär. ' + (full ? "" : '<a href="#nosa">Öppna i helsida</a>') + "</p></div>";
+  }
+
+  /* ---------- panelen som finns på alla sidor ---------- */
+  var panel = document.createElement("aside"), fab = document.createElement("button"), lastFocus = null;
+  panel.className = "nosa"; panel.id = "nosaP"; panel.setAttribute("aria-label", "Nosa, Tufsas AI-assistent"); panel.hidden = true;
+  fab.className = "nosa-fab"; fab.type = "button"; fab.setAttribute("data-act", "nosaOpen"); fab.setAttribute("aria-controls", "nosaP"); fab.setAttribute("aria-expanded", "false");
+  fab.innerHTML = '<span class="nosa-av">' + PAW + '</span><span>Fråga Nosa</span>';
+  function panelHtml() {
+    return '<header class="nosa-h"><span class="nosa-av">' + PAW + '</span><span class="nosa-id"><b>Nosa</b><small>AI-assistent. Svarar direkt, dygnet runt.</small></span><button type="button" class="ib" data-act="nosaClear" aria-label="Börja om samtalet" title="Börja om"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4h4"/></svg></button><button type="button" class="ib" data-act="nosaClose" aria-label="Stäng Nosa"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>' + chatUI(false);
+  }
+  document.body.appendChild(panel); document.body.appendChild(fab);
+  function openP() {
+    if (T.view().name === "nosa") { var i = $(".nosa-page .nosa-form input"); if (i) i.focus(); return; }
+    lastFocus = document.activeElement; T.closeAll();
+    panel.innerHTML = panelHtml(); panel.hidden = false; document.body.classList.add("nosa-open"); fab.setAttribute("aria-expanded", "true");
+    draw(); var i2 = $(".nosa-form input", panel); if (i2 && matchMedia("(hover:hover)").matches) i2.focus(); else { var x = $(".nosa-h .ib", panel); if (x) x.focus(); }
+  }
+  function closeP() {
+    if (panel.hidden) return; if (ctl) try { ctl.abort(); } catch (e) { }
+    panel.hidden = true; panel.innerHTML = ""; document.body.classList.remove("nosa-open"); fab.setAttribute("aria-expanded", "false");
+    if (lastFocus && document.contains(lastFocus)) try { lastFocus.focus(); } catch (e) { } lastFocus = null;
+  }
+  ACT.nosaOpen = function () { if (!panel.hidden) closeP(); else openP(); };
+  ACT.nosaClose = closeP;
+  ACT.nosaAskQ = function (el) { var q = el.dataset.q; openP(); if (q) ask(q); };
+  ACT.nosaSend = function (f) { var i = $("input", f), q = i.value; i.value = ""; ask(q); };
+  ACT.nosaSug = function (el) { ask(el.textContent); };
+  ACT.nosaStop = function () { if (ctl) try { ctl.abort(); } catch (e) { } };
+  ACT.nosaClear = function () { if (ctl) try { ctl.abort(); } catch (e) { } S.chat.length = 0; save(); busy = false; draw(); toast("Samtalet är rensat"); };
+  ON.nosaSave = function (el) { S.chatSave = el.checked; save(); toast(el.checked ? "Samtalet sparas i den här webbläsaren" : "Samtalet sparas inte"); };
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !panel.hidden) { e.stopPropagation(); closeP(); } }, true);
+  /* På mobil täcker panelen sidan: en länk i ett svar stänger den, så att man ser sidan man går till. */
+  panel.addEventListener("click", function (e) { var a = e.target.closest && e.target.closest('a[href^="#"]'); if (a && innerWidth <= 820) setTimeout(closeP, 0); });
+  addEventListener("hashchange", function () { if (location.hash === "#nosa") closeP(); document.body.classList.toggle("on-nosa", location.hash === "#nosa"); });
+  document.body.classList.toggle("on-nosa", location.hash === "#nosa");
+
+  /* ---------- Nosa i helsida ---------- */
+  V.nosa = function () {
+    var c = cur();
+    return '<div class="wrap nosa-page"><header class="page-head"><span class="eyebrow">AI-assistenten</span><h1>Fråga Nosa.</h1><p class="lead">Nosa kan hela butiken: produkter, storlekar, frakt, retur och verktygen. Nosa svarar också på frågor om kost, skötsel, träning och beteende hos hundar och katter, och visar källorna när svaret hämtas från webben.</p></header>' +
+      '<div class="two"><div class="panel chat nosa-chat"><div class="chat-top"><span class="nosa-av">' + PAW + '</span><b>Nosa</b><span class="pill ok">AI, inte en människa</span></div>' + chatUI(true) + "</div>" +
+      '<div class="stack"><div class="panel stack"><h3>Det här kan Nosa</h3><ul class="ticks"><li>Föreslå produkter som passar ' + esc(T.gen(c.name)) + " storlek och allergier.</li><li>Svara på frågor om frakt, retur, betalning, konto och alla verktyg.</li><li>Ge råd om kost, pälsvård, klor, tänder, träning och aktivering.</li></ul><h3>Det här gör Nosa inte</h3><ul class=\"ticks no\"><li>Ställer diagnos eller bedömer symtom.</li><li>Ger doser av läkemedel eller kosttillskott.</li><li>Ersätter din veterinär.</li></ul><p class=\"note\">Vid kräkningar, hälta, andningsproblem eller misstänkt förgiftning: kontakta din veterinär, en digital veterinärtjänst eller närmaste djursjukhus.</p></div>" +
+      '<a class="panel kjump" href="mailto:' + MAIL + '"><span><b>Gäller det en order?</b><small>Mejla ' + MAIL + " med ordernumret. Vi svarar inom ett dygn.</small></span><span class=\"go\">Mejla oss</span></a>" +
+      '<div class="panel stack"><h3>Ditt samtal</h3><label class="check"><input type="checkbox" data-ch="nosaSave"' + (S.chatSave ? " checked" : "") + '> Spara samtalet i den här webbläsaren. Annars försvinner det när du stänger sidan.</label><div><button class="linkbtn" data-act="nosaClear">Börja om samtalet</button></div><p class="note">Din fråga, uppgifterna i Djurpasset och vilken sida du är på skickas till en AI-modell för att skapa svaret. Frågor om djur kan sökas på webben. Skriv inga personuppgifter.</p></div></div></div><div class="block tight"></div></div>';
+  };
+  AFTER.nosa = function () { closeP(); document.body.classList.add("on-nosa"); draw(); };
+  T.nosaAsk = ask; T.nosaOpen = openP; T.nosaLocal = local;
+})();
