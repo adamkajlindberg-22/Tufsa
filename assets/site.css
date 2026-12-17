@@ -120,12 +120,12 @@ input[type=range]{width:100%;accent-color:var(--brand)}
 .ctas{display:flex;gap:10px;flex-wrap:wrap}
 
 /* scrollfilm */
-.sf{position:relative;height:440vh;background:var(--pine);color:var(--on-pine);margin-top:0}
+.sf{position:relative;height:330vh;background:var(--pine);color:var(--on-pine);margin-top:0}
 .sf-stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden}
+.sf-media{position:absolute;inset:0;will-change:transform;transform-origin:62% 55%}
 .sf-media img,.sf-media video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:70% 50%}
 .sf-media video{opacity:0;transition:opacity .8s}
 .sf-media video.ready{opacity:1}
-.sf-media .sf-b{opacity:0}
 .sf-scrim{position:absolute;inset:0;background:linear-gradient(90deg,rgba(10,22,17,.86) 0%,rgba(10,22,17,.62) 32%,rgba(10,22,17,.12) 58%,transparent 72%),linear-gradient(180deg,rgba(10,22,17,.5) 0%,transparent 22%,transparent 72%,rgba(10,22,17,.55) 100%)}
 .sf-bands{position:absolute;inset:0;display:grid;align-items:center;pointer-events:none}
 .band{grid-area:1/1;max-width:min(600px,52vw);display:grid;gap:20px;opacity:0;will-change:opacity,transform;padding-top:40px}
@@ -145,18 +145,13 @@ input[type=range]{width:100%;accent-color:var(--brand)}
 .sf-cue{position:absolute;left:clamp(18px,4vw,48px);bottom:54px;font-size:13px;color:var(--on-pine-2);display:flex;gap:12px;align-items:center;transition:opacity .4s}
 .sf-cue:before{content:"";width:1px;height:38px;background:linear-gradient(var(--sun),transparent);animation:cue 2s var(--ease) infinite;transform-origin:top}
 @keyframes cue{0%{transform:scaleY(0)}60%{transform:scaleY(1);opacity:1}100%{transform:scaleY(1);opacity:0}}
-.sf-load{position:absolute;right:clamp(18px,4vw,48px);top:96px;width:38px;height:38px;transition:opacity .5s}
-.sf-load circle{fill:none;stroke-width:2}
-.sf-load .t{stroke:rgba(243,237,224,.2)} .sf-load .p{stroke:var(--sun);stroke-dasharray:101;stroke-dashoffset:101;transform:rotate(-90deg);transform-origin:center;transition:stroke-dashoffset .2s}
-.sf-load.done{opacity:0}
 .sf-prog{position:absolute;left:0;bottom:0;height:2px;background:var(--sun);width:100%;transform-origin:left;transform:scaleX(0)}
-.sf.static{height:260vh}
+.sf.static{height:240vh}
 @media (max-width:820px){
-  .sf{height:300vh}.sf.static{height:240vh}
+  .sf{height:260vh}.sf.static{height:220vh}
   .sf-media img,.sf-media video{object-position:72% 50%}
   .sf-scrim{background:linear-gradient(180deg,rgba(10,22,17,.55) 0%,transparent 20%,transparent 38%,rgba(10,22,17,.8) 66%,rgba(10,22,17,.95) 100%)}
   .sf-bands{align-items:end;padding-bottom:calc(146px + env(safe-area-inset-bottom))}
-  .sf-media video{object-position:50% 50%}
   .band{max-width:none;gap:14px;padding-top:0}
   .band h1{font-size:clamp(36px,10.5vw,52px)} .band h2{font-size:clamp(31px,9vw,44px)}
   .sf .ai-stamp{right:auto;left:18px;top:112px;bottom:auto}
@@ -1052,7 +1047,7 @@ html.vt main>*,html.vt .popin>img,html.vt .popin>svg{animation:none}
 .prova-pick img.cut{object-fit:contain;padding:18px 22px;background:radial-gradient(circle at 50% 60%,#F4E2A8 0,#EFE6D6 62%);filter:drop-shadow(0 10px 14px rgba(40,35,20,.16))}
 .prova-pick a:last-child img.cut{background:radial-gradient(circle at 50% 60%,#DCE6D9 0,#EFE6D6 62%)}
 
-@media (max-width:860px){.sf-media video{object-position:30% 50%}}
+@media (orientation:portrait){.sf-media img,.sf-media video{object-position:50% 50%}}
 
 /* ---- Runda 18: läsbarhet i filmen, mobilverktyg, Prova hemma-demo, tom varukorg ---- */
 @media (min-width:861px){
@@ -1293,9 +1288,6 @@ html.vt main>*,html.vt .popin>img,html.vt .popin>svg{animation:none}
 
 @media (prefers-reduced-motion:reduce){.stk,.phx-ring,.phx-cut,.pg-disc,.frx-disc,.dot[aria-pressed="true"]{animation:none}}
 
-/* Runda 21: scrollfilmen ritas på en canvas */
-.sf-media canvas{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .8s}
-.sf-media canvas.ready{opacity:1}
 
 /* Runda 22: Min modell – djurets eget foto som modell */
 .mm-svg{display:block;width:100%;height:100%}
@@ -1788,6 +1780,13 @@ body.over.over-glass .nav{background:rgba(16,36,29,.82);backdrop-filter:blur(14p
 .tk-next .omh-c i{bottom:50%;translate:0 50%}
 .tk-next .omh-c i svg{width:18px;height:18px;fill:none;stroke:var(--sun);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 @media (max-width:820px){.tk{grid-template-columns:minmax(0,1fr);padding-bottom:36px}}
+
+/* Runda 35: på stående mobil visas filmen i övre delen och texten under, så att djuren inte döljs */
+@media (max-width:820px) and (orientation:portrait){
+  .sf-media{bottom:auto;height:62%;transform-origin:50% 100%;-webkit-mask-image:linear-gradient(#000 64%,transparent 98%);mask-image:linear-gradient(#000 64%,transparent 98%)}
+  .sf-media img,.sf-media video{object-position:50% 62%}
+  .sf-scrim{background:linear-gradient(180deg,rgba(10,22,17,.55) 0%,transparent 18%)}
+}
 
 /* Webbversionen: installationskort */
 #installCard{position:fixed;z-index:80;left:50%;transform:translateX(-50%);bottom:24px;width:min(440px,calc(100% - 24px));display:flex;align-items:center;gap:12px;padding:12px 12px 12px 14px;background:var(--panel);border:1px solid var(--line);border-radius:18px;box-shadow:0 18px 40px -18px rgba(14,42,30,.45);animation:icIn .4s ease both}

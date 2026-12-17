@@ -497,12 +497,12 @@ window.T = (function () {
     var passCta = '<a class="btn ghost" href="#djurpasset">' + (isEx() ? "Skapa Djurpass" : "Öppna Djurpasset") + "</a>";
     var chips = [sz ? ["ok", "Storlek " + sz + " är förvald"] : ["ok", "Storleken väljs från måtten"], c.allergy && c.allergy.length ? ["warn", "Varnar för " + esc(c.allergy.join(", "))] : ["warn", "Varnar för det ditt djur inte tål"], b && b.days <= 120 ? ["sun", "Fyller " + b.age + " år " + (b.days === 0 ? "i dag" : "om " + b.days + " dagar")] : ["sun", "Födelsedagen kommer vi ihåg"]];
     var passHow = '<section class="block passhow-b"><div class="wrap"><div class="passhow"><div class="stack rv"><span class="eyebrow">Djurpasset</span><h2>Ett pass som hela butiken rättar sig efter.</h2><p class="lead">Måtten väljer storlek, allergierna varnar i tid och födelsedagen kommer vi ihåg. Vänd på kortet, så ser du baksidan.</p><div class="ctas"><a class="btn pri" href="#djurpasset">' + (isEx() ? "Skapa Djurpass" : "Öppna Djurpasset") + '</a><a class="btn ghost" href="#storleksguiden">Så mäter du</a></div>' + (isEx() ? '<p class="note">' + esc(c.name) + " är ett exempeldjur. Kortet fylls med ditt djur när du skapar ett Djurpass.</p>" : "") + '</div><div class="float-scene rv" data-tilt="9">' + passCard(c) + chips.map(function (k, i) { return '<span class="fchip f' + (i + 1) + " " + k[0] + '"><i></i>' + k[1] + "</span>"; }).join("") + '</div></div><div class="pawtrail rv" aria-hidden="true">' + [0, 1, 2, 3, 4, 5, 6].map(function (i) { return '<i style="--i:' + i + '"></i>'; }).join("") + "</div></div></section>";
-    return '<section class="sf" id="sf" aria-label="Tufsa i korthet"><div class="sf-stage"><div class="sf-media"><img class="sf-a" src="' + IMG + 'hero-start.webp" srcset="' + IMG + 'hero-start.webp 1920w, ' + IMG + 'hero-start-4k.webp 3840w" sizes="100vw" alt="En labrador i lingonröd sele, en tax i grönt täcke och två katter i ett soligt vardagsrum med tallgrön vägg" fetchpriority="high"><img class="sf-b" src="' + IMG + 'hero-end.webp" srcset="' + IMG + 'hero-end.webp 1920w, ' + IMG + 'hero-end-4k.webp 3840w" sizes="100vw" alt="" loading="lazy"><video muted playsinline preload="none" aria-hidden="true" tabindex="-1"></video></div><div class="sf-scrim"></div><div class="wrap sf-bands">' +
+    return '<section class="sf" id="sf" aria-label="Tufsa i korthet"><div class="sf-stage"><div class="sf-media"><picture><source media="(orientation: portrait)" srcset="' + IMG + 'hero-start-m.webp"><img class="sf-a" src="' + IMG + 'hero-start.webp" srcset="' + IMG + 'hero-start.webp 1920w, ' + IMG + 'hero-start-4k.webp 3840w" sizes="100vw" alt="En golden retriever i en bädd, en whippet i grön stickad tröja och två katter i ett soligt vardagsrum med tallgrön vägg" fetchpriority="high"></picture><video muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video></div><div class="sf-scrim"></div><div class="wrap sf-bands">' +
       '<div class="band" data-in="-1" data-out=".2"><h1>Se det på ditt eget djur innan du köper.</h1><p class="lead">Selar, täcken, bäddar och kattmöbler som du provar hemma i soffan. Rätt storlek är redan förvald.</p><div class="ctas"><a class="btn sun" href="#studion">Prova på ditt djur</a><a class="btn ghost" href="#butik">Se butiken</a></div></div>' +
       '<div class="band" data-in=".27" data-out=".47"><span class="eyebrow">Djurpasset</span><h2>Måtten väljer storleken åt dig.</h2><dl class="spec"><div><dt>Vikt</dt><dd>' + d.weight + ' kg</dd></div><div><dt>Bröst</dt><dd>' + d.chest + ' cm</dd></div><div><dt>Storlek</dt><dd>' + sizeOf("chest", d.chest, nord.sizes) + '</dd></div></dl><p class="lead">Siffrorna gäller exempelhunden Doris. Lägg in ditt djurs mått en gång, så är rätt storlek förvald i hela butiken.</p></div>' +
       '<div class="band" data-in=".54" data-out=".74"><span class="eyebrow">Provrummet</span><h2>Prova varje färg innan du bestämmer dig.</h2><div class="sf-swatches" aria-hidden="true">' + nord.col.map(function (k) { return '<i style="--c:' + k.hex + '"></i>'; }).join("") + '</div><p class="lead">Samma djur, samma ljus, ny färg.</p></div>' +
       '<div class="band" data-in=".81" data-out="2"><h2>Börja med ditt eget djur.</h2><p class="lead">Ett Djurpass tar en minut. Sedan visar butiken rätt storlek och varnar för det ditt djur inte tål.</p><div class="ctas"><a class="btn sun" href="#djurpasset">' + (isEx() ? "Skapa Djurpass" : "Öppna Djurpasset") + '</a><a class="btn ghost" href="#butik">Till butiken</a></div></div>' +
-      '</div><span class="sf-cue">Skrolla</span><svg class="sf-load" viewBox="0 0 38 38" aria-hidden="true"><circle class="t" cx="19" cy="19" r="16"/><circle class="p" cx="19" cy="19" r="16"/></svg><i class="sf-prog"></i></div></section>' +
+      '</div><span class="sf-cue">Skrolla</span><i class="sf-prog"></i></div></section>' +
       '<div class="trustband tick"><div class="tick-in">' + TRUST + TRUST.replace('<ul class="trust"', '<ul class="trust" aria-hidden="true"') + "</div></div>" +
       '<section class="swx" id="swx" aria-label="Samma hund i fyra färger"><div class="swx-media">' + DK.map(function (k, i) { return dimg(k, "Doris i Nord Y-sele, färg " + nord.col[i].n, i === swx); }).join("") + '</div><div class="swx-copy"><div class="wrap"><div class="in rv"><span class="eyebrow">Så fungerar Provrummet</span><h2>Samma Doris, fyra färger.</h2><p class="lead">Byt färg och se selen på samma hund i samma ljus. I Provrummet gör du det med ditt eget djur.</p><div class="swx-row" role="group" aria-label="Välj färg">' + nord.col.map(function (k, i) { return '<button class="dot" style="--c:' + k.hex + '" data-act="swx" data-i="' + i + '" aria-pressed="' + (i === swx) + '" aria-label="' + k.n + '"></button>'; }).join("") + '<span class="swx-name" aria-live="polite">' + nord.col[swx].n + '</span></div><div class="swx-meta">' + swxMeta() + '</div><div class="ctas"><a class="btn pri" href="#provrummet">Prova på ditt djur</a><a class="btn ghost" href="#p-nord-sele">Se selen</a></div></div></div></div></section>' +
       (T.aiHome ? T.aiHome() : "") + passHow +
@@ -521,61 +521,25 @@ window.T = (function () {
   }
   ACT.wait = function (f) { S.wait = true; S.mail = $("input", f).value; save(); render(); toast("Du står på väntelistan"); };
 
-  /* scrollfilmen: skrubbad video på dator, loopad film på mobil, stillbilder vid reducerad rörelse */
-  /* På dator är filmen en följd av stillbilder (97, eller 49 större på stora skärmar) som ritas på en canvas. En video måste avkoda flera rutor för varje hopp och hackar,
-     bilderna ritas direkt och tonas mjukt in i varandra. De laddas grovt först (var åttonde) och fylls sedan i. */
-  var SEQ = null;
-  function seqLoad(dir, n, onFirst) {
-    if (SEQ && SEQ.dir === dir) { if (SEQ.first) onFirst(1); else SEQ.wait.push(onFirst); return SEQ; }
-    var q = SEQ = { dir: dir, n: n, imgs: [], first: false, wait: [onFirst], prog: null }, order = [], seen = {}, step = n > 60 ? 8 : 4;
-    [16, 8, 4, 2, 1].forEach(function (st) { for (var k = 0; k < n; k += st) if (!seen[k]) { seen[k] = 1; order.push(k); } });
-    var firstN = order.filter(function (k) { return k % step === 0; }).length, done = 0, next = 0, live = 0;
-    function pump() {
-      while (live < 6 && next < order.length) (function (k) {
-        live++; var im = new Image(); im.decoding = "async"; im.src = dir + (k < 10 ? "0" : "") + k + ".webp";
-        (im.decode ? im.decode() : Promise.resolve()).then(function () { q.imgs[k] = im; }, function () { }).then(function () {
-          live--; done++;
-          if (!q.first) { if (q.prog) q.prog(Math.min(1, done / firstN)); if (done >= firstN) { q.first = true; q.wait.forEach(function (f) { f(1); }); q.wait = []; } }
-          pump();
-        });
-      })(order[next++]);
-    }
-    pump(); return q;
-  }
+  /* Startfilmen: en sömlös loop som spelas som vanlig video, så att webbläsaren avkodar den jämnt på grafikkortet.
+     Skrollningen styr bara texterna ovanpå och en lätt inzoomning. Stående skärmar får en stående version, stora skärmar 4K. */
   AFTER.hem = function () {
     var sf = $("#sf"); if (!sf) return;
-    var vid = $("video", sf), imgB = $(".sf-b", sf), bands = $$(".band", sf), prog = $(".sf-prog", sf), cue = $(".sf-cue", sf), ring = $(".sf-load", sf), fin = $(".final>img"), finBox = $(".final");
-    var reduce = matchMedia("(prefers-reduced-motion: reduce)").matches, small = innerWidth <= 820, lite = (navigator.connection || {}).saveData;
-    var mode = reduce || lite ? "static" : small ? "loop" : "scrub", shown = 0, target = 0, raf = 0, dead = false;
-    function still() { if (dead) return; mode = "static"; ring.classList.add("done"); read(); }
-    var cv = null, ctx = null, seq = null, fx = .7, fy = .5, cr = null;
-    function near(i, d) { for (var k = i; k >= 0 && k < seq.n; k += d) if (seq.imgs[k]) return k; return -1; }
-    /* Canvasen har bildens egna pixlar för den synliga delen, så varje ruta ritas 1:1 och grafikkortet skalar upp den. */
-    function cover(im, a) { ctx.globalAlpha = a; ctx.drawImage(im, cr[0], cr[1], cr[2], cr[3], 0, 0, cr[2], cr[3]); }
+    var vid = $("video", sf), media = $(".sf-media", sf), bands = $$(".band", sf), prog = $(".sf-prog", sf), cue = $(".sf-cue", sf), fin = $(".final>img"), finBox = $(".final");
+    var reduce = matchMedia("(prefers-reduced-motion: reduce)").matches, lite = (navigator.connection || {}).saveData, dead = false, raf = 0, io = null;
+    function play() { var q = vid.play(); if (q && q.catch) q.catch(function () { }); }
+    if (reduce || lite) sf.classList.add("static");
+    else {
+      var tall = matchMedia("(orientation: portrait)").matches, px = Math.max(innerWidth, innerHeight) * (devicePixelRatio || 1);
+      vid.src = "assets/video/" + (tall ? "hero-mobil.mp4" : px > 2300 ? "hero-4k.mp4" : "hero.mp4");
+      vid.addEventListener("playing", function () { vid.classList.add("ready"); }, { once: true });
+      play();
+      /* Filmen pausar när den inte syns, så att den inte drar batteri längre ner på sidan. */
+      if (window.IntersectionObserver) { io = new IntersectionObserver(function (e) { if (dead) return; if (e[0].isIntersecting) play(); else vid.pause(); }); io.observe(sf); }
+    }
     function paint() {
-      if (!seq || !cv) return;
-      var pos = shown * (seq.n - 1), a = near(Math.floor(pos), -1), b = near(Math.ceil(pos), 1);
-      if (a < 0) a = b; if (b < 0) b = a; if (a < 0) return;
-      cover(seq.imgs[a], 1);
-      if (b !== a) { var f = (pos - a) / (b - a); if (f > .004) cover(seq.imgs[b], f); }
-      ctx.globalAlpha = 1;
-    }
-    function size() {
-      if (!cv) return; var r = cv.getBoundingClientRect(), im = seq.imgs[near(0, 1)], iw = im.naturalWidth, ih = im.naturalHeight;
-      var op = getComputedStyle(vid).objectPosition.split(" "); fx = (parseFloat(op[0]) || 70) / 100; fy = (parseFloat(op[1]) || 50) / 100;
-      var s = Math.max(r.width / iw, r.height / ih), sw = Math.min(iw, Math.round(r.width / s)), sh = Math.min(ih, Math.round(r.height / s));
-      cr = [Math.round((iw - sw) * fx), Math.round((ih - sh) * fy), sw, sh];
-      if (cv.width !== sw) cv.width = sw; if (cv.height !== sh) cv.height = sh; paint();
-    }
-    function frame() {
-      raf = 0; if (dead || mode !== "scrub" || !cv) return;
-      shown += (target - shown) * .16; if (Math.abs(target - shown) < .0003) shown = target;
-      paint();
-      if (shown !== target) raf = requestAnimationFrame(frame);
-    }
-    function read() {
+      raf = 0; if (dead) return;
       var r = sf.getBoundingClientRect(), p = Math.max(0, Math.min(1, -r.top / Math.max(1, sf.offsetHeight - innerHeight)));
-      if (dead) return;
       document.body.classList.toggle("over", r.bottom > 80);
       document.body.classList.toggle("over-glass", r.bottom > 80 && r.bottom < innerHeight - 4);
       bands.forEach(function (b) {
@@ -583,31 +547,13 @@ window.T = (function () {
         b.style.opacity = o; b.style.visibility = o ? "visible" : "hidden"; b.style.transform = reduce ? "" : "translateY(" + (1 - o) * (p < a + .05 ? 26 : -26) + "px)";
       });
       prog.style.transform = "scaleX(" + p + ")"; cue.style.opacity = p > .02 ? 0 : 1;
-      if (mode === "static") imgB.style.opacity = Math.max(0, Math.min(1, (p - .1) / .6));
-      target = p; if (mode === "scrub" && cv && !raf) raf = requestAnimationFrame(frame);
+      if (!reduce) media.style.transform = "scale(" + (1 + p * .07).toFixed(4) + ")";
       if (fin && !reduce) { var fr = finBox.getBoundingClientRect(); if (fr.top < innerHeight && fr.bottom > 0) fin.style.transform = "translateY(" + (-(fr.top / innerHeight) * 6 - 6) + "%)"; }
     }
-    if (mode === "static") { sf.classList.add("static"); ring.classList.add("done"); }
-    if (mode === "loop") {
-      ring.classList.add("done"); vid.loop = true; vid.autoplay = true; vid.src = "assets/video/hero-loop.mp4";
-      vid.addEventListener("playing", function () { vid.classList.add("ready"); }, { once: true });
-      var pr = vid.play(); if (pr && pr.catch) pr.catch(still);
-    }
-    if (mode === "scrub") {
-      var xl = !(window.claude && claude.use) && innerWidth * (devicePixelRatio || 1) > 2300, ringP = ring.querySelector(".p");
-      seq = seqLoad("assets/seq/" + (xl ? "xl" : "hd") + "/", xl ? 49 : 97, function () {
-        if (dead) return; seq = SEQ;
-        cv = document.createElement("canvas"); cv.className = "sf-cv"; cv.setAttribute("aria-hidden", "true"); ctx = cv.getContext("2d");
-        vid.insertAdjacentElement("afterend", cv); shown = target; size();
-        requestAnimationFrame(function () { if (!dead) { cv.classList.add("ready"); ring.classList.add("done"); } });
-      });
-      if (!seq.first) seq.prog = function (f) { ringP.style.strokeDashoffset = 101 * (1 - f); };
-      setTimeout(function () { if (!dead && !cv && !(seq.imgs[0])) still(); }, 20000);
-    }
-    function rs() { size(); read(); }
-    addEventListener("scroll", read, { passive: true }); addEventListener("resize", rs);
-    cleanups.push(function () { dead = true; cancelAnimationFrame(raf); if (seq) seq.prog = null; removeEventListener("scroll", read); removeEventListener("resize", rs); document.body.classList.remove("over", "over-glass"); try { vid.pause(); } catch (e) { } });
-    read();
+    function read() { if (!raf && !dead) raf = requestAnimationFrame(paint); }
+    addEventListener("scroll", read, { passive: true }); addEventListener("resize", read);
+    cleanups.push(function () { dead = true; cancelAnimationFrame(raf); if (io) io.disconnect(); removeEventListener("scroll", read); removeEventListener("resize", read); document.body.classList.remove("over", "over-glass"); try { vid.pause(); } catch (e) { } });
+    paint();
   };
 
   /* ---------- BUTIK ---------- */
