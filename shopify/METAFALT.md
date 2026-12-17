@@ -55,6 +55,8 @@ Kategorierna i butiken är i dag `selar`, `halsband`, `koppel`, `tacken`, `refle
 
 Studion och Prova hemma lägger produkten i kundens eget foto. Därför behöver varje färg en bild av produkten utan bakgrund, ungefär 1000–1600 pixlar på längsta sidan, rakt framifrån eller snett ovanifrån. Produkter utan frilagd bild visas i butiken men inte i verktygen. Har ingen produkt i butiken en frilagd bild visar verktygen exempelprodukterna.
 
+Undantag: när bildservern för AI-bilder är påkopplad (`TUFSA_AI` i `assets/config.js`) går alla butikens produkter att prova i Studion även utan frilagd bild. Då används det vanliga produktfotot som förlaga och AI:n ritar in produkten i kundens bild. Frilagda bilder ger ändå bäst resultat, och Provrummet och Prova hemma behöver dem fortfarande.
+
 ## Koppla in butiken
 
 1. **Skapa fälten.** Skapa en egen app i Shopify (Inställningar, Appar, Utveckla appar) med Admin API-behörigheten `write_products`, och kör sedan:

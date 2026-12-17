@@ -1,7 +1,8 @@
 // Tufsa Studion: lägger in produkter från sortimentet i kundens foto av djuret eller rummet.
-// POST { mode: "djur"|"rum", ex?: "ex-doris"|"ex-sixten"|"ex-rum", photo?: dataURL, device, animal?, items: [...], known? }
+// POST { mode: "djur"|"rum", ex?: "ex-doris"|"ex-sixten"|"ex-rum", photo?: dataURL, device, animal?, items: [{ id, ci, name, colour, x, y, size?, ref? }], known? }
 // -> { image: dataURL } | { error }
-// Hemligheter (sätts i Supabase, aldrig i koden): FAL_KEY. Valfria: FAL_MODEL, SITE_URL, SITE_ORIGIN.
+// Hemligheter (sätts i Supabase, aldrig i koden): FAL_KEY. Valfria: FAL_MODEL, SITE_URL, SITE_ORIGIN, REF_HOSTS.
+// REF_HOSTS: värdar som produktbilder får hämtas från utöver sidans egen, kommaseparerat. Förvalt cdn.shopify.com.
 // Kundens foto skickas till bildtjänsten för den här bilden och sparas inte här.
 import { createClient } from "npm:@supabase/supabase-js@2";
 
@@ -14,15 +15,22 @@ const CORS = {
 };
 const json = (b: unknown, s = 200) => new Response(JSON.stringify(b), { status: s, headers: { ...CORS, "Content-Type": "application/json" } });
 const MAX_IMG = 4_000_000;
-const ID = /^[a-z0-9-]{2,40}$/;
+const ID = /^[a-z0-9-]{2,60}$/;
+const REF_HOSTS = [new URL(SITE).host, ...(env("REF_HOSTS") || "cdn.shopify.com").split(",").map((h) => h.trim().toLowerCase()).filter(Boolean)];
+const FAL_URL = (env("FAL_URL") || "https://fal.run").replace(/\/$/, "");
 const EX: Record<string, string> = { "ex-doris": "ai-doris-fore.webp", "ex-sixten": "ai-sixten-fore.webp", "ex-rum": "ai-rum-fore.webp" };
 const clean = (s: unknown, n = 60) => String(s ?? "").replace(/[^\p{L}\p{N} ,.\-]/gu, "").slice(0, n);
 const num = (v: unknown, lo: number, hi: number) => { const n = Number(v); return Number.isFinite(n) ? Math.min(hi, Math.max(lo, n)) : null; };
 const side = (x: number) => (x < 0.36 ? "in the left part" : x > 0.64 ? "in the right part" : "in the middle");
 const height = (y: number) => (y < 0.4 ? "high up" : y > 0.72 ? "low down" : "at mid height");
 
+/* produktbild som sidan skickar med (t.ex. från Shopify): bara https och bara från tillåtna värdar */
+function okRef(u: unknown) {
+  try { const x = new URL(String(u || "")); return x.protocol === "https:" && REF_HOSTS.includes(x.host.toLowerCase()) && x.href.length < 600 ? x.href : ""; } catch { return ""; }
+}
 /* produktbilden från butikens egen adress, i vald färg om den finns */
-async function refUrl(id: string, ci: number) {
+async function refUrl(id: string, ci: number, ref: string) {
+  if (ref) return ref;
   if (ci > 0) { const u = `${SITE}/assets/img/c-${id}-c${ci}.webp`; try { const r = await fetch(u, { method: "HEAD" }); if (r.ok) return u; } catch { /* faller tillbaka */ } }
   return `${SITE}/assets/img/c-${id}.webp`;
 }
@@ -64,7 +72,7 @@ Deno.serve(async (req) => {
   const items = (Array.isArray(b.items) ? b.items : []).slice(0, 3).filter((it: any) => ID.test(String(it?.id))).map((it: any) => ({
     id: String(it.id), ci: num(it.ci, 0, 9) ?? 0, name: clean(it.name) || String(it.id).replace(/-/g, " "), colour: clean(it.colour, 30),
     x: num(it.x, 0, 1) ?? 0.5, y: num(it.y, 0, 1) ?? 0.6,
-    size: it.size && typeof it.size === "object" ? { w: num(it.size.w, 1, 500), h: num(it.size.h, 1, 500), d: num(it.size.d, 1, 500) } : null,
+    size: it.size && typeof it.size === "object" ? { w: num(it.size.w, 1, 500), h: num(it.size.h, 1, 500), d: num(it.size.d, 1, 500) } : null, ref: okRef(it.ref),
   }));
   if (!items.length) return json({ error: "bad_request" }, 400);
 
@@ -81,9 +89,9 @@ Deno.serve(async (req) => {
   if (take !== "ok") return json({ error: take }, 429);
 
   try {
-    const refs = await Promise.all(items.map((it: any) => refUrl(it.id, it.ci)));
+    const refs = await Promise.all(items.map((it: any) => refUrl(it.id, it.ci, it.ref)));
     const ctrl = new AbortController(); const t = setTimeout(() => ctrl.abort(), 120_000);
-    const r = await fetch(`https://fal.run/${env("FAL_MODEL") || "fal-ai/nano-banana-2/edit"}`, {
+    const r = await fetch(`${FAL_URL}/${env("FAL_MODEL") || "fal-ai/nano-banana-2/edit"}`, {
       method: "POST", signal: ctrl.signal,
       headers: { Authorization: `Key ${FAL}`, "Content-Type": "application/json" },
       body: JSON.stringify({ prompt: prompt(mode, items, b.animal, b.known), image_urls: [photo, ...refs], num_images: 1, output_format: "jpeg" }),

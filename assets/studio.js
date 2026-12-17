@@ -64,19 +64,25 @@
   function spOf(ph) { if (ph.sp) return ph.sp; var pet = T.pets().filter(function (x) { return x.id === ph.pet; })[0]; return pet ? pet.species : "hund"; }
   function petOf(ph) { if (ph.id === "ex-doris" || ph.id === "ex-sixten") return T.pets().filter(function (x) { return x.id === ph.id; })[0] || T.petFor(ph.sp); return T.pets().filter(function (x) { return x.id === ph.pet; })[0] || T.cur(); }
   function demoEx(ph) { return !live() && ph.ex; }
-  function cutOK(p) { return !!D.CUT[p.id]; }
+  /* utan frilagd bild går en produkt från Shopify ändå att prova när AI:n är påkopplad: AI:n ritar in den från produktfotot */
+  function cutOK(p) { return !!D.CUT[p.id] || (live() && !!p.ext && !!(p.imgs && p.imgs[0])); }
+  /* med AI:n påkopplad och en Shopify-butik inkopplad provas butikens riktiga produkter, annars verktygens vanliga lista */
+  function list() { return live() && T.shopOn() && D.PX ? D.P : T.toolList(); }
+  function noCut(p) { return !T.cut(p, 0); }
+  function pim(p, ci) { return T.cut(p, ci) || T.psrc(p, ci); }
+  function refOf(p, ci) { if (!p.ext) return null; var u = T.cut(p, ci) || T.psrc(p, ci, true); return /^https:\/\//.test(u) ? u : null; }
   function fits(p, ph) {
     if (ai.mode === "rum") return !!(p.room && p.dim);
     var sp = spOf(ph); return T.wearable(p) && (p.a === "alla" || p.a === sp);
   }
   function catalogue() {
     var ph = photo(), q = T.norm ? T.norm(ai.q) : ai.q.toLowerCase();
-    var l = T.toolList().filter(function (p) { return cutOK(p) && (ai.all || fits(p, ph)) && (!ai.cat || p.cat === ai.cat); });
+    var l = list().filter(function (p) { return cutOK(p) && (ai.all || fits(p, ph)) && (!ai.cat || p.cat === ai.cat); });
     if (q) l = l.filter(function (p) { var h = (p.n + " " + (p.t || []).join(" ") + " " + p.cat).toLowerCase(); return q.split(/\s+/).every(function (w) { return h.indexOf(w) >= 0; }); });
-    var key = { bast: function (p) { return (fits(p, ph) ? 0 : 1e6) + (exFor(ph, p.id).length ? 0 : 1000) + T.toolList().indexOf(p); }, billig: function (p) { return p.pr; }, dyr: function (p) { return -p.pr; }, namn: null }[ai.sort];
+    var key = { bast: function (p) { return (fits(p, ph) ? 0 : 1e6) + (exFor(ph, p.id).length ? 0 : 1000) + list().indexOf(p); }, billig: function (p) { return p.pr; }, dyr: function (p) { return -p.pr; }, namn: null }[ai.sort];
     return l.slice().sort(function (a, b) { return key ? key(a) - key(b) : a.n.localeCompare(b.n, "sv"); });
   }
-  function cats() { var ph = photo(), seen = {}; T.toolList().forEach(function (p) { if (cutOK(p) && (ai.all || fits(p, ph))) seen[p.cat] = 1; }); return D.CATS.filter(function (c) { return seen[c.id]; }); }
+  function cats() { var ph = photo(), seen = {}; list().forEach(function (p) { if (cutOK(p) && (ai.all || fits(p, ph))) seen[p.cat] = 1; }); return D.CATS.filter(function (c) { return seen[c.id]; }); }
   function cutAr(p, ci) { var d = T.cutDim(p, ci); return d ? d[1] / d[0] : 1; }
   function sizeKey(p, ph) { if (!p.dim) return null; var ks = Object.keys(p.dim), f = p.sizes ? T.fit(p, petOf(ph)).size : null; return ks.indexOf(f) >= 0 ? f : ks[ks.length > 1 ? 1 : 0]; }
 
@@ -95,7 +101,7 @@
   function itemsHtml(ph) {
     return ai.items.map(function (it, i) {
       var p = prod(it.pid), w = itemW(it, ph) * 100;
-      return '<button type="button" class="ai-it' + (i === ai.sel ? " on" : "") + (ai.mode === "rum" ? " floor" : "") + '" data-drag="it" data-n="' + i + '" style="left:' + it.x * 100 + "%;top:" + it.y * 100 + "%;width:" + w + '%" aria-label="Flytta ' + esc(p.n) + '. Dra för att placera."><img src="' + T.cut(p, it.ci) + '" alt="" draggable="false"><i class="ai-num">' + (i + 1) + "</i></button>";
+      return '<button type="button" class="ai-it' + (i === ai.sel ? " on" : "") + (ai.mode === "rum" ? " floor" : "") + (noCut(p) ? " ph" : "") + '" data-drag="it" data-n="' + i + '" style="left:' + it.x * 100 + "%;top:" + it.y * 100 + "%;width:" + w + '%" aria-label="Flytta ' + esc(p.n) + '. Dra för att placera."><img src="' + pim(p, it.ci) + '" alt="" draggable="false"><i class="ai-num">' + (i + 1) + "</i></button>";
     }).join("");
   }
   function measHtml(ph) {
@@ -126,9 +132,9 @@
     return '<div class="ai-sel">' + ai.items.map(function (it, i) {
       var p = prod(it.pid), on = i === ai.sel;
       var size = ai.mode === "rum" && p.dim ? (Object.keys(p.dim).length > 1 ? '<div class="chips">' + Object.keys(p.dim).map(function (k) { return '<button type="button" class="chip" data-act="aiSz" data-n="' + i + '" data-v="' + k + '" aria-pressed="' + (k === it.sz) + '">' + k + "</button>"; }).join("") + "</div>" : '<small class="note">' + esc(Object.keys(p.dim)[0]) + ", " + p.dim[it.sz || Object.keys(p.dim)[0]].join(" × ") + " cm</small>")
-        : ai.mode === "djur" ? '<label class="ai-scale">Storlek i bilden<input type="range" min="8" max="90" value="' + Math.round((it.s || 0.3) * 100) + '" data-on="aiScale" data-n="' + i + '"></label>' : "";
-      return '<div class="ai-row' + (on ? " on" : "") + '"><button type="button" class="ai-row-h" data-act="aiSel" data-n="' + i + '" aria-pressed="' + on + '"><i class="ai-num">' + (i + 1) + '</i><img src="' + T.cut(p, it.ci) + '" alt=""><span><b>' + esc(p.n) + "</b><small>" + p.col[it.ci].n + " · " + kr(p.pr) + "</small></span></button>" +
-        (on ? '<div class="ai-row-b"><div class="dots">' + p.col.map(function (k, j) { var off = demoEx(ph) && exFor(ph, p.id).length && !DONE[ph.id + "|" + p.id + "|" + j]; return '<button type="button" class="dot" style="--c:' + k.hex + '" data-act="aiCol" data-n="' + i + '" data-i="' + j + '" aria-pressed="' + (j === it.ci) + '" aria-label="' + esc(k.n) + (off ? ", ingen AI-bild i visningsversionen" : "") + '"' + (off ? " disabled" : "") + "></button>"; }).join("") + "</div>" + size + (ph.ex && !live() ? '<small class="ai-exn">' + (DONE[ph.id + "|" + p.id + "|" + it.ci] ? "Färdig AI-bild för exempelbilden." + (exFor(ph, p.id).length < p.col.length ? " Exempelbilderna har AI-bilder i de färger som går att välja." : "") : "Ingen färdig AI-bild för den här produkten. Den blir ett montage i visningsversionen.") + "</small>" : "") + '<button type="button" class="linkbtn" data-act="aiRm" data-n="' + i + '">Ta bort</button></div>' : "") + "</div>";
+        : ai.mode === "djur" || !p.dim ? '<label class="ai-scale">Storlek i bilden<input type="range" min="8" max="90" value="' + Math.round((it.s || 0.3) * 100) + '" data-on="aiScale" data-n="' + i + '"></label>' : "";
+      return '<div class="ai-row' + (on ? " on" : "") + '"><button type="button" class="ai-row-h" data-act="aiSel" data-n="' + i + '" aria-pressed="' + on + '"><i class="ai-num">' + (i + 1) + '</i><img src="' + pim(p, it.ci) + '" alt=""><span><b>' + esc(p.n) + "</b><small>" + p.col[it.ci].n + " · " + kr(p.pr) + "</small></span></button>" +
+        (on ? '<div class="ai-row-b"><div class="dots">' + p.col.map(function (k, j) { var off = demoEx(ph) && exFor(ph, p.id).length && !DONE[ph.id + "|" + p.id + "|" + j]; return '<button type="button" class="dot" style="--c:' + k.hex + '" data-act="aiCol" data-n="' + i + '" data-i="' + j + '" aria-pressed="' + (j === it.ci) + '" aria-label="' + esc(k.n) + (off ? ", ingen AI-bild i visningsversionen" : "") + '"' + (off ? " disabled" : "") + "></button>"; }).join("") + "</div>" + size + (noCut(p) ? '<small class="ai-exn">Bilden visar var produkten hamnar. AI:n ritar in den i din bild.</small>' : "") + (ph.ex && !live() ? '<small class="ai-exn">' + (DONE[ph.id + "|" + p.id + "|" + it.ci] ? "Färdig AI-bild för exempelbilden." + (exFor(ph, p.id).length < p.col.length ? " Exempelbilderna har AI-bilder i de färger som går att välja." : "") : "Ingen färdig AI-bild för den här produkten. Den blir ett montage i visningsversionen.") + "</small>" : "") + '<button type="button" class="linkbtn" data-act="aiRm" data-n="' + i + '">Ta bort</button></div>' : "") + "</div>";
     }).join("") + "</div>";
   }
   function measPanel(ph) {
@@ -151,7 +157,7 @@
       '<div class="chips ai-cats"><button type="button" class="chip" data-act="aiCat" data-v="" aria-pressed="' + !ai.cat + '">Alla</button>' + cats().map(function (c) { return '<button type="button" class="chip" data-act="aiCat" data-v="' + c.id + '" aria-pressed="' + (ai.cat === c.id) + '">' + esc(c.n) + "</button>"; }).join("") + "</div>" +
       (l.length ? '<div class="ai-grid" id="aiGrid">' + l.map(function (p) {
         var inn = ai.items.some(function (it) { return it.pid === p.id; }), ex = exFor(ph, p.id).length;
-        return '<button type="button" class="ai-pc' + (inn ? " in" : "") + '" data-act="aiPick" data-id="' + p.id + '" aria-pressed="' + inn + '"><span class="ai-pc-i"><img src="' + T.cut(p, 0) + '" alt="" loading="lazy"></span><b>' + esc(p.n) + "</b><small>" + kr(p.pr) + (ex ? " · AI-bild finns" + (ex < p.col.length ? " i " + (ex > 1 ? ex + " färger" : p.col[0].n.toLowerCase()) : "") : !fits(p, ph) ? " · placeras bredvid" : "") + "</small></button>";
+        return '<button type="button" class="ai-pc' + (inn ? " in" : "") + '" data-act="aiPick" data-id="' + p.id + '" aria-pressed="' + inn + '"><span class="ai-pc-i"><img src="' + pim(p, 0) + '" alt="" loading="lazy"></span><b>' + esc(p.n) + "</b><small>" + kr(p.pr) + (ex ? " · AI-bild finns" + (ex < p.col.length ? " i " + (ex > 1 ? ex + " färger" : p.col[0].n.toLowerCase()) : "") : !fits(p, ph) ? " · placeras bredvid" : "") + "</small></button>";
       }).join("") + "</div>" : '<p class="note">Inget i sortimentet matchar sökningen.</p>') + "</div>";
   }
   function whoPanel() {
@@ -286,7 +292,7 @@
     var body = {
       mode: ai.mode, ex: ph.ex ? ph.id : null, photo: ph.ex ? null : await toData(ph.src, 1600), device: dev(),
       animal: ai.mode === "djur" ? { species: spOf(ph), breed: T.breedName(petOf(ph)) || "", weight: petOf(ph).weight || null } : null,
-      items: ai.items.map(function (it) { var p = prod(it.pid), d = p.dim && (p.dim[it.sz] || p.dim[Object.keys(p.dim)[0]]); return { id: p.id, ci: it.ci, colour: p.col[it.ci].n, name: p.n, kind: p.kind, x: +it.x.toFixed(3), y: +it.y.toFixed(3), w: +itemW(it, ph).toFixed(3), size: d ? { w: d[0], h: d[1], d: d[2] } : null, wear: fits(p, ph) && ai.mode === "djur" }; }),
+      items: ai.items.map(function (it) { var p = prod(it.pid), d = p.dim && (p.dim[it.sz] || p.dim[Object.keys(p.dim)[0]]); return { id: p.id, ci: it.ci, colour: p.col[it.ci].n, name: p.n, kind: p.kind, x: +it.x.toFixed(3), y: +it.y.toFixed(3), w: +itemW(it, ph).toFixed(3), size: d ? { w: d[0], h: d[1], d: d[2] } : null, ref: refOf(p, it.ci), wear: fits(p, ph) && ai.mode === "djur" }; }),
       known: ai.mode === "rum" && ph.meas ? { cm: ph.meas.cm, a: ph.meas.a, b: ph.meas.b } : null
     };
     var ctl = new AbortController(), to = setTimeout(function () { ctl.abort(); }, 150000);
