@@ -1834,6 +1834,19 @@ body.nosa-open .nosa-fab,body.on-nosa .nosa-fab{display:none}
 @keyframes nosaUp{from{transform:translateY(24px);opacity:0}}
 @media (prefers-reduced-motion:reduce){.nosa,.nosa-fab .nosa-av,.nosa-dots i{animation:none}}
 
+/* Runda 38: Fortsätt med Google (följer Googles riktlinjer: vit knapp, grå kant, färgad G) */
+.sso{display:grid;gap:10px;margin-top:4px}
+.g-wrap{display:flex;justify-content:center;min-height:44px}
+.btn.gbtn{width:100%;background:#fff;color:#1f1f1f;border:1px solid #747775;font-family:Roboto,var(--body);font-weight:500;font-size:15px;padding:11px 20px}
+@media (hover:hover){.btn.gbtn:hover{background:#f7f8f8;box-shadow:0 1px 3px rgba(60,64,67,.25)}}
+.btn.gbtn:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.g-logo{width:20px;height:20px;flex:none}
+.g-note:empty{display:none}
+.sso .or{display:flex;align-items:center;gap:12px;margin:2px 0;color:var(--muted);font-size:13px}
+.sso .or::before,.sso .or::after{content:"";flex:1;height:1px;background:var(--line)}
+.g-via{display:flex;align-items:center;gap:8px;font-size:14px;margin:0}
+.g-via .g-logo{width:16px;height:16px}
+
 /* Webbversionen: installationskort */
 #installCard{position:fixed;z-index:80;left:50%;transform:translateX(-50%);bottom:24px;width:min(440px,calc(100% - 24px));display:flex;align-items:center;gap:12px;padding:12px 12px 12px 14px;background:var(--panel);border:1px solid var(--line);border-radius:18px;box-shadow:0 18px 40px -18px rgba(14,42,30,.45);animation:icIn .4s ease both}
 #installCard img{border-radius:11px;flex:none}

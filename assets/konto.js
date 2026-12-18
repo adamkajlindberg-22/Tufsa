@@ -20,7 +20,7 @@
     KEYS.forEach(function (k, i) { d[k] = o.k[i]; }); return d;
   }
   function str(v, n) { return typeof v === "string" ? v.slice(0, n) : ""; }
-  function cleanAcct(a, at) { a = a || {}; return { name: str(a.name, 40) || "Kund", mail: str(a.mail, 120), news: !!a.news, since: +a.since || Date.now(), at: +at || Date.now() }; }
+  function cleanAcct(a, at) { a = a || {}; return { name: str(a.name, 40) || "Kund", mail: str(a.mail, 120), news: !!a.news, since: +a.since || Date.now(), at: +at || Date.now(), via: a.via === "google" ? "google" : "" }; }
   function okPet(p) { return p && typeof p === "object" && typeof p.id === "string" && typeof p.name === "string" && (p.species === "hund" || p.species === "katt"); }
   function val(d, k) {
     var v = d[k];
@@ -120,14 +120,65 @@
     b.setAttribute("aria-label", S.acct ? "Mitt konto, " + S.acct.name : "Logga in eller skapa konto");
   }
 
+
+  /* ---------- Fortsätt med Google ----------
+     Googles inloggning (Google Identity Services) körs på den riktiga hemsidan när ett klient-id finns i config.js.
+     I Claude-versionen behövs den inte: där är besökaren redan inloggad hos Claude.
+     Obs: utan egen server kontrolleras Googles intyg bara i webbläsaren. När butiken kopplas till Shopify eller en server
+     ska intyget kontrolleras där innan kontot öppnas. */
+  var GID = ((window.TUFSA_GOOGLE || {}).clientId || "").trim(), gLoad = null;
+  var GLOGO = '<svg class="g-logo" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>';
+  function inClaude() { return !!(window.claude && typeof window.claude.use === "function"); }
+  function ssoHtml() {
+    if (inClaude()) return "";
+    return '<div class="sso"><div id="gBtn" class="g-wrap"><button type="button" class="btn gbtn" data-act="acctGoogle">' + GLOGO + '<span>Fortsätt med Google</span></button></div>' +
+      '<p class="note g-note" id="gNote" role="status"></p><p class="or" aria-hidden="true"><span>eller med e-post</span></p></div>';
+  }
+  function gScript() {
+    if (!gLoad) gLoad = new Promise(function (ok, no) {
+      if (window.google && google.accounts && google.accounts.id) { ok(); return; }
+      var sc = document.createElement("script"); sc.src = "https://accounts.google.com/gsi/client?hl=sv"; sc.async = true; sc.onload = ok; sc.onerror = function () { gLoad = null; no(); };
+      document.head.appendChild(sc);
+    });
+    return gLoad;
+  }
+  function jwt(t) {
+    try {
+      var b = t.split(".")[1].replace(/-/g, "+").replace(/_/g, "/"); while (b.length % 4) b += "=";
+      var bin = atob(b), u = new Uint8Array(bin.length); for (var i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
+      return JSON.parse(new TextDecoder().decode(u));
+    } catch (e) { return null; }
+  }
+  function gCred(res) {
+    var d = jwt(res && res.credential || "");
+    var ok = d && d.aud === GID && /^(https:\/\/)?accounts\.google\.com$/.test(d.iss || "") && d.exp * 1000 > Date.now() && d.email && d.email_verified !== false;
+    if (!ok) { toast("Det gick inte att logga in med Google. Försök igen eller använd e-post."); return; }
+    enter({ name: (d.given_name || d.name || "").trim() || "Kund", mail: String(d.email).toLowerCase(), news: false, since: Date.now(), via: "google" });
+  }
+  function gMount() {
+    if (!GID || inClaude()) return;
+    gScript().then(function () {
+      var box = $("#gBtn"); if (!box) return;
+      google.accounts.id.initialize({ client_id: GID, callback: gCred, ux_mode: "popup", context: "signin", itp_support: true });
+      var w = Math.max(220, Math.min(400, box.clientWidth || 320));
+      box.innerHTML = ""; google.accounts.id.renderButton(box, { type: "standard", theme: "outline", size: "large", text: "continue_with", shape: "pill", logo_alignment: "center", width: w, locale: "sv" });
+    }, function () { var n = $("#gNote"); if (n) n.textContent = "Googles inloggning laddade inte. Kontrollera nätet eller använd e-post."; });
+  }
+  ACT.acctGoogle = function () {
+    if (GID) { gMount(); return; }
+    var n = $("#gNote"); if (n) n.textContent = "Google-inloggningen kopplas på när butiken öppnar. Skapa kontot med e-post så länge. Använder du samma adress som på Google hittar vi kontot när du loggar in med Google senare.";
+    var f = $("#akN"); if (f) f.focus();
+  };
+
   /* ---------- logga in och skapa konto ---------- */
-  function where() { return cloud.state === "moln" ? "Du är redan inloggad hos Claude, så du behöver inget lösenord. Kontot följer med till dina andra enheter." : "Visningsversion: kontot sparas i den här webbläsaren. I butiken loggar du in med en engångskod till din e-post, utan lösenord."; }
+  function where() { return cloud.state === "moln" ? "Du är redan inloggad hos Claude, så du behöver inget lösenord. Kontot följer med till dina andra enheter." : "Visningsversion: kontot sparas i den här webbläsaren. I butiken loggar du in med Google eller med en engångskod till din e-post, utan lösenord. Fortsätter du med Google godkänner du villkoren."; }
   function sheet(why) {
-    modal('<span class="eyebrow">Tufsa-konto</span><h2>' + (why || "Skapa konto på en halv minut.") + '</h2><ul class="ticks"><li>Spara före och efter från Studion och Prova hemma och jämför i lugn och ro.</li><li>Fler provningar i Provrummet och i din egen bild.</li><li>Djurpasset, önskelistan och ordrarna samlade på ett ställe.</li></ul>' +
+    modal('<span class="eyebrow">Tufsa-konto</span><h2>' + (why || "Skapa konto på en halv minut.") + '</h2><ul class="ticks"><li>Spara före och efter från Studion och Prova hemma och jämför i lugn och ro.</li><li>Fler provningar i Provrummet och i din egen bild.</li><li>Djurpasset, önskelistan och ordrarna samlade på ett ställe.</li></ul>' + ssoHtml() +
       '<form class="stack" data-act="acctCreate"><div class="row"><label class="f" for="akN">Förnamn<input class="field" id="akN" required maxlength="40" autocomplete="given-name"></label><label class="f" for="akM">E-post<input class="field" id="akM" type="email" required maxlength="120" autocomplete="email" value="' + esc(S.mail || "") + '"></label></div>' +
       '<label class="check"><input type="checkbox" id="akV" required> Jag godkänner villkoren och att Tufsa sparar mina uppgifter och mitt djurs mått.</label><label class="check"><input type="checkbox" id="akNy"> Skicka gärna tips och erbjudanden som passar mitt djur.</label>' +
       '<div class="acts"><button class="btn pri" id="akGo">Skapa konto</button><button type="button" class="btn ghost" data-act="acctLogin">Jag har redan ett konto</button></div></form><p class="note" id="akWhere">' + where() + ' <a href="#villkor">Läs villkoren</a></p>', "acct-box");
     ensureCloud().then(function () { var w = $("#akWhere"); if (w) w.firstChild.textContent = where() + " "; });
+    gMount();
   }
   function done(msg) {
     paint(); T.closeAll(); toast(msg);
@@ -144,7 +195,7 @@
         if (r.d && r.d.acct) { merge(r.d); cloud.sure = r.sure; if (r.sure) { S.acct.at = Date.now(); T.save(); push(); syncShots().then(function () { if (T.view().name === "konto") T.render(); }, fail); } else setTimeout(sync, 4000); done("Välkommen tillbaka, " + S.acct.name + "."); return; }
         cloud.sure = r.sure;
       } catch (e) { fail(e); }
-    } else { var v = vault(); if (v && (!fresh || v.acct.mail === fresh.mail)) { merge(v); try { localStorage.removeItem(VK); } catch (e) { } done("Välkommen tillbaka, " + S.acct.name + "."); return; } }
+    } else { var v = vault(); if (v && (!fresh || v.acct.mail.toLowerCase() === fresh.mail.toLowerCase())) { if (fresh && fresh.via) v.acct.via = fresh.via; merge(v); try { localStorage.removeItem(VK); } catch (e) { } done("Välkommen tillbaka, " + S.acct.name + "."); return; } }
     if (!fresh) { busy(false); toast("Vi hittar inget konto här än. Fyll i namn och e-post, så skapar vi ett."); var n = $("#akN"); if (n) n.focus(); return; }
     S.acct = cleanAcct(fresh, Date.now()); S.mail = S.acct.mail; lastSig = ""; T.save();
     if (cloud.state === "moln" && !cloud.sure) setTimeout(sync, 4000);
@@ -249,7 +300,7 @@
     var a = S.acct;
     if (!a) return '<div class="panel acct-empty"><div><h3>Du är inte inloggad.</h3><p>Allt du gör sparas bara i den här webbläsaren. Med ett konto finns det kvar på mobilen och datorn, och du kan radera allt med ett klick.</p></div><div class="acts"><button class="btn sun" data-act="acctOpen">Skapa konto</button><button class="btn ghost" data-act="acctOpen">Logga in</button></div></div>';
     var ad = S.addr;
-    return '<div class="two even acct-two"><section class="panel stack"><h3>Mina uppgifter</h3><form class="stack" data-act="acctSave"><div class="row"><label class="f" for="koN">Förnamn<input class="field" id="koN" required maxlength="40" autocomplete="given-name" value="' + esc(a.name) + '"></label><label class="f" for="koM">E-post<input class="field" id="koM" type="email" required maxlength="120" autocomplete="email" value="' + esc(a.mail) + '"></label></div><label class="check"><input type="checkbox" id="koNy"' + (a.news ? " checked" : "") + '> Skicka tips och erbjudanden som passar mitt djur.</label><div class="acts"><button class="btn pri sm">Spara</button></div></form><p class="note">Medlem sedan ' + new Date(a.since).toLocaleDateString("sv-SE", { day: "numeric", month: "long", year: "numeric" }) + ".</p></section>" +
+    return '<div class="two even acct-two"><section class="panel stack"><h3>Mina uppgifter</h3><form class="stack" data-act="acctSave"><div class="row"><label class="f" for="koN">Förnamn<input class="field" id="koN" required maxlength="40" autocomplete="given-name" value="' + esc(a.name) + '"></label><label class="f" for="koM">E-post<input class="field" id="koM" type="email" required maxlength="120" autocomplete="email" value="' + esc(a.mail) + '"></label></div><label class="check"><input type="checkbox" id="koNy"' + (a.news ? " checked" : "") + '> Skicka tips och erbjudanden som passar mitt djur.</label><div class="acts"><button class="btn pri sm">Spara</button></div></form>' + (a.via === "google" ? '<p class="g-via">' + GLOGO + "<span>Du loggar in med Google.</span></p>" : "") + '<p class="note">Medlem sedan ' + new Date(a.since).toLocaleDateString("sv-SE", { day: "numeric", month: "long", year: "numeric" }) + ".</p></section>" +
       '<section class="panel stack"><h3>Leveransadress</h3>' + (ad && ad.adr ? "<p>" + esc(ad.adr) + "<br>" + esc(ad.post) + " " + esc(ad.ort) + '</p><div class="acts"><button class="linkbtn" data-act="addrDel">Ta bort adressen</button></div>' : '<p class="note">Ingen sparad adress. Kryssa i ”Spara adressen” i kassan, så fylls den i nästa gång.</p>') +
       '<h3 style="margin-top:12px">Integritet</h3><p class="note">Bara du kan läsa det som sparas på kontot. Foton på djuret sparas bara på den här enheten och raderas efter 30 dagar.</p><div class="acts"><button class="btn ghost sm" data-act="acctOut">Logga ut</button><button class="linkbtn" data-act="acctDelAsk">Radera konto och allt innehåll</button></div></section></div>';
   }
