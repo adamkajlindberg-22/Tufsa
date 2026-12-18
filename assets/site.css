@@ -2089,6 +2089,43 @@ body.nosa-open .nosa-fab,body.on-nosa .nosa-fab{display:none}
   .sn-modes button:has(.sn-dot){padding-right:14px}
   .sn-dot{top:6px;right:3px}
 }
+
+/* Runda 42: smartare önskelista och delbar presentlista */
+.fav-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+.fav-head h3{margin:0}
+.fav-head .note{margin:2px 0 0}
+.fav-head .acts{margin:0}
+.wish-link{max-width:520px;margin:0 0 14px}
+.fav-sort{margin:0 0 10px}
+.fav-note{margin:0 0 18px;max-width:72ch}
+.pd-ex{display:inline-flex;gap:6px;align-items:baseline;padding:1px 8px;border-radius:8px;background:var(--soft);white-space:nowrap}
+.pd-ex s{color:var(--muted)}
+.pd-ex b{color:var(--brass)}
+.favwrap{position:relative}
+.fav-love{position:absolute;top:12px;left:12px;z-index:3;display:inline-flex;align-items:center;gap:5px;padding:5px 10px 5px 8px;border-radius:999px;background:var(--sun);color:var(--on-sun);font-size:12.5px;font-weight:700;pointer-events:none;box-shadow:0 6px 14px -8px rgba(24,32,27,.5)}
+.fav-love svg{width:14px;height:14px;fill:var(--on-sun)}
+.lista .page-head{max-width:760px}
+.gl-count{display:inline-block;width:fit-content;justify-self:start;align-self:flex-start;margin:10px 0 0;padding:6px 12px;border-radius:999px;background:var(--sage);font-weight:600;font-size:14px}
+.gl-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:20px;margin:8px 0 28px}
+.gl-item{display:flex;flex-direction:column;border-radius:24px;background:var(--panel);overflow:hidden;box-shadow:0 1px 2px rgba(24,32,27,.06),0 22px 40px -30px rgba(24,32,27,.45)}
+.gl-img{position:relative;display:block;aspect-ratio:1;background:var(--tint);overflow:hidden}
+.gl-img img{width:100%;height:100%;object-fit:cover;transition:transform .5s var(--ease)}
+@media (hover:hover){.gl-img:hover img{transform:scale(1.04)}}
+.gl-b{display:flex;flex-direction:column;gap:3px;padding:14px 16px 16px;flex:1}
+.gl-b small{font-size:12.5px;font-weight:600;color:var(--muted)}
+.gl-b h2{font-family:var(--display);font-weight:400;font-size:21px;line-height:1.15;margin:0}
+.gl-b p{margin:0;font-size:14px;color:var(--ok);font-weight:600}
+.gl-b>b{margin-top:4px;font-size:17px}
+.gl-b .acts{margin-top:auto;padding-top:10px}
+.gl-item.on{box-shadow:0 0 0 3px var(--ok),0 22px 40px -30px rgba(24,32,27,.45)}
+.gl-item.on .gl-img img{opacity:.75}
+.gl-badge{position:absolute;left:12px;bottom:12px;padding:6px 12px;border-radius:999px;background:var(--ok);color:#fff;font-weight:700;font-size:13px}
+.gl-foot{display:grid;grid-template-columns:minmax(0,1.4fr) auto;gap:20px;align-items:center;margin-bottom:56px}
+.gl-foot h3{margin:0 0 6px}
+.gl-foot p{margin:0 0 8px;max-width:64ch}
+.gl-foot .acts{margin:0}
+@media (max-width:700px){.gl-foot{grid-template-columns:1fr}.gl-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.gl-b{padding:12px}.gl-b h2{font-size:17px}.gl-b .btn{width:100%;justify-content:center}}
+@media (prefers-reduced-motion:reduce){.gl-img img{transition:none}}
 /* Webbversionen: installationskort */
 #installCard{position:fixed;z-index:80;left:50%;transform:translateX(-50%);bottom:24px;width:min(440px,calc(100% - 24px));display:flex;align-items:center;gap:12px;padding:12px 12px 12px 14px;background:var(--panel);border:1px solid var(--line);border-radius:18px;box-shadow:0 18px 40px -18px rgba(14,42,30,.45);animation:icIn .4s ease both}
 #installCard img{border-radius:11px;flex:none}

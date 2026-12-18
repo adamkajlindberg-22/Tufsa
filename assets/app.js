@@ -303,6 +303,7 @@ window.T = (function () {
     var h = (location.hash || "#hem").slice(1); h = ALIAS[h] || h; var name = h, arg = null;
     var miss = "";
     if (h.indexOf("sniffa/") === 0) { name = "sniffa"; arg = h.slice(7); }
+    if (h.indexOf("lista/") === 0) { name = "lista"; arg = h.slice(6); }
     if (h.indexOf("p-") === 0) { name = "produkt"; arg = h.slice(2); if (!prod(arg)) { name = "butik"; arg = null; miss = "Den produkten finns inte längre. Här är hela butiken."; } }
     if (!V[name]) { name = "hem"; miss = "Den sidan finns inte. Du är på startsidan."; }
     var trav = !viaLink && !first, back = trav ? pos[location.hash || "#hem"] || 0 : 0, prev = view, was = first; viaLink = false; first = false;
@@ -321,7 +322,7 @@ window.T = (function () {
     t.finished.catch(function () { }).then(function () { root.classList.remove("vt"); vtClear(); });
   }
   var ALIAS = { modell: "studion", rumsprovning: "provahemma", "p-presentkort": "presentkort", kontakt: "kundservice", djurguiden: "nosa", hjalp: "nosa" };
-  var TITLES = { sniffa: "Sniffa", omsorg: "Omsorg", modell: "Studion", kundservice: "Kundservice", presentkort: "Presentkort", onskelista: "Önskelista", konto: "Mitt konto", provahemma: "Prova hemma", ordrar: "Ordrar och byten", butik: "Butik", djurpasset: "Djurpasset", provrummet: "Provrummet", rumsprovning: "Rumsprovning", storleksguiden: "Storleksguiden", nosa: "Nosa", studion: "Studion", pafyllning: "Påfyllning", sasong: "Säsongskalendern", start: "Valpstart", journal: "Journalen", om: "Om Tufsa", villkor: "Villkor", kassa: "Kassa" };
+  var TITLES = { lista: "Önskelista", sniffa: "Sniffa", omsorg: "Omsorg", modell: "Studion", kundservice: "Kundservice", presentkort: "Presentkort", onskelista: "Önskelista", konto: "Mitt konto", provahemma: "Prova hemma", ordrar: "Ordrar och byten", butik: "Butik", djurpasset: "Djurpasset", provrummet: "Provrummet", rumsprovning: "Rumsprovning", storleksguiden: "Storleksguiden", nosa: "Nosa", studion: "Studion", pafyllning: "Påfyllning", sasong: "Säsongskalendern", start: "Valpstart", journal: "Journalen", om: "Om Tufsa", villkor: "Villkor", kassa: "Kassa" };
   function chrome() {
     var c = cur();
     var ini = S.acct ? esc((S.acct.name || "K").trim().charAt(0).toUpperCase() || "K") : "";
@@ -532,9 +533,10 @@ window.T = (function () {
     if (reduce || lite) sf.classList.add("static");
     else {
       var tall = matchMedia("(orientation: portrait)").matches, px = Math.max(innerWidth, innerHeight) * (devicePixelRatio || 1);
-      vid.src = "assets/video/" + (tall ? "hero-mobil.mp4" : px > 2300 ? "hero-4k.mp4" : "hero.mp4");
+      /* Filmen hämtas först när sidan har laddat klart: stillbilden syns direkt och resten av sidan går före. */
+      var load = function () { if (dead) return; vid.src = "assets/video/" + (tall ? "hero-mobil.mp4" : px > 2300 ? "hero-4k.mp4" : "hero.mp4"); play(); };
       vid.addEventListener("playing", function () { vid.classList.add("ready"); }, { once: true });
-      play();
+      if (document.readyState === "complete") load(); else addEventListener("load", function () { setTimeout(load, 120); }, { once: true });
       /* Filmen pausar när den inte syns, så att den inte drar batteri längre ner på sidan. */
       if (window.IntersectionObserver) { io = new IntersectionObserver(function (e) { if (dead) return; if (e[0].isIntersecting) play(); else vid.pause(); }); io.observe(sf); }
     }
