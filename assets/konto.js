@@ -4,7 +4,7 @@
 (function () {
   "use strict";
   var ON = T.ON, S = T.S, $ = T.$, esc = T.esc, kr = T.kr, V = T.V, ACT = T.ACT, toast = T.toast, modal = T.modal, prod = T.prod;
-  var SK = "tufsa-bilder", VK = "tufsa-valv", KEYS = ["pets", "act", "fav", "looks", "subs", "orders", "points", "watch", "addr"], MAXB = 12;
+  var SK = "tufsa-bilder", VK = "tufsa-valv", KEYS = ["pets", "act", "fav", "looks", "subs", "orders", "points", "watch", "addr", "sniff"], MAXB = 12;
   var IMGRE = /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/;
   var cloud = { db: null, uid: null, state: "vantar", sure: false, busy: false, err: false, n: 0 };
   var shots = [], after = null, timer = null, pushing = false, again = false, lastSig = "";
@@ -32,6 +32,7 @@
     if (k === "pets") v = v.filter(okPet);
     if (k === "fav" || k === "watch") v = v.filter(function (x) { return typeof x === "string" && prod(x); });
     if (k === "looks") v = v.filter(function (x) { return x && prod(x.pid); });
+    if (k === "sniff") v = v.filter(function (x) { return x && prod(x.id) && (x.v === 1 || x.v === -1 || x.v === 2) && (x.sp === "hund" || x.sp === "katt"); }).slice(-400);
     if (k === "subs") v = v.filter(function (x) { return x && prod(x.id); });
     if (k === "orders") v = v.filter(function (x) { return x && Array.isArray(x.items) && x.items.every(function (i) { return i && prod(i.id); }); });
     return v;
@@ -289,8 +290,8 @@
   }
   function favPane() {
     var favs = S.fav.map(prod).filter(Boolean), c = T.cur();
-    if (!favs.length) return '<div class="panel acct-empty"><div><h3>Önskelistan är tom.</h3><p>Tryck på hjärtat på en produkt, så sparas den här. Bevaka den, så säger vi till när priset sjunker.</p></div><a class="btn pri" href="#butik">Till butiken</a></div>';
-    return '<p class="note">Bevakar du en produkt säger vi till när priset sjunker eller när ' + esc(T.gen(c.name)) + " storlek är tillbaka i lager. Visningsversion: inga mejl skickas.</p>" + '<div class="grid">' + favs.map(function (p) { var on = S.watch.indexOf(p.id) >= 0; return '<div class="favwrap">' + T.card(p) + '<button class="watch" data-act="watch" data-id="' + p.id + '" aria-pressed="' + on + '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg>' + (on ? "Bevakas" : "Bevaka pris och lager") + "</button></div>"; }).join("") + "</div>";
+    if (!favs.length) return '<div class="panel acct-empty"><div><h3>Önskelistan är tom.</h3><p>Tryck på hjärtat på en produkt eller svep höger i Sniffa, så sparas den här. Bevaka den, så säger vi till när priset sjunker.</p></div><div class="acts"><a class="btn pri" href="#sniffa">Börja sniffa</a><a class="btn ghost" href="#butik">Till butiken</a></div></div>';
+    return '<div class="fav-top"><p class="note">Bevakar du en produkt säger vi till när priset sjunker eller när ' + esc(T.gen(c.name)) + " storlek är tillbaka i lager. Visningsversion: inga mejl skickas.</p>" + '<a class="btn ghost sm" href="#sniffa">Sniffa fram fler</a></div><div class="grid">' + favs.map(function (p) { var on = S.watch.indexOf(p.id) >= 0; return '<div class="favwrap">' + T.card(p) + '<button class="watch" data-act="watch" data-id="' + p.id + '" aria-pressed="' + on + '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg>' + (on ? "Bevakas" : "Bevaka pris och lager") + "</button></div>"; }).join("") + "</div>";
   }
   function ordPane() {
     if (!S.orders.length) return '<div class="panel acct-empty"><div><h3>Inga ordrar än.</h3><p>När du har handlat följer du paketet och byter storlek härifrån.</p></div><div class="acts"><a class="btn ghost" href="#ordrar">Se en exempelorder</a><a class="btn pri" href="#butik">Till butiken</a></div></div>';

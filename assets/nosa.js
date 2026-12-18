@@ -11,6 +11,7 @@
   /* ---------- butikens sidor, så som Nosa beskriver och länkar dem ---------- */
   var PG = [
     ["butik", "Butiken", "Hela sortimentet för hund och katt, med filter för husdjur, kategori, storlek, färg och pris."],
+    ["sniffa", "Sniffa", "Svep fram favoriter bland produkter som passar husdjuret. Höger sparar i önskelistan, vänster hoppar över, uppåt lägger i varukorgen. Ordningen lär sig vad kunden gillar."],
     ["djurpasset", "Djurpasset", "Husdjurets ras, vikt, mått, allergier, födelsedag och foto. Väljer rätt storlek i hela butiken och varnar för innehåll husdjuret inte tål. Flera husdjur går att lägga in."],
     ["studion", "Studion", "Ladda upp ett foto på ditt husdjur eller ditt rum. AI:n lägger in produkten med rätt ljus, skala och placering, och du sparar före och efter. Här görs också graverade ID-brickor, namnskålar, porträtt och födelsedagspaket."],
     ["provrummet", "Provrummet", "Prova selar, täcken och halsband i alla färger på ditt husdjur."],
@@ -80,6 +81,7 @@
     /* butiken och verktygen */
     [["djurpass", "pass\\b", "mitt (hus)?djur", "lägga in", "flera (hus)?djur"], "Djurpasset är ditt husdjurs profil: ras, vikt, mått, allergier, födelsedag och foto. Fyll i det en gång, så väljer butiken rätt storlek överallt och varnar för innehåll ditt husdjur inte tål. Du kan lägga in flera husdjur och byta mellan dem uppe i menyn. Du kan lägga in flera husdjur, både hundar och katter, och byta mellan dem med bilden uppe till höger. {{djurpasset}}"],
     [["studion", "studio", "ai-bild", "egen bild", "eget foto", "ladda upp", "före och efter"], "I Studion laddar du upp ett foto på ditt husdjur eller ditt rum, väljer en produkt ur sortimentet och placerar den. AI:n lägger in produkten med rätt ljus och skala, och du sparar före- och efterbilder på kontot. Där gör du också graverade ID-brickor, namnskålar, porträtt och födelsedagspaket. {{studion}}"],
+    [["sniffa", "svep", "swipe", "swipea", "tinder", "gilla produkter"], "I Sniffa sveper du bland produkter som passar ditt husdjur, i rätt storlek. Svep höger för att spara i önskelistan, vänster för nej tack och uppåt för att lägga i varukorgen. Ju mer du sveper, desto bättre lär sig Tufsa din smak, och allt sparas på din profil. {{sniffa}}"],
     [["provrum", "prova färg", "färger på"], "I Provrummet provar du selar, täcken och halsband i alla färger på ditt husdjur innan du bestämmer dig. Vill du se dem på ditt eget foto gör du det i Studion. {{provrummet}} {{studion}}"],
     [["prova hemma", "får plats", "i rummet", "rumsprov", "skala"], "Prova hemma visar bäddar, klösträd och skålar i ditt rum i rätt skala. Ta en bild, ange takhöjden och flytta runt produkten, så ser du om den får plats. {{provahemma}}"],
     [["mäta", "mäter", "måttband", "bröstomfång", "halsomfång", "vilken storlek", "storleksguide", "mellan två storlekar"], "Mät bröstomfånget runt den bredaste delen av bröstkorgen, strax bakom frambenen, och halsen där halsbandet sitter. Lägg till två fingrar så att det inte blir för tajt. Hamnar du mellan två storlekar säger vi det, och första storleksbytet är alltid gratis. {{storleksguiden}} {{djurpasset}}"],
