@@ -42,6 +42,7 @@ Alla fält ägs av produkten (PRODUCT) och ska vara läsbara för Storefront API
 | `tufsa.manader` | Lista med heltal | Månader då produkten lyfts fram (1–12) | `11, 12, 1, 2` |
 | `tufsa.basta` | Sant/falskt | Visas först bland förslagen | `true` |
 | `tufsa.prenumeration` | Sant/falskt | Kan läggas i Påfyllning | `true` |
+| `tufsa.lagsta_pris_30` | Decimaltal | Vid prissänkning: lägsta pris de 30 dagarna före sänkningen. Sidan visar det bredvid det nya priset. Shopifys jämförpris (compare-at) används inte, eftersom prisinformationslagen kräver just det lägsta priset de senaste 30 dagarna. Töm fältet när kampanjen är slut. | `449` |
 
 ### Produkttyper
 

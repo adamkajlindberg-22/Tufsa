@@ -49,7 +49,8 @@
   function tx(store, mode, fn) { return idb().then(function (d) { if (!d) return null; return new Promise(function (res) { try { var q = fn(d.transaction(store, mode).objectStore(store)); q.onsuccess = function () { res(q.result); }; q.onerror = function () { res(null); }; } catch (e) { res(null); } }); }); }
   function load() {
     return Promise.all([tx("photos", "readonly", function (s) { return s.getAll(); }), tx("shots", "readonly", function (s) { return s.getAll(); })]).then(function (r) {
-      UP = (r[0] || []).sort(function (a, b) { return a.ts - b.ts; }); SH = (r[1] || []).sort(function (a, b) { return b.ts - a.ts; }); loaded = true;
+      var old = Date.now() - 30 * 864e5; (r[0] || []).forEach(function (p) { if (p.ts < old) delX("photos", p.id); });
+      UP = (r[0] || []).filter(function (p) { return p.ts >= old; }).sort(function (a, b) { return a.ts - b.ts; }); SH = (r[1] || []).sort(function (a, b) { return b.ts - a.ts; }); loaded = true;
       var v = T.view().name; if (v === "studion" || v === "konto" || v === "hem") render();
     });
   }
@@ -57,6 +58,7 @@
   function putS(x) { return tx("shots", "readwrite", function (s) { return s.put(x); }); }
   function delX(store, id) { return tx(store, "readwrite", function (s) { return s.delete(id); }); }
   load();
+  T.studioWipe = function () { UP.forEach(function (p) { delX("photos", p.id); }); SH.forEach(function (x) { delX("shots", x.id); }); UP = []; SH = []; ai.ph = ""; ai.res = null; ai.items = []; };
 
   /* ---------- bilder och produkter ---------- */
   function photos() { return EXP.concat(UP).filter(function (p) { return p.mode === ai.mode; }); }

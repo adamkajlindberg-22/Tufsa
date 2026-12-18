@@ -2126,6 +2126,60 @@ body.nosa-open .nosa-fab,body.on-nosa .nosa-fab{display:none}
 .gl-foot .acts{margin:0}
 @media (max-width:700px){.gl-foot{grid-template-columns:1fr}.gl-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.gl-b{padding:12px}.gl-b h2{font-size:17px}.gl-b .btn{width:100%;justify-content:center}}
 @media (prefers-reduced-motion:reduce){.gl-img img{transition:none}}
+
+/* Runda 43: villkor, ångerblankett, tillgänglighet, prisvisning och samtycke */
+.rg-in{display:grid;grid-template-columns:220px minmax(0,1fr);gap:28px;align-items:start}
+.rg-toc{position:sticky;top:96px;display:flex;flex-direction:column;gap:2px;font-size:14.5px}
+.rg-toc b{font-size:13px;color:var(--muted);font-weight:600;margin-bottom:6px}
+.rg-toc a{padding:6px 10px;border-radius:9px;text-decoration:none;color:var(--ink)}
+.rg-toc a:hover{background:var(--soft)}
+.rg-body{max-width:780px}
+.rg-body section{scroll-margin-top:96px}
+.rg-body h2{font-size:24px}
+.rg-body section:focus{outline:none;box-shadow:0 0 0 3px color-mix(in srgb,var(--sun) 70%,transparent)}
+.rg-t{font-size:14px}
+.rg-t td{vertical-align:top}
+table.t.rg-t td:nth-child(2),table.t.rg-t td:nth-child(3){white-space:normal}
+.pd-ex{white-space:normal;flex-wrap:wrap}
+.pd-ex span{color:var(--muted);font-size:.92em}
+.price .pr-now{display:block}
+.price .pr-low{display:block;font:500 14px/1.4 var(--body, system-ui);color:var(--muted);margin-top:8px}
+.pr-sale{color:var(--berry)}
+.order-r{display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+.rg-form{max-width:780px}
+.rg-to{padding:12px 14px;border-radius:12px;background:var(--soft);font-size:14.5px}
+.rg-items{border:0;padding:0;margin:0;display:flex;flex-direction:column;gap:8px}
+.rg-items legend{font-weight:600;margin-bottom:8px}
+.rg-it{display:grid;grid-template-columns:22px 56px minmax(0,1fr);gap:12px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:14px;background:var(--panel);cursor:pointer}
+.rg-it input{width:20px;height:20px;accent-color:var(--ink)}
+.rg-it .th{width:56px;height:56px;border-radius:10px;overflow:hidden;background:var(--stage);display:block}
+.rg-it small{display:block;color:var(--muted);font-size:13.5px;margin-top:2px}
+.rg-it.no{opacity:.72;cursor:default}
+.rg-it:has(input:checked){border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.rg-sent{max-width:780px;margin-bottom:18px;border:2px solid var(--brass)}
+.rg-more{margin-top:14px}
+.rg-cookie{position:fixed;left:16px;bottom:16px;z-index:60;max-width:440px;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px 18px;box-shadow:0 18px 50px rgba(16,33,26,.22);display:flex;flex-direction:column;gap:12px;font-size:14.5px}
+@media (max-width:860px){
+  .rg-in{grid-template-columns:1fr}
+  .rg-toc{position:static;flex-direction:row;flex-wrap:wrap;gap:6px}
+  .rg-toc b{width:100%;margin:0}
+  .rg-toc a{border:1px solid var(--line);border-radius:99px;padding:6px 12px;font-size:13.5px}
+  .rg-cookie{left:10px;right:10px;bottom:calc(84px + env(safe-area-inset-bottom));max-width:none}
+  .order-r{align-items:flex-start}
+  .rg-form .row{grid-template-columns:1fr;flex-direction:column}
+  .rg-form .row > *{min-width:0}
+  .rg-form .field{min-width:0;width:100%}
+  table.t.rg-t,.rg-t tbody{display:block}
+  .rg-t thead{display:none}
+  .rg-t tr{display:block;padding:10px 0;border-bottom:1px solid var(--line)}
+  .rg-t td{display:block;border:0;padding:2px 0}
+  .rg-t td:first-child{font-weight:600}
+}
+@media print{
+  .nav,.foot,.tabbar,.nosa-fab,.rg-cookie,.rg .acts,.rg-more,.toast,.passpill,.demo-bar{display:none!important}
+  .rg-form,.rg .panel{box-shadow:none;border:1px solid #999}
+}
+
 /* Webbversionen: installationskort */
 #installCard{position:fixed;z-index:80;left:50%;transform:translateX(-50%);bottom:24px;width:min(440px,calc(100% - 24px));display:flex;align-items:center;gap:12px;padding:12px 12px 12px 14px;background:var(--panel);border:1px solid var(--line);border-radius:18px;box-shadow:0 18px 40px -18px rgba(14,42,30,.45);animation:icIn .4s ease both}
 #installCard img{border-radius:11px;flex:none}

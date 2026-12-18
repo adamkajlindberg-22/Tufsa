@@ -30,7 +30,7 @@ window.TS = (function () {
   }
 
   /* ---------- fält som läses från varje produkt ---------- */
-  var KEYS = ["djur", "typ", "kategori", "matt", "storlekstabell", "verkliga_matt", "frilagda_bilder", "allergener", "material", "ursprung", "manader", "basta", "prenumeration"];
+  var KEYS = ["djur", "typ", "kategori", "matt", "storlekstabell", "verkliga_matt", "frilagda_bilder", "allergener", "material", "ursprung", "manader", "basta", "prenumeration", "lagsta_pris_30"];
   var IMGF = "... on MediaImage { image { url width height } }";
   var PRODUCTS = "query Sortiment($first: Int!, $after: String, $ids: [HasMetafieldsIdentifier!]!, $country: CountryCode, $language: LanguageCode) @inContext(country: $country, language: $language) {" +
     " shop { name paymentSettings { currencyCode } }" +
@@ -94,6 +94,7 @@ window.TS = (function () {
     var dj = (val("djur") || "").toLowerCase();
     if (!/^(hund|katt|alla)$/.test(dj)) { var isK = /katt|\bcat|kitten|kattunge/.test(text), isH = /hund|\bdog|valp|puppy/.test(text); dj = isK && !isH ? "katt" : isH && !isK ? "hund" : "alla"; }
     p.a = dj;
+    var low = num(val("lagsta_pris_30")); if (low > p.pr) p.low30 = low; /* jämförpris enligt 30-dagarsregeln; compareAtPrice används inte */
     p.kind = val("typ") || kindOf(text);
     p.cat = val("kategori") || CAT[p.kind] || "leksaker";
     if (WEAR[p.kind]) p.wear = 1;

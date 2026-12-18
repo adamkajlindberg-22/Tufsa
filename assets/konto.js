@@ -10,6 +10,7 @@
   var shots = [], after = null, timer = null, pushing = false, again = false, lastSig = "";
   try { shots = (JSON.parse(localStorage.getItem(SK) || "[]") || []).filter(function (x) { return x && IMGRE.test(x.img || ""); }); } catch (e) { shots = []; }
 
+  T.shotsWipe = function () { shots = []; keepShots(); if (cloud.state === "moln" && cloud.sure) setTimeout(sync, 300); };
   function keepShots() {
     try { localStorage.setItem(SK, JSON.stringify(shots)); }
     catch (e) { try { localStorage.setItem(SK, JSON.stringify(shots.slice(0, 3))); } catch (e2) { } }
@@ -222,7 +223,7 @@
       try { var q = await limit(col().get(), 10000); for (var i = 0; i < q.docs.length; i++) await col().doc(q.docs[i].id).delete(); await ref().delete(); } catch (e) { fail(e); toast("Det gick inte att nå kontot. Försök igen om en stund."); return; }
     }
     try { localStorage.removeItem(VK); } catch (e) { }
-    shots = []; keepShots(); cloud.sure = cloud.state === "moln"; wipe(); T.closeAll(); toast("Kontot och allt innehåll är raderat"); T.go("hem");
+    shots = []; keepShots(); if (T.studioWipe) T.studioWipe(); cloud.sure = cloud.state === "moln"; wipe(); T.closeAll(); toast("Kontot och allt innehåll är raderat"); T.go("hem");
   };
   ACT.acctSave = function (f) {
     var n = $("#koN", f).value.trim(), m = $("#koM", f).value.trim(); if (!n || !m) { toast("Fyll i namn och e-post"); return; }
@@ -302,7 +303,7 @@
     return '<div class="fav-head"><div><h3>' + favs.length + (favs.length === 1 ? " sparad" : " sparade") + '</h3><p class="note">' + nl + (nl === 1 ? " älskad" : " älskade") + " och " + nw + (nw === 1 ? " bevakad" : " bevakade") + "</p></div>" +
       '<div class="acts"><button class="btn pri sm" data-act="wishShare">Dela önskelistan</button><a class="btn ghost sm" href="#sniffa">Sniffa fram fler</a></div></div>' + (T.wishBox ? T.wishBox() : "") +
       '<div class="chips fav-sort" role="group" aria-label="Sortera önskelistan">' + sorts.map(function (x) { var on = fsort === x[0]; return '<button class="chip' + (on ? " on" : "") + '" data-act="favSort" data-v="' + x[0] + '" aria-pressed="' + on + '">' + x[1] + "</button>"; }).join("") + "</div>" +
-      '<p class="note fav-note">Bevakar du en produkt säger vi till när priset sjunker eller när ' + esc(T.gen(c.name)) + ' storlek är tillbaka i lager. Ett prisfall ser ut så här: <span class="pd-ex"><s>449 kr</s> <b>399 kr</b></span>. Visningsversion: inga mejl skickas.</p>' +
+      '<p class="note fav-note">Bevakar du en produkt säger vi till när priset sjunker eller när ' + esc(T.gen(c.name)) + ' storlek är tillbaka i lager. Ett prisfall ser ut så här: ' + (T.prisEx ? T.prisEx() : "") + '. Visningsversion: inga mejl skickas.</p>' +
       '<div class="grid">' + l.map(function (p) { var on = S.watch.indexOf(p.id) >= 0; return '<div class="favwrap' + (loved[p.id] ? " lv" : "") + '">' + (loved[p.id] ? '<span class="fav-love">' + STAR + "Älskad</span>" : "") + T.card(p) + '<button class="watch" data-act="watch" data-id="' + p.id + '" aria-pressed="' + on + '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg>' + (on ? "Bevakas" : "Bevaka pris och lager") + "</button></div>"; }).join("") + "</div>";
   }
   ACT.favSort = function (el) { fsort = el.dataset.v; var y = scrollY; T.render(); scrollTo(0, y); var b = $('[data-act="favSort"][data-v="' + fsort + '"]'); if (b) b.focus({ preventScroll: true }); };
@@ -316,7 +317,7 @@
     var ad = S.addr;
     return '<div class="two even acct-two"><section class="panel stack"><h3>Mina uppgifter</h3><form class="stack" data-act="acctSave"><div class="row"><label class="f" for="koN">Förnamn<input class="field" id="koN" required maxlength="40" autocomplete="given-name" value="' + esc(a.name) + '"></label><label class="f" for="koM">E-post<input class="field" id="koM" type="email" required maxlength="120" autocomplete="email" value="' + esc(a.mail) + '"></label></div><label class="check"><input type="checkbox" id="koNy"' + (a.news ? " checked" : "") + '> Skicka tips och erbjudanden som passar mitt husdjur.</label><div class="acts"><button class="btn pri sm">Spara</button></div></form>' + (a.via === "google" ? '<p class="g-via">' + GLOGO + "<span>Du loggar in med Google.</span></p>" : "") + '<p class="note">Medlem sedan ' + new Date(a.since).toLocaleDateString("sv-SE", { day: "numeric", month: "long", year: "numeric" }) + ".</p></section>" +
       '<section class="panel stack"><h3>Leveransadress</h3>' + (ad && ad.adr ? "<p>" + esc(ad.adr) + "<br>" + esc(ad.post) + " " + esc(ad.ort) + '</p><div class="acts"><button class="linkbtn" data-act="addrDel">Ta bort adressen</button></div>' : '<p class="note">Ingen sparad adress. Kryssa i ”Spara adressen” i kassan, så fylls den i nästa gång.</p>') +
-      '<h3 style="margin-top:12px">Integritet</h3><p class="note">Bara du kan läsa det som sparas på kontot. Foton på husdjuret sparas bara på den här enheten och raderas efter 30 dagar.</p><div class="acts"><button class="btn ghost sm" data-act="acctOut">Logga ut</button><button class="linkbtn" data-act="acctDelAsk">Radera konto och allt innehåll</button></div></section></div>';
+      '<h3 style="margin-top:12px">Integritet</h3><p class="note">Bara du kan läsa det som sparas på kontot. Foton du laddar upp raderas efter 30 dagar. <a href="#villkor/integritet">Så hanterar vi dina uppgifter</a>.</p><div class="acts"><button class="btn ghost sm" data-act="rgExport">Ladda ner mina uppgifter</button><button class="btn ghost sm" data-act="rgFotoAsk">Radera mina foton</button></div><div class="acts"><button class="btn ghost sm" data-act="acctOut">Logga ut</button><button class="linkbtn" data-act="acctDelAsk">Radera konto och allt innehåll</button></div></section></div>';
   }
   ACT.addrDel = function () { S.addr = null; T.save(); T.render(); toast("Adressen är borttagen"); };
   V.konto = function () {

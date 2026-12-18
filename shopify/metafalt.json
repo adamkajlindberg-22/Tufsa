@@ -11,5 +11,6 @@
   { "key": "ursprung", "name": "Tufsa: ursprung", "type": "json", "description": "Tillverkningsland, en mening om tillverkningen och hur produkten sorteras: {\"land\":\"Portugal\",\"text\":\"…\",\"sortering\":\"…\"}." },
   { "key": "manader", "name": "Tufsa: säsong", "type": "list.number_integer", "description": "Månader då produkten lyfts fram, 1–12. Används av säsongskalendern." },
   { "key": "basta", "name": "Tufsa: lyft fram", "type": "boolean", "description": "Visas först bland förslagen till kundens djur." },
-  { "key": "prenumeration", "name": "Tufsa: kan prenumereras", "type": "boolean", "description": "Kan läggas till i Påfyllning." }
+  { "key": "prenumeration", "name": "Tufsa: kan prenumereras", "type": "boolean", "description": "Kan läggas till i Påfyllning." },
+  { "key": "lagsta_pris_30", "name": "Tufsa: lägsta pris 30 dagar", "type": "number_decimal", "description": "Vid prissänkning: lägsta pris de 30 dagarna före sänkningen, i kronor. Visas bredvid det nya priset. Töm fältet när kampanjen är slut." }
 ]

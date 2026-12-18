@@ -15,3 +15,11 @@ window.TUFSA_AI = { url: "", key: "" };
 window.TUFSA_GOOGLE = { clientId: "" };
 
 window.TUFSA_SHOP = { domain: "", token: "", apiVersion: "2026-07", country: "SE", language: "SV" };
+
+/* Företagsuppgifterna som visas i sidfoten, villkoren och ångerblanketten. Krävs enligt e-handelslagen.
+   exempel: true visar att adressen är ett exempel. Sätt false när de riktiga uppgifterna är ifyllda. */
+window.TUFSA_FIRMA = { namn: "Tufsa AB", orgnr: "", adress: "Exempelgatan 1, 111 11 Stockholm", epost: "support@tufs.se", exempel: true };
+
+/* Statistik eller annonsmätning. Står on på false visas ingen samtyckesruta och inget mäts.
+   Slås det på visas rutan, och mätskript får bara starta när T.consent() är sant (händelsen "tufsa-samtycke"). */
+window.TUFSA_STATS = { on: false };
