@@ -1,7 +1,7 @@
 {
-  "name": "Tufsa – den personliga djurbutiken",
+  "name": "Tufsa – den personliga husdjursbutiken",
   "short_name": "Tufsa",
-  "description": "Se selen, täcket eller klösträdet på ditt eget djur innan du köper.",
+  "description": "Se selen, täcket eller klösträdet på ditt eget husdjur innan du köper.",
   "lang": "sv",
   "id": "./",
   "start_url": "./#hem",

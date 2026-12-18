@@ -7,7 +7,7 @@
   var om = { tab: "vakt" }, TMP = {}, dl = null, saveT = 0;
   try { if (window.claude && claude.use) claude.use("downloads").then(function (d) { dl = d; }, function () { }); } catch (e) { }
 
-  var TABS = [["vakt", "Vaktkortet"], ["pamin", "Påminnelser"], ["borta", "Om djuret försvinner"]];
+  var TABS = [["vakt", "Vaktkortet"], ["pamin", "Påminnelser"], ["borta", "Om husdjuret försvinner"]];
   var MON = ["januari", "februari", "mars", "april", "maj", "juni", "juli", "augusti", "september", "oktober", "november", "december"];
 
   /* Exempeldjuren har ifyllda uppgifter så att sidan går att förstå direkt. */
@@ -247,7 +247,7 @@
     var c = care(pet), hund = pet.species === "hund", reg = hund ? "Jordbruksverkets hundregister" : "Jordbruksverkets kattregister";
     var steps = [
       ["Leta nära hemmet först", hund ? "Gå runt i området och ropa lugnt. Ta med något som luktar hemma." : "Katter gömmer sig ofta nära. Titta i förråd, garage, under altaner och i buskar, gärna när det är tyst på kvällen."],
-      ["Kontrollera ID-registret", "Se till att ditt telefonnummer står i " + reg + ". Det är dit veterinärer och polis vänder sig när de hittar ett märkt djur."],
+      ["Kontrollera ID-registret", "Se till att ditt telefonnummer står i " + reg + ". Det är dit veterinärer och polis vänder sig när de hittar ett märkt husdjur."],
       ["Ring polisen på 114 14", "Anmäl att " + pet.name + " är borta."],
       ["Ring kliniker och djurhem", "Ring veterinärkliniker och djurhem i närheten. Fråga om någon har lämnat in " + (hund ? "en hund" : "en katt") + "."],
       ["Sätt upp affischen", "Spara affischen här intill, skriv ut den och dela den i lokala grupper och med grannarna."]
@@ -292,7 +292,7 @@
   T.V.omsorg = function () {
     var pet = T.cur(), ex = T.isEx();
     return '<div class="wrap"><header class="page-head"><span class="eyebrow">Omsorg</span><h1>Allt runt omkring ' + esc(pet.name) + '.</h1><p class="lead">Ett kort till den som passar ' + esc(pet.name) + ", påminnelser i din egen kalender och en efterlysning som är klar på en minut om det värsta händer.</p></header>" +
-      '<div class="tabs">' + T.pets().map(function (p) { return '<button class="chip" data-act="petSel" data-v="' + p.id + '" aria-pressed="' + (p.id === pet.id) + '">' + esc(p.name) + (p.ex ? " <small>exempel</small>" : "") + "</button>"; }).join("") + (ex ? '<a class="chip" href="#djurpasset" data-act="petAdd">+ Mitt eget djur</a>' : "") + "</div>" +
+      '<div class="tabs">' + T.pets().map(function (p) { return '<button class="chip" data-act="petSel" data-v="' + p.id + '" aria-pressed="' + (p.id === pet.id) + '">' + esc(p.name) + (p.ex ? " <small>exempel</small>" : "") + "</button>"; }).join("") + (ex ? '<a class="chip" href="#djurpasset" data-act="petAdd">+ Mitt eget husdjur</a>' : "") + "</div>" +
       '<div class="om-tabs" role="tablist" aria-label="Omsorg">' + TABS.map(function (t, i) { return '<button role="tab" id="omt-' + t[0] + '" class="om-tab t' + i + '" data-act="omTab" data-t="' + t[0] + '" aria-selected="' + (om.tab === t[0]) + '" aria-controls="omBody"><b>' + (t[0] === "borta" ? "Om " + esc(pet.name) + " försvinner" : t[1]) + "</b><small>" + ["Till den som passar " + esc(pet.name), "Klor, mått, vaccin och mer", "Efterlysning och vad du gör"][i] + "</small></button>"; }).join("") + "</div>" +
       '<div id="omBody" role="tabpanel" aria-labelledby="omt-' + om.tab + '">' + body(pet) + '</div><div class="block tight"></div></div>';
   };

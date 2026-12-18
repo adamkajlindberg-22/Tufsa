@@ -6,8 +6,8 @@
   /* ---------- appmenyn: Prova öppnar ett val ---------- */
   ACT.provaSheet = function () {
     modal('<span class="eyebrow">Prova innan du köper</span><h2>Vad vill du prova?</h2><div class="prova-pick">' +
-      '<a href="#studion" data-act="aiOpen" data-v="djur" class="pp-ai"><img src="' + T.IMG + 'ai-doris-nord-sele.webp" alt="" loading="lazy"><span><b>Studion med AI</b><small>Ditt eget foto av djuret eller rummet. AI:n lägger in produkten, och du sparar före och efter.</small></span></a>' +
-      '<a href="#provrummet"><img class="cut" src="' + T.IMG + 'c-nord-sele.webp" alt="" loading="lazy"><span><b>Provrummet</b><small>Selar, täcken och halsband på ditt djur, i alla färger.</small></span></a>' +
+      '<a href="#studion" data-act="aiOpen" data-v="djur" class="pp-ai"><img src="' + T.IMG + 'ai-doris-nord-sele.webp" alt="" loading="lazy"><span><b>Studion med AI</b><small>Ditt eget foto av husdjuret eller rummet. AI:n lägger in produkten, och du sparar före och efter.</small></span></a>' +
+      '<a href="#provrummet"><img class="cut" src="' + T.IMG + 'c-nord-sele.webp" alt="" loading="lazy"><span><b>Provrummet</b><small>Selar, täcken och halsband på ditt husdjur, i alla färger.</small></span></a>' +
       '<a href="#provahemma"><img class="cut" src="' + T.IMG + 'c-moln-badd.webp" alt="" loading="lazy"><span><b>Prova hemma</b><small>Bäddar och klösträd i din egen bild, i rätt storlek.</small></span></a></div>', "prova-box");
   };
 
@@ -16,7 +16,7 @@
   V.kundservice = function () {
     var c = T.cur();
     var self = [["ordrar", "Var är mitt paket?", "Följ ordern steg för steg."], ["ordrar", "Byta storlek", "Första bytet är gratis. Gör det själv på ett par klick."], ["storleksguiden", "Hitta rätt storlek", "Måttband och ras räcker."], ["villkor", "Retur och öppet köp", "30 dagars öppet köp, 14 dagars ångerrätt."]];
-    return '<div class="wrap"><header class="page-head"><span class="eyebrow">Kundservice</span><h1>Vi hjälper dig gärna.</h1><p class="lead">Nosa, vår AI-assistent, svarar direkt och dygnet runt på frågor om produkter, storlekar, frakt och djur. Gäller det en order mejlar du oss, så svarar vi inom ett dygn.</p><p class="ex-note">Visningsversion: e-postadressen är inte aktiv än och formuläret skickar ingenting.</p></header>' +
+    return '<div class="wrap"><header class="page-head"><span class="eyebrow">Kundservice</span><h1>Vi hjälper dig gärna.</h1><p class="lead">Nosa, vår AI-assistent, svarar direkt och dygnet runt på frågor om produkter, storlekar, frakt och husdjur. Gäller det en order mejlar du oss, så svarar vi inom ett dygn.</p><p class="ex-note">Visningsversion: e-postadressen är inte aktiv än och formuläret skickar ingenting.</p></header>' +
       '<div class="ks-cards"><button class="ks-card pine" data-act="nosaOpen"><span class="pill ok">Svarar direkt</span><span class="ks-av"><svg viewBox="0 0 48 48" aria-hidden="true">' + T.PAW + '</svg></span><b>Fråga Nosa</b><small>AI-assistent för produkter, verktyg, kost och skötsel.</small></button>' +
       '<a class="ks-card" href="mailto:' + MAIL + '"><span class="pill sun">Svar inom ett dygn</span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.500" y="5.500" width="17" height="13" rx="2"/><path d="M4 7l8 6 8-6"/></svg><b>' + MAIL + '</b><small>Om ordrar, leveranser och reklamationer. Skriv gärna ordernumret.</small></a>' +
       '<a class="ks-card" href="#kundservice" data-act="ksJump"><span class="pill sun">Formulär</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h11l3 3v13H5z"/><path d="M8 10h8M8 13.5h8M8 17h5"/></svg><b>Skriv till oss här</b><small>Samma sak som ett mejl, fast direkt på sidan.</small></a></div>' +
@@ -35,7 +35,7 @@
   function okAmt(a) { return a >= 100 && a <= 5000; }
   function gcCard() {
     var a = amt();
-    return '<div class="gcard" data-tilt="10"><i class="gc-sun"></i><i class="gc-rib"></i><svg class="gc-paw" viewBox="0 0 48 48" aria-hidden="true">' + T.PAW + '</svg><span class="gc-wm">tufsa</span><span class="gc-l">Presentkort</span><span class="gc-a" id="gcA">' + (okAmt(a) ? kr(a) : "– kr") + '</span><span class="gc-to" id="gcTo">' + (gc.to ? "Till " + esc(gc.to) : "Till någon som har ett djur") + '</span><span class="gc-msg" id="gcMsg">' + esc(gc.msg || "") + '</span><span class="gc-from" id="gcFrom">' + (gc.from ? "Från " + esc(gc.from) : "") + "</span></div>";
+    return '<div class="gcard" data-tilt="10"><i class="gc-sun"></i><i class="gc-rib"></i><svg class="gc-paw" viewBox="0 0 48 48" aria-hidden="true">' + T.PAW + '</svg><span class="gc-wm">tufsa</span><span class="gc-l">Presentkort</span><span class="gc-a" id="gcA">' + (okAmt(a) ? kr(a) : "– kr") + '</span><span class="gc-to" id="gcTo">' + (gc.to ? "Till " + esc(gc.to) : "Till någon som har ett husdjur") + '</span><span class="gc-msg" id="gcMsg">' + esc(gc.msg || "") + '</span><span class="gc-from" id="gcFrom">' + (gc.from ? "Från " + esc(gc.from) : "") + "</span></div>";
   }
   V.presentkort = function () {
     var a = amt();
@@ -50,7 +50,7 @@
   ON.gcIn = function (el) {
     var k = { gcOwn: "own", gcToIn: "to", gcFromIn: "from", gcMsgIn: "msg" }[el.id]; if (!k) return; gc[k] = el.value;
     var a = amt(), ok = okAmt(a);
-    $("#gcA").textContent = ok ? kr(a) : "– kr"; $("#gcTo").textContent = gc.to ? "Till " + gc.to : "Till någon som har ett djur"; $("#gcMsg").textContent = gc.msg; $("#gcFrom").textContent = gc.from ? "Från " + gc.from : "";
+    $("#gcA").textContent = ok ? kr(a) : "– kr"; $("#gcTo").textContent = gc.to ? "Till " + gc.to : "Till någon som har ett husdjur"; $("#gcMsg").textContent = gc.msg; $("#gcFrom").textContent = gc.from ? "Från " + gc.from : "";
     var b = $("#gcGo"); b.disabled = !ok; b.textContent = "Lägg i varukorgen · " + (ok ? kr(a) : "välj belopp");
     if (k === "own") T.$$("[data-act=gcAmt]").forEach(function (x) { x.setAttribute("aria-pressed", String(gc.own === "" && gc.amt === +x.dataset.v)); });
   };

@@ -26,7 +26,7 @@
   /* var exempelprodukten står i exempelbilden, så att första placeringen hamnar rätt */
   var EXPOS = { "ex-doris": { x: 0.6, y: 0.62, s: 0.3 }, "ex-sixten": { x: 0.5, y: 0.62, s: 0.36 }, "ex-rum": { x: 0.62, y: 0.88 } };
   var REFS = [["a4", "A4-papper", 29.7], ["dorr", "Innerdörr", 204], ["eget", "Eget mått", 100]];
-  var STEPS = ["Läser ljuset i bilden", "Hittar djuret och ytorna", "Anpassar storlek och passform", "Lägger skuggor och veck", "Putsar detaljerna"];
+  var STEPS = ["Läser ljuset i bilden", "Hittar husdjuret och ytorna", "Anpassar storlek och passform", "Lägger skuggor och veck", "Putsar detaljerna"];
   var MAXP = 12, MAXI = 3;
 
   var ai = { mode: "djur", ph: "ex-doris", items: [], sel: 0, q: "", cat: "", sort: "bast", all: false, res: null, busy: false, step: 0, slide: 50, who: null, err: "" };
@@ -117,7 +117,7 @@
         '<input class="ai-range" type="range" min="0" max="100" value="' + ai.slide + '" data-on="aiSlide" aria-label="Jämför före och efter">' + (ai.res.kind === "exempel" ? "" : '<span class="ai-stamp">' + esc(ai.res.stamp) + "</span>") + "</div>";
     }
     return '<div class="ai-stage" id="aiStage" style="aspect-ratio:' + ph.w + "/" + ph.h + '"><img class="ai-photo" src="' + ph.src + '" alt="' + esc(ph.name) + '" draggable="false">' + measHtml(ph) + itemsHtml(ph) +
-      (ai.items.length ? "" : '<div class="ai-hint"><b>' + (ai.mode === "rum" ? "Välj något till rummet ur sortimentet." : "Välj något " + esc(petOf(ph).name || "djuret") + " ska prova ur sortimentet.") + "</b><span>Det hamnar i bilden och går att dra dit du vill ha det.</span></div>") +
+      (ai.items.length ? "" : '<div class="ai-hint"><b>' + (ai.mode === "rum" ? "Välj något till rummet ur sortimentet." : "Välj något " + esc(petOf(ph).name || "husdjuret") + " ska prova ur sortimentet.") + "</b><span>Det hamnar i bilden och går att dra dit du vill ha det.</span></div>") +
       (ai.busy ? '<div class="ai-busy" role="status"><i class="ai-scan" aria-hidden="true"></i><b>' + STEPS[ai.step % STEPS.length] + "…</b><span>Det tar oftast 10–30 sekunder.</span></div>" : "") + '<span class="ai-stamp">' + exLabel(ph) + "</span></div>";
   }
   function strip() {
@@ -169,11 +169,11 @@
     var ph = photo();
     var how = live() ? "Bilden skickas till vår bildserver för att skapa förhandsvisningen och sparas inte där." : "Visningsversion: exempelbilderna har färdiga AI-bilder, en produkt i taget. På dina egna bilder görs ett märkt montage tills AI-tjänsten är påkopplad.";
     return '<div class="ai-studio">' +
-      '<div class="ai-top"><div class="seg" role="tablist" aria-label="Vad vill du prova?"><button role="tab" type="button" data-act="aiMode" data-v="djur" aria-selected="' + (ai.mode === "djur") + '">På djuret</button><button role="tab" type="button" data-act="aiMode" data-v="rum" aria-selected="' + (ai.mode === "rum") + '">I rummet</button></div>' + strip() + "</div>" + whoPanel() +
+      '<div class="ai-top"><div class="seg" role="tablist" aria-label="Vad vill du prova?"><button role="tab" type="button" data-act="aiMode" data-v="djur" aria-selected="' + (ai.mode === "djur") + '">På husdjuret</button><button role="tab" type="button" data-act="aiMode" data-v="rum" aria-selected="' + (ai.mode === "rum") + '">I rummet</button></div>' + strip() + "</div>" + whoPanel() +
       '<div class="ai-main"><div class="stack ai-left">' + stage(ph) + selPanel(ph) + measPanel(ph) +
       (ai.res ? resPanel() : '<div class="ai-go' + (ai.items.length ? "" : " idle") + '"><button class="btn pri big" data-act="aiMake"' + (ai.items.length && !ai.busy ? "" : " disabled") + '>' + (ai.busy ? "AI:n arbetar…" : "Skapa bilden med AI") + "</button><p class=\"note\">" + how + "</p></div>") +
       (ai.err ? '<p class="ai-err" role="alert">' + esc(ai.err) + "</p>" : "") + "</div>" + grid() + "</div>" +
-      '<div class="panel stack tint-sage ai-how"><h3>Så fungerar Studion</h3><ol class="ai-steps"><li><b>Lägg in en bild.</b> Fota djuret från sidan i bra ljus, eller rummet från där du står.</li><li><b>Välj och placera.</b> Upp till tre produkter, i den färg du vill. I rummet ger måttlinjen rätt storlek.</li><li><b>Låt AI:n skapa bilden.</b> Produkten anpassas efter pälsen, kroppen, ljuset och skuggorna.</li><li><b>Spara före och efter.</b> Bilderna hamnar under Mitt konto, Mina bilder.</li></ol></div></div>';
+      '<div class="panel stack tint-sage ai-how"><h3>Så fungerar Studion</h3><ol class="ai-steps"><li><b>Lägg in en bild.</b> Fota husdjuret från sidan i bra ljus, eller rummet från där du står.</li><li><b>Välj och placera.</b> Upp till tre produkter, i den färg du vill. I rummet ger måttlinjen rätt storlek.</li><li><b>Låt AI:n skapa bilden.</b> Produkten anpassas efter pälsen, kroppen, ljuset och skuggorna.</li><li><b>Spara före och efter.</b> Bilderna hamnar under Mitt konto, Mina bilder.</li></ol></div></div>';
   };
 
   /* ---------- händelser ---------- */
@@ -217,7 +217,7 @@
   };
   ON.aiCm = function (el) { var v = parseFloat(String(el.value).replace(",", ".")); if (!(v > 0)) return; var ph = photo(); ph.meas.cm = v; if (!ph.ex) putP(ph); $$(".ai-it").forEach(function (b) { var it = ai.items[+b.dataset.n]; b.style.width = itemW(it, ph) * 100 + "%"; }); var c = $(".ai-cm"); if (c) c.textContent = String(v).replace(".", ",") + " cm"; };
   ACT.aiBack = function () { ai.res = null; render(); };
-  ACT.aiWho = function (el) { var ph = UP.filter(function (p) { return p.id === ai.who; })[0]; ai.who = null; if (ph) { var pet = T.pets().filter(function (x) { return x.id === el.dataset.id; })[0]; ph.pet = pet ? pet.id : ""; ph.sp = pet ? pet.species : "hund"; ph.name = pet ? pet.name : "Ditt djur"; putP(ph); } render(); };
+  ACT.aiWho = function (el) { var ph = UP.filter(function (p) { return p.id === ai.who; })[0]; ai.who = null; if (ph) { var pet = T.pets().filter(function (x) { return x.id === el.dataset.id; })[0]; ph.pet = pet ? pet.id : ""; ph.sp = pet ? pet.species : "hund"; ph.name = pet ? pet.name : "Ditt husdjur"; putP(ph); } render(); };
 
   /* uppladdning: krymps till högst 1600 px och sparas i webbläsaren */
   function shrink(file, max) {
@@ -379,7 +379,7 @@
   ACT.aihPick = function (el) { hk = +el.dataset.n; var f = $("#aihFig"); if (f) { var t = document.createElement("div"); t.innerHTML = homeFig(); f.replaceWith(t.firstChild); } $$("[data-act=aihPick]").forEach(function (b) { b.setAttribute("aria-pressed", +b.dataset.n === hk); }); };
   ACT.aihGo = function () { var h = HOME[hk]; T.aiTry(h[1], 0); T.studioTab("ai"); };
   T.aiHome = function () {
-    return '<section class="block aih" aria-label="Studion"><div class="wrap"><div class="aih-in rv"><div class="aih-fig">' + homeFig() + '</div><div class="aih-txt stack"><span class="eyebrow">Studion</span><h2>Se det på ditt eget djur. Och i ditt eget rum.</h2><p class="lead">Lägg in ett foto, välj ur sortimentet och placera. AI:n lägger in produkten med rätt ljus, skuggor och storlek. Dra i bilden för att jämföra.</p>' +
+    return '<section class="block aih" aria-label="Studion"><div class="wrap"><div class="aih-in rv"><div class="aih-fig">' + homeFig() + '</div><div class="aih-txt stack"><span class="eyebrow">Studion</span><h2>Se det på ditt eget husdjur. Och i ditt eget rum.</h2><p class="lead">Lägg in ett foto, välj ur sortimentet och placera. AI:n lägger in produkten med rätt ljus, skuggor och storlek. Dra i bilden för att jämföra.</p>' +
       '<div class="chips">' + HOME.map(function (h, i) { return '<button type="button" class="chip" data-act="aihPick" data-n="' + i + '" aria-pressed="' + (i === hk) + '">' + esc(h[2]) + "</button>"; }).join("") + '</div><div class="acts"><button class="btn pri" data-act="aihGo">Prova i Studion</button><button class="btn ghost" data-act="aiOpen" data-v="rum">Fota ditt rum</button></div></div></div></div></section>';
   };
   T.aiCount = function () { return SH.length; };
