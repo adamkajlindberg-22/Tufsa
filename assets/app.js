@@ -302,6 +302,7 @@ window.T = (function () {
   function route() {
     var h = (location.hash || "#hem").slice(1); h = ALIAS[h] || h; var name = h, arg = null;
     var miss = "";
+    if (h.indexOf("sniffa/") === 0) { name = "sniffa"; arg = h.slice(7); }
     if (h.indexOf("p-") === 0) { name = "produkt"; arg = h.slice(2); if (!prod(arg)) { name = "butik"; arg = null; miss = "Den produkten finns inte längre. Här är hela butiken."; } }
     if (!V[name]) { name = "hem"; miss = "Den sidan finns inte. Du är på startsidan."; }
     var trav = !viaLink && !first, back = trav ? pos[location.hash || "#hem"] || 0 : 0, prev = view, was = first; viaLink = false; first = false;
