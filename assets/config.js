@@ -14,6 +14,9 @@ window.TUFSA_AI = { url: "", key: "" };
    Tomt: knappen syns men berättar att Google-inloggningen kopplas på när butiken öppnar. */
 window.TUFSA_GOOGLE = { clientId: "" };
 
+/* Shopify (Storefront API). domain: butikens .myshopify.com-adress. token: den publika Storefront-token, aldrig en Admin-nyckel.
+   maxProducts: hur många produkter som hämtas (standard 5000). cacheMinutes: hur länge katalogen sparas i webbläsaren (standard 10).
+   Tomt: exempelsortimentet visas. */
 window.TUFSA_SHOP = { domain: "", token: "", apiVersion: "2026-07", country: "SE", language: "SV" };
 
 /* Företagsuppgifterna som visas i sidfoten, villkoren och ångerblanketten. Krävs enligt e-handelslagen.
