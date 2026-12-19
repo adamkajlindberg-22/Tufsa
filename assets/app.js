@@ -501,7 +501,7 @@ window.T = (function () {
     var passCta = '<a class="btn ghost" href="#djurpasset">' + (isEx() ? "Skapa Djurpass" : "Öppna Djurpasset") + "</a>";
     var chips = [sz ? ["ok", "Storlek " + sz + " är förvald"] : ["ok", "Storleken väljs från måtten"], c.allergy && c.allergy.length ? ["warn", "Varnar för " + esc(c.allergy.join(", "))] : ["warn", "Varnar för det ditt husdjur inte tål"], b && b.days <= 120 ? ["sun", "Fyller " + b.age + " år " + (b.days === 0 ? "i dag" : "om " + b.days + " dagar")] : ["sun", "Födelsedagen kommer vi ihåg"]];
     var passHow = '<section class="block passhow-b"><div class="wrap"><div class="passhow"><div class="stack rv"><span class="eyebrow">Djurpasset</span><h2>Ett pass som hela butiken rättar sig efter.</h2><p class="lead">Måtten väljer storlek, allergierna varnar i tid och födelsedagen kommer vi ihåg. Vänd på kortet, så ser du baksidan.</p><div class="ctas"><a class="btn pri" href="#djurpasset">' + (isEx() ? "Skapa Djurpass" : "Öppna Djurpasset") + '</a><a class="btn ghost" href="#storleksguiden">Så mäter du</a></div>' + (isEx() ? '<p class="note">' + esc(c.name) + " är ett exempeldjur. Kortet fylls med ditt husdjur när du skapar ett Djurpass.</p>" : "") + '</div><div class="float-scene rv" data-tilt="9">' + passCard(c) + chips.map(function (k, i) { return '<span class="fchip f' + (i + 1) + " " + k[0] + '"><i></i>' + k[1] + "</span>"; }).join("") + '</div></div><div class="pawtrail rv" aria-hidden="true">' + [0, 1, 2, 3, 4, 5, 6].map(function (i) { return '<i style="--i:' + i + '"></i>'; }).join("") + "</div></div></section>";
-    return '<section class="sf" id="sf" aria-label="Tufsa i korthet"><div class="sf-stage"><div class="sf-media"><picture><source media="(orientation: portrait)" srcset="' + IMG + 'hero-start-m.webp"><img class="sf-a" src="' + IMG + 'hero-start.webp" srcset="' + IMG + 'hero-start.webp 1920w, ' + IMG + 'hero-start-4k.webp 3840w" sizes="100vw" alt="En golden retriever i en bädd, en whippet i grön stickad tröja och två katter i ett soligt vardagsrum med tallgrön vägg" fetchpriority="high"></picture><video muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video></div><div class="sf-scrim"></div><div class="wrap sf-bands">' +
+    return '<section class="sf" id="sf" aria-label="Tufsa i korthet"><div class="sf-stage"><div class="sf-media"><picture><source media="(orientation: portrait)" srcset="' + IMG + 'hero-start-m.webp"><img class="sf-a" src="' + IMG + 'hero-start.webp" srcset="' + IMG + 'hero-start.webp 1920w, ' + IMG + 'hero-start-1440.webp 2560w, ' + IMG + 'hero-start-4k.webp 3840w" sizes="100vw" alt="En golden retriever i en bädd, en whippet i grön stickad tröja och två katter i ett soligt vardagsrum med tallgrön vägg" fetchpriority="high"></picture><video muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video></div><div class="sf-scrim"></div><div class="wrap sf-bands">' +
       '<div class="band" data-in="-1" data-out=".2"><h1>Se det på ditt eget husdjur innan du köper.</h1><p class="lead">Selar, täcken, bäddar och kattmöbler som du provar hemma i soffan. Rätt storlek är redan förvald.</p><div class="ctas"><a class="btn sun" href="#studion">Prova på ditt husdjur</a><a class="btn ghost" href="#butik">Se butiken</a></div></div>' +
       '<div class="band" data-in=".27" data-out=".47"><span class="eyebrow">Djurpasset</span><h2>Måtten väljer storleken åt dig.</h2><dl class="spec"><div><dt>Vikt</dt><dd>' + d.weight + ' kg</dd></div><div><dt>Bröst</dt><dd>' + d.chest + ' cm</dd></div><div><dt>Storlek</dt><dd>' + sizeOf("chest", d.chest, nord.sizes) + '</dd></div></dl><p class="lead">Siffrorna gäller exempelhunden Doris. Lägg in ditt husdjurs mått en gång, så är rätt storlek förvald i hela butiken.</p></div>' +
       '<div class="band" data-in=".54" data-out=".74"><span class="eyebrow">Provrummet</span><h2>Prova varje färg innan du bestämmer dig.</h2><div class="sf-swatches" aria-hidden="true">' + nord.col.map(function (k) { return '<i style="--c:' + k.hex + '"></i>'; }).join("") + '</div><p class="lead">Samma husdjur, samma ljus, ny färg.</p></div>' +
@@ -534,9 +534,20 @@ window.T = (function () {
     function play() { var q = vid.play(); if (q && q.catch) q.catch(function () { }); }
     if (reduce || lite) sf.classList.add("static");
     else {
-      var tall = matchMedia("(orientation: portrait)").matches, px = Math.max(innerWidth, innerHeight) * (devicePixelRatio || 1);
+      var tall = matchMedia("(orientation: portrait)").matches, px = Math.max(innerWidth, innerHeight) * (devicePixelRatio || 1) * 1.07;
+      /* Filmen finns i flera upplösningar. Skärmen får den minsta som är minst lika stor som den (med marginal för
+         inzoomningen vid skrollning). AV1 ger samma skärpa med hälften så stor fil och används bara när webbläsaren
+         säger att den spelar den mjukt och strömsnålt, annars H.264. */
+      var pick = function () {
+        if (tall) return Promise.resolve("hero-mobil.mp4");
+        var big = px > 2700, h264 = big ? "hero-4k.mp4" : px > 1500 ? "hero-1440.mp4" : "hero-1080.mp4";
+        var mc = navigator.mediaCapabilities;
+        if (!mc || !mc.decodingInfo) return Promise.resolve(h264);
+        return mc.decodingInfo({ type: "file", video: { contentType: 'video/mp4; codecs="av01.0.12M.10"', width: big ? 3840 : 2560, height: big ? 2160 : 1440, bitrate: big ? 11e6 : 5.5e6, framerate: 24 } })
+          .then(function (r) { return r.supported && r.smooth && r.powerEfficient ? (big ? "hero-2160-av1.mp4" : "hero-1440-av1.mp4") : h264; }, function () { return h264; });
+      };
       /* Filmen hämtas först när sidan har laddat klart: stillbilden syns direkt och resten av sidan går före. */
-      var load = function () { if (dead) return; vid.src = "assets/video/" + (tall ? "hero-mobil.mp4" : px > 2300 ? "hero-4k.mp4" : "hero.mp4"); play(); };
+      var load = function () { if (dead) return; pick().then(function (f) { if (dead) return; vid.src = "assets/video/" + f; play(); }); };
       vid.addEventListener("playing", function () { vid.classList.add("ready"); }, { once: true });
       if (document.readyState === "complete") load(); else addEventListener("load", function () { setTimeout(load, 120); }, { once: true });
       /* Filmen pausar när den inte syns, så att den inte drar batteri längre ner på sidan. */
