@@ -2215,6 +2215,19 @@ table.t.rg-t td:nth-child(2),table.t.rg-t td:nth-child(3){white-space:normal}
   .br-row .btn{width:100%}
 }
 
+/* Runda 46: betyg från omdömesappen och bevakning av slutsålda storlekar */
+.pd-rate{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:0;font-size:14px;color:var(--muted)}
+.pd-rate b{color:var(--ink);font-weight:600}
+.stars{color:var(--sun-ink,#B07A00);letter-spacing:1px;font-size:15px}
+.stars span{color:var(--line,#D8CFBE)}
+.pd-notify{display:grid;gap:8px;padding:14px;border:1px solid var(--line);border-radius:16px;background:var(--panel)}
+.pd-notify label{font-weight:600;font-size:15px}
+.pd-nrow{display:flex;gap:8px}
+.pd-nrow .field{flex:1;min-width:0}
+.pd-notify .note{margin:0}
+@media (max-width:420px){.pd-nrow{flex-direction:column}}
+.chip.out[aria-pressed=true] small{color:#FFB4A8;opacity:1}
+
 /* Webbversionen: installationskort */
 #installCard{position:fixed;z-index:80;left:50%;transform:translateX(-50%);bottom:24px;width:min(440px,calc(100% - 24px));display:flex;align-items:center;gap:12px;padding:12px 12px 12px 14px;background:var(--panel);border:1px solid var(--line);border-radius:18px;box-shadow:0 18px 40px -18px rgba(14,42,30,.45);animation:icIn .4s ease both}
 #installCard img{border-radius:11px;flex:none}

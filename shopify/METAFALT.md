@@ -91,3 +91,16 @@ Lägg till `?butik=dog-adventure-gear.mock.shop` efter adressen till sidan. Då 
 - **Ordrar och spårning** från Shopify på sidan Ordrar. Det kräver inloggning via Shopifys Customer Account API.
 - **Presentkort** säljs inte via Shopify än.
 - **Filter** på storlek, färg och pris för stora sortiment.
+
+## Omdömen
+
+Tufsa visar betyg från en omdömesapp, till exempel Judge.me, Okendo eller Shopify Product Reviews. Apparna fyller i Shopifys
+standardfält, och hemsidan läser dem utan inställningar:
+
+| Fält | Typ | Visas som |
+|---|---|---|
+| `reviews.rating` | rating | Stjärnor och betyg under priset, till exempel 4,6 av 5 |
+| `reviews.rating_count` | number_integer | Antal omdömen från verifierade köp |
+
+Kontrollera att appen gör fälten synliga för Storefront API. Utan fälten visas inga omdömen alls. Exempelomdömena i
+visningsversionen visas aldrig på produkter från Shopify, eftersom påhittade omdömen är förbjudna.

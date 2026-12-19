@@ -31,6 +31,9 @@ window.TS = (function () {
 
   /* ---------- fält som läses från varje produkt ---------- */
   var KEYS = ["djur", "typ", "kategori", "matt", "storlekstabell", "verkliga_matt", "frilagda_bilder", "allergener", "material", "ursprung", "manader", "basta", "prenumeration", "lagsta_pris_30"];
+  /* Betyg från en omdömesapp (till exempel Judge.me eller Okendo) i Shopifys standardfält reviews.rating och reviews.rating_count.
+     Utan dem visas inga omdömen alls: exempelomdömena hör bara till exempelsortimentet. */
+  var REVIEWS = [{ namespace: "reviews", key: "rating" }, { namespace: "reviews", key: "rating_count" }];
   var IMGF = "... on MediaImage { image { url width height } }";
   var PRODUCTS = "query Sortiment($first: Int!, $after: String, $ids: [HasMetafieldsIdentifier!]!, $country: CountryCode, $language: LanguageCode) @inContext(country: $country, language: $language) {" +
     " shop { name paymentSettings { currencyCode } }" +
@@ -41,7 +44,7 @@ window.TS = (function () {
     " featuredImage { url width height altText }" +
     " images(first: 10) { nodes { url width height altText } }" +
     " variants(first: 100) { nodes { id availableForSale price { amount } selectedOptions { name value } image { url } } }" +
-    " metafields(identifiers: $ids) { key type value reference { " + IMGF + " } references(first: 12) { nodes { " + IMGF + " } } }" +
+    " metafields(identifiers: $ids) { namespace key type value reference { " + IMGF + " } references(first: 12) { nodes { " + IMGF + " } } }" +
     " } } }";
   var CART = "mutation Kassa($input: CartInput!, $country: CountryCode, $language: LanguageCode) @inContext(country: $country, language: $language) {" +
     " cartCreate(input: $input) { cart { id checkoutUrl } userErrors { field message } warnings { message } } }";
@@ -74,7 +77,7 @@ window.TS = (function () {
 
   function mapProduct(sp, idx) {
     var mf = {};
-    (sp.metafields || []).forEach(function (m) { if (m) mf[m.key] = m; });
+    (sp.metafields || []).forEach(function (m) { if (m) mf[m.namespace === "reviews" ? "reviews." + m.key : m.key] = m; });
     var val = function (k) { return mf[k] ? mf[k].value : null; };
     var text = (sp.title + " " + sp.productType + " " + (sp.tags || []).join(" ")).toLowerCase();
     var id = slug(sp.handle);
@@ -136,6 +139,8 @@ window.TS = (function () {
     var ur = json(val("ursprung")); if (ur && ur.land) p.orig = ur;
     if (val("basta") === "true" || (!mf.basta && idx < 4)) p.best = 1;
     if (val("prenumeration") === "true") p.sub = 1;
+    var rt = json(val("reviews.rating")), rc = parseInt(val("reviews.rating_count"), 10);
+    if (rt && rt.value != null && rc > 0) p.rating = { v: num(rt.value), max: num(rt.scale_max) || 5, n: rc };
     return p;
   }
 
@@ -145,7 +150,7 @@ window.TS = (function () {
      startar direkt, och används också om nätet är borta. Priset i kassan kommer alltid direkt från Shopify. */
   var MAX = CFG.maxProducts || 5000, FRESH = (CFG.cacheMinutes || 10) * 6e4;
   function load() {
-    var out = [], ids = KEYS.map(function (k) { return { namespace: NS, key: k }; }), size = 100;
+    var out = [], ids = KEYS.map(function (k) { return { namespace: NS, key: k }; }).concat(REVIEWS), size = 100;
     function page(after) {
       return gql(PRODUCTS, { first: size, after: after, ids: ids, country: country, language: language }).then(function (d) {
         api.name = d.shop.name; api.currency = d.shop.paymentSettings.currencyCode || "SEK";
@@ -165,7 +170,7 @@ window.TS = (function () {
     if (/inContext|language|country|LanguageCode|CountryCode/i.test(err.message) && (language || country)) { language = null; country = null; return load(); }
     throw err;
   }
-  var DBN = "tufsa-katalog", KEY = CFG.domain + "|" + VER;
+  var DBN = "tufsa-katalog", KEY = CFG.domain + "|" + VER + "|2";
   function idb(mode, fn) {
     return new Promise(function (ok) {
       try {

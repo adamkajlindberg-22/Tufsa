@@ -11,7 +11,7 @@
   function cfg() { var k = window.TUFSA_KLAVIYO || {}; return k.publicKey ? k : null; }
   function brev() { try { return JSON.parse(localStorage.getItem(BK) || "null"); } catch (e) { return null; } }
   function keep(b) { try { if (b) localStorage.setItem(BK, JSON.stringify(b)); else localStorage.removeItem(BK); } catch (e) { } }
-  function mail() { var b = brev(); return (S.acct && S.acct.mail) || (b && b.mail) || ""; }
+  function mail() { var b = brev(); return (S.acct && S.acct.mail) || (b && b.mail) || S.notifyMail || ""; }
   function samtycke() { var b = brev(); return !!((b && b.mail) || (S.acct && S.acct.news)); }
   T.brev = function () { return brev(); };
 
@@ -63,7 +63,7 @@
   function sig() { return JSON.stringify((S.pets || []).map(function (p) { return [p.id, p.name, p.breed, p.born, p.chest, p.neck]; })); }
   T.onSave(function () {
     var now = (S.watch || []).slice();
-    now.forEach(function (id) { if (last.watch.indexOf(id) < 0) { var f = pfields(id); if (f) T.track("Bevakar produkt", f, { service: true }); } });
+    now.forEach(function (id) { if (last.watch.indexOf(id) < 0) { var f = pfields(id); if (f) { if (S.watchSize && S.watchSize[id]) f.Size = S.watchSize[id]; T.track("Bevakar produkt", f, { service: true }); } } });
     var sn = S.sniff || [];
     if (sn.length > last.sniff) sn.slice(last.sniff).forEach(function (r) { if (r.v === 3) { var f = pfields(r.id, r.ci); if (f) T.track("Älskar produkt", f); } });
     var s = sig(); if (s !== last.pets) T.track("Uppdaterade Djurpasset", petProps());
