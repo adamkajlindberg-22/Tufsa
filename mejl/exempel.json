@@ -1,0 +1,233 @@
+[
+ {
+  "id": "nord-sele",
+  "n": "Nord Y-sele",
+  "pr": 449,
+  "col": [
+   "Gran",
+   "Lingon",
+   "Hav",
+   "Senap"
+  ],
+  "sizes": [
+   "XS",
+   "S",
+   "M",
+   "L",
+   "XL"
+  ]
+ },
+ {
+  "id": "stig-sele",
+  "n": "Stig kliv-i-sele",
+  "pr": 399,
+  "col": [
+   "Senap",
+   "Ljung",
+   "Natt"
+  ],
+  "sizes": [
+   "XS",
+   "S",
+   "M",
+   "L"
+  ]
+ },
+ {
+  "id": "fjall-halsband",
+  "n": "Fjäll halsband",
+  "pr": 199,
+  "col": [
+   "Gran",
+   "Lingon",
+   "Hav",
+   "Senap",
+   "Natt"
+  ],
+  "sizes": [
+   "XS",
+   "S",
+   "M",
+   "L"
+  ]
+ },
+ {
+  "id": "jogg-koppel",
+  "n": "Jogg midjekoppel",
+  "pr": 329,
+  "col": [
+   "Natt",
+   "Senap"
+  ]
+ },
+ {
+  "id": "rimfrost-tacke",
+  "n": "Rimfrost vintertäcke",
+  "pr": 699,
+  "col": [
+   "Gran",
+   "Rost",
+   "Natt"
+  ],
+  "sizes": [
+   "XS",
+   "S",
+   "M",
+   "L",
+   "XL"
+  ]
+ },
+ {
+  "id": "mys-fleece",
+  "n": "Mys fleecetröja",
+  "pr": 379,
+  "col": [
+   "Havre",
+   "Ljung",
+   "Hav"
+  ],
+  "sizes": [
+   "XS",
+   "S",
+   "M",
+   "L",
+   "XL"
+  ]
+ },
+ {
+  "id": "skur-regnjacka",
+  "n": "Skur regnjacka",
+  "pr": 549,
+  "col": [
+   "Regngul",
+   "Hav",
+   "Oliv"
+  ],
+  "sizes": [
+   "XS",
+   "S",
+   "M",
+   "L",
+   "XL"
+  ]
+ },
+ {
+  "id": "glad-bandana",
+  "n": "Glad bandana",
+  "pr": 129,
+  "col": [
+   "Lingon",
+   "Senap",
+   "Hav",
+   "Rosa",
+   "Gran"
+  ],
+  "sizes": [
+   "XS",
+   "S",
+   "M",
+   "L"
+  ]
+ },
+ {
+  "id": "syns-vast",
+  "n": "Syns reflexväst",
+  "pr": 229,
+  "col": [
+   "Neongul",
+   "Orange"
+  ],
+  "sizes": [
+   "XS",
+   "S",
+   "M",
+   "L",
+   "XL"
+  ]
+ },
+ {
+  "id": "blink-lampa",
+  "n": "Blink LED-lampa",
+  "pr": 149,
+  "col": [
+   "Varmvit",
+   "Röd",
+   "Blå"
+  ]
+ },
+ {
+  "id": "knut-rep",
+  "n": "Knut repleksak",
+  "pr": 129,
+  "col": [
+   "Senap",
+   "Hav",
+   "Lingon"
+  ]
+ },
+ {
+  "id": "moln-badd",
+  "n": "Moln hundbädd",
+  "pr": 899,
+  "col": [
+   "Havre",
+   "Grå",
+   "Gran",
+   "Rost"
+  ],
+  "sizes": [
+   "S",
+   "M",
+   "L"
+  ]
+ },
+ {
+  "id": "tur-kattsele",
+  "n": "Tur kattsele",
+  "pr": 249,
+  "col": [
+   "Lingon",
+   "Hav",
+   "Natt"
+  ],
+  "sizes": [
+   "S",
+   "M"
+  ]
+ },
+ {
+  "id": "id-bricka",
+  "n": "Graverad ID-bricka",
+  "pr": 179,
+  "col": [
+   "Silver",
+   "Guld",
+   "Roséguld",
+   "Natt"
+  ]
+ },
+ {
+  "id": "lax-godis",
+  "n": "Laxgodis 150 g",
+  "pr": 79,
+  "col": [
+   "Hav"
+  ]
+ },
+ {
+  "id": "tonfisk-kattgodis",
+  "n": "Kattgodis tonfisk 60 g",
+  "pr": 49,
+  "col": [
+   "Is"
+  ]
+ },
+ {
+  "id": "klump-kattsand",
+  "n": "Klump kattsand 10 l",
+  "pr": 149,
+  "col": [
+   "Havre"
+  ]
+ }
+]

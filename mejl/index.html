@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Tufsas mejl</title>
+<link rel="icon" href="img/tass.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F1E8D6;--panel:#FFFDF8;--ink:#14241C;--muted:#56605A;--brand:#1A4A36;--pine:#0E2A1E;--sun:#F7BE38;--berry:#B4372B;--line:#E3D9C5;--soft:#F6EFE2}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Instrument Sans",system-ui,sans-serif}
+header{max-width:1320px;margin:0 auto;padding:28px 24px 8px;display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+header img{height:36px}
+header h1{font:400 30px/1.1 "Young Serif",Georgia,serif;margin:0}
+header p{margin:0;color:var(--muted);flex-basis:100%;max-width:70ch}
+main{max-width:1320px;margin:0 auto;padding:16px 24px 48px;display:grid;grid-template-columns:400px minmax(0,1fr);gap:22px;align-items:start}
+.inbox{background:var(--panel);border-radius:24px;overflow:hidden;position:sticky;top:16px;max-height:calc(100vh - 32px);display:flex;flex-direction:column}
+.inbox h2{font:400 18px/1.2 "Young Serif",Georgia,serif;margin:0;padding:16px 20px 10px;background:var(--panel);border-bottom:1px solid var(--line)}
+.list{overflow:auto}
+.grp{padding:14px 20px 6px;font-size:13px;color:var(--muted);font-weight:600}
+button.m{all:unset;box-sizing:border-box;display:grid;grid-template-columns:40px minmax(0,1fr);gap:12px;width:100%;padding:12px 20px;cursor:pointer;border-top:1px solid var(--line)}
+button.m:hover{background:var(--soft)}
+button.m[aria-current="true"]{background:#E7EFE2;box-shadow:inset 3px 0 0 var(--brand)}
+button.m:focus-visible{outline:3px solid var(--sun);outline-offset:-3px}
+.av{width:40px;height:40px;border-radius:50%;background:var(--pine);display:grid;place-items:center}
+.av img{width:22px}
+.m b{display:flex;justify-content:space-between;gap:8px;font-weight:600;font-size:14px}
+.m b small{font-weight:500;color:var(--muted);font-size:12px;white-space:nowrap}
+.m .s{display:block;font-weight:600;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.m .p{display:block;color:var(--muted);font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.view{background:var(--panel);border-radius:24px;padding:20px}
+.vh{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap;padding:4px 6px 16px;border-bottom:1px solid var(--line);margin-bottom:18px}
+.vh h3{font:400 24px/1.2 "Young Serif",Georgia,serif;margin:0 0 6px}
+.vh p{margin:0;color:var(--muted);font-size:14.5px;max-width:62ch}
+.vh .meta{font-size:13.5px;margin-top:8px}
+.tag{display:inline-block;padding:2px 10px;border-radius:99px;font-size:12.5px;font-weight:600;margin-right:6px}
+.tag.service{background:#E7EFE2;color:var(--brand)}.tag.marknad{background:#FBE3A2;color:#6B4A07}.tag.pl{background:var(--soft);color:var(--ink)}
+.tools{display:flex;gap:8px;flex-wrap:wrap}
+.tools button,.tools a{font:600 14px "Instrument Sans",sans-serif;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:99px;padding:8px 14px;cursor:pointer;text-decoration:none}
+.tools button[aria-pressed="true"]{background:var(--ink);color:var(--panel);border-color:var(--ink)}
+.frame{display:flex;justify-content:center;background:var(--bg);border-radius:18px;padding:18px 0}
+iframe{border:0;width:680px;max-width:100%;height:1400px;background:var(--bg);border-radius:12px;transition:width .35s ease}
+.mob iframe{width:390px;border-radius:30px;box-shadow:0 0 0 10px var(--pine),0 30px 60px -30px rgba(14,42,30,.6)}
+@media (max-width:980px){main{grid-template-columns:1fr}.inbox{position:static;max-height:420px}}
+@media (prefers-reduced-motion:reduce){iframe{transition:none}}
+</style>
+</head>
+<body>
+<header>
+  <img src="img/logo.png" alt="Tufsa">
+  <h1>Mejlen</h1>
+  <p>Alla mejl som Tufsa skickar, med exempeldata. Shopify skickar orderbekräftelser och andra mejl om köp. Klaviyo skickar Tufsabrevet och de automatiska mejlen. Välj ett mejl i inkorgen.</p>
+</header>
+<main>
+  <nav class="inbox" aria-label="Mejl"><h2>Inkorg</h2><div class="list" id="list"></div></nav>
+  <section class="view" aria-live="polite">
+    <div class="vh"><div><h3 id="vs"></h3><p id="vp"></p><p class="meta" id="vm"></p></div>
+      <div class="tools"><button type="button" id="bd" aria-pressed="true">Dator</button><button type="button" id="bm" aria-pressed="false">Mobil</button><a id="open" href="#" target="_blank" rel="noopener">Öppna i ny flik</a></div></div>
+    <div class="frame" id="fr"><iframe id="ifr" title="Förhandsvisning av mejlet"></iframe></div>
+  </section>
+</main>
+<script>
+(function () {
+  var NAMN = { shopify: "Shopify", klaviyo: "Klaviyo" }, list = document.getElementById("list"), ifr = document.getElementById("ifr"), data = {}, cur = "";
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  function fit() { try { var d = ifr.contentDocument; if (d && d.body) ifr.style.height = Math.max(600, d.documentElement.scrollHeight + 4) + "px"; } catch (e) { } }
+  ifr.addEventListener("load", function () { fit(); setTimeout(fit, 600); setTimeout(fit, 1500); });
+  function show(id, push) {
+    var m = data[id]; if (!m) return; cur = id;
+    document.getElementById("vs").textContent = m.amne;
+    document.getElementById("vp").textContent = m.nar;
+    document.getElementById("vm").innerHTML = '<span class="tag ' + m.typ + '">' + (m.typ === "service" ? "Servicemejl" : "Tufsabrevet, kräver samtycke") + '</span><span class="tag pl">Skickas av ' + NAMN[m.plattform] + "</span> Förhandstext: " + esc(m.forhandstext);
+    ifr.src = "forhandsvisning/" + id + ".html"; document.getElementById("open").href = ifr.src;
+    [].forEach.call(list.querySelectorAll("button.m"), function (b) { b.setAttribute("aria-current", b.dataset.id === id); });
+    if (push) history.replaceState(null, "", "#" + id);
+  }
+  function mode(mob) { document.getElementById("fr").classList.toggle("mob", mob); document.getElementById("bd").setAttribute("aria-pressed", !mob); document.getElementById("bm").setAttribute("aria-pressed", mob); setTimeout(fit, 400); }
+  document.getElementById("bd").onclick = function () { mode(false); };
+  document.getElementById("bm").onclick = function () { mode(true); };
+  fetch("mejl.json").then(function (r) { return r.json(); }).then(function (d) {
+    data = d; var html = "";
+    [["shopify", "Om köp och konto"], ["klaviyo", "Tufsabrevet och automatiska mejl"]].forEach(function (g) {
+      html += '<div class="grp">' + g[1] + "</div>";
+      Object.keys(d).filter(function (k) { return d[k].plattform === g[0]; }).forEach(function (k) {
+        var m = d[k];
+        html += '<button class="m" type="button" data-id="' + k + '"><span class="av"><img src="img/tass-sol.png" alt=""></span><span><b>Tufsa <small>' + (m.typ === "service" ? "Service" : "Tufsabrevet") + '</small></b><span class="s">' + esc(m.amne) + '</span><span class="p">' + esc(m.forhandstext) + "</span></span></button>";
+      });
+    });
+    list.innerHTML = html;
+    [].forEach.call(list.querySelectorAll("button.m"), function (b) { b.onclick = function () { show(b.dataset.id, true); if (innerWidth < 980) document.querySelector(".view").scrollIntoView({ behavior: "smooth" }); }; });
+    var h = location.hash.slice(1); show(d[h] ? h : Object.keys(d)[0]);
+  });
+})();
+</script>
+</body>
+</html>

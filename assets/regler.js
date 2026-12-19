@@ -63,7 +63,8 @@
         ["Djurpass, önskelista och svep i Sniffa", "För att visa rätt storlek och förslag. Avtal.", "Tills du raderar dem eller kontot"],
         ["Foton du laddar upp i Studion och Djurpasset", "För att göra förhandsvisningar åt dig. Ditt samtycke.", "30 dagar"],
         ["Bilder du sparar i Mina bilder", "För att du ska kunna se dem igen. Ditt samtycke.", "Tills du raderar dem"],
-        ["Nyhetsbrev", "Bara om du kryssar i det. Ditt samtycke.", "Tills du avregistrerar dig"],
+        ["Tufsabrevet: e-post och husdjurets namn, art, födelsedag och mått", "För att breven ska passa ditt husdjur. Bara om du kryssar i det. Ditt samtycke.", "Tills du avregistrerar dig"],
+        ["Händelser som prisbevakning och ånger", "För att skicka besked du bett om, som prisfall och ångerbekräftelse. Avtal.", "Så länge bevakningen eller ärendet gäller"],
         ["Samtal med Nosa", "Sparas inte, om du inte själv sparar dem.", "–"]].map(function (r) { return "<tr><td>" + r[0] + "</td><td>" + r[1] + "</td><td>" + r[2] + "</td></tr>"; }).join("") + "</tbody></table>" +
       "<p><b>Foton.</b> Ett foto du laddar upp skickas till vår bildtjänst, som lägger in produkten och skickar tillbaka bilden. Tjänsten behandlar bilden åt oss och får inte använda den till något annat, inte heller för att träna AI. Ta gärna bilder där inga personer syns.</p>" +
       "<p><b>Vilka som får uppgifter.</b> Betaltjänsten när du betalar, fraktbolaget när vi skickar, e-posttjänsten när vi mejlar och Google om du loggar in med Google. Om en tjänst behandlar uppgifter utanför EU sker det med EU:s standardavtalsklausuler.</p>" +
@@ -139,6 +140,7 @@
     if (!o.ex) T.save();
     try { var log = JSON.parse(localStorage.getItem(AK) || "[]"); log.push({ nr: o.nr, at: now, items: pick }); localStorage.setItem(AK, JSON.stringify(log.slice(-20))); } catch (e) { }
     ag.who = { n: $("#rgN", fm).value.trim(), e: mail, a: $("#rgA", fm).value.trim() };
+    if (T.track) T.track("Ångrade köp", { OrderNumber: o.nr, ReturnLabelURL: location.href.replace(/#.*$/, "") + "#ordrar", ReturnBy: new Date(now + 14 * 864e5).toLocaleDateString("sv-SE", { day: "numeric", month: "long", year: "numeric" }), Items: pick.map(function (i) { var it = o.items[i], p = prod(it.id); return { ProductName: p ? p.n : it.id, Quantity: it.qty, ImageURL: p ? new URL(T.psrc(p, it.ci || 0), location.href).href : "" }; }) }, { service: true, mail: mail });
     ag.sent = { mail: mail }; ag.sel = {}; T.render(); window.scrollTo(0, 0);
     var s = $(".rg-sent"); if (s) { s.setAttribute("tabindex", "-1"); s.focus(); }
     toast("Ångermeddelandet är skickat");

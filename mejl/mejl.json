@@ -1,0 +1,154 @@
+{
+ "orderbekraftelse": {
+  "plattform": "shopify",
+  "typ": "service",
+  "amne": "Tack för din beställning #1042",
+  "amnesrad_i_mallen": "Tack för din beställning {{ order_name }}",
+  "forhandstext": "Vi har fått den och packar den med omsorg.",
+  "nar": "Orderbekräftelse. Skickas direkt efter köpet och fungerar som kvitto."
+ },
+ "skickad": {
+  "plattform": "shopify",
+  "typ": "service",
+  "amne": "Paketet är på väg (#1042)",
+  "amnesrad_i_mallen": "Paketet är på väg ({{ order_name }})",
+  "forhandstext": "Spåra paketet hela vägen hem.",
+  "nar": "Leveransbekräftelse. Skickas när ordern lämnar lagret."
+ },
+ "levererad": {
+  "plattform": "shopify",
+  "typ": "service",
+  "amne": "Framme! Passar det?",
+  "amnesrad_i_mallen": "Framme! Passar det?",
+  "forhandstext": "Tre snabba sätt att kontrollera passformen.",
+  "nar": "Leverans levererad. Skickas när fraktbolaget har lämnat paketet."
+ },
+ "aterbetalning": {
+  "plattform": "shopify",
+  "typ": "service",
+  "amne": "Pengarna är på väg tillbaka (#1038)",
+  "amnesrad_i_mallen": "Pengarna är på väg tillbaka ({{ order_name }})",
+  "forhandstext": "Återbetalningen är gjord.",
+  "nar": "Återbetalning av order. Skickas när ni betalar tillbaka."
+ },
+ "presentkort": {
+  "plattform": "shopify",
+  "typ": "service",
+  "amne": "Du har fått ett presentkort från Tufsa",
+  "amnesrad_i_mallen": "Du har fått ett presentkort från Tufsa",
+  "forhandstext": "Något fint till ditt husdjur.",
+  "nar": "Nytt presentkort. Skickas till mottagaren."
+ },
+ "konto-valkommen": {
+  "plattform": "shopify",
+  "typ": "service",
+  "amne": "Välkommen till Tufsa",
+  "amnesrad_i_mallen": "Välkommen till Tufsa",
+  "forhandstext": "Ditt konto är klart.",
+  "nar": "Välkomstmejl för kundkonto. Skickas när kontot är aktiverat."
+ },
+ "konto-aktivera": {
+  "plattform": "shopify",
+  "typ": "service",
+  "amne": "Aktivera ditt konto hos Tufsa",
+  "amnesrad_i_mallen": "Aktivera ditt konto hos Tufsa",
+  "forhandstext": "Ett steg kvar.",
+  "nar": "Inbjudan till kundkonto. Skickas när ni skapar ett konto åt en kund."
+ },
+ "bekrafta-prenumeration": {
+  "plattform": "klaviyo",
+  "typ": "service",
+  "amne": "Bekräfta din e-post",
+  "amnesrad_i_mallen": "Bekräfta din e-post",
+  "forhandstext": "Ett tryck, så får du Tufsabrevet.",
+  "nar": "Dubbel bekräftelse. Klaviyo skickar den när någon anmäler sig till listan."
+ },
+ "valkommen-1": {
+  "plattform": "klaviyo",
+  "typ": "marknad",
+  "amne": "Välkommen till Tufsa, Elin",
+  "amnesrad_i_mallen": "Välkommen till Tufsa{% if first_name %}, {{ first_name }}{% endif %}",
+  "forhandstext": "Så kommer du igång på två minuter.",
+  "nar": "Välkomstserie, mejl 1. Direkt efter bekräftad prenumeration."
+ },
+ "valkommen-2": {
+  "plattform": "klaviyo",
+  "typ": "marknad",
+  "amne": "Rätt storlek från början",
+  "amnesrad_i_mallen": "Rätt storlek från början",
+  "forhandstext": "Två minuter med måttbandet.",
+  "nar": "Välkomstserie, mejl 2. Två dagar senare."
+ },
+ "valkommen-3": {
+  "plattform": "klaviyo",
+  "typ": "marknad",
+  "amne": "Svep fram favoriterna",
+  "amnesrad_i_mallen": "Svep fram favoriterna",
+  "forhandstext": "Produkter som passar, på ett svep.",
+  "nar": "Välkomstserie, mejl 3. Fem dagar senare."
+ },
+ "overgiven-kassa": {
+  "plattform": "klaviyo",
+  "typ": "marknad",
+  "amne": "Din varukorg väntar",
+  "amnesrad_i_mallen": "Din varukorg väntar",
+  "forhandstext": "Vi har sparat den, i rätt storlek.",
+  "nar": "Övergiven kassa. Fyra timmar efter att någon lämnat kassan."
+ },
+ "prisfall": {
+  "plattform": "klaviyo",
+  "typ": "marknad",
+  "amne": "Nord Y-sele har blivit billigare",
+  "amnesrad_i_mallen": "{{ event.ProductName }} har blivit billigare",
+  "forhandstext": "En produkt du bevakar har sänkt pris.",
+  "nar": "Prisfall. När en bevakad produkt sänks i pris."
+ },
+ "tillbaka-i-lager": {
+  "plattform": "klaviyo",
+  "typ": "service",
+  "amne": "Tillbaka i lager: Tur kattsele",
+  "amnesrad_i_mallen": "Tillbaka i lager: {{ event.ProductName }}",
+  "forhandstext": "Storleken du väntat på finns igen.",
+  "nar": "Tillbaka i lager. När en bevakad storlek fylls på."
+ },
+ "pafyllning": {
+  "plattform": "klaviyo",
+  "typ": "service",
+  "amne": "Din påfyllning skickas tisdag 22 december",
+  "amnesrad_i_mallen": "Din påfyllning skickas {{ event.DeliveryDate }}",
+  "forhandstext": "Ändra, pausa eller hoppa över.",
+  "nar": "Påfyllning. Tre dagar före varje leverans."
+ },
+ "anger-bekraftelse": {
+  "plattform": "klaviyo",
+  "typ": "service",
+  "amne": "Vi har fått ditt ångermeddelande (#1045)",
+  "amnesrad_i_mallen": "Vi har fått ditt ångermeddelande ({{ event.OrderNumber }})",
+  "forhandstext": "Här är din bekräftelse och returetikett.",
+  "nar": "Ångerbekräftelse. När kunden skickar ångerblanketten."
+ },
+ "fodelsedag": {
+  "plattform": "klaviyo",
+  "typ": "marknad",
+  "amne": "Grattis Doris!",
+  "amnesrad_i_mallen": "Grattis {{ person|lookup:'Husdjur namn'|default:'' }}!",
+  "forhandstext": "Det ska firas.",
+  "nar": "Födelsedag. På husdjurets födelsedag enligt Djurpasset."
+ },
+ "nytt-for-ditt-husdjur": {
+  "plattform": "klaviyo",
+  "typ": "marknad",
+  "amne": "Nytt i vinter, i rätt storlek",
+  "amnesrad_i_mallen": "Nytt i vinter, i rätt storlek",
+  "forhandstext": "Varmt, synligt och mysigt.",
+  "nar": "Kampanjmall. Nyheter som passar husdjuret, ett eller två brev i månaden."
+ },
+ "vi-saknar-dig": {
+  "plattform": "klaviyo",
+  "typ": "marknad",
+  "amne": "Vi saknar er, Elin",
+  "amnesrad_i_mallen": "Vi saknar er{% if first_name %}, {{ first_name }}{% endif %}",
+  "forhandstext": "Det här är nytt sedan sist.",
+  "nar": "Vi saknar dig. 90 dagar efter senaste köpet."
+ }
+}

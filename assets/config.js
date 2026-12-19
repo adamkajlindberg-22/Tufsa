@@ -23,3 +23,9 @@ window.TUFSA_FIRMA = { namn: "Tufsa AB", orgnr: "", adress: "Exempelgatan 1, 111
 /* Statistik eller annonsmätning. Står on på false visas ingen samtyckesruta och inget mäts.
    Slås det på visas rutan, och mätskript får bara starta när T.consent() är sant (händelsen "tufsa-samtycke"). */
 window.TUFSA_STATS = { on: false };
+
+/* Klaviyo: Tufsabrevet och de automatiska mejlen (välkomstserie, prisfall, ångerbekräftelse med mera).
+   publicKey: den publika nyckeln (site ID, sex tecken) från Klaviyo, Inställningar > API-nycklar. Den är gjord för att synas i webbläsaren.
+   listId: id för listan Tufsabrevet. Slå på dubbel bekräftelse på listan. Lägg aldrig en privat nyckel (pk_...) här.
+   Tomt: anmälan sparas bara i webbläsaren och inget skickas. */
+window.TUFSA_KLAVIYO = { publicKey: "", listId: "" };
