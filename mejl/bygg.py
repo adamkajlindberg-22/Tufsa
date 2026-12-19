@@ -194,7 +194,7 @@ def orderbekraftelse(t):
     tot = tot.replace('<tr><td style="padding:14px 0 0', rabatt + '<tr><td style="padding:14px 0 0', 1)
     hej = t.raw("{% if customer.first_name %}Tack, {{ customer.first_name }}.{% else %}Tack för din beställning.{% endif %}", "Tack, Elin.")
     adr = t.raw("{{ shipping_address.name }}<br>{{ shipping_address.address1 }}<br>{{ shipping_address.zip }} {{ shipping_address.city }}", "Elin Berg<br>Granvägen 4<br>123 45 Stockholm")
-    lev = t.raw("{% if shipping_method %}{{ shipping_method.title }}{% else %}Postnord{% endif %}", "Postnord ombud")
+    lev = t.raw("{% if shipping_method %}{{ shipping_method.title }}{% else %}Leverans till ombud{% endif %}", "PostNord ombud")
     return hero(t, "l-paket", "Labrador som nosar i ett öppnat paket med en sele") + \
         intro("Order " + t.x("{{ order_name }}", "#1042"), hej, "Vi har fått din beställning och packar den med omsorg. Du får ett nytt mejl med spårningslänk när paketet lämnar lagret.") + \
         button("Följ din order", t.x("{{ order_status_url }}", SITE + "#ordrar")) + paw(t) + items(lines, "Din beställning") + tot + \
@@ -209,7 +209,7 @@ def skickad(t):
         return item(pimg(t, i[0]), esc(PROD[i[0]]["n"]), esc(i[1]) + f", {i[2]} st", "")
     lines = t.loop("{% for line in fulfillment.fulfillment_line_items %}", "{% endfor %}", ex, li)
     url = t.raw("{% if fulfillment.tracking_urls.size > 0 %}{{ fulfillment.tracking_urls.first }}{% else %}{{ order_status_url }}{% endif %}", SITE + "#ordrar")
-    bolag = t.x("{{ fulfillment.tracking_company | default: 'Fraktbolaget' }}", "Postnord")
+    bolag = t.x("{{ fulfillment.tracking_company | default: 'Fraktbolaget' }}", "PostNord")
     nr = t.raw("{% if fulfillment.tracking_numbers.size > 0 %}Spårningsnummer " + "{{ fulfillment.tracking_numbers.first }}" + "{% endif %}", "Spårningsnummer 00370712345678901")
     return hero(t, "l-leverans", "Katt som sitter vid ytterdörren bredvid ett paket") + \
         intro("Order " + t.x("{{ order_name }}", "#1042"), "Paketet är på väg.", bolag + " har ditt paket. Det brukar komma fram inom 2–4 vardagar, och du får ett sms när det går att hämta.") + \

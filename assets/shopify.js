@@ -68,7 +68,7 @@ window.TS = (function () {
   function json(v) { try { return JSON.parse(v); } catch (e) { return null; } }
   function measOf(s) { s = String(s).toLowerCase(); for (var i = 0; i < MEAS.length; i++) if (MEAS[i][1].test(s)) return MEAS[i][0]; return null; }
   function kindOf(s) { for (var i = 0; i < KIND.length; i++) if (KIND[i][1].test(s)) return KIND[i][0]; return "ovrigt"; }
-  function slug(h) { return String(h).toLowerCase().replace(/[^a-z0-9-]/g, "-").slice(0, 60); }
+  function slug(h) { return String(h).toLowerCase().replace(/[^a-z0-9-]/g, "-"); } /* Shopifys handtag är unika: korta aldrig av dem */
   function imgUrl(u, w) { if (!u) return ""; if (!/cdn\.shopify\.com|\/cdn\/shop\//.test(u)) return u; return u + (u.indexOf("?") < 0 ? "?" : "&") + "width=" + w; }
   var BLANK = "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 4 3"><rect width="4" height="3" fill="#EFE7D8"/></svg>');
 
@@ -140,26 +140,60 @@ window.TS = (function () {
   }
 
   /* ---------- hämta sortimentet ---------- */
+  /* Hela katalogen hämtas sida för sida (upp till MAX produkter). Blir en sökning för tung för Shopify
+     görs sidorna mindre. Katalogen sparas i webbläsaren (IndexedDB) i FRESH minuter, så att nästa sidvisning
+     startar direkt, och används också om nätet är borta. Priset i kassan kommer alltid direkt från Shopify. */
+  var MAX = CFG.maxProducts || 5000, FRESH = (CFG.cacheMinutes || 10) * 6e4;
   function load() {
-    var out = [], ids = KEYS.map(function (k) { return { namespace: NS, key: k }; });
-    function page(after, n) {
-      return gql(PRODUCTS, { first: 100, after: after, ids: ids, country: country, language: language }).then(function (d) {
+    var out = [], ids = KEYS.map(function (k) { return { namespace: NS, key: k }; }), size = 100;
+    function page(after) {
+      return gql(PRODUCTS, { first: size, after: after, ids: ids, country: country, language: language }).then(function (d) {
         api.name = d.shop.name; api.currency = d.shop.paymentSettings.currencyCode || "SEK";
         d.products.nodes.forEach(function (sp) { out.push(sp); });
-        if (d.products.pageInfo.hasNextPage && n < 5) return page(d.products.pageInfo.endCursor, n + 1);
+        if (d.products.pageInfo.hasNextPage && out.length < MAX) return page(d.products.pageInfo.endCursor);
+        if (d.products.pageInfo.hasNextPage) api.truncated = true;
         return out;
+      }, function (err) {
+        if (size > 10 && /complex|cost|too large|throttl|timeout|Butiken svarade 5/i.test(err.message)) { size = Math.max(10, Math.floor(size / 2)); return page(after); }
+        throw err;
       });
     }
-    return page(null, 0);
+    return page(null);
   }
   function retry(err) {
     /* en butik som inte stöder svenska eller Sverige: försök igen utan språk och land */
     if (/inContext|language|country|LanguageCode|CountryCode/i.test(err.message) && (language || country)) { language = null; country = null; return load(); }
     throw err;
   }
+  var DBN = "tufsa-katalog", KEY = CFG.domain + "|" + VER;
+  function idb(mode, fn) {
+    return new Promise(function (ok) {
+      try {
+        var r = indexedDB.open(DBN, 1);
+        r.onupgradeneeded = function () { r.result.createObjectStore("k"); };
+        r.onsuccess = function () { try { var tx = r.result.transaction("k", mode), q = fn(tx.objectStore("k")); tx.oncomplete = function () { ok(q && q.result); r.result.close(); }; tx.onerror = tx.onabort = function () { ok(null); r.result.close(); }; } catch (e) { ok(null); } };
+        r.onerror = function () { ok(null); };
+      } catch (e) { ok(null); }
+    });
+  }
+  function cached() { return idb("readonly", function (st) { return st.get(KEY); }); }
+  function store(list) { return idb("readwrite", function (st) { return st.put({ at: Date.now(), name: api.name, currency: api.currency, list: list }, KEY); }); }
+  api.clearCache = function () { return idb("readwrite", function (st) { return st.clear(); }); };
 
-  api.ready = load().catch(retry).then(function (list) {
-    var ps = list.map(mapProduct).filter(function (p) { return p.n && p.imgs[0]; });
+  function fetchFresh() { return load().catch(retry).then(function (list) { store(list); return list; }); }
+  function catalog() {
+    return cached().then(function (c) {
+      if (c && c.list && c.list.length && Date.now() - c.at < FRESH) { api.name = c.name; api.currency = c.currency || "SEK"; api.cached = true; return c.list; }
+      return fetchFresh().catch(function (e) {
+        /* nätet eller butiken svarar inte: visa den senast sparade katalogen hellre än ingenting */
+        if (c && c.list && c.list.length) { api.name = c.name; api.currency = c.currency || "SEK"; api.cached = true; api.stale = true; return c.list; }
+        throw e;
+      });
+    });
+  }
+
+  api.ready = catalog().then(function (list) {
+    var ps = list.map(function (sp, i) { try { return mapProduct(sp, i); } catch (e) { return null; } }).filter(function (p) { return p && p.n && p.imgs[0]; });
     var seen = {}; ps = ps.filter(function (p) { if (seen[p.id]) return false; seen[p.id] = 1; return true; });
     if (!ps.length) throw new Error("Butiken har inga publicerade produkter");
     /* exempelprodukterna finns kvar för exempelinnehåll (Doris, Studions exempel), men visas inte i butiken */
