@@ -10,7 +10,7 @@ window.T = (function () {
     { id: "ex-sixten", ex: 1, av: "assets/img/av-sixten.webp", species: "katt", name: "Sixten", breed: "huskatt", born: "2022-05-14", weight: 4.6, chest: 36, neck: 22, back: 40, allergy: [], activity: "medel", home: "hus" }
   ];
   function load() {
-    var d = { filmOff: false, pets: [], act: null, cart: [], fav: [], seen: [], looks: [], subs: [], tries: 0, mail: "", chat: [], chatSave: false, points: 0, wait: false, orders: [], acct: null, watch: [], addr: null, sniff: [] };
+    var d = { pets: [], act: null, cart: [], fav: [], seen: [], looks: [], subs: [], tries: 0, mail: "", chat: [], chatSave: false, points: 0, wait: false, orders: [], acct: null, watch: [], addr: null, sniff: [] };
     try { var j = JSON.parse(localStorage.getItem(LS) || "null"); if (j) for (var k in d) if (j[k] !== undefined) d[k] = j[k]; } catch (e) { }
     var now = Date.now();
     d.pets.forEach(function (p) { if (p.photo && p.photoAt && now - p.photoAt > 30 * 864e5) { delete p.photo; delete p.photoAt; } if (p.model && p.model.at && now - p.model.at > 30 * 864e5) delete p.model; });
@@ -514,7 +514,7 @@ window.T = (function () {
       '<div class="band" data-in=".27" data-out=".47"><span class="eyebrow">Djurpasset</span><h2>Måtten väljer storleken åt dig.</h2><dl class="spec"><div><dt>Vikt</dt><dd>' + d.weight + ' kg</dd></div><div><dt>Bröst</dt><dd>' + d.chest + ' cm</dd></div><div><dt>Storlek</dt><dd>' + sizeOf("chest", d.chest, nord.sizes) + '</dd></div></dl><p class="lead">Siffrorna gäller exempelhunden Doris. Lägg in ditt husdjurs mått en gång, så är rätt storlek förvald i hela butiken.</p></div>' +
       '<div class="band" data-in=".54" data-out=".74"><span class="eyebrow">Provrummet</span><h2>Prova varje färg innan du bestämmer dig.</h2><div class="sf-swatches" aria-hidden="true">' + nord.col.map(function (k) { return '<i style="--c:' + k.hex + '"></i>'; }).join("") + '</div><p class="lead">Samma husdjur, samma ljus, ny färg.</p></div>' +
       '<div class="band" data-in=".81" data-out="2"><h2>Börja med ditt eget husdjur.</h2><p class="lead">Ett Djurpass tar en minut. Sedan visar butiken rätt storlek och varnar för det ditt husdjur inte tål.</p><div class="ctas"><a class="btn sun" href="#djurpasset">' + (isEx() ? "Skapa Djurpass" : "Öppna Djurpasset") + '</a><a class="btn ghost" href="#butik">Till butiken</a></div></div>' +
-      '</div><button type="button" class="sf-pause" data-act="filmPause" hidden></button><span class="sf-cue">Skrolla</span><i class="sf-prog"></i></div></section>' +
+      '</div><span class="sf-cue">Skrolla</span><i class="sf-prog"></i></div></section>' +
       '<div class="trustband tick"><div class="tick-in">' + TRUST + TRUST.replace('<ul class="trust"', '<ul class="trust" aria-hidden="true"') + "</div></div>" +
       '<section class="swx" id="swx" aria-label="Samma hund i fyra färger"><div class="swx-media">' + DK.map(function (k, i) { return dimg(k, "Doris i Nord Y-sele, färg " + nord.col[i].n, i === swx); }).join("") + '</div><div class="swx-copy"><div class="wrap"><div class="in rv"><span class="eyebrow">Så fungerar Provrummet</span><h2>Samma Doris, fyra färger.</h2><p class="lead">Byt färg och se selen på samma hund i samma ljus. I Provrummet gör du det med ditt eget husdjur.</p><div class="swx-row" role="group" aria-label="Välj färg">' + nord.col.map(function (k, i) { return '<button class="dot" style="--c:' + k.hex + '" data-act="swx" data-i="' + i + '" aria-pressed="' + (i === swx) + '" aria-label="' + k.n + '"></button>'; }).join("") + '<span class="swx-name" aria-live="polite">' + nord.col[swx].n + '</span></div><div class="swx-meta">' + swxMeta() + '</div><div class="ctas"><a class="btn pri" href="#provrummet">Prova på ditt husdjur</a><a class="btn ghost" href="#p-nord-sele">Se selen</a></div></div></div></div></section>' +
       (T.aiHome ? T.aiHome() : "") + passHow +
@@ -535,22 +535,11 @@ window.T = (function () {
 
   /* Startfilmen: en sömlös loop som spelas som vanlig video, så att webbläsaren avkodar den jämnt på grafikkortet.
      Skrollningen styr bara texterna ovanpå och en lätt inzoomning. Stående skärmar får en stående version, stora skärmar 4K. */
-  function pauseBtn() {
-    var b = $(".sf-pause"); if (!b) return;
-    b.hidden = !!($("#sf") && matchMedia("(prefers-reduced-motion: reduce)").matches) || !!(navigator.connection || {}).saveData;
-    b.setAttribute("aria-label", S.filmOff ? "Spela filmen" : "Pausa filmen");
-    b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true">' + (S.filmOff ? '<path d="M8 5.5v13l11-6.5z"/>' : '<path d="M7 5h3.6v14H7zM13.4 5H17v14h-3.6z"/>') + "</svg>";
-  }
-  ACT.filmPause = function () {
-    var v = $("#sf video"); if (!v) return; S.filmOff = !S.filmOff; save(); pauseBtn();
-    if (S.filmOff) v.pause(); else { var q = v.play(); if (q && q.catch) q.catch(function () { }); }
-  };
   AFTER.hem = function () {
     var sf = $("#sf"); if (!sf) return;
     var vid = $("video", sf), media = $(".sf-media", sf), bands = $$(".band", sf), prog = $(".sf-prog", sf), cue = $(".sf-cue", sf), fin = $(".final>img"), finBox = $(".final");
     var reduce = matchMedia("(prefers-reduced-motion: reduce)").matches, lite = (navigator.connection || {}).saveData, dead = false, raf = 0, io = null;
-    function play() { if (S.filmOff) return; var q = vid.play(); if (q && q.catch) q.catch(function () { }); }
-    pauseBtn();
+    function play() { var q = vid.play(); if (q && q.catch) q.catch(function () { }); }
     if (reduce || lite) sf.classList.add("static");
     else {
       var tall = matchMedia("(orientation: portrait)").matches, px = Math.max(innerWidth, innerHeight) * (devicePixelRatio || 1) * 1.07;
