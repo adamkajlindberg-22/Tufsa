@@ -2281,6 +2281,21 @@ table.t,.bignum,table.t *{font-variant-numeric:lining-nums tabular-nums !importa
 .panel[class*="tint-"] .note,.panel[class*="tint-"] .note a{color:color-mix(in srgb,var(--ink) 82%,transparent)}
 .plist,.ai-grid{padding-bottom:48px;scroll-padding-bottom:48px;-webkit-mask-image:linear-gradient(#000 calc(100% - 48px),transparent);mask-image:linear-gradient(#000 calc(100% - 48px),transparent)}
 
+/* Runda 49: egna adresser. Guiderna som sidor, och innehållet som syns innan JavaScript har laddat. */
+a.jc{color:inherit;text-decoration:none}
+.jp article{max-width:760px;margin:0 auto;padding-top:clamp(18px,3vw,40px);display:grid;gap:clamp(18px,2.4vw,28px)}
+.jp .crumb{margin:0;font-size:14px;color:var(--muted)}
+.jp-h{display:grid;gap:14px;padding:clamp(26px,4vw,52px);border-radius:clamp(26px,3vw,40px);background:#F9D47B}
+.jp-h h1{font-size:clamp(34px,5vw,60px);line-height:1.05}
+.jp-h .lead{color:color-mix(in srgb,var(--ink) 82%,transparent)}
+.jp-b{display:grid;gap:18px;font-size:clamp(17px,1.5vw,19px);line-height:1.65}
+.jp-b p{margin:0;max-width:65ch}
+.jp-b p:first-child{font:400 clamp(20px,2vw,25px)/1.45 var(--display)}
+.forst{padding-block:clamp(40px,8vw,110px);display:grid;gap:14px;align-content:start;min-height:70vh}
+.forst h1{font-size:clamp(34px,5vw,60px)}
+.forst ul{columns:2;padding-left:1.2em}
+.forst img{max-width:min(480px,100%);height:auto;border-radius:24px}
+
 /* Webbversionen: installationskort */
 #installCard{position:fixed;z-index:80;left:50%;transform:translateX(-50%);bottom:24px;width:min(440px,calc(100% - 24px));display:flex;align-items:center;gap:12px;padding:12px 12px 12px 14px;background:var(--panel);border:1px solid var(--line);border-radius:18px;box-shadow:0 18px 40px -18px rgba(14,42,30,.45);animation:icIn .4s ease both}
 #installCard img{border-radius:11px;flex:none}

@@ -1,6 +1,6 @@
 /* Tufsa: enkel offline-cache. Filmer hämtas alltid från nätet (spolning kräver byte-intervall). */
-var V = "tufsa-v34";
-var SHELL = ["./", "index.html", "manifest.webmanifest", "assets/site.css", "assets/art.js", "assets/data.js", "assets/app.js", "assets/views.js", "assets/konto.js", "assets/hemma.js", "assets/config.js", "assets/shopify.js", "assets/studio.js", "assets/omsorg.js", "assets/nosa.js", "assets/sniffa.js", "assets/lista.js", "assets/regler.js", "assets/brev.js", "assets/extra.js", "assets/wow.js", "assets/web.js", "icons/icon-192.png"];
+var V = "tufsa-v35";
+var SHELL = ["./", "index.html", "manifest.webmanifest", "assets/site.css", "404.html", "assets/art.js", "assets/adress.js", "assets/data.js", "assets/app.js", "assets/views.js", "assets/konto.js", "assets/hemma.js", "assets/config.js", "assets/shopify.js", "assets/studio.js", "assets/omsorg.js", "assets/nosa.js", "assets/sniffa.js", "assets/lista.js", "assets/regler.js", "assets/brev.js", "assets/extra.js", "assets/wow.js", "assets/web.js", "icons/icon-192.png"];
 self.addEventListener("install", function (e) { e.waitUntil(caches.open(V).then(function (c) { return c.addAll(SHELL); }).then(function () { return self.skipWaiting(); })); });
 self.addEventListener("activate", function (e) { e.waitUntil(caches.keys().then(function (ks) { return Promise.all(ks.filter(function (k) { return k !== V; }).map(function (k) { return caches.delete(k); })); }).then(function () { return self.clients.claim(); })); });
 self.addEventListener("fetch", function (e) {
@@ -10,5 +10,5 @@ self.addEventListener("fetch", function (e) {
     e.respondWith(caches.open(V).then(function (c) { return c.match(r).then(function (hit) { return hit || fetch(r).then(function (res) { if (res.ok) c.put(r, res.clone()); return res; }); }); }));
     return;
   }
-  e.respondWith(fetch(r).then(function (res) { if (res.ok) { var cp = res.clone(); caches.open(V).then(function (c) { c.put(r, cp); }); } return res; }).catch(function () { return caches.match(r).then(function (hit) { return hit || caches.match("index.html"); }); }));
+  e.respondWith(fetch(r).then(function (res) { if (res.ok) { var cp = res.clone(); caches.open(V).then(function (c) { c.put(r, cp); }); } return res; }).catch(function () { return caches.match(r).then(function (hit) { return hit || (r.mode === "navigate" ? caches.match("404.html") : Response.error()); }); }));
 });

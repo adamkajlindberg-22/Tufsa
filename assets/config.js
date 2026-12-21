@@ -19,6 +19,11 @@ window.TUFSA_GOOGLE = { clientId: "" };
    Tomt: exempelsortimentet visas. */
 window.TUFSA_SHOP = { domain: "", token: "", apiVersion: "2026-07", country: "SE", language: "SV" };
 
+/* Adress och synlighet i sökmotorer. adress: hemsidans adress, med snedstreck sist.
+   visa: false håller hela sidan utanför Google så länge produkterna är exempel. Sätt true vid lanseringen och kör
+   "node verktyg/bygg-sidor.mjs". Så länge ingen riktig Shopify-butik är inkopplad förblir sidan dold även om visa är true. */
+window.TUFSA_SOK = { adress: "https://adamkajlindberg-22.github.io/Tufsa/", visa: false };
+
 /* Företagsuppgifterna som visas i sidfoten, villkoren och ångerblanketten. Krävs enligt e-handelslagen.
    exempel: true visar att adressen är ett exempel. Sätt false när de riktiga uppgifterna är ifyllda. */
 window.TUFSA_FIRMA = { namn: "Tufsa AB", orgnr: "", adress: "Exempelgatan 1, 111 11 Stockholm", epost: "support@tufs.se", exempel: true };

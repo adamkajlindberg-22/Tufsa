@@ -1,6 +1,6 @@
 /* Webbversionen: registrera offline-cache och erbjud installation som app. */
 (function () {
-  if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(function () {});
+  if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register(window.TUFSA_ADR.base + "sw.js").catch(function () {});
   var standalone = matchMedia("(display-mode: standalone)").matches || navigator.standalone;
   if (standalone) return;
   var KEY = "tufsa-install-dismissed", deferred = null;
@@ -9,7 +9,7 @@
   function show(text, btn) {
     if (document.getElementById("installCard")) return;
     var d = document.createElement("div"); d.id = "installCard"; d.setAttribute("role", "dialog"); d.setAttribute("aria-label", "Installera Tufsa");
-    d.innerHTML = '<img src="icons/icon-192.png" alt="" width="44" height="44"><div><b>Tufsa som app</b><p>' + text + '</p></div>' +
+    d.innerHTML = '<img src="' + window.TUFSA_ADR.base + 'icons/icon-192.png" alt="" width="44" height="44"><div><b>Tufsa som app</b><p>' + text + '</p></div>' +
       (btn ? '<button class="btn sm" data-i="go">' + btn + '</button>' : '') + '<button class="ib" data-i="x" aria-label="Stäng">✕</button>';
     document.body.appendChild(d);
     d.addEventListener("click", function (ev) {

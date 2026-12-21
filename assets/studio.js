@@ -50,7 +50,7 @@
   function load() {
     return Promise.all([tx("photos", "readonly", function (s) { return s.getAll(); }), tx("shots", "readonly", function (s) { return s.getAll(); })]).then(function (r) {
       var old = Date.now() - 30 * 864e5; (r[0] || []).forEach(function (p) { if (p.ts < old) delX("photos", p.id); });
-      UP = (r[0] || []).filter(function (p) { return p.ts >= old; }).sort(function (a, b) { return a.ts - b.ts; }); SH = (r[1] || []).sort(function (a, b) { return b.ts - a.ts; }); loaded = true;
+      UP = (r[0] || []).filter(function (p) { return p.ts >= old; }).sort(function (a, b) { return a.ts - b.ts; }); SH = (r[1] || []).map(function (x) { x.before = window.TUFSA_ADR.asset(x.before); x.after = window.TUFSA_ADR.asset(x.after); return x; }).sort(function (a, b) { return b.ts - a.ts; }); loaded = true;
       var v = T.view().name; if (v === "studion" || v === "konto" || v === "hem") render();
     });
   }

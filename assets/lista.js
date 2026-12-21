@@ -11,7 +11,6 @@
   function enc(o) { return btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); }
   function dec(s) { s = String(s).replace(/-/g, "+").replace(/_/g, "/"); while (s.length % 4) s += "="; return JSON.parse(decodeURIComponent(escape(atob(s)))); }
   function hash(s) { var h = 0; for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0; return Math.abs(h).toString(36); }
-  function base() { return location.href.split("#")[0]; }
   function me() { return S.acct && S.acct.name ? String(S.acct.name).trim().split(/\s+/)[0] : ""; }
   function catName(id) { return (T.D.CATS.filter(function (x) { return x.id === id; })[0] || { n: "" }).n; }
   function ciOf(id) { for (var i = S.sniff.length - 1; i >= 0; i--) if (S.sniff[i].id === id) return S.sniff[i].ci || 0; return 0; }
@@ -21,7 +20,7 @@
     var c = T.cur();
     var items = S.fav.map(prod).filter(function (p) { return p && !p.gift && T.inShop(p.id) && !T.fit(p, c).no; }).slice(0, 30)
       .map(function (p) { var f = T.fit(p, c); return [p.id, ciOf(p.id), f.size || ""]; });
-    return items.length ? base() + "#lista/" + enc({ w: me(), p: c.name, s: c.species, i: items }) : "";
+    return items.length ? window.TUFSA_ADR.abs("lista/" + enc({ w: me(), p: c.name, s: c.species, i: items })) : "";
   }
   T.wishBox = function () { return link ? '<label class="sn-link wish-link"><span class="sr">Länk till önskelistan</span><input readonly value="' + esc(link) + '" onfocus="this.select()"></label>' : ""; };
   ACT.wishShare = async function () {

@@ -376,9 +376,9 @@
   ON.nosaSave = function (el) { S.chatSave = el.checked; save(); toast(el.checked ? "Samtalet sparas i den här webbläsaren" : "Samtalet sparas inte"); };
   document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !panel.hidden) { e.stopPropagation(); closeP(); } }, true);
   /* På mobil täcker panelen sidan: en länk i ett svar stänger den, så att man ser sidan man går till. */
-  panel.addEventListener("click", function (e) { var a = e.target.closest && e.target.closest('a[href^="#"]'); if (a && innerWidth <= 820) setTimeout(closeP, 0); });
-  function fabHide() { document.body.classList.toggle("on-nosa", /^#(nosa|kassa)$/.test(location.hash)); }
-  addEventListener("hashchange", function () { if (location.hash === "#nosa") closeP(); fabHide(); });
+  panel.addEventListener("click", function (e) { var a = e.target.closest && e.target.closest("a[href]"); if (a && window.TUFSA_ADR.keyOf(a) && innerWidth <= 820) setTimeout(closeP, 0); });
+  function fabHide() { document.body.classList.toggle("on-nosa", /^(nosa|kassa)$/.test(window.TUFSA_ADR.key())); }
+  document.addEventListener("tufsa-sida", function () { if (window.TUFSA_ADR.key() === "nosa") closeP(); fabHide(); });
   fabHide();
 
   /* ---------- Nosa i helsida ---------- */

@@ -4,7 +4,7 @@
   "description": "Se selen, täcket eller klösträdet på ditt eget husdjur innan du köper.",
   "lang": "sv",
   "id": "./",
-  "start_url": "./#hem",
+  "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
@@ -18,8 +18,8 @@
     { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ],
   "shortcuts": [
-    { "name": "Butik", "url": "./#butik" },
-    { "name": "Prova hemma", "url": "./#provahemma" },
-    { "name": "Mitt konto", "url": "./#konto" }
+    { "name": "Butik", "url": "./butik/" },
+    { "name": "Prova hemma", "url": "./provahemma/" },
+    { "name": "Mitt konto", "url": "./konto/" }
   ]
 }

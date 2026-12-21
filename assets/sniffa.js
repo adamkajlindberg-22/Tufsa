@@ -151,9 +151,8 @@
     return { who: String(o.w || "").slice(0, 30), pet: String(o.p || "").slice(0, 30), ids: ids, res: {} };
   }
   function whoName(m) { return m.who && m.pet ? m.who + " och " + m.pet : m.pet ? T.gen(m.pet) + " familj" : m.who || "Din vän"; }
-  function base() { return location.href.split("#")[0]; }
   function me() { return S.acct && S.acct.name ? String(S.acct.name).trim().split(/\s+/)[0] : ""; }
-  function inviteLink(c) { var ids = likedFor(c, 15).map(function (e) { return e.id; }); return ids.length >= 3 ? base() + "#sniffa/m=" + enc({ w: me(), p: c.name, i: ids }) : ""; }
+  function inviteLink(c) { var ids = likedFor(c, 15).map(function (e) { return e.id; }); return ids.length >= 3 ? window.TUFSA_ADR.abs("sniffa/m=" + enc({ w: me(), p: c.name, i: ids })) : ""; }
   function keepMatch() { try { if (sn.match) sessionStorage.setItem(MK, JSON.stringify(sn.match)); else sessionStorage.removeItem(MK); } catch (e) { } }
   function readArg(arg) {
     if (!arg) return;
@@ -163,7 +162,7 @@
     try { o = clean(dec(code)); } catch (e) { o = null; }
     if (a.indexOf("m=") === 0) { sn.mode = "van"; sn.res = null; if (o) { sn.match = o; keepMatch(); } else toast("Länken gick inte att läsa. Be om en ny."); }
     else if (a.indexOf("r=") === 0) { sn.mode = "van"; sn.match = null; keepMatch(); sn.res = o; if (!o) toast("Länken gick inte att läsa. Be om en ny."); }
-    try { history.replaceState(null, "", base() + "#sniffa"); } catch (e) { }
+    window.TUFSA_ADR.set("sniffa", true);
   }
 
   /* ---------- kort ---------- */
@@ -314,7 +313,7 @@
     var cats = top(t.cat, 3), cols = top(t.col, 4), liked = likedFor(c, 6);
     if (!liked.length) return '<div class="sn-taste panel"><h3>Din smak</h3><p class="note">Svep några kort, så lär sig Tufsa vad ' + esc(c.name) + " och du gillar. Korten sorteras efter det, och allt du sparar hamnar i önskelistan på din profil.</p></div>";
     return '<div class="sn-taste panel"><h3>Din smak för ' + esc(c.name) + "</h3>" +
-      (cats.length ? '<p class="sn-tl">Mest sparat</p><div class="chips">' + cats.map(function (k) { return '<a class="chip" href="#butik" data-act="shopCat" data-cat="' + k + '">' + esc(catName(k)) + "</a>"; }).join("") + "</div>" : "") +
+      (cats.length ? '<p class="sn-tl">Mest sparat</p><div class="chips">' + cats.map(function (k) { return '<a class="chip" href="#butik/' + k + '">' + esc(catName(k)) + "</a>"; }).join("") + "</div>" : "") +
       (cols.length ? '<p class="sn-tl">Färger du gillar</p><div class="sn-cols">' + cols.map(function (k) { var hex = ""; D.P.some(function (p) { return (p.col || []).some(function (x) { if (lower(x.n) === k) { hex = x.hex; return true; } }); }); return '<span><i style="--c:' + hex + '"></i>' + esc(k.charAt(0).toUpperCase() + k.slice(1)) + "</span>"; }).join("") + "</div>" : "") +
       '<p class="sn-tl">Senast sparat</p><div class="sn-saved">' + liked.map(function (e) { var p = prod(e.id); return '<a href="#p-' + p.id + '" title="' + esc(p.n) + (e.v === 3 ? ', älskad"' + ' class="lv"' : '"') + '><img src="' + T.psrc(p, e.ci || 0) + '" alt="' + esc(p.n) + '" loading="lazy"></a>'; }).join("") + "</div>" +
       '<div class="acts"><a class="btn ghost sm" href="#onskelista">Önskelistan</a><button class="linkbtn" data-act="snReset">Glöm min smak</button></div></div>';
@@ -501,7 +500,7 @@
   ACT.snReply = function () {
     var m = sn.match; if (!m) return; var ids = m.ids.filter(function (id) { return m.res[id] > 0; });
     if (!ids.length) { toast("Du gillade inget av korten, så det finns inget att skicka."); return; }
-    var url = base() + "#sniffa/r=" + enc({ w: me(), p: cur().name, i: ids });
+    var url = window.TUFSA_ADR.abs("sniffa/r=" + enc({ w: me(), p: cur().name, i: ids }));
     shareLink(url, "Det här gillar jag också", "Jag gillar " + ids.length + " av dina favoriter på Tufsa.");
   };
   ACT.snMatchEnd = function () { sn.match = null; sn.link = ""; keepMatch(); sn.mode = "fri"; rerender(); };

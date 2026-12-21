@@ -51,11 +51,11 @@
   }
 
   /* ---------- produktfält som mejlmallarna använder ---------- */
-  function abs(u) { return /^https?:/.test(u) ? u : location.origin + location.pathname.replace(/[^/]*$/, "") + u; }
+  function abs(u) { return new URL(u, location.href.split("#")[0]).href; }
   function pfields(id, ci) {
-    var p = prod(id); if (!p) return null; var base = location.origin + location.pathname;
+    var p = prod(id); if (!p) return null;
     var c = T.cur ? T.cur() : null, f = c && T.fit ? T.fit(p, c) : null;
-    return { ProductID: id, ProductName: p.n, Price: p.pr, Low30: p.low30 || null, ImageURL: abs(T.psrc(p, ci || 0)), URL: base + "#p-" + id, Size: f && f.size ? f.size : "", Color: p.col[ci || 0] ? p.col[ci || 0].n : "" };
+    return { ProductID: id, ProductName: p.n, Price: p.pr, Low30: p.low30 || null, ImageURL: abs(T.psrc(p, ci || 0)), URL: window.TUFSA_ADR.abs("p-" + id), Size: f && f.size ? f.size : "", Color: p.col[ci || 0] ? p.col[ci || 0].n : "" };
   }
 
   /* ---------- händelser: jämför med förra sparningen ---------- */

@@ -141,7 +141,7 @@
     if (!o.ex) T.save();
     try { var log = JSON.parse(localStorage.getItem(AK) || "[]"); log.push({ nr: o.nr, at: now, items: pick }); localStorage.setItem(AK, JSON.stringify(log.slice(-20))); } catch (e) { }
     ag.who = { n: $("#rgN", fm).value.trim(), e: mail, a: $("#rgA", fm).value.trim() };
-    if (T.track) T.track("Ångrade köp", { OrderNumber: o.nr, ReturnLabelURL: location.href.replace(/#.*$/, "") + "#ordrar", ReturnBy: new Date(now + 14 * 864e5).toLocaleDateString("sv-SE", { day: "numeric", month: "long", year: "numeric" }), Items: pick.map(function (i) { var it = o.items[i], p = prod(it.id); return { ProductName: p ? p.n : it.id, Quantity: it.qty, ImageURL: p ? new URL(T.psrc(p, it.ci || 0), location.href).href : "" }; }) }, { service: true, mail: mail });
+    if (T.track) T.track("Ångrade köp", { OrderNumber: o.nr, ReturnLabelURL: window.TUFSA_ADR.abs("ordrar"), ReturnBy: new Date(now + 14 * 864e5).toLocaleDateString("sv-SE", { day: "numeric", month: "long", year: "numeric" }), Items: pick.map(function (i) { var it = o.items[i], p = prod(it.id); return { ProductName: p ? p.n : it.id, Quantity: it.qty, ImageURL: p ? new URL(T.psrc(p, it.ci || 0), location.href).href : "" }; }) }, { service: true, mail: mail });
     ag.sent = { mail: mail }; ag.sel = {}; T.render(); window.scrollTo(0, 0);
     var s = $(".rg-sent"); if (s) { s.setAttribute("tabindex", "-1"); s.focus(); }
     toast("Ångermeddelandet är skickat");
@@ -178,7 +178,7 @@
   ACT.rgAll = function () {
     if (T.studioWipe) T.studioWipe();
     try { Object.keys(localStorage).forEach(function (k) { if (k.indexOf("tufsa") === 0) localStorage.removeItem(k); }); } catch (e) { }
-    T.closeAll(); toast("Allt är raderat"); setTimeout(function () { location.hash = "#hem"; location.reload(); }, 700);
+    T.closeAll(); toast("Allt är raderat"); setTimeout(function () { window.TUFSA_ADR.set("hem", true); location.reload(); }, 700);
   };
 
   /* ---------- samtycke till statistik: visas bara om statistik slås på i config.js ---------- */

@@ -1,0 +1,3 @@
+# Visningsversion: varje sida är märkt noindex. Sökmotorn måste få läsa sidan för att se märkningen.
+User-agent: *
+Allow: /
