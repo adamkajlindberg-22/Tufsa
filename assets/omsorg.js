@@ -47,7 +47,7 @@
   function addDays(d, n) { var x = new Date(d); x.setDate(x.getDate() + n); return x; }
   function addMonths(d, n) { var x = new Date(d); x.setMonth(x.getMonth() + n); return x; }
   function puppy(pet) { if (!pet.born) return false; return (Date.now() - new Date(pet.born)) / (864e5 * 30.44) < 12; }
-  function nice(d) { var t = today(), n = Math.round((d - t) / 864e5); return n === 0 ? "i dag" : n === 1 ? "i morgon" : n < 7 ? "om " + n + " dagar" : d.getDate() + " " + MON[d.getMonth()] + (d.getFullYear() !== t.getFullYear() ? " " + d.getFullYear() : ""); }
+  function nice(d) { var t = today(), n = Math.round((d - t) / 864e5); return n === 0 ? "i dag" : n === 1 ? "i morgon" : n < 7 ? "om\u00a0" + n + "\u00a0dagar" : d.getDate() + "\u00a0" + MON[d.getMonth()] + (d.getFullYear() !== t.getFullYear() ? " " + d.getFullYear() : ""); }
 
   /* Typer: every = återkommer med fast intervall från startdatum; date = kunden anger datum, yearly upprepar. */
   function defs(pet) {

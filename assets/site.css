@@ -2228,6 +2228,63 @@ table.t.rg-t td:nth-child(2),table.t.rg-t td:nth-child(3){white-space:normal}
 @media (max-width:420px){.pd-nrow{flex-direction:column}}
 .chip.out[aria-pressed=true] small{color:#FFB4A8;opacity:1}
 
+/* Runda 47: slutgranskning av utseendet */
+*,*::before,*::after{font-variant-numeric:lining-nums !important}
+table.t,.bignum,table.t *{font-variant-numeric:lining-nums tabular-nums !important}
+.banner>.bimg{overflow:hidden}
+.pdp-info .price,.fr-buy .price{background:linear-gradient(transparent 70%,color-mix(in srgb,var(--sun) 85%,transparent) 70% 94%,transparent 94%)}
+.field:focus{box-shadow:0 0 0 3px color-mix(in srgb,var(--sun) 55%,transparent)}
+.jul{display:block;margin-top:8px;padding:8px 12px;border-radius:12px;background:var(--panel);font-size:14px;line-height:1.45}
+.jul a{color:inherit}
+.menu-grid>div{display:grid;align-content:start}
+.menu-grid .eyebrow{margin-bottom:6px}
+.menu-grid a{padding:8px 10px;margin-inline:-10px;border-radius:12px;transition:background .2s}
+.menu-grid a:focus-visible{outline-offset:-2px;border-radius:12px}
+@media (hover:hover){.menu-grid a:hover{background:var(--soft)}}
+.s-sugg .chips{display:flex;flex-wrap:wrap;max-width:none}
+.s-sugg{grid-column:1/-1}
+.sn-swap{border-radius:99px;flex-direction:row;width:auto;height:auto;min-height:44px;padding:10px 20px}
+/* startsidan */
+@media (min-width:821px){.band{max-width:min(700px,52vw)}}
+.sf-pause{position:absolute;z-index:6;left:clamp(16px,3vw,40px);bottom:clamp(64px,9vh,92px);width:44px;height:44px;border-radius:50%;border:1px solid rgba(251,246,236,.35);background:rgba(14,30,23,.5);color:var(--on-pine);display:grid;place-items:center;cursor:pointer;pointer-events:auto}
+.sf-pause[hidden]{display:none}
+.sf-pause svg{width:20px;height:20px;fill:currentColor}
+.sf-pause:focus-visible{outline:3px solid var(--sun);outline-offset:3px;border-radius:50%}
+@media (max-width:820px){.sf-pause{left:auto;right:16px;top:84px;bottom:auto}}
+.sage.wave::after{content:"";position:absolute;left:0;right:0;bottom:-45px;height:46px;background:inherit;pointer-events:none;transform:scale(-1,-1);-webkit-mask:var(--wm);mask:var(--wm)}
+.sage.wave{--wm:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 46' preserveAspectRatio='none'%3E%3Cpath d='M0 46V26C120 8 260 2 420 14s300 30 480 22 300-30 420-28 120 12 120 12v26z'/%3E%3C/svg%3E") 0 0/100% 100% no-repeat}
+.sage.wave+.block{padding-top:clamp(96px,10vw,150px)}
+@media (prefers-reduced-motion:reduce){.kin{padding-inline:max(18px,calc((100vw - 1184px)/2))}.kin-b{padding-bottom:clamp(70px,8vw,110px)}}
+/* butiken: snabbare till produkterna på mobilen */
+@media (max-width:860px){
+  .shop-page .phx.has-art{grid-template-columns:minmax(0,1fr) 104px;column-gap:14px;padding:20px 18px;row-gap:10px}
+  .shop-page .phx.has-art>*{grid-column:1/-1}
+  .shop-page .phx.has-art>.eyebrow,.shop-page .phx.has-art>h1{grid-column:1}
+  .shop-page .phx.has-art>.phx-art{grid-column:2;grid-row:1/span 2;order:0;min-height:0;margin:0;align-self:center}
+  .shop-page .phx-disc{width:100px}.shop-page .phx-ring,.shop-page .phx-art>.stk{display:none}.shop-page .phx-cut{width:92px;max-height:98px}
+  .shop-page .phx h1{font-size:clamp(30px,8.6vw,40px)}
+  .shop-page .phx .lead{font-size:15.5px}
+  .shop-page .phx .ex-note{padding:10px 12px;font-size:13.5px;gap:8px}
+}
+/* skapa Djurpass: formuläret först */
+.wz-page .phx-art,.wz-page .phx>.stk,.wz-page .phx>.ph-img{display:none}
+.wz-page .page-head.phx{grid-template-columns:minmax(0,1fr);padding-block:clamp(20px,2.6vw,34px)}
+.wz-page .page-head h1{font-size:clamp(30px,3.6vw,48px)}
+@media (max-width:900px){.wz>.two{display:contents}.wz .wz-side>.panel{order:1}.wz .wz-nav{order:2}.wz .wz-side #pfCard{order:3}}
+/* sidor med mer balans och färg */
+.panel.tint-blush{background:var(--blush);border-color:transparent}
+.panel.tint-sky{background:var(--sky);border-color:transparent}
+.panel.tint-sun{background:#FBE3A6;border-color:transparent}
+.om-g h2{font-size:clamp(26px,2.8vw,38px)}
+.om-s{margin-top:clamp(16px,2vw,24px)}
+.rg-two{display:grid;gap:clamp(16px,2vw,24px);align-items:start}
+.rg-ol{margin:0;padding-left:1.2em;display:grid;gap:8px}
+@media (min-width:980px){.rg-two{grid-template-columns:minmax(0,1.7fr) minmax(0,1fr)}.rg-side{position:sticky;top:96px}
+  .kdjur.nocard{max-width:none}.kdjur.nocard>.stack{grid-template-columns:1fr 1fr;align-items:start}
+  .jr{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media print{.rg-side{display:none}}
+.panel[class*="tint-"] .note,.panel[class*="tint-"] .note a{color:color-mix(in srgb,var(--ink) 82%,transparent)}
+
 /* Webbversionen: installationskort */
 #installCard{position:fixed;z-index:80;left:50%;transform:translateX(-50%);bottom:24px;width:min(440px,calc(100% - 24px));display:flex;align-items:center;gap:12px;padding:12px 12px 12px 14px;background:var(--panel);border:1px solid var(--line);border-radius:18px;box-shadow:0 18px 40px -18px rgba(14,42,30,.45);animation:icIn .4s ease both}
 #installCard img{border-radius:11px;flex:none}

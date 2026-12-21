@@ -321,7 +321,7 @@
   }
   function invitePanel() {
     if (sn.mode === "van") return "";
-    return '<div class="sn-inv panel"><h3>Matcha med en vän</h3><p class="note">Skicka dina favoriter till någon du handlar med och se vad ni båda gillar.</p><div class="acts"><button class="btn ghost sm" data-act="snMode" data-v="van">Så funkar det</button></div></div>';
+    return '<div class="sn-inv panel"><h3>Matcha med en vän</h3><p class="note">Skicka dina favoriter till någon du handlar med och se vad ni båda gillar.</p><div class="acts"><button class="btn ghost sm" data-act="snMode" data-v="van">Så fungerar det</button></div></div>';
   }
   function sideHtml(c) { return styleHtml(c) + badgesHtml() + tasteHtml(c) + invitePanel() + T.exNote(); }
 
