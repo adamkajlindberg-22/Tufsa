@@ -2284,6 +2284,7 @@ table.t,.bignum,table.t *{font-variant-numeric:lining-nums tabular-nums !importa
   .jr{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media print{.rg-side{display:none}}
 .panel[class*="tint-"] .note,.panel[class*="tint-"] .note a{color:color-mix(in srgb,var(--ink) 82%,transparent)}
+.plist,.ai-grid{padding-bottom:48px;scroll-padding-bottom:48px;-webkit-mask-image:linear-gradient(#000 calc(100% - 48px),transparent);mask-image:linear-gradient(#000 calc(100% - 48px),transparent)}
 
 /* Webbversionen: installationskort */
 #installCard{position:fixed;z-index:80;left:50%;transform:translateX(-50%);bottom:24px;width:min(440px,calc(100% - 24px));display:flex;align-items:center;gap:12px;padding:12px 12px 12px 14px;background:var(--panel);border:1px solid var(--line);border-radius:18px;box-shadow:0 18px 40px -18px rgba(14,42,30,.45);animation:icIn .4s ease both}
