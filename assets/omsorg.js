@@ -211,7 +211,9 @@
     try { await document.fonts.ready; } catch (e) { }
     g.fillStyle = "#FBF6EC"; g.fillRect(0, 0, W, H);
     g.fillStyle = "#1A4A36"; g.fillRect(0, 0, W, 300);
-    var img = await loadImg(face(pet)); cover(g, img, 64, 64, 172, 172, 86);
+    var img = await loadImg(face(pet));
+    if (photo(pet)) cover(g, img, 64, 64, 172, 172, 86);
+    else { g.save(); g.beginPath(); g.arc(150, 150, 86, 0, 7); g.fillStyle = "#F7BE38"; g.fill(); g.clip(); if (img) g.drawImage(img, 38, 62, 232, 186); g.restore(); };
     g.fillStyle = "#F7BE38"; g.font = "600 26px " + SANS; g.fillText("VAKTKORT", 270, 108);
     g.fillStyle = "#FBF6EC"; g.font = "72px " + SERIF; g.fillText(pet.name, 268, 180);
     g.font = "28px " + SANS; g.fillStyle = "#B9C9BD"; g.fillText(T.breedName(pet) + " · " + T.age(pet) + " · " + String(pet.weight).replace(".", ",") + " kg", 270, 228);
