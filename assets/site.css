@@ -2381,6 +2381,57 @@ a.jc{color:inherit;text-decoration:none}
   .menu-grid.m3 a{font-size:19px;padding:7px 8px;margin-inline:-8px} .menu-grid.m3 small{font-size:12.5px;line-height:1.25}
 }
 
+/* Runda 52: genomgång – småfel i utseende och luft */
+.vk-av .av{width:100%;height:100%}
+.th{position:relative}
+.th-c{position:absolute;right:4px;bottom:4px;width:16px;height:16px;border-radius:50%;border:2px solid var(--panel);box-shadow:0 1px 4px rgba(14,42,30,.35)}
+.plist .pick .th{position:relative}
+.shop-page{padding-bottom:clamp(40px,6vw,80px)}
+.shop-page .linkbtn{padding-block:6px}
+.hm-stage .hm-svg{height:100%}
+.giftteaser b{display:block;margin:0 0 6px}
+.wrap.rg{padding-bottom:clamp(48px,6vw,88px)}
+.rg .panel>h2{font-size:clamp(22px,2.2vw,26px)}
+.trustband+.block.tight{padding-top:clamp(44px,5vw,72px)}
+.delopt>b,.ko-row>b,.hm-row .btn,.hm-row .linkbtn{white-space:nowrap;flex:none}
+.sn-tog{margin-left:0}
+.shop-page .mm-tog{width:min(100%,360px)}
+.sn-swap,.sn-btns .sn-swap{display:inline-flex;align-items:center;justify-content:center;flex-direction:row;gap:8px;width:auto;height:auto;min-height:46px;padding:10px 20px;border-radius:99px;font:600 14.5px/1 var(--body)}
+.sn-swap svg{width:18px;height:18px}
+.sn-filt{grid-area:filt;min-width:0}
+.sn-grid.has-f{grid-template-areas:"play intro" "play filt" "play side";grid-template-rows:auto auto 1fr}
+.sn-invite p,.sn-done p{text-wrap:balance}
+input,select,textarea{scroll-margin-top:120px;scroll-margin-bottom:110px}
+.gc-stage:before{width:min(84%,420px)}
+@media (min-width:901px) and (max-width:1640px){
+  .nosa-fab{padding:7px;gap:0}
+  .nosa-fab .nf-t{max-width:0;overflow:hidden;white-space:nowrap;opacity:0;transition:max-width .35s var(--ease),opacity .2s,margin .35s var(--ease)}
+  .nosa-fab:hover .nf-t,.nosa-fab:focus-visible .nf-t{max-width:110px;opacity:1;margin:0 11px 0 10px}
+}
+@media (max-width:900px){
+  .sn-grid,.sn-grid.has-f{gap:14px}
+  .sn-grid.has-f{grid-template-areas:"intro" "play" "filt" "side";grid-template-rows:auto}
+  .sn-filt{margin-top:10px}
+  .sn-intro .sn-head .eyebrow{display:none}
+  .sn-count{margin-top:22px}
+  .sn-deck{height:clamp(330px,calc(100svh - 508px),540px);min-height:330px}
+  .gc-stage{padding:26px 0 14px;overflow:visible}
+  .gc-stage:before{display:none}
+}
+@media (max-width:620px){
+  .kjump{flex-direction:column;align-items:flex-start;gap:12px}
+  .sg-side table.t th:first-child,.sg-side table.t td:first-child{min-width:104px}
+}
+@media (max-width:860px){table.t.rg-t td{border:0;padding:2px 0}}
+/* surfplatta och textfält */
+.om-form textarea.field,.om-form textarea{font:400 16px/1.5 var(--body)}
+@media (max-width:900px){.ai-main{align-items:stretch}}
+@media (min-width:521px) and (max-width:900px){
+  .acct-card{max-width:440px}
+  .phx-art>.stk{place-self:end center;margin:0 0 0 210px}
+}
+@media (min-width:521px) and (max-width:900px){.float-scene:before{width:min(84%,440px)}}
+
 /* Webbversionen: installationskort */
 #installCard{position:fixed;z-index:80;left:50%;transform:translateX(-50%);bottom:24px;width:min(440px,calc(100% - 24px));display:flex;align-items:center;gap:12px;padding:12px 12px 12px 14px;background:var(--panel);border:1px solid var(--line);border-radius:18px;box-shadow:0 18px 40px -18px rgba(14,42,30,.45);animation:icIn .4s ease both}
 #installCard img{border-radius:11px;flex:none}

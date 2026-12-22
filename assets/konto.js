@@ -182,11 +182,20 @@
     ensureCloud().then(function () { var w = $("#akWhere"); if (w) w.firstChild.textContent = where() + " "; });
     gMount();
   }
+  /* logga in: bara e-post (eller Google). Finns inget konto går det att skapa ett med samma adress */
+  function sheetIn(why) {
+    modal('<span class="eyebrow">Tufsa-konto</span><h2>' + (why || "Välkommen tillbaka.") + "</h2>" + ssoHtml() +
+      '<form class="stack" data-act="acctInGo"><label class="f" for="akM">E-post<input class="field" id="akM" type="email" required maxlength="120" autocomplete="email" value="' + esc(S.mail || "") + '"></label>' +
+      '<div class="acts"><button class="btn pri" id="akGo" data-t="Logga in">Logga in</button><button type="button" class="btn ghost" data-act="acctOpen">Skapa konto</button></div></form><p class="note" id="akWhere">' + where() + "</p>", "acct-box");
+    ensureCloud().then(function () { var w = $("#akWhere"); if (w) w.firstChild.textContent = where(); });
+    gMount();
+  }
+  function noAcct(mail) { if (mail) S.mail = mail; sheet("Vi hittar inget konto än. Skapa ett på en halv minut."); }
   function done(msg) {
     paint(); T.closeAll(); toast(msg);
     var f = after; after = null; if (f) f(); else if (T.view().name === "konto") T.render(); else T.go("konto");
   }
-  function busy(on) { var b = $("#akGo"); if (b) { b.disabled = on; b.textContent = on ? "Ett ögonblick …" : "Skapa konto"; } }
+  function busy(on) { var b = $("#akGo"); if (b) { b.disabled = on; b.textContent = on ? "Ett ögonblick …" : b.dataset.t || "Skapa konto"; } }
   function vault() { try { var v = JSON.parse(localStorage.getItem(VK) || "null"); return v && v.acct ? v : null; } catch (e) { return null; } }
   /* finns kontot redan (på en annan enhet eller sedan förra inloggningen) hämtas det, annars skapas det */
   async function enter(fresh) {
@@ -198,14 +207,19 @@
         cloud.sure = r.sure;
       } catch (e) { fail(e); }
     } else { var v = vault(); if (v && (!fresh || v.acct.mail.toLowerCase() === fresh.mail.toLowerCase())) { if (fresh && fresh.via) v.acct.via = fresh.via; merge(v); try { localStorage.removeItem(VK); } catch (e) { } done("Välkommen tillbaka, " + S.acct.name + "."); return; } }
-    if (!fresh) { busy(false); toast("Vi hittar inget konto här än. Fyll i namn och e-post, så skapar vi ett."); var n = $("#akN"); if (n) n.focus(); return; }
+    if (!fresh) { busy(false); noAcct(); return; }
     S.acct = cleanAcct(fresh, Date.now()); S.mail = S.acct.mail; lastSig = ""; T.save();
     if (cloud.state === "moln" && !cloud.sure) setTimeout(sync, 4000);
     done("Välkommen, " + S.acct.name + ". Kontot är skapat.");
   }
   ACT.acctOpen = function () { sheet(); };
   ACT.acctCreate = function (f) { if (!$("#akV", f).checked) { toast("Godkänn villkoren först"); return; } enter({ name: $("#akN", f).value.trim(), mail: $("#akM", f).value.trim(), news: $("#akNy", f).checked, since: Date.now() }); };
-  ACT.acctLogin = function () { enter(null); };
+  ACT.acctLogin = function () { sheetIn(); };
+  ACT.acctInGo = async function (f) {
+    var mail = $("#akM", f).value.trim(); busy(true); await Promise.race([ensureCloud(), wait(8000)]);
+    if (cloud.state !== "moln") { var v = vault(); if (!v || v.acct.mail.toLowerCase() !== mail.toLowerCase()) { busy(false); noAcct(mail); return; } }
+    S.mail = mail; enter(null);
+  };
   function wipe() {
     S.acct = null; S.mail = ""; S.pets = []; S.act = null; S.fav = []; S.looks = []; S.subs = []; S.orders = []; S.points = 0; S.watch = []; S.addr = null; lastSig = "";
     T.save(); paint();
@@ -313,7 +327,7 @@
   }
   function uppgPane() {
     var a = S.acct;
-    if (!a) return '<div class="panel acct-empty"><div><h3>Du är inte inloggad.</h3><p>Allt du gör sparas bara i den här webbläsaren. Med ett konto finns det kvar på mobilen och datorn, och du kan radera allt med ett klick.</p></div><div class="acts"><button class="btn sun" data-act="acctOpen">Skapa konto</button><button class="btn ghost" data-act="acctOpen">Logga in</button></div></div>';
+    if (!a) return '<div class="panel acct-empty"><div><h3>Du är inte inloggad.</h3><p>Allt du gör sparas bara i den här webbläsaren. Med ett konto finns det kvar på mobilen och datorn, och du kan radera allt med ett klick.</p></div><div class="acts"><button class="btn sun" data-act="acctOpen">Skapa konto</button><button class="btn ghost" data-act="acctLogin">Logga in</button></div></div>';
     var ad = S.addr;
     return '<div class="two even acct-two"><section class="panel stack"><h3>Mina uppgifter</h3><form class="stack" data-act="acctSave"><div class="row"><label class="f" for="koN">Förnamn<input class="field" id="koN" required maxlength="40" autocomplete="given-name" value="' + esc(a.name) + '"></label><label class="f" for="koM">E-post<input class="field" id="koM" type="email" required maxlength="120" autocomplete="email" value="' + esc(a.mail) + '"></label></div><label class="check"><input type="checkbox" id="koNy"' + (a.news ? " checked" : "") + '> Skicka tips och erbjudanden som passar mitt husdjur.</label><div class="acts"><button class="btn pri sm">Spara</button></div></form>' + (a.via === "google" ? '<p class="g-via">' + GLOGO + "<span>Du loggar in med Google.</span></p>" : "") + '<p class="note">Medlem sedan ' + new Date(a.since).toLocaleDateString("sv-SE", { day: "numeric", month: "long", year: "numeric" }) + ".</p></section>" +
       '<section class="panel stack"><h3>Leveransadress</h3>' + (ad && ad.adr ? "<p>" + esc(ad.adr) + "<br>" + esc(ad.post) + " " + esc(ad.ort) + '</p><div class="acts"><button class="linkbtn" data-act="addrDel">Ta bort adressen</button></div>' : '<p class="note">Ingen sparad adress. Kryssa i ”Spara adressen” i kassan, så fylls den i nästa gång.</p>') +
@@ -326,7 +340,7 @@
     if (!a && kt === "uppg") kt = "djur";
     var st = !a ? "" : cloud.state === "moln" ? (cloud.err ? "Kontot nås inte just nu. Ändringar sparas här och skickas när det går." : cloud.sure ? "Kontot är synkat. Logga in på en annan enhet, så finns allt där." : "Hämtar kontot …") : cloud.state === "vantar" ? "Kontrollerar inloggningen …" : "Visningsversion: kontot finns i den här webbläsaren.";
     var head = a ? '<header class="page-head"><span class="eyebrow">Mitt konto</span><h1>Hej, ' + esc(a.name) + '.</h1><p class="lead">' + st + "</p></header>"
-      : '<div class="acct-hero"><header class="page-head"><span class="eyebrow">Mitt konto</span><h1>Allt om ' + esc(c.name) + ' på ett ställe.</h1><p class="lead">Djurpasset, bilderna från Provrummet, önskelistan och ordrarna. Skapa ett konto, så finns allt kvar på mobilen och datorn. Det tar en halv minut.</p><div class="acts"><button class="btn sun" data-act="acctOpen">Skapa konto</button><button class="btn ghost" data-act="acctOpen">Logga in</button></div><p class="note">' + where() + '</p></header><div class="acct-card">' + T.passCard(c, 12) + "</div></div>";
+      : '<div class="acct-hero"><header class="page-head"><span class="eyebrow">Mitt konto</span><h1>Allt om ' + esc(c.name) + ' på ett ställe.</h1><p class="lead">Djurpasset, bilderna från Provrummet, önskelistan och ordrarna. Skapa ett konto, så finns allt kvar på mobilen och datorn. Det tar en halv minut.</p><div class="acts"><button class="btn sun" data-act="acctOpen">Skapa konto</button><button class="btn ghost" data-act="acctLogin">Logga in</button></div><p class="note">' + where() + '</p></header><div class="acct-card">' + T.passCard(c, 12) + "</div></div>";
     var nb = shots.length + S.looks.filter(function (x) { return prod(x.pid); }).length + (T.aiCount ? T.aiCount() : 0);
     var tiles = '<div class="acct-tiles">' + [["ordrar", S.orders.length, "Ordrar och byten"], ["fav", S.fav.length, "I önskelistan"], ["bilder", nb, "Sparade bilder"], ["", S.points, "Tufspoäng"]].map(function (x) { return x[0] ? '<button data-act="kTab" data-t="' + x[0] + '"><b>' + x[1] + "</b><span>" + x[2] + "</span></button>" : "<div><b>" + x[1] + "</b><span>" + x[2] + "</span></div>"; }).join("") + "</div>";
     var tabs = '<div class="ktabs" role="tablist" aria-label="Mitt konto">' + KT.filter(function (t) { return a || t[0] !== "uppg"; }).map(function (t) { return '<button role="tab" id="kt-' + t[0] + '" aria-controls="kpane" aria-selected="' + (kt === t[0]) + '" tabindex="' + (kt === t[0] ? 0 : -1) + '" data-act="kTab" data-t="' + t[0] + '">' + t[1] + (t[0] === "fav" && S.fav.length ? " <small>" + S.fav.length + "</small>" : "") + "</button>"; }).join("") + "</div>";
@@ -354,6 +368,7 @@
   T.acct = {
     isIn: function () { return !!S.acct; },
     open: function (f, why) { after = f || null; sheet(why); },
+    login: function (f, why) { after = f || null; sheetIn(why); },
     saveShot: saveShot, count: function () { return shots.length; }
   };
   lastSig = sig(); paint();

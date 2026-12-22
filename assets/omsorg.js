@@ -38,6 +38,8 @@
   }
   function persist() { clearTimeout(saveT); saveT = setTimeout(function () { T.save(); }, 400); }
   function gen(n) { return T.gen(n); }
+  /* utan foto ritas husdjuret, så att kortet aldrig har en tom ruta */
+  function face(pet) { return photo(pet) || "data:image/svg+xml;charset=utf-8," + encodeURIComponent(T.A.pet(pet, { noShadow: 1 }).replace("<svg ", '<svg width="400" height="320" ')); }
   function photo(pet) { var m = T.model(pet); return (m && m.img) || pet.photo || pet.av || ""; }
 
   /* ---------- Påminnelser ---------- */
@@ -147,7 +149,7 @@
     var c = care(pet), al = pet.allergy && pet.allergy.length ? "Tål inte " + pet.allergy.join(", ") + "." : "";
     function row(k, h) { var v = c[k]; return v ? '<div class="vk-row"><dt>' + h + "</dt><dd>" + esc(v) + "</dd></div>" : ""; }
     function tel(k, n) { var v = c[k]; return v ? '<a href="tel:' + esc(v.replace(/[^0-9+]/g, "")) + '">' + esc(v) + "</a>" : ""; }
-    return '<article class="vk" id="vkCard" aria-label="Vaktkort för ' + esc(pet.name) + '"><header class="vk-h"><span class="vk-av">' + (photo(pet) ? '<img src="' + esc(photo(pet)) + '" alt="">' : "") + '</span><div><span class="vk-eb">Vaktkort</span><h3>' + esc(pet.name) + "</h3><p>" + esc(T.breedName(pet)) + " · " + esc(T.age(pet)) + " · " + String(pet.weight).replace(".", ",") + " kg</p></div></header>" +
+    return '<article class="vk" id="vkCard" aria-label="Vaktkort för ' + esc(pet.name) + '"><header class="vk-h"><span class="vk-av">' + (photo(pet) ? '<img src="' + esc(photo(pet)) + '" alt="">' : T.avatar(pet)) + '</span><div><span class="vk-eb">Vaktkort</span><h3>' + esc(pet.name) + "</h3><p>" + esc(T.breedName(pet)) + " · " + esc(T.age(pet)) + " · " + String(pet.weight).replace(".", ",") + " kg</p></div></header>" +
       (al ? '<p class="vk-al">' + esc(al) + "</p>" : "") +
       '<dl class="vk-dl">' + row("mat", "Mat") + row("rutin", "Rutiner") + row("med", "Mediciner") + row("mer", "Bra att veta") + "</dl>" +
       '<div class="vk-call"><div><small>Veterinär</small><b>' + esc(c.vet || "–") + "</b>" + tel("vetTel") + '</div><div><small>Nödkontakt</small><b>' + esc(c.nod || "–") + "</b>" + tel("nodTel") + "</div></div>" +
@@ -209,7 +211,7 @@
     try { await document.fonts.ready; } catch (e) { }
     g.fillStyle = "#FBF6EC"; g.fillRect(0, 0, W, H);
     g.fillStyle = "#1A4A36"; g.fillRect(0, 0, W, 300);
-    var img = await loadImg(photo(pet)); cover(g, img, 64, 64, 172, 172, 86);
+    var img = await loadImg(face(pet)); cover(g, img, 64, 64, 172, 172, 86);
     g.fillStyle = "#F7BE38"; g.font = "600 26px " + SANS; g.fillText("VAKTKORT", 270, 108);
     g.fillStyle = "#FBF6EC"; g.font = "72px " + SERIF; g.fillText(pet.name, 268, 180);
     g.font = "28px " + SANS; g.fillStyle = "#B9C9BD"; g.fillText(T.breedName(pet) + " · " + T.age(pet) + " · " + String(pet.weight).replace(".", ",") + " kg", 270, 228);

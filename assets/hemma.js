@@ -100,7 +100,7 @@
   function place() {
     var st = $("#hmStage"); if (!st) return; var g = geo(), k = kw(), t = tone();
     line("#hmRefL", hm.a, hm.b); at($("#hmA"), hm.a); at($("#hmB"), hm.b);
-    var rt = $("#hmRefT"); if (rt) { rt.textContent = (hm.label ? hm.label + ", " : "") + sv(hm.cm) + " cm"; tag(rt, mid(hm.a, hm.b, 0.045)); }
+    var rt = $("#hmRefT"); if (rt) { rt.textContent = (hm.label ? hm.label + ", " : "") + sv(hm.cm) + " cm"; tag(rt, hm.set ? { x: Math.min(hm.a.x, hm.b.x), y: (hm.a.x < hm.b.x ? hm.a.y : hm.b.y) - 0.045 } : mid(hm.a, hm.b, 0.045)); }
     var pr = $("#hmProd"), sh = $("#hmSh"), dm = $("#hmDim");
     if (pr) {
       var w = g.w * k; pr.style.width = pct(w); at(pr, hm.pos);

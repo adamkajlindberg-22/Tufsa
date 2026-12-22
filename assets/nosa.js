@@ -350,7 +350,7 @@
   var panel = document.createElement("aside"), fab = document.createElement("button"), lastFocus = null;
   panel.className = "nosa"; panel.id = "nosaP"; panel.setAttribute("aria-label", "Nosa, Tufsas AI-assistent"); panel.hidden = true;
   fab.className = "nosa-fab"; fab.type = "button"; fab.setAttribute("data-act", "nosaOpen"); fab.setAttribute("aria-controls", "nosaP"); fab.setAttribute("aria-expanded", "false");
-  fab.innerHTML = '<span class="nosa-av">' + PAW + '</span><span>Fråga Nosa</span>';
+  fab.innerHTML = '<span class="nosa-av">' + PAW + '</span><span class="nf-t">Fråga Nosa</span>';
   function panelHtml() {
     return '<header class="nosa-h"><span class="nosa-av">' + PAW + '</span><span class="nosa-id"><b>Nosa</b><small>AI-assistent, svarar dygnet runt</small></span><button type="button" class="ib" data-act="nosaClear" aria-label="Börja om samtalet" title="Börja om"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4h4"/></svg></button><button type="button" class="ib" data-act="nosaClose" aria-label="Stäng Nosa"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>' + chatUI(false);
   }
