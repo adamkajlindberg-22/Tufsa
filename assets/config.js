@@ -1,6 +1,6 @@
 /* Tufsa – inställningar för tjänsterna som sidan kopplas till. Tomma värden = tjänsten är inte påkopplad. */
 
-/* Bildservern som skapar AI-bilderna i Studion. */
+/* Bildservern som skapar AI-bilderna i Provrummet. */
 window.TUFSA_AI = { url: "", key: "" };
 
 /* Shopify-butiken som produkterna, lagret och kassan hämtas från (Storefront API).

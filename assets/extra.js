@@ -1,15 +1,7 @@
-/* Tufsa – kundservice med e-post, presentkort och appmenyns provaval. Laddas sist och startar routern. */
+/* Tufsa – kundservice med e-post, och presentkort. Laddas sist och startar routern. */
 (function () {
   "use strict";
   var D = T.D, S = T.S, $ = T.$, esc = T.esc, kr = T.kr, V = T.V, AFTER = T.AFTER, ACT = T.ACT, ON = T.ON, toast = T.toast, modal = T.modal, render = T.render;
-
-  /* ---------- appmenyn: Prova öppnar ett val ---------- */
-  ACT.provaSheet = function () {
-    modal('<span class="eyebrow">Prova innan du köper</span><h2>Vad vill du prova?</h2><div class="prova-pick">' +
-      '<a href="#studion" data-act="aiOpen" data-v="djur" class="pp-ai"><img src="' + T.IMG + 'ai-doris-nord-sele.webp" alt="" loading="lazy"><span><b>Studion med AI</b><small>Ditt eget foto av husdjuret eller rummet. AI:n lägger in produkten, och du sparar före och efter.</small></span></a>' +
-      '<a href="#provrummet"><img class="cut" src="' + T.IMG + 'c-nord-sele.webp" alt="" loading="lazy"><span><b>Provrummet</b><small>Selar, täcken och halsband på ditt husdjur, i alla färger.</small></span></a>' +
-      '<a href="#provahemma"><img class="cut" src="' + T.IMG + 'c-moln-badd.webp" alt="" loading="lazy"><span><b>Prova hemma</b><small>Bäddar och klösträd i din egen bild, i rätt storlek.</small></span></a></div>', "prova-box");
-  };
 
   /* ---------- KUNDSERVICE ---------- */
   var ks = { sent: false }, MAIL = "support@tufs.se";
@@ -39,7 +31,7 @@
   }
   V.presentkort = function () {
     var a = amt();
-    return '<div class="wrap"><header class="page-head"><span class="eyebrow">Presentkort</span><h1>Låt dem välja själva.</h1><p class="lead">Ett presentkort på valfritt belopp, med din egen hälsning. Gäller i två år i hela butiken, även porträtt och graverade ID-brickor från Studion.</p></header>' +
+    return '<div class="wrap"><header class="page-head"><span class="eyebrow">Presentkort</span><h1>Låt dem välja själva.</h1><p class="lead">Ett presentkort på valfritt belopp, med din egen hälsning. Gäller i två år i hela butiken, även porträtt och graverade ID-brickor.</p></header>' +
       '<div class="two gc-two"><div class="gc-stage float-scene">' + gcCard() + '<p class="note" style="text-align:center">Kortet uppdateras medan du skriver.</p></div><div class="panel stack"><div><b class="hm-l">Belopp</b><div class="chips">' + AMTS.map(function (x) { return '<button class="chip" data-act="gcAmt" data-v="' + x + '" aria-pressed="' + (gc.own === "" && gc.amt === x) + '">' + kr(x) + "</button>"; }).join("") + '</div></div><label class="f" for="gcOwn">Eget belopp, 100–5 000 kr<input class="field" id="gcOwn" inputmode="numeric" data-on="gcIn" value="' + esc(gc.own) + '" placeholder="Till exempel 750"></label>' +
       '<div class="row"><label class="f" for="gcToIn">Till<input class="field" id="gcToIn" data-on="gcIn" maxlength="30" value="' + esc(gc.to) + '" placeholder="Mottagarens namn"></label><label class="f" for="gcFromIn">Från<input class="field" id="gcFromIn" data-on="gcIn" maxlength="30" value="' + esc(gc.from) + '" placeholder="Ditt namn"></label></div>' +
       '<label class="f" for="gcMsgIn">Hälsning<textarea class="field" id="gcMsgIn" data-on="gcIn" rows="3" maxlength="140" placeholder="Grattis! Nu får Doris välja en ny bädd.">' + esc(gc.msg) + '</textarea></label>' +

@@ -1,4 +1,4 @@
-/* Tufsa – Prova hemma: fota rummet, visa ett känt mått och se produkten på plats i rätt storlek.
+/* Tufsa – Provrummet, "I rummet": fota rummet, visa ett känt mått och se produkten på plats i rätt storlek.
    Bilden stannar i webbläsaren tills kunden sparar den på kontot. Resultatet är ett montage i skala, inte en AI-genererad bild. */
 (function () {
   "use strict";
@@ -9,7 +9,7 @@
     ["dorr", "Innerdörr", 204, "Dra linjen från golvet till dörrbladets överkant. Ett dörrblad är oftast 204 cm högt."],
     ["eget", "Eget mått", 100, "Mät något i bilden med måttband, till exempel en list eller ett bord, och skriv in längden."]
   ];
-  var hm = { src: null, ar: 1.6, ex: false, a: { x: 0.3, y: 0.82 }, b: { x: 0.6, y: 0.82 }, kind: "a4", cm: 29.7, label: "", set: false, pid: "moln-badd", ci: 0, sz: null, pos: { x: 0.5, y: 0.8 }, flip: false, dir: 1, tone: 1, auto: true, meas: null, blob: null, px: null, aiBusy: false, extra: [], pet: false, petPos: { x: 0.25, y: 0.86 } };
+  var hm = { src: null, ar: 1.6, ex: false, a: { x: 0.3, y: 0.82 }, b: { x: 0.6, y: 0.82 }, kind: "a4", cm: 29.7, label: "", set: false, pid: "moln-badd", ci: 0, sz: null, pos: { x: 0.5, y: 0.8 }, flip: false, dir: 1, tone: 1, auto: true, meas: null, blob: null, px: null, aiBusy: false, extra: [], pet: false, petPos: { x: 0.25, y: 0.86 }, res: null, busy: false, from: null };
   var MAXN = 4, PETAR = { hund: 680 / 488, katt: 680 / 437 }, dl = null;
   /* nedladdning går via plattformen; finns den inte visas ingen knapp */
   try { if (window.claude && claude.use) claude.use("downloads").then(function (d) { dl = d; var b = $("#hmDl"); if (b) b.hidden = !dl; }, function () { }); } catch (e) { }
@@ -41,12 +41,12 @@
   function setPhoto(im, isEx) {
     var m = Math.min(1, 1400 / Math.max(im.naturalWidth, im.naturalHeight)), c = document.createElement("canvas");
     c.width = Math.round(im.naturalWidth * m); c.height = Math.round(im.naturalHeight * m); c.getContext("2d").drawImage(im, 0, 0, c.width, c.height);
-    hm.src = isEx ? im.src : c.toDataURL("image/jpeg", 0.86); hm.ar = c.width / c.height; hm.ex = !!isEx; hm.blob = null; hm.meas = null; hm.set = false; hm.auto = true; hm.flip = false; hm.label = "";
+    hm.res = null; hm.src = isEx ? im.src : c.toDataURL("image/jpeg", 0.86); hm.ar = c.width / c.height; hm.ex = !!isEx; hm.blob = null; hm.meas = null; hm.set = false; hm.auto = true; hm.flip = false; hm.label = "";
     /* liten kopia för att läsa av ljuset i bilden */
     var s = document.createElement("canvas"); s.width = 48; s.height = Math.max(8, Math.round(48 / hm.ar));
     try { s.getContext("2d").drawImage(c, 0, 0, s.width, s.height); hm.px = s.getContext("2d").getImageData(0, 0, s.width, s.height); } catch (e) { hm.px = null; }
     if (!isEx && c.toBlob) c.toBlob(function (b) { hm.blob = b; }, "image/jpeg", 0.8);
-    if (isEx) { hm.a = { x: 0.07, y: 0.05 }; hm.b = { x: 0.07, y: 0.85 }; hm.kind = "eget"; hm.cm = 226; hm.label = "Väggen"; hm.pos = { x: 0.6, y: 0.86 }; hm.dir = 1; hm.set = true; }
+    if (isEx) { hm.a = { x: 0.04, y: 0.82 }; hm.b = { x: 0.96, y: 0.82 }; hm.kind = "eget"; hm.cm = 290; hm.label = "Väggens bredd"; hm.pos = { x: 0.62, y: 0.88 }; hm.dir = 1; hm.set = true; }
     else { hm.a = { x: 0.32, y: 0.8 }; hm.b = { x: 0.62, y: 0.8 }; hm.kind = "a4"; hm.cm = 29.7; hm.pos = { x: 0.5, y: 0.8 }; hm.dir = 1; }
     render();
   }
@@ -60,9 +60,9 @@
   };
   function gate() { T.acct.open(function () { render(); }, "Skapa ett konto för fler bilder."); }
   ACT.hmGate = gate;
-  ACT.hmEx = function () { var im = new Image(); im.onload = function () { setPhoto(im, true); }; im.onerror = function () { toast("Exempelbilden gick inte att läsa"); }; im.src = T.IMG + "room.webp"; };
-  ACT.hmNew = function () { hm.src = null; hm.px = null; hm.blob = null; hm.extra = []; hm.pet = false; render(); };
-  ACT.homeThis = function (el) { hm.pid = el.dataset.id; hm.ci = +el.dataset.ci || 0; hm.sz = el.dataset.sz || null; T.go("provahemma"); };
+  ACT.hmEx = function () { var im = new Image(); im.onload = function () { setPhoto(im, true); }; im.onerror = function () { toast("Exempelbilden gick inte att läsa"); }; im.src = T.IMG + "ai-rum-fore.webp"; };
+  ACT.hmNew = function () { hm.src = null; hm.px = null; hm.blob = null; hm.extra = []; hm.pet = false; hm.res = null; render(); };
+  ACT.homeThis = function (el) { hm.pid = el.dataset.id; hm.ci = +el.dataset.ci || 0; hm.sz = el.dataset.sz || null; hm.from = can(hm.pid) ? hm.pid : null; hm.res = null; T.go("provrummet/rummet"); };
 
   /* ---------- ljuset i bilden ---------- */
   function lum(box) {
@@ -153,9 +153,9 @@
   ACT.hmRef = function (el) { var r = REFS.filter(function (x) { return x[0] === el.dataset.v; })[0]; hm.kind = r[0]; hm.cm = r[2]; hm.label = ""; render(); };
   ON.hmCm = function (el) { var v = num(el.value); if (v >= 1 && v <= 600) { hm.cm = v; hm.label = hm.kind === "ai" ? hm.label : ""; place(); } };
   ACT.hmOk = function () { if (dist(hm.a, hm.b) < 0.02) { toast("Dra isär linjens ändar över det du mäter"); return; } hm.set = true; hm.auto = true; render(); };
-  ACT.hmRedo = function () { hm.set = false; hm.meas = null; render(); };
-  ACT.hmPick = function (el) { hm.pid = el.dataset.id; hm.ci = 0; hm.sz = null; hm.auto = true; render(); };
-  ACT.hmCol = function (el) { hm.ci = +el.dataset.i; render(); };
+  ACT.hmRedo = function () { hm.res = null; hm.set = false; hm.meas = null; render(); };
+  ACT.hmPick = function (el) { hm.res = null; hm.pid = el.dataset.id; hm.ci = 0; hm.sz = null; hm.auto = true; render(); };
+  ACT.hmCol = function (el) { hm.res = null; hm.ci = +el.dataset.i; render(); };
   ACT.hmSize = function (el) { hm.sz = el.dataset.v; render(); };
   ACT.hmDir = function (el) { hm.dir = +el.dataset.v; place(); $$("[data-act=hmDir]").forEach(function (b) { b.setAttribute("aria-pressed", String(+b.dataset.v === hm.dir)); }); };
   ACT.hmFlip = function () { hm.flip = !hm.flip; place(); };
@@ -164,7 +164,7 @@
   function addOne(it, quiet) { var p = prod(it.pid); T.addCart(p.id, it.ci, p.sizes ? (p.sizes.indexOf(it.sz) >= 0 ? it.sz : T.fit(p, T.who(p)).size || p.sizes[0]) : null, null, quiet); }
   ACT.hmAdd = function () { var l = items(); l.forEach(function (it, i) { addOne(it, i < l.length - 1); }); };
   ACT.hmMore = function () {
-    if (items().length >= MAXN) { toast("Fyra produkter i samma bild räcker. Ta bort en först."); return; }
+    hm.res = null; if (items().length >= MAXN) { toast("Fyra produkter i samma bild räcker. Ta bort en först."); return; }
     hm.extra.push({ pid: hm.pid, ci: hm.ci, sz: sizeKey(P()), pos: { x: hm.pos.x, y: hm.pos.y }, flip: hm.flip });
     var used = items().map(function (x) { return x.pid; }), nx = list().filter(function (q) { return used.indexOf(q.id) < 0; })[0] || list()[0];
     hm.pid = nx.id; hm.ci = 0; hm.sz = null; hm.flip = false; hm.pos = { x: clamp(hm.pos.x + (hm.pos.x > 0.62 ? -0.28 : 0.24), 0.1, 0.9), y: hm.pos.y };
@@ -178,6 +178,24 @@
     if (hm.pet) { var xs = items().map(function (it) { return it.pos.x; }), best = 0.2, bd = -1; [0.14, 0.26, 0.38, 0.5, 0.62, 0.74, 0.86].forEach(function (c) { var d = Math.min.apply(null, xs.map(function (x) { return Math.abs(x - c); })); if (d > bd) { bd = d; best = c; } }); hm.petPos = { x: best, y: hm.pos.y }; }
     render();
   };
+
+  /* ---------- färdig bild: förgjord för exempelrummet, annars från bildservern när den är påkopplad ---------- */
+  function shotEx() { return hm.ex && !hm.extra.length ? T.aiShot("rum", hm.pid, hm.ci) : ""; }
+  function names() { return items().map(function (it) { var q = prod(it.pid); return q.n + " i " + q.col[it.ci].n.toLowerCase(); }); }
+  ACT.hmPic = async function () {
+    if (hm.busy) return; var src = shotEx(), kind = "exempel";
+    if (!src) {
+      if (!T.aiLive()) return; hm.busy = true; render();
+      try { src = await T.aiRoom(hm.src, items().map(function (it) { var g = geoOf(it); return { pid: it.pid, ci: it.ci, x: +it.pos.x.toFixed(3), y: +it.pos.y.toFixed(3), w: +(g.w * kw()).toFixed(3), size: { w: g.d[0], h: g.d[1], d: g.d[2] } }; }), { cm: hm.cm, a: hm.a, b: hm.b }); kind = "ai"; }
+      catch (e) { hm.busy = false; render(); toast(e.message); return; }
+      hm.busy = false;
+    }
+    hm.res = { src: src, kind: kind, label: (hm.ex ? "Exempelrummet" : "Ditt rum") + " med " + names().join(" och ") }; render();
+  };
+  ACT.hmPicOff = function () { hm.res = null; render(); };
+  function picOf() { return { mode: "rum", ex: hm.ex, before: hm.src, after: hm.res.src, label: hm.res.label, kind: hm.res.kind, stamp: hm.res.kind === "ai" ? "AI-genererad förhandsvisning" : "AI-genererat exempel", w: Math.round(1000 * hm.ar), h: 1000, items: items().map(function (it) { return { id: it.pid, ci: it.ci, sz: it.sz }; }) }; }
+  ACT.hmPicSave = function (el) { T.studioSave(picOf(), el); };
+  ACT.hmPicDl = function (el) { T.studioDl(picOf(), el); };
 
   /* ---------- spara: rita ihop montaget till en bild ---------- */
   function drawOne(x, el, g, pos, flip, W, H, t, sil) {
@@ -214,13 +232,13 @@
   function blobOf(u) { var b = atob(u.split(",")[1]), a = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) a[i] = b.charCodeAt(i); return new Blob([a], { type: "image/jpeg" }); }
   ACT.hmShare = async function () {
     var u = compose(true); if (!u) { toast("Bilden gick inte att skapa. Prova igen."); return; }
-    try { await navigator.share({ files: [new File([blobOf(u)], "tufsa-prova-hemma.jpg", { type: "image/jpeg" })], title: "Vad tycker du?", text: "Så här skulle den se ut hemma hos oss. Montage i skala från Tufsa." }); }
+    try { await navigator.share({ files: [new File([blobOf(u)], "tufsa-i-rummet.jpg", { type: "image/jpeg" })], title: "Vad tycker du?", text: "Så här skulle den se ut hemma hos oss. Montage i skala från Tufsa." }); }
     catch (e) { if (e && e.name === "AbortError") return; if (dl) ACT.hmDl(); else toast("Delningen fungerar inte här. Spara bilden på kontot i stället."); }
   };
   ACT.hmDl = async function () {
     if (!dl) { toast("Nedladdning fungerar inte i den här vyn."); return; }
     var u = compose(true); if (!u) { toast("Bilden gick inte att skapa. Prova igen."); return; }
-    try { await dl.save({ filename: "tufsa-prova-hemma.jpg", data: blobOf(u) }); toast("Bilden är nedladdad"); }
+    try { await dl.save({ filename: "tufsa-i-rummet.jpg", data: blobOf(u) }); toast("Bilden är nedladdad"); }
     catch (e) { var c = e && e.code; if (c === "declined") return; if (c === "rate_limited") { toast("Vänta ett ögonblick och försök igen."); return; } if (c === "host_unavailable") { dl = null; var b = $("#hmDl"); if (b) b.hidden = true; toast("Appen kan inte spara filer. Öppna sidan i en webbläsare för att ladda ner."); return; } toast("Bilden gick inte att ladda ner."); }
   };
   ACT.hmSave = function () {
@@ -235,14 +253,14 @@
   function demo() { return '<figure class="hm-demo" aria-hidden="true"><img class="room" src="' + T.IMG + 'room-900.webp" alt=""><i class="a4"></i><span class="mline a4l"><b>A4 · 29,7 cm</b></span><img class="bed" src="' + T.IMG + 'c-moln-badd.webp" alt=""><span class="mline bedl"><b>110 cm</b></span><span class="tag">Moln hundbädd, storlek L</span><span class="ok">Får plats</span></figure>'; }
   function start() {
     var out = !T.acct.isIn() && left() <= 0;
-    return '<div class="hm-start"><div class="hm-drop"><div class="hm-txt">' + (out ? '<h2>De fria bilderna är slut.</h2><p>Skapa ett konto, så kan du prova hur många bilder du vill och spara dem.</p><div class="acts"><button class="btn sun" data-act="hmGate">Skapa konto</button><button class="btn ghost" data-act="hmEx">Prova med vårt exempelrum</button></div>'
+    var pk = hm.from && prod(hm.from);
+    return '<div class="hm-start">' + (pk ? '<p class="hm-pk"><span class="th">' + T.thumb(pk, 0, hm.ci) + "</span><span>Du provar <b>" + esc(pk.n) + "</b></span></p>" : "") + '<div class="hm-drop"><div class="hm-txt">' + (out ? '<h2>De fria bilderna är slut.</h2><p>Skapa ett konto, så kan du prova hur många bilder du vill och spara dem.</p><div class="acts"><button class="btn sun" data-act="hmGate">Skapa konto</button><button class="btn ghost" data-act="hmEx">Prova med vårt exempelrum</button></div>'
       : '<h2>Börja med en bild av platsen.</h2><p>Stå rakt framför, få med golvet och gärna en dörr eller ett A4-papper på golvet. Då vet vi hur stort allt är.</p><div class="acts"><label class="btn sun hm-file hm-cam">' + CAM + 'Ta en bild<input type="file" accept="image/*" capture="environment" data-ch="hmFile"></label><label class="btn pri hm-file">Välj en bild<input type="file" accept="image/*" data-ch="hmFile"></label><button class="btn ghost" data-act="hmEx">Prova med vårt exempelrum</button></div><p class="note">' + (T.acct.isIn() ? "Bilden stannar i din webbläsare tills du sparar den på kontot." : left() + " av " + FREE + " bilder kvar utan konto. Bilden stannar i din webbläsare.") + "</p>") +
       '</div>' + demo() + '</div><div class="steps hm-steps"><div><b>Ta eller välj en bild</b><span class="note">Av platsen där bädden, klösträdet eller skålen ska stå.</span></div><div><b>Visa ett mått</b><span class="note">Dra en linje över något du vet längden på. Ett A4-papper på golvet räcker.</span></div><div><b>Se den på plats</b><span class="note">Produkten läggs in i rätt storlek med skugga och ljus från din bild.</span></div></div></div>';
   }
-  V.provahemma = function () {
+  function view() {
     var p = P(), g = hm.src ? geo() : null, ks = Object.keys(p.dim);
-    var hd = '<header class="page-head"><span class="eyebrow">Prova hemma</span><h1>Se den hemma hos dig, i rätt storlek.</h1><p class="lead">Fota platsen, visa ett mått och se bädden eller klösträdet stå där innan du köper.</p></header>';
-    if (!hm.src) return '<div class="wrap">' + hd + start() + '<div class="block tight"></div></div>';
+    if (!hm.src) return start();
     var ref = REFS.filter(function (r) { return r[0] === hm.kind; })[0];
     var stage = '<div class="stage hm-stage' + (hm.set ? " set" : "") + '" id="hmStage" style="--ar:' + hm.ar.toFixed(4) + '"><img class="hm-photo" id="hmPhoto" src="' + hm.src + '" alt="' + (hm.ex ? "Exempelrum med ljus vägg och trägolv" : "Din bild av rummet") + '" draggable="false">' +
       '<svg class="hm-svg" aria-hidden="true"><line id="hmRefL" class="ref"/>' + (hm.meas ? '<line id="hmMeasL" class="meas"/>' : "") + "</svg>" +
@@ -264,16 +282,20 @@
       '<div class="panel stack"><div class="hm-row"><span><b>Får den plats?</b><small class="note">Mät ytan i bilden, så räknar vi.</small></span><button class="btn ghost sm" data-act="hmMeas" aria-pressed="' + !!hm.meas + '">' + (hm.meas ? "Ta bort mätlinjen" : "Mät en yta") + "</button></div></div>" +
       '<div class="panel stack"><div class="hm-row"><span><b>I bilden</b><small class="note">' + items().length + " av " + MAXN + ' produkter. Välj en för att ändra den.</small></span>' + (items().length < MAXN ? '<button class="btn ghost sm" data-act="hmMore">+ Lägg till</button>' : "") + '</div><div class="hm-in">' + items().map(function (it, i) { var q = prod(it.pid), gx = geoOf(it); return '<div class="hm-it' + (it.on ? " on" : "") + '"><span class="th">' + T.thumb(q, 0, it.ci) + "</span><span><b>" + esc(q.n) + "</b><small>" + esc((Object.keys(q.dim).length > 1 ? gx.sz + " · " : "") + q.col[it.ci].n) + "</small></span>" + (it.on ? '<span class="pill ok">Vald</span>' : '<button class="btn ghost sm" data-act="hmSel" data-k="' + i + '">Välj</button><button class="ib sm" data-act="hmDrop" data-k="' + i + '" aria-label="Ta bort ' + esc(q.n) + ' ur bilden"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>') + "</div>"; }).join("") + '</div><label class="check"><input type="checkbox" data-ch="hmPetT"' + (hm.pet ? " checked" : "") + "> Visa " + esc(T.cur().name) + " bredvid, för skalans skull" + (T.cur().ex ? "" : " (som silhuett)") + "</label></div>" +
       '<div class="panel stack"><h3>' + (hm.extra.length ? "Byt den valda produkten" : "Byt produkt") + '</h3><div class="plist hm-list">' + list().map(function (q) { return '<button class="pick" data-act="hmPick" data-id="' + q.id + '" aria-pressed="' + (q.id === p.id) + '"><span class="th">' + T.thumb(q) + "</span><span><b>" + esc(q.n) + "</b><small>" + Object.keys(q.dim).map(function (k) { return q.dim[k][BYH[q.kind] ? 1 : 0]; }).join(" / ") + " cm " + (BYH[q.kind] ? "hög" : "bred") + "</small></span><b>" + kr(q.pr) + "</b></button>"; }).join("") + "</div></div>";
-    return '<div class="wrap">' + hd + '<div class="fitroom hm"><div class="stack hm-left">' + stage + '<div class="acts hm-under"><button class="linkbtn" data-act="hmNew">Byt bild</button><span class="note">' + (hm.ex ? "Exempelrum. Ta en egen bild för att se den hemma hos dig." : "Montage i skala, inte ett foto. Måttet stämmer där du mätte.") + '</span></div></div><div class="stack">' + s2 + s3 + '</div></div><div class="block tight"></div></div>';
-  };
+    var sx = shotEx();
+    if (hm.res) stage = '<div class="ai-stage ai-cmp" id="hmRes" style="aspect-ratio:' + hm.ar.toFixed(4) + ";--r:" + hm.ar.toFixed(4) + ';--s:50%"><img class="ai-before" src="' + hm.src + '" alt="Före"><img class="ai-after" src="' + hm.res.src + '" alt="Efter: ' + esc(hm.res.label) + '"><span class="ai-lab l">Före</span><span class="ai-lab r">Efter</span><i class="ai-bar" aria-hidden="true"><b></b></i><input class="ai-range" type="range" min="0" max="100" value="50" data-on="shotSlide" aria-label="Jämför före och efter">' + (hm.res.kind === "ai" ? '<span class="ai-stamp">AI-genererad förhandsvisning</span>' : "") + "</div>";
+    if (hm.set) stage += hm.res ? '<div class="acts hm-pic"><button class="btn pri" data-act="hmPicOff">Flytta produkten</button><button class="btn ghost" data-act="hmPicSave">Spara bilden</button><button class="linkbtn" data-act="hmPicDl">Ladda ner</button></div>'
+      : sx || T.aiLive() ? '<div class="acts hm-pic"><button class="btn sun" data-act="hmPic"' + (hm.busy ? " disabled" : "") + ">" + (hm.busy ? "AI:n arbetar…" : sx ? "Visa som färdig bild" : "Gör bilden verklig med AI") + '</button><span class="note">' + (sx ? "Med ljus och skuggor från rummet. Dra för att jämföra." : "Fotot skickas till vår bildserver och sparas inte där.") + "</span></div>" : "";
+    return '<div class="fitroom hm"><div class="stack hm-left">' + stage + '<div class="acts hm-under"><button class="linkbtn" data-act="hmNew">Byt bild</button><span class="note">' + (hm.ex ? "Exempelrummet. Byt till en egen bild för att se den hemma hos dig." : "Montage i skala, inte ett foto. Måttet stämmer där du mätte.") + '</span></div></div><div class="stack">' + s2 + s3 + '</div></div>';
+  }
   ON.hmPetT = function () { ACT.hmPet(); };
-  AFTER.provahemma = function () {
-    if (!hm.src) return;
+  function after() {
+    if (!hm.src || hm.res) return;
     hm.extra.forEach(function (it, i) { grab($("#hmX" + i), it.pos); });
     var pe = $("#hmPet"); if (pe) { grab(pe, hm.petPos); if (!pe.complete) pe.addEventListener("load", place); }
     grab($("#hmA"), hm.a); grab($("#hmB"), hm.b); grab($("#hmProd"), hm.pos, function () { hm.auto = hm.auto; });
     if (hm.meas) { grab($("#hmC"), hm.meas.c); grab($("#hmD"), hm.meas.d); }
     place(); addEventListener("resize", place); T.onLeave(function () { removeEventListener("resize", place); });
-  };
-  T.hemma = { can: can };
+  }
+  T.hemma = { can: can, view: view, after: after };
 })();

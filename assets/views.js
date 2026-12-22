@@ -1,4 +1,4 @@
-/* Tufsa – verktygsvyer: Djurpasset, Provrummet, Prova hemma, Storleksguiden, Studion med flera. */
+/* Tufsa – verktygsvyer: sök, meny, Djurpasset, Storleksguiden, Gör det personligt med flera. */
 (function () {
   "use strict";
   var A = T.A, D = T.D, S = T.S, $ = T.$, $$ = T.$$, esc = T.esc, kr = T.kr, V = T.V, AFTER = T.AFTER, ACT = T.ACT, ON = T.ON;
@@ -14,18 +14,9 @@
     if (!file || !/^image\//.test(file.type)) { toast("Välj en bildfil"); return; }
     var r = new FileReader(); r.onload = function () { var im = new Image(); im.onload = function () { var m = 720 / Math.max(im.width, im.height), c = document.createElement("canvas"); m = Math.min(1, m); c.width = im.width * m; c.height = im.height * m; c.getContext("2d").drawImage(im, 0, 0, c.width, c.height); cb(c.toDataURL("image/jpeg", 0.8)); }; im.src = r.result; }; r.readAsDataURL(file);
   }
-  function drag(el, box, st, done) {
-    function place() { el.style.left = st.x * 100 + "%"; el.style.top = st.y * 100 + "%"; el.style.width = st.s * 100 + "%"; el.style.transform = "translate(-50%,-50%)"; }
-    place(); var on = false;
-    el.addEventListener("pointerdown", function (e) { on = true; el.setPointerCapture(e.pointerId); e.preventDefault(); });
-    el.addEventListener("pointermove", function (e) { if (!on) return; var r = box.getBoundingClientRect(); st.x = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)); st.y = Math.min(1, Math.max(0, (e.clientY - r.top) / r.height)); place(); });
-    el.addEventListener("pointerup", function () { on = false; if (done) done(); });
-    return place;
-  }
-
   /* ---------- SÖK och MENY ---------- */
   /* Sök: produkter, kategorier och sidor. Alla ord måste finnas med; tomt fält visar förslag. */
-  var PAGES = [["sniffa", "Sniffa", "svep swipe gilla spara favoriter tinder önskelista"], ["djurpasset", "Djurpasset", "mått vikt allergi pass storlek mitt husdjur"], ["provrummet", "Provrummet", "prova kläder sele färg på husdjuret"], ["provahemma", "Prova hemma", "rum bild säng bädd klösträd plats mått kamera"], ["storleksguiden", "Storleksguiden", "storlek mäta måttband bröst hals rygg"], ["omsorg", "Omsorg", "vaktkort hundvakt kattvakt påminnelse kalender vaccin klor efterlysning borta försvunnen borttappad id register"], ["studion", "Studion", "foto prova på mitt husdjur bild modell ai före efter rum gravyr id-bricka namnskål porträtt födelsedag present"], ["nosa", "Nosa, AI-assistenten", "fråga råd tips chatt ai hjälp kost mat foder skötsel träning"], ["kundservice", "Kundservice", "hjälp kontakt mejl e-post support retur reklamation"], ["ordrar", "Ordrar och byten", "order spåra paket byta storlek retur"], ["pafyllning", "Påfyllning", "prenumeration godis bajspåsar kattsand automatiskt"], ["sasong", "Säsongskalendern", "säsong vinter sommar fästing nyår månad"], ["start", "Valpstart", "valp kattunge ny första"], ["presentkort", "Presentkort", "present gåva"], ["villkor", "Villkor", "köp leverans frakt ångerrätt integritet"]];
+  var PAGES = [["sniffa", "Sniffa", "svep swipe gilla spara favoriter tinder önskelista"], ["djurpasset", "Djurpasset", "mått vikt allergi pass storlek mitt husdjur"], ["provrummet", "Provrummet: på husdjuret", "studion prova kläder sele färg foto bild modell ai före efter"], ["provrummet/rummet", "Provrummet: i rummet", "prova hemma rum bild säng bädd klösträd plats mått kamera"], ["storleksguiden", "Storleksguiden", "storlek mäta måttband bröst hals rygg"], ["omsorg", "Omsorg", "vaktkort hundvakt kattvakt påminnelse kalender vaccin klor efterlysning borta försvunnen borttappad id register"], ["personligt", "Gör det personligt", "studion gravyr id-bricka namnskål porträtt födelsedag present"], ["nosa", "Nosa, AI-assistenten", "fråga råd tips chatt ai hjälp kost mat foder skötsel träning"], ["kundservice", "Kundservice", "hjälp kontakt mejl e-post support retur reklamation"], ["ordrar", "Ordrar och byten", "order spåra paket byta storlek retur"], ["pafyllning", "Påfyllning", "prenumeration godis bajspåsar kattsand automatiskt"], ["sasong", "Säsongskalendern", "säsong vinter sommar fästing nyår månad"], ["start", "Valpstart", "valp kattunge ny första"], ["presentkort", "Presentkort", "present gåva"], ["villkor", "Villkor", "köp leverans frakt ångerrätt integritet"]];
   var SUGG = ["Sele", "Bädd", "Klösträd", "Regnjacka", "Valp", "Vaktkort"];
   var COLW = { Gran: "grön", Lingon: "röd", Hav: "blå", Senap: "gul", Ljung: "lila", Natt: "svart blå", Brun: "brun", Cognac: "brun", Rost: "röd orange brun", Havre: "beige", Regngul: "gul", Oliv: "grön", Is: "blå", Rosa: "rosa", Neongul: "gul", Orange: "orange", Varmvit: "vit", Röd: "röd", Blå: "blå", Sand: "beige", Grå: "grå", Vit: "vit", Silver: "grå", Guld: "gul", Roséguld: "rosa" };
   function norm(s) { return String(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, ""); }
@@ -46,8 +37,9 @@
     $("#sres").innerHTML = (links ? '<div class="s-links">' + links + "</div>" : "") + hit.map(function (p) { return '<a class="pick" href="#p-' + p.id + '" style="text-decoration:none"><span class="th">' + T.thumb(p) + "</span><span><b>" + esc(p.n) + "</b><small>" + esc(T.fit(p, T.who(p)).msg) + "</small></span><b>" + kr(p.pr) + "</b></a>"; }).join("") || '<p class="note">Inga träffar på "' + esc(el.value.trim()) + '". Prova ett annat ord eller <button class="linkbtn" data-act="nosaAskQ" data-q="' + esc(el.value.trim()) + '">fråga Nosa</button>.</p>' + suggest();
   };
   ACT.menu = function () {
-    var g = [["Handla", [["butik", "Butik", "Hela sortimentet"], ["sniffa", "Sniffa", "Svep fram favoriter"], ["sasong", "Säsong", "Rätt saker för månaden"], ["start", "Valpstart", "Paket för första månaden"], ["pafyllning", "Påfyllning", "Pausa när du vill"], ["presentkort", "Presentkort", "Valfritt belopp"]]], ["Prova", [["studion", "Studion", "Ditt foto, AI och före och efter"], ["provrummet", "Provrummet", "Snabbprova färger"], ["provahemma", "Prova hemma", "Mät rummet och se storleken"], ["storleksguiden", "Storleksguiden", "Hitta rätt storlek"]]], ["Mitt", [["konto", "Mitt konto", "Husdjur, bilder och ordrar"], ["djurpasset", "Djurpasset", "Mått och allergier"], ["omsorg", "Omsorg", "Vaktkort, påminnelser, efterlysning"], ["onskelista", "Önskelista", "Sparat och bevakat"], ["ordrar", "Ordrar och byten", "Spåra paket, byt storlek"]]], ["Hjälp", [["nosa", "Nosa", "AI-assistent, svarar direkt"], ["kundservice", "Kundservice", "Fixa det själv och e-post"]]], ["Tufsa", [["om", "Om oss", "Så jobbar vi"], ["journal", "Journalen", "Korta guider"], ["villkor", "Villkor", "Köp, retur och integritet"]]]];
-    modal('<h2>Meny</h2><div class="menu-grid">' + g.map(function (c) { return '<div><span class="eyebrow">' + c[0] + "</span>" + c[1].map(function (l) { return '<a href="#' + l[0] + '">' + l[1] + "<small>" + l[2] + "</small></a>"; }).join("") + "</div>"; }).join("") + "</div>");
+    var g = [["Handla", [["butik", "Butiken", "Hela sortimentet"], ["sniffa", "Sniffa", "Svep fram favoriter"], ["pafyllning", "Påfyllning", "Det som tar slut, automatiskt"], ["start", "Valpstart", "Första månaden, även för kattungar"]]], ["Prova", [["provrummet", "På husdjuret", "Plagg och färger på ditt foto"], ["provrummet/rummet", "I rummet", "Bäddar och klösträd i rätt skala"], ["storleksguiden", "Storleksguiden", "Hitta rätt storlek"], ["personligt", "Gör det personligt", "ID-bricka, namnskål, porträtt"]]], [T.isEx() ? "Mitt husdjur" : cur().name, [["djurpasset", "Djurpasset", "Mått och allergier"], ["omsorg", "Omsorg", "Vaktkort, påminnelser, efterlysning"], ["onskelista", "Önskelista", "Sparat och bevakat"], ["ordrar", "Ordrar och byten", "Spåra paket, byt storlek"]]]];
+    var small = [["nosa", "Fråga Nosa"], ["kundservice", "Kundservice"], ["presentkort", "Presentkort"], ["sasong", "Säsongskalendern"], ["om", "Om Tufsa"]];
+    modal('<h2>Meny</h2><div class="menu-grid m3">' + g.map(function (c, i) { return '<div class="t' + i + '"><h3>' + esc(c[0]) + "</h3>" + c[1].map(function (l) { return '<a href="#' + l[0] + '">' + l[1] + "<small>" + l[2] + "</small></a>"; }).join("") + "</div>"; }).join("") + '</div><nav class="menu-sm" aria-label="Hjälp och mer">' + small.map(function (l) { return '<a href="#' + l[0] + '">' + l[1] + "</a>"; }).join("") + "</nav>");
     $("#menuBtn").setAttribute("aria-expanded", "true");
   };
 
@@ -127,9 +119,9 @@
   function nextSteps(c) {
     var hund = c.species === "hund", s = [
       ["#butik", "Se butiken i rätt storlek", "Varje produkt visar om den passar " + c.name + ".", "t0"],
-      ["#studion", "Prova på ett foto av " + c.name, "Lägg in ett foto i Studion. AI:n lägger in plaggen med rätt ljus och passform.", "t1"],
+      ["#provrummet", "Prova på " + c.name, (c.photo ? "Fotot från Djurpasset är redan inlagt." : "Lägg in ett foto") + (c.photo ? " Välj plagg och färg." : " i Provrummet och välj plagg och färg."), "t1"],
       ["#omsorg", "Vaktkort och påminnelser", (hund ? "Hundvakt" : "Kattvakt") + ", klor, vaccin och ID-registret.", "t2"],
-      ["#provahemma", "Prova hemma", "Se bädden eller " + (hund ? "skålen" : "klösträdet") + " i ditt eget rum.", "t3"]
+      ["#provrummet/rummet", "Prova i rummet", "Se bädden eller " + (hund ? "skålen" : "klösträdet") + " i ditt eget rum.", "t3"]
     ];
     return '<section class="nx" aria-label="Nästa steg"><div class="nx-h"><span class="eyebrow">Klart</span><h2>' + esc(gen(c.name)) + ' Djurpass är sparat.</h2><p>Det här kan du göra nu.</p><button class="linkbtn" data-act="nxClose">Stäng</button></div><div class="nx-g">' +
       s.map(function (x) { return '<a class="nx-c ' + x[3] + '" href="' + x[0] + '"' + (x[0] === "#omsorg" ? ' data-act="omGo" data-t="vakt"' : "") + "><b>" + esc(x[1]) + "</b><span>" + esc(x[2]) + '</span><i aria-hidden="true">' + T.ARROW + "</i></a>"; }).join("") + "</div></section>";
@@ -150,109 +142,9 @@
   };
 
   function mmPanel(c) {
-    var ex = c.id === "ex-sixten" ? "ai-sixten-tur-kattsele" : c.species === "katt" ? "ai-rum-tall-klostrad" : "ai-doris-nord-sele";
-    return '<a class="panel mm-pp" href="#studion" data-act="aiOpen" data-v="djur"><span class="mm-pp-img"><img src="' + T.IMG + ex + '.webp" alt="" loading="lazy"></span><span class="stack"><span class="eyebrow">Studion</span><b>Prova på ett foto av ' + esc(c.name) + '</b><small>Lägg in bilder på ' + esc(c.name) + ' eller rummet. AI:n lägger in produkterna, och före och efter sparas under Mitt konto.</small><span class="go">Öppna Studion</span></span></a>';
+    var ex = c.species === "katt" ? "ai-sixten-tur-kattsele" : "ai-doris-nord-sele";
+    return '<a class="panel mm-pp" href="#provrummet"><span class="mm-pp-img"><img src="' + T.IMG + ex + '.webp" alt="" loading="lazy"></span><span class="stack"><span class="eyebrow">Provrummet</span><b>Prova på ' + esc(c.name) + "</b><small>" + (c.ex ? "Byt plagg och färg, och spara före och efter." : c.photo ? "Fotot är inlagt. Välj plagg och färg, och spara före och efter." : "Lägg in ett foto av " + esc(c.name) + " och se plaggen innan du köper.") + '</small><span class="go">Öppna Provrummet</span></span></a>';
   }
-
-  /* ---------- PROVRUMMET ---------- */
-  var CATK = { sele: 1, halsband: 1, bandana: 1 };
-  var SCENES = [["Studio", "", ""], ["Parken", "#DCEBD3", '<path d="M0 232q100-34 200-12t200-16v116H0z" fill="#A9CE8E"/><circle cx="334" cy="62" r="26" fill="#F6D469"/><path d="M52 232v-60" stroke="#6B4A2E" stroke-width="7"/><circle cx="52" cy="150" r="34" fill="#5E9A62"/>'], ["Snö", "#DDE8EF", '<path d="M0 240q110-22 210-8t190-12v100H0z" fill="#F7FAFC"/><g fill="#fff"><circle cx="60" cy="60" r="4"/><circle cx="140" cy="110" r="3"/><circle cx="320" cy="50" r="4"/><circle cx="360" cy="130" r="3"/><circle cx="230" cy="40" r="3"/></g>'], ["Hallen", "#EFE3D2", '<rect y="236" width="400" height="84" fill="#C9A77A"/><rect x="28" y="60" width="74" height="176" rx="4" fill="#E0CDB2"/><circle cx="92" cy="150" r="4" fill="#8A6B45"/><rect x="290" y="70" width="70" height="90" rx="6" fill="#F8F4EC" stroke="#B89B72" stroke-width="4"/>']];
-  var fr = { pid: null, ci: 0, cmp: false, seed: 0, mode: null, photo: null, ov: { x: 0.5, y: 0.55, s: 0.7 } };
-  function frPet() { return cur(); }
-  function frList() { var c = frPet(); return D.P.filter(function (p) { return p.wear && p.kind !== "bricka" && (p.a === c.species || p.a === "alla") && (c.species === "hund" || CATK[p.kind]); }); }
-  function quota() { return S.acct || S.mail ? 25 : 3; }
-  function useTry() { if (S.tries >= quota()) return false; S.tries++; save(); return true; }
-  ACT.tryThis = function (el) { fr.pid = el.dataset.id; fr.ci = +el.dataset.ci || 0; fr.cmp = false; T.go("provrummet"); };
-  ACT.frPick = function (el) { if (el.dataset.id === fr.pid) return; fr.pid = el.dataset.id; fr.ci = 0; fr.cmp = false; render(); if (el.closest(".mm-ward")) { var st = $(".fitroom"); if (st) st.scrollIntoView({ behavior: "smooth", block: "start" }); } };
-  ACT.frCol = function (el) { fr.ci = +el.dataset.i; fr.cmp = false; render(); };
-  ACT.frCmp = function () { fr.cmp = !fr.cmp; render(); };
-  ACT.frMode = function (el) { fr.mode = el.dataset.v; fr.auto = false; fr.cmp = false; render(); };
-  ACT.frRegen = function () { if (!useTry()) { render(); return; } fr.seed = (fr.seed + 1) % SCENES.length; render(); toast("Ny förhandsvisning: " + SCENES[fr.seed][0].toLowerCase()); };
-  ACT.frSave = function () { var c = frPet(); S.looks = S.looks.filter(function (l) { return !(l.pet === c.id && l.pid === fr.pid && l.ci === fr.ci); }); S.looks.unshift({ pet: c.id, pid: fr.pid, ci: fr.ci }); S.looks = S.looks.slice(0, 24); save(); toast("Sparad i " + gen(c.name) + " Djurpass"); };
-  ACT.frShare = function () { var p = prod(fr.pid), t = frPet().name + " provar " + p.n + " i " + p.col[fr.ci].n + (fr.mode === "foto" ? ". Montage från Tufsa." : ". Förhandsvisning från Tufsa."); if (navigator.clipboard) navigator.clipboard.writeText(t).then(function () { toast("Delningstexten är kopierad"); }, function () { toast(t); }); else toast(t); };
-  ACT.frAdd = function () { var p = prod(fr.pid), f = T.fit(p, frPet()); if (p.sizes && !f.size) { toast("Finns inte i " + gen(frPet().name) + " storlek. Välj storlek på produktsidan."); return; } T.addCart(p.id, fr.ci, f.size || null); };
-  ACT.frMail = function (f) { S.mail = $("input", f).value; save(); render(); toast("Du har fått fler provningar"); };
-  ON.frPhoto = function (el) { if (!$("#frOk").checked) { el.value = ""; toast("Kryssa i samtycket först"); return; } readPhoto(el.files[0], function (u) { fr.photo = u; render(); }); };
-  ACT.frPhotoDel = function () { fr.photo = null; render(); };
-  ON.frScale = function (el) { fr.ov.s = +el.value; var o = $("#frOv"); if (o) o.style.width = fr.ov.s * 100 + "%"; };
-  V.provrummet = function () {
-    var c = frPet(), sp = c.species, mName = sp === "katt" ? "Sixten" : "Doris", mWhat = sp === "katt" ? "exempelkatten" : "exempelhunden", own = c.name !== mName;
-    var shot = function (q, i) { return T.aiShot ? T.aiShot(sp, q.id, i) : ""; }, cols = function (q) { return T.aiCols ? T.aiCols(sp, q.id) : []; };
-    var list = frList().slice().sort(function (x, y) { return (cols(y).length ? 1 : 0) - (cols(x).length ? 1 : 0); });
-    if (!prod(fr.pid) || list.indexOf(prod(fr.pid)) < 0) { fr.pid = list[0].id; fr.ci = 0; }
-    fr.mode = "ritad";
-    var p = prod(fr.pid), f = T.fit(p, c), k = p.col[fr.ci], sh = shot(p, fr.ci), cs = cols(p);
-    if (fr.cmp && cs.length < 2) fr.cmp = false;
-    var on = own ? '<span class="shot-on">Visas på ' + mName + "</span>" : "", stage;
-    if (fr.cmp) stage = '<div class="cmp shots ' + sp + '">' + cs.map(function (i) { return '<button class="stage real shot" data-act="frCol" data-i="' + i + '" aria-label="Visa ' + esc(p.col[i].n) + '"><img src="' + shot(p, i) + '" alt="' + mName + " i " + esc(p.n) + ", " + esc(p.col[i].n) + '" loading="lazy"><span>' + esc(p.col[i].n) + "</span></button>"; }).join("") + "</div>";
-    else if (sh) stage = '<div class="stage real shot ' + sp + ' lift" data-tilt="3"><img class="shot-b" src="' + T.IMG + (sp === "katt" ? "ai-sixten-fore" : "ai-doris-fore") + '.webp" alt=""><img class="shot-a" src="' + sh + '" alt="' + mName + " med " + esc(p.n) + " i " + esc(k.n) + '">' + on + '<span class="wm">tufsa</span></div>';
-    else stage = '<div class="stage shot-p popin"><img src="' + T.psrc(p, fr.ci, 1) + '" alt="' + esc(p.n) + " i " + esc(k.n) + '"><span class="shot-on">' + (cs.length ? "Fotad på " + mName + " i " + esc(cs.map(function (i) { return p.col[i].n.toLowerCase(); }).join(" och ")) : "Produktbild") + "</span></div>";
-    var lead = own ? "Bilderna visar " + mWhat + " " + mName + ". Storleken under varje plagg är uträknad för " + esc(c.name) + "." : "Välj plagg och färg. Samma " + (sp === "katt" ? "katt" : "hund") + ", samma ljus, så att du ser skillnaden mellan plaggen.";
-    return '<div class="wrap">' + head("Provrummet", own ? "Se plaggen på, innan du köper." : "Prova på " + esc(c.name) + ".", lead, T.exNote()) +
-      '<div class="fitroom"><div class="stack"><div class="frx" style="--c:' + k.hex + '"><i class="frx-disc" aria-hidden="true"></i>' + stage + "</div>" +
-      '<a class="mm-cta" href="#studion" data-act="aiTry" data-id="' + p.id + '" data-ci="' + fr.ci + '"><b>Se den på ' + (own ? esc(c.name) : "ditt eget husdjur") + '</b><span>Lägg in ett foto i Studion, så lägger AI:n plagget på ditt husdjur med rätt ljus och passform. Före och efter sparas på ditt konto.</span></a>' +
-      '<div class="panel stack fr-buy"><div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:baseline"><h3>' + esc(p.n) + '</h3><b class="price" style="font-size:28px">' + kr(p.pr) + "</b></div>" + T.fitLine(p, c) + "<div><b style=\"font-size:13.5px\">Färg: " + k.n + "</b>" + dots("frCol", p, fr.ci) + '</div><div class="acts"><button class="btn pri" data-act="frAdd">Lägg i varukorgen' + (f.size && f.size !== "En storlek" ? " · " + f.size : "") + "</button>" + (cs.length > 1 ? '<button class="btn ghost" data-act="frCmp" aria-pressed="' + fr.cmp + '">' + (fr.cmp ? "Visa en färg" : "Jämför färgerna") + "</button>" : "") + '</div><div class="acts"><button class="linkbtn" data-act="frSave">Spara i Djurpasset</button><a class="linkbtn" href="#p-' + p.id + '">Till produktsidan</a></div></div></div>' +
-      '<div class="stack"><div class="panel stack"><div style="display:flex;justify-content:space-between;align-items:baseline"><h3>Välj plagg</h3><span class="note">' + list.length + ' plagg</span></div><div class="plist">' + list.map(function (q, i) { var cu = D.CUT[q.id] ? T.cut(q, 0) : ""; return '<button class="pick t' + (i % 5) + (cu ? " has-cu" : "") + '" data-act="frPick" data-id="' + q.id + '" aria-pressed="' + (q.id === p.id) + '"><span class="th">' + (cu ? '<img src="' + cu + '" alt="" loading="lazy">' : T.thumb(q)) + "</span><span><b>" + esc(q.n) + "</b><small>" + esc(T.fit(q, c).msg) + "</small></span><b>" + kr(q.pr) + "</b></button>"; }).join("") + '</div></div><div class="panel stack tint-sage"><h3>Så fungerar det</h3><ul class="ticks"><li>Bilderna är AI-genererade och visar ' + mWhat + " " + mName + ".</li><li>Storleken räknas ut från måtten i Djurpasset, inte från bilden.</li><li>Vill du se plagget på ditt eget husdjur lägger du in ett foto i Studion.</li></ul></div></div></div><div class=\"block tight\"></div></div>";
-  };
-  AFTER.provrummet = function () { var o = $("#frOv"); if (o) drag(o, $("#frBox"), fr.ov); };
-  V.modell = function () { st.tab = "ai"; return V.studion(); };
-  AFTER.modell = function () { if (AFTER.studion) AFTER.studion(); };
-
-  /* ---------- RUMSPROVNING ---------- */
-  /* Rummet är ett foto: väggen är takhöjden, golvet börjar vid 80 %. Möblerna är frilagda produktfoton i centimeter. */
-  var RBY = { klostrad: "h", "klostrad-liten": "h", hylla: "w", badd: "w", skal: "w" };
-  var rm = { pid: "tall-klostrad", ci: 0, sz: null, x: 0.62, ceil: 240, pet: true, mode: "rum", photo: null, ov: { x: 0.5, y: 0.6, s: 0.4 } };
-  function rmDim(p) { var k = Object.keys(p.dim); if (!p.dim[rm.sz]) rm.sz = k[0]; return p.dim[rm.sz]; }
-  function rmGeo() {
-    var p = prod(rm.pid), d = rmDim(p), cd = T.cutDim(p, rm.ci), byH = RBY[p.kind] === "h";
-    return { p: p, d: d, byH: byH, w: byH ? d[1] * cd[0] / cd[1] : d[0], h: byH ? d[1] : d[0] * cd[1] / cd[0], lift: p.kind === "hylla" ? 55 : 0 };
-  }
-  function rmSide() { return rm.x > 0.56 ? -1 : 1; }
-  function rmVars() { var el = $("#rmSvg"); if (!el) return; el.style.setProperty("--x", rm.x); el.style.setProperty("--side", rmSide()); el.classList.toggle("pl", rmSide() < 0); }
-  ACT.roomThis = function (el) { rm.pid = el.dataset.id; rm.ci = +el.dataset.ci || 0; rm.sz = el.dataset.sz || null; rm.mode = "rum"; T.go("rumsprovning"); };
-  ACT.rmPick = function (el) { rm.pid = el.dataset.id; rm.ci = 0; rm.sz = null; render(); };
-  ACT.rmCol = function (el) { rm.ci = +el.dataset.i; render(); };
-  ACT.rmSz = function (el) { rm.sz = el.dataset.v; render(); };
-  ACT.rmMode = function (el) { if (el.dataset.v === "foto") { ACT.homeThis({ dataset: { id: rm.pid, ci: rm.ci, sz: rm.sz || "" } }); return; } rm.mode = "rum"; render(); };
-  ACT.rmAdd = function () { var p = prod(rm.pid); T.addCart(p.id, rm.ci, Object.keys(p.dim).length > 1 ? rm.sz : null); };
-  ON.rmCeil = function (el) { rm.ceil = +el.value; $("#rmSvg").outerHTML = roomSvg(); $("#rmRead").innerHTML = readout(); $("#rmCeilV").textContent = rm.ceil + " cm"; };
-  ON.rmX = function (el) { rm.x = +el.value; rmVars(); };
-  ON.rmPet = function (el) { rm.pet = el.checked; $("#rmSvg").outerHTML = roomSvg(); };
-  ON.rmPhoto = function (el) { readPhoto(el.files[0], function (u) { rm.photo = u; render(); }); };
-  ACT.rmPhotoDel = function () { rm.photo = null; render(); };
-  ON.rmScale = function (el) { rm.ov.s = +el.value; var o = $("#rmOv"); if (o) o.style.width = rm.ov.s * 100 + "%"; };
-  function roomSvg() {
-    var g = rmGeo(), p = g.p, kh = 85 / rm.ceil, c = T.petFor(p.a === "hund" ? "hund" : "katt"), dog = c.species !== "katt";
-    var pc = D.CUT[dog ? "pet-hund" : "pet-katt"], ph = (dog ? 23 : 18) * Math.pow(c.weight || (dog ? 20 : 4.5), 1 / 3), pw = ph * pc[0] / pc[1];
-    var ticks = "", over = g.h + g.lift > rm.ceil;
-    for (var t = 50; t < rm.ceil - 12; t += 50) ticks += '<i style="bottom:' + (15 + t * kh).toFixed(2) + '%"><b>' + t + "</b></i>";
-    return '<div id="rmSvg" class="room diorama room3' + (rmSide() < 0 ? " pl" : "") + (over ? " over" : "") + '" role="img" aria-label="Rum med ' + esc(p.n) + " i skala, takhöjd " + rm.ceil + ' cm" style="--x:' + rm.x + ";--side:" + rmSide() + ";--kh:" + kh.toFixed(4) + ";--w:" + g.w.toFixed(1) + ";--h:" + g.h.toFixed(1) + ";--lift:" + g.lift + ";--pw:" + pw.toFixed(1) + '">' +
-      '<div class="ly l1"><img class="rm-bg" src="' + T.IMG + 'room.webp" alt="" draggable="false"><div class="rm-rule" aria-hidden="true">' + ticks + "<span>" + rm.ceil + " cm i tak</span></div></div>" +
-      '<div class="ly l3">' + (g.lift ? "" : '<i class="rm-sh"></i>') + '<img class="rm-f' + (g.lift ? " hung" : "") + '" src="' + T.cut(p, rm.ci) + '" alt="" draggable="false">' +
-      '<span class="rm-dim ' + (g.byH ? "v" : "h") + '" aria-hidden="true"><b>' + (g.byH ? g.d[1] : g.d[0]) + " cm</b></span>" +
-      (rm.pet ? '<i class="rm-sh pet"></i><img class="rm-pet' + (c.ex ? "" : " sil") + '" src="' + T.IMG + (dog ? "c-pet-hund" : "c-pet-katt") + '.webp" alt="" draggable="false">' : "") +
-      (over ? '<span class="rm-over">Når över taket</span>' : "") + "</div></div>";
-  }
-  function readout() { var p = prod(rm.pid), d = rmDim(p), free = rm.ceil - d[1] - (p.kind === "hylla" ? 55 : 0); return "<b>" + esc(p.n) + "</b>: " + d[0] + " × " + d[1] + " × " + d[2] + " cm (bredd × höjd × djup). " + (free < 0 ? '<span class="pill warn">Får inte plats under taket</span>' : "Fri höjd till taket: " + free + " cm.") + " Golvyta: " + sv(d[0] * d[2] / 10000) + " m²."; }
-  V.rumsprovning = function () {
-    var list = T.toolList().filter(function (p) { return p.room && RBY[p.kind] && D.CUT[p.id]; }); if (!prod(rm.pid) || !prod(rm.pid).room) rm.pid = list[0].id;
-    var p = prod(rm.pid), d = rmDim(p), szs = Object.keys(p.dim), c = T.petFor(p.a === "hund" ? "hund" : "katt");
-    if (rm.ovFor !== p.id) { var cd = T.cutDim(p, 0); rm.ov.s = Math.min(0.5, 0.4 * cd[0] / cd[1]); rm.ovFor = p.id; }
-    var stage = rm.mode === "rum" ? '<div class="stage dio-stage" data-tilt="4">' + roomSvg() + '<span class="ai-stamp">Förhandsvisning i skala<span class="wide-only">· dra möbeln i sidled</span></span></div><div class="row"><label class="f" for="rmX">Flytta möbeln<input id="rmX" type="range" min="0" max="1" step="0.01" value="' + rm.x + '" data-on="rmX"></label><label class="f" for="rmC">Takhöjd: <span id="rmCeilV">' + rm.ceil + ' cm</span><input id="rmC" type="range" min="210" max="320" step="5" value="' + rm.ceil + '" data-on="rmCeil"></label></div><label class="check"><input type="checkbox" data-ch="rmPet"' + (rm.pet ? " checked" : "") + "> Visa " + (c.ex ? esc(c.name) : "en silhuett i " + esc(gen(c.name)) + " storlek") + " bredvid, i ungefärlig skala</label>"
-      : rm.photo ? '<div class="stage photo-stage" id="rmBox"><img src="' + rm.photo + '" alt="Ditt foto av rummet"><div class="ov" id="rmOv"><img src="' + T.cut(p, rm.ci) + '" alt="" draggable="false"></div><span class="ai-stamp">Förhandsvisning · dra möbeln på plats</span></div><label class="f" for="rmS">Storlek i bilden<input id="rmS" type="range" min="0.05" max="1.2" step="0.01" value="' + rm.ov.s + '" data-on="rmScale"></label><p class="note">Jämför mot något du vet måttet på, till exempel en dörr på 205 cm. I den färdiga tjänsten läser appen av skalan med mobilens kamera.</p><div><button class="linkbtn" data-act="rmPhotoDel">Byt foto</button></div>'
-        : '<div class="panel stack"><h3>Ladda upp ett foto av rummet</h3><p>Fota rakt framifrån med golvet i bild. Fotot stannar i webbläsaren och sparas inte.</p><input class="field" type="file" accept="image/*" data-ch="rmPhoto" aria-label="Välj foto av rummet"></div>';
-    return '<div class="wrap">' + head("Rumsprovning", "Får klösträdet plats?", "Se kattmöbler, bäddar och skålar i rätt skala innan du beställer. Ställ in takhöjden och flytta runt.") +
-      '<div class="fitroom"><div class="stack"><div class="acts">' + chips("rmMode", [["rum", "Exempelrum"], ["foto", "Min egen bild"]], rm.mode) + "</div>" + stage + '<p class="panel" id="rmRead">' + readout() + "</p></div>" +
-      '<div class="stack"><div class="panel stack"><h3>Välj möbel</h3><div class="plist">' + list.map(function (q) { return '<button class="pick" data-act="rmPick" data-id="' + q.id + '" aria-pressed="' + (q.id === p.id) + '"><span class="th">' + T.thumb(q) + "</span><span><b>" + esc(q.n) + "</b><small>" + (q.a === "katt" ? "Katt" : q.a === "hund" ? "Hund" : "Hund och katt") + "</small></span><b>" + kr(q.pr) + "</b></button>"; }).join("") + '</div></div><div class="panel stack"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px"><h3>' + esc(p.n) + '</h3><b class="price" style="font-size:24px">' + kr(p.pr) + "</b></div>" + (p.col.length > 1 ? "<div><b style=\"font-size:13.5px\">Färg: " + p.col[rm.ci].n + "</b>" + dots("rmCol", p, rm.ci) + "</div>" : "") + (szs.length > 1 ? "<div><b style=\"font-size:13.5px\">Storlek</b>" + chips("rmSz", szs.map(function (s) { return [s, s + " · " + p.dim[s][0] + " cm"]; }), rm.sz) + "</div>" : "") + '<button class="btn pri" data-act="rmAdd">Lägg i varukorgen</button><a class="linkbtn" href="#p-' + p.id + '">Till produktsidan</a></div></div></div><div class="block tight"></div></div>';
-  };
-  AFTER.rumsprovning = function () {
-    var o = $("#rmOv"); if (o) drag(o, $("#rmBox"), rm.ov);
-    var stg = $(".dio-stage"); if (!stg) return;
-    var on = false, off = 0;
-    stg.addEventListener("pointerdown", function (e) { if (!e.target.closest || !e.target.closest(".rm-f")) return; var r = stg.getBoundingClientRect(); on = true; off = (e.clientX - r.left) / r.width - (0.17 + rm.x * 0.66); try { stg.setPointerCapture(e.pointerId); } catch (x) { } stg.classList.add("grabbing"); e.preventDefault(); });
-    stg.addEventListener("pointermove", function (e) { if (!on) return; var r = stg.getBoundingClientRect(); rm.x = Math.min(1, Math.max(0, ((e.clientX - r.left) / r.width - off - 0.17) / 0.66)); rmVars(); var s = $("#rmX"); if (s) s.value = rm.x; });
-    ["pointerup", "pointercancel"].forEach(function (n) { stg.addEventListener(n, function () { on = false; stg.classList.remove("grabbing"); }); });
-  };
 
   /* ---------- STORLEKSGUIDEN ---------- */
   var sg = null;
@@ -285,14 +177,13 @@
   };
 
 
-  /* ---------- STUDION ---------- */
-  var st = { tab: "ai", shape: "ben", ci: 0, text: null, text2: "", style: "renassans", medium: "portratt-poster" };
+  /* ---------- GÖR DET PERSONLIGT ---------- */
+  var st = { tab: "bricka", shape: "ben", ci: 0, text: null, text2: "", style: "renassans", medium: "portratt-poster" };
   var STY = [["renassans", "Renässans"], ["akvarell", "Akvarell"], ["superhjalte", "Superhjälte"]];
-  ACT.studioThis = function (el) { st.tab = el.dataset.tab; st.ci = 0; T.go("studion"); };
+  ACT.studioThis = function (el) { st.tab = el.dataset.tab; st.ci = 0; st.text = null; T.go("personligt"); };
   ACT.stTab = function (el) { st.tab = el.dataset.v; st.ci = 0; st.text = null; st.flip = false; render(); };
-  T.studioTab = function (t) { st.tab = t; if (T.view().name === "studion") { render(); window.scrollTo({ top: 0, behavior: "smooth" }); } else T.go("studion"); };
-  var STABS = [["ai", "Prova på foto"], ["bricka", "ID-bricka"], ["skal", "Namnskål"], ["portratt", "Porträtt"], ["paket", "Födelsedagspaket"]];
-  function stTabs() { return '<div class="tabs st-tabs">' + STABS.map(function (t) { return '<button class="chip' + (t[0] === "ai" ? " ai-chip" : "") + '" data-act="stTab" data-v="' + t[0] + '" aria-pressed="' + (st.tab === t[0]) + '">' + t[1] + "</button>"; }).join("") + "</div>"; }
+  var STABS = [["bricka", "ID-bricka"], ["skal", "Namnskål"], ["portratt", "Porträtt"], ["paket", "Födelsedagspaket"]];
+  function stTabs() { return '<div class="tabs st-tabs">' + STABS.map(function (t) { return '<button class="chip" data-act="stTab" data-v="' + t[0] + '" aria-pressed="' + (st.tab === t[0]) + '">' + t[1] + "</button>"; }).join("") + "</div>"; }
   ACT.stSet = function (el) { st[el.dataset.k] = el.dataset.v; if (el.dataset.k === "medium") st.ci = 0; render(); };
   ACT.stCol = function (el) { st.ci = +el.dataset.i; render(); };
   ON.stText = function (el) {
@@ -345,14 +236,13 @@
     return art(p, st.ci, c, { label: "Förhandsvisning av " + p.n }, { text: stTxt() || " ", text2: st.text2, shape: st.shape, style: st.style });
   }
   ACT.stAdd = function () { var p = stProd(), n = st.tab === "bricka" ? "Text: " + (stTxt() || "").toUpperCase() + (st.text2 ? " · " + st.text2 : "") : st.tab === "skal" ? "Text: " + stTxt() : st.tab === "portratt" ? STY.filter(function (s) { return s[0] === st.style; })[0][1] + " · " + cur().name : "För " + cur().name; T.addCart(p.id, st.ci, null, n); };
-  V.studion = function () {
-    if (st.tab === "ai") return '<div class="wrap">' + head("Studion", "Prova allt på " + esc(cur().name) + ". Eller i ditt rum.", "Lägg in egna bilder, välj ur hela sortimentet och placera. AI:n lägger in produkten med bildens ljus, skuggor och storlek. Före och efter sparas under Mitt konto.") + stTabs() + T.aiStudio() + '<div class="block tight"></div></div>';
+  V.personligt = function () {
     var p = stProd(), c = stPet(), ctrl;
     if (st.tab === "bricka") ctrl = "<div><b style=\"font-size:13.5px\">Form</b>" + chips("stSet\" data-k=\"shape", [["ben", "Ben"], ["rund", "Rund"], ["hjarta", "Hjärta"]], st.shape) + '</div><div class="row"><label class="f" for="stT">Namn, högst 10 tecken<input class="field" id="stT" maxlength="10" data-on="stText" data-k="text" value="' + esc(stTxt()) + '"></label><label class="f" for="stT2">Telefon på baksidan<input class="field" id="stT2" maxlength="14" inputmode="tel" data-on="stText" data-k="text2" value="' + esc(st.text2) + '" placeholder="070-000 00 00"></label></div>';
     else if (st.tab === "skal") ctrl = '<label class="f" for="stT">Namn på skålen, högst 12 tecken<input class="field" id="stT" maxlength="12" data-on="stText" data-k="text" value="' + esc(stTxt()) + '"></label>';
     else if (st.tab === "portratt") ctrl = "<div><b style=\"font-size:13.5px\">Stil</b>" + chips("stSet\" data-k=\"style", STY, st.style) + "</div><div><b style=\"font-size:13.5px\">Format</b>" + chips("stSet\" data-k=\"medium", [["portratt-poster", "Poster · " + kr(prod("portratt-poster").pr)], ["portratt-canvas", "Canvas · " + kr(prod("portratt-canvas").pr)], ["portratt-mugg", "Mugg · " + kr(prod("portratt-mugg").pr)]], st.medium) + '</div><p class="note">Porträttet skapas av en bildmodell från ditt foto av ' + esc(c.name) + ". Du får tre förslag och godkänner bilden innan vi trycker.</p>";
     else ctrl = '<ul class="ticks"><li>Godis utan ' + (c.allergy.length ? esc(c.allergy.join(" och ")) : "vanliga allergener om du anger dem i Djurpasset") + '.</li><li>Leksak i rätt storlek för ' + sv(c.weight) + ' kg.</li><li>Bandana och partyhatt.</li><li>En bild på ' + esc(c.name) + " i partyhatt att dela.</li></ul>";
-    return '<div class="wrap">' + head("Studion", "Gör den till " + esc(gen(cur().name)) + ".", "Gravera, designa och se resultatet direkt. Allt tillverkas efter beställning inom EU.") + stTabs() +
+    return '<div class="wrap">' + head("Gör det personligt", "Gör den till " + esc(gen(cur().name)) + ".", "Gravera, designa och se resultatet direkt. Allt tillverkas efter beställning inom EU.") + stTabs() +
       '<div class="two even"><div class="stage ' + (st.tab === "bricka" ? 'st3d" data-tilt="16' : st.tab === "portratt" ? 'stphoto lift" data-tilt="4' : 'stphoto lift" data-tilt="4') + '" id="stPrev" style="--c:' + p.col[st.ci].hex + '">' + stPrev() + '</div><div class="panel stack"><div style="display:flex;justify-content:space-between;gap:10px;align-items:baseline;flex-wrap:wrap"><h2>' + esc(p.n) + '</h2><b class="price">' + kr(p.pr) + "</b></div><p>" + esc(p.d) + "</p>" + ctrl + (p.col.length > 1 ? "<div><b style=\"font-size:13.5px\">Färg: " + p.col[st.ci].n + "</b>" + dots("stCol", p, st.ci) + "</div>" : "") + '<button class="btn pri" data-act="stAdd">Lägg i varukorgen</button><p class="note">Tillverkas inom 3 vardagar. Hemma om 5–8 vardagar. Personliga produkter omfattas inte av ångerrätten, men vi gör om dem om något blivit fel.</p></div></div><div class="block tight"></div></div>';
   };
 
@@ -396,7 +286,7 @@
       '<div class="stack"><div class="panel stack"><span class="eyebrow">Ditt paket</span><p class="bignum">' + kr(tot) + '</p><p class="note">' + (tot >= 499 ? "Fri frakt ingår." : "Frakt 49 kr.") + (hund ? " Selen är vald en storlek mindre än vuxenstorleken. Första storleksbytet är gratis när valpen växer." : "") + '</p><button class="btn pri" data-act="spAdd">Lägg allt i varukorgen</button><a class="linkbtn" href="#journal">Läs guiden om första veckan</a></div></div></div><div class="block tight"></div></div>';
   };
 
-  var JGO = { mata: ["storleksguiden", "Öppna Storleksguiden"], valp: ["start", "Bygg ett valppaket"], nyar: ["sasong", "Se säsongskalendern"], klostrad: ["provahemma", "Prova klösträdet hemma"], vinter: ["butik/hund/tacken", "Se täcken och jackor"], foder: ["djurpasset", "Fyll i vikten i Djurpasset"] };
+  var JGO = { mata: ["storleksguiden", "Öppna Storleksguiden"], valp: ["start", "Bygg ett valppaket"], nyar: ["sasong", "Se säsongskalendern"], klostrad: ["provrummet/rummet", "Prova klösträdet i ditt rum"], vinter: ["butik/hund/tacken", "Se täcken och jackor"], foder: ["djurpasset", "Fyll i vikten i Djurpasset"] };
   V.journal = function (id) {
     var j = id && D.JOURNAL.filter(function (x) { return x.id === id; })[0], g = j && JGO[id];
     if (!j) return '<div class="wrap">' + head("Journalen", "Korta guider som gör skillnad.", "Skrivna för att kunna läsas på fem minuter och användas samma dag.") + T.journalCards() + '<div class="block tight"></div></div>';
@@ -415,7 +305,7 @@
       '<section class="block tight"><div class="head"><div><span class="eyebrow">Frågor och svar</span><h2>Bra att veta.</h2></div></div>' + T.faq(D.FAQ) + "</section></div>";
   };
   V.villkor = function () {
-    var s = [["Köp och betalning", "Priser anges i kronor inklusive moms. Du betalar med Swish, Klarna eller kort. Avtalet ingås när du får orderbekräftelsen."], ["Leverans", "Lagervaror skickas från lager inom EU och levereras inom 2–4 vardagar. Personliga produkter tillverkas efter beställning och levereras inom 5–8 vardagar. Frakt kostar 49 kr och är fri över 499 kr."], ["Ångerrätt och öppet köp", "Du har 14 dagars ångerrätt enligt lag och 30 dagars öppet köp hos oss. Personliga produkter som tillverkats efter dina anvisningar omfattas inte av ångerrätten. Öppnat godis och foder kan inte returneras av hygienskäl."], ["Passformsgaranti", "Första storleksbytet per produkt är kostnadsfritt. Varan ska vara oanvänd utomhus och fri från hår så långt det går."], ["Påfyllning", "Påfyllning har ingen bindningstid. Du pausar, hoppar över eller avslutar med ett klick under Mitt konto eller i påminnelsemejlet, som skickas tre dagar före varje leverans."], ["AI på Tufsa", "Förhandsvisningar i Provrummet och Studion är AI-genererade, och Prova hemma visar ett montage. De visar utseende, inte exakt passform. Nosa är en AI-assistent och ingen veterinär. Nosa ger inga diagnoser eller doser, och när ett svar hämtas från webben visas källorna."], ["Integritet", "Foton du laddar upp används bara för dina förhandsvisningar och raderas efter 30 dagar. Samtal med Nosa sparas bara om du väljer det. Vi säljer inga personuppgifter. Du kan när som helst begära utdrag eller radering."], ["Produktsäkerhet", "Varje produktsida anger tillverkare, ansvarig aktör inom EU, artikelnummer och varningar. Upptäcker du en säkerhetsbrist: sluta använda produkten och mejla support@tufs.se."], ["Reklamation och tvist", "Du har tre års reklamationsrätt. Kan vi inte lösa en tvist följer vi Allmänna reklamationsnämndens rekommendation."]];
+    var s = [["Köp och betalning", "Priser anges i kronor inklusive moms. Du betalar med Swish, Klarna eller kort. Avtalet ingås när du får orderbekräftelsen."], ["Leverans", "Lagervaror skickas från lager inom EU och levereras inom 2–4 vardagar. Personliga produkter tillverkas efter beställning och levereras inom 5–8 vardagar. Frakt kostar 49 kr och är fri över 499 kr."], ["Ångerrätt och öppet köp", "Du har 14 dagars ångerrätt enligt lag och 30 dagars öppet köp hos oss. Personliga produkter som tillverkats efter dina anvisningar omfattas inte av ångerrätten. Öppnat godis och foder kan inte returneras av hygienskäl."], ["Passformsgaranti", "Första storleksbytet per produkt är kostnadsfritt. Varan ska vara oanvänd utomhus och fri från hår så långt det går."], ["Påfyllning", "Påfyllning har ingen bindningstid. Du pausar, hoppar över eller avslutar med ett klick under Mitt konto eller i påminnelsemejlet, som skickas tre dagar före varje leverans."], ["AI på Tufsa", "Bilderna på exempeldjuren i Provrummet är AI-genererade. På egna foton och i rummet visas ett montage. De visar utseende, inte exakt passform. Nosa är en AI-assistent och ingen veterinär. Nosa ger inga diagnoser eller doser, och när ett svar hämtas från webben visas källorna."], ["Integritet", "Foton du laddar upp används bara för dina förhandsvisningar och raderas efter 30 dagar. Samtal med Nosa sparas bara om du väljer det. Vi säljer inga personuppgifter. Du kan när som helst begära utdrag eller radering."], ["Produktsäkerhet", "Varje produktsida anger tillverkare, ansvarig aktör inom EU, artikelnummer och varningar. Upptäcker du en säkerhetsbrist: sluta använda produkten och mejla support@tufs.se."], ["Reklamation och tvist", "Du har tre års reklamationsrätt. Kan vi inte lösa en tvist följer vi Allmänna reklamationsnämndens rekommendation."]];
     return '<div class="wrap">' + head("Villkor", "Köp, retur och integritet.", "", '<p class="ex-note">Utkast i visningsversionen. Texterna ska granskas av jurist innan butiken öppnar.</p>') + '<div class="stack" style="max-width:760px">' + s.map(function (x) { return '<section class="panel stack"><h2 style="font-size:24px">' + x[0] + "</h2><p>" + x[1] + "</p></section>"; }).join("") + '</div><div class="block tight"></div></div>';
   };
 

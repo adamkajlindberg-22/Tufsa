@@ -1,7 +1,7 @@
 /* Tufsa – koppling till Shopify via Storefront API.
    Aktiv bara när window.TUFSA_SHOP har en butiksdomän (config.js) och sidan inte körs i Claude.
    Produkterna mappas till samma format som exempelsortimentet i data.js, så att butiken, Djurpasset,
-   storleksberäkningen, Studion och Prova hemma fungerar som förut. Fälten beskrivs i shopify/METAFALT.md.
+   storleksberäkningen och Provrummet fungerar som förut. Fälten beskrivs i shopify/METAFALT.md.
    Utan butik: exempelsortimentet visas som i dag. */
 window.TS = (function () {
   "use strict";
@@ -201,7 +201,7 @@ window.TS = (function () {
     var ps = list.map(function (sp, i) { try { return mapProduct(sp, i); } catch (e) { return null; } }).filter(function (p) { return p && p.n && p.imgs[0]; });
     var seen = {}; ps = ps.filter(function (p) { if (seen[p.id]) return false; seen[p.id] = 1; return true; });
     if (!ps.length) throw new Error("Butiken har inga publicerade produkter");
-    /* exempelprodukterna finns kvar för exempelinnehåll (Doris, Studions exempel), men visas inte i butiken */
+    /* exempelprodukterna finns kvar för exempelinnehåll (Doris och Provrummets exempel), men visas inte i butiken */
     D.PX = D.P.slice();
     D.P.length = 0; ps.forEach(function (p) { D.P.push(p); });
     api.count = ps.length;

@@ -40,9 +40,9 @@ window.TUFSA_ADR = (function () {
   var M = {
     hem: ["Tufsa – den personliga husdjursbutiken", "Se selen, täcket eller klösträdet på ditt eget husdjur innan du köper. Rätt storlek från början, och första storleksbytet är gratis."],
     butik: ["Butik för hund och katt", "Selar, täcken, bäddar, kattmöbler, leksaker och godis. Under varje produkt ser du om den passar ditt husdjur."],
-    studion: ["Studion: prova på ett foto", "Lägg in ett foto av ditt husdjur eller rummet, så lägger AI:n in produkten med rätt ljus och storlek."],
-    provrummet: ["Provrummet", "Jämför selar, täcken och halsband i olika färger på samma husdjur, sida vid sida."],
-    provahemma: ["Prova hemma", "Ta en bild av rummet och se bädden eller klösträdet på plats i rätt storlek."],
+    provrummet: ["Provrummet: prova på ditt husdjur", "Prova selar, täcken och halsband på ett foto av ditt husdjur. Jämför färger och se rätt storlek innan du köper."],
+    "provrummet/rummet": ["Prova i rummet", "Ta en bild av rummet och se bädden eller klösträdet på plats i rätt storlek."],
+    personligt: ["Gör det personligt", "ID-bricka med gravyr, namnskål, porträtt och födelsedagspaket. Se resultatet direkt innan du beställer."],
     storleksguiden: ["Storleksguide för hund och katt", "Hitta rätt storlek på sele, halsband och täcke från ras, vikt och mått. Med bilder som visar var du mäter."],
     djurpasset: ["Djurpasset", "Mått, allergier och foto på ett ställe. Butiken visar rätt storlek och varnar för fel innehåll."],
     omsorg: ["Omsorg: vaktkort och påminnelser", "Gör ett kort till den som passar ditt husdjur, få påminnelser i kalendern och en efterlysning på en minut."],
@@ -61,7 +61,7 @@ window.TUFSA_ADR = (function () {
     konto: ["Mitt konto", "Djurpass, bilder, önskelista och ordrar på ett ställe.", 1], onskelista: ["Önskelista", "Det du har sparat och bevakar.", 1], ordrar: ["Ordrar och byten", "Följ paket och byt storlek.", 1],
     kassa: ["Kassa", "Din varukorg och betalning.", 1], tack: ["Tack", "Din order är mottagen.", 1], lista: ["Delad önskelista", "En önskelista som någon har delat med dig.", 1], saknas: ["Sidan finns inte", "Den sidan finns inte.", 1]
   };
-  var ALIAS = { modell: "studion", rumsprovning: "provahemma", "p-presentkort": "presentkort", kontakt: "kundservice", djurguiden: "nosa", hjalp: "nosa" };
+  var ALIAS = { studion: "provrummet", modell: "provrummet", provahemma: "provrummet/rummet", rumsprovning: "provrummet/rummet", "p-presentkort": "presentkort", kontakt: "kundservice", djurguiden: "nosa", hjalp: "nosa" };
   function cut(s, n) { s = String(s || "").replace(/\s+/g, " ").trim(); return s.length <= n ? s : s.slice(0, n).replace(/\s\S*$/, "") + " …"; }
   function cat(D, id) { return D.CATS.filter(function (c) { return c.id === id; })[0]; }
   /* butik/hund/selar -> { a, cat } eller null om någon del är okänd */
@@ -89,6 +89,7 @@ window.TUFSA_ADR = (function () {
     if (name === "journal" && arg && (x = D.JOURNAL.filter(function (j) { return j.id === arg; })[0])) { o.j = x; o.type = "article"; o.t = x.h; o.d = cut(x.p + " " + x.b[0], 155); return o; }
     if (name === "villkor" && arg) o.canon = "villkor";
     if ((name === "lista" || name === "sniffa" || name === "angra") && arg) o.canon = name;
+    if (k === "provrummet/rummet") { name = k; arg = ""; }
     if (!M[name] || (arg && !/^(villkor|lista|sniffa|angra)$/.test(name))) { name = "saknas"; o.canon = ""; }
     o.t = M[name][0]; o.d = M[name][1]; o.hide = !!M[name][2]; return o;
   }

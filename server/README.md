@@ -1,6 +1,6 @@
-# Tufsa bildserver för Studion
+# Tufsa bildserver för Provrummet
 
-Studion skapar AI-bilder via en Supabase Edge Function som anropar bildtjänsten fal.ai.
+Provrummet skapar AI-bilder via en Supabase Edge Function som anropar bildtjänsten fal.ai.
 Tills den är påkopplad gör sidan ett märkt montage på kundens egna bilder.
 
 ## Koppla på

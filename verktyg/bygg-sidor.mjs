@@ -99,6 +99,11 @@ for (const k of new Set(nycklar)) {
   const f = A.pathOf(k), djup = f.split("/").length - 1;
   nya[decodeURIComponent(f) + "index.html"] = sida(o, "../".repeat(djup));
 }
+/* gamla adresser (/studion/, /provahemma/ ...) får samma innehåll som den nya sidan och pekar dit med canonical. app.js byter adressen. */
+for (const [gammal, ny] of Object.entries(A.ALIAS)) {
+  if (gammal.startsWith("p-")) continue;
+  const f = A.pathOf(gammal); nya[f + "index.html"] = sida(A.meta(ny, D), "../".repeat(f.split("/").length - 1));
+}
 /* 404.html kan visas på vilken adress som helst och måste därför ha hela sökvägen */
 nya["404.html"] = sida(A.meta("saknas", D), BAS);
 const i = [...new Set(nycklar)].map((k) => A.meta(k, D)).filter((o) => !o.hide && o.canon === o.k);

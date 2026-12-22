@@ -5,6 +5,7 @@
    forhandsvisning/  samma mejl med exempeldata, för att titta på dem i webbläsaren
 Kör:  python3 mejl/bygg.py
 Ändra SITE och BILDER när butiken har sin riktiga domän, och FIRMA när företagsuppgifterna är klara."""
+import re
 import os, json, html
 
 SITE = "https://adamkajlindberg-22.github.io/Tufsa/"
@@ -109,7 +110,7 @@ def firma(t):
     return esc(FIRMA["namn"] + (", org.nr " + FIRMA["orgnr"] if FIRMA["orgnr"] else "") + ", " + FIRMA["adress"])
 
 def footer(t, kind):
-    links = [("Butiken", "butik"), ("Djurpasset", "djurpasset"), ("Studion", "studion"), ("Fråga Nosa", "nosa")]
+    links = [("Butiken", "butik"), ("Djurpasset", "djurpasset"), ("Provrummet", "provrummet"), ("Fråga Nosa", "nosa")]
     nav = "".join(f'<a href="{SITE}#{h}" style="color:{C["cream"]};text-decoration:none;font-family:{SANS};font-size:14px;margin:0 9px;display:inline-block;padding:4px 0">{n}</a>' for n, h in links)
     if kind == "marknad":
         if t.kind == "klaviyo":
@@ -250,8 +251,8 @@ def presentkort(t):
 
 def konto_valkommen(t):
     hej = t.raw("{% if customer.first_name %}Välkommen, {{ customer.first_name }}.{% else %}Välkommen till Tufsa.{% endif %}", "Välkommen, Elin.")
-    return hero(t, "hem-provrum", "Border collie som provar en grön sele") + intro("Ditt konto är klart", hej, "Nu sparas Djurpasset, önskelistan och bilderna från Studion på kontot, så att de finns med dig på mobilen och datorn.") + \
-        ticks(t, [("Djurpasset.", "Lägg in ras, vikt och mått en gång, så visar butiken rätt storlek överallt."), ("Studion.", "Ladda upp ett foto och se selen eller bädden på ditt eget husdjur innan du köper."), ("Sniffa.", "Svep bland produkter som passar, och spara favoriterna med ett tryck.")]) + \
+    return hero(t, "hem-provrum", "Border collie som provar en grön sele") + intro("Ditt konto är klart", hej, "Nu sparas Djurpasset, önskelistan och bilderna från Provrummet på kontot, så att de finns med dig på mobilen och datorn.") + \
+        ticks(t, [("Djurpasset.", "Lägg in ras, vikt och mått en gång, så visar butiken rätt storlek överallt."), ("Provrummet.", "Prova selen på ditt husdjur och bädden i ditt rum innan du köper."), ("Sniffa.", "Svep bland produkter som passar, och spara favoriterna med ett tryck.")]) + \
         button("Skapa Djurpasset", SITE + "#djurpasset") + signoff(t)
 
 def konto_aktivera(t):
@@ -272,7 +273,7 @@ def bekrafta(t):
 def valkommen_1(t):
     return hero(t, "hem-final", "Person och hund som sitter på en brygga i solnedgången") + \
         intro("Välkommen", "Fint att du är här" + t.raw(FN, ", Elin") + ".", "Tufsa är butiken där du ser selen, täcket eller bädden på ditt eget husdjur innan du köper. Så här kommer du igång.") + \
-        ticks(t, [("Gör ett Djurpass.", "Ras, vikt och mått, en gång. Sedan visar hela butiken rätt storlek."), ("Prova i Studion.", "Ladda upp ett foto och se produkten på ditt husdjur, eller bädden i ditt vardagsrum."), ("Fråga Nosa.", "Vår assistent svarar på allt från storlekar till kost och klor, dygnet runt.")]) + \
+        ticks(t, [("Gör ett Djurpass.", "Ras, vikt och mått, en gång. Sedan visar hela butiken rätt storlek."), ("Prova i Provrummet.", "Lägg in ett foto och se plagget på ditt husdjur, eller bädden i ditt vardagsrum."), ("Fråga Nosa.", "Vår assistent svarar på allt från storlekar till kost och klor, dygnet runt.")]) + \
         button("Skapa Djurpasset", SITE + "#djurpasset") + paw(t) + \
         row(p("Vi lovar en sak: första storleksbytet är alltid gratis. Passar det inte, gör vi om det.", 15, C["ink"], pad="0 0 8px", extra=f"font-family:{SERIF};font-size:18px;line-height:1.45"), pad="0 48px") + signoff(t)
 
@@ -298,7 +299,7 @@ def overgiven(t):
     return hero(t, "hem-studio", "Golden retriever som sover gott på en mjuk filt") + \
         intro("Din varukorg", "Den väntar på dig.", "Du var nästan klar. Vi har sparat varukorgen, i rätt storlek, så att du kan fortsätta precis där du slutade.") + \
         items(lines, pad="8px 48px 12px") + button("Fortsätt till kassan", t.raw("{{ event.extra.checkout_url }}", SITE + "#kassa")) + \
-        box(p("Osäker på storleken? Prova produkten på ditt eget husdjur i Studion först, eller fråga Nosa.", 15, align="left", pad="0")) + signoff(t)
+        box(p("Osäker på storleken? Prova produkten på ditt husdjur i Provrummet först, eller fråga Nosa.", 15, align="left", pad="0")) + signoff(t)
 
 def prisfall(t):
     pid = "nord-sele"
@@ -359,7 +360,7 @@ def nytt(t):
 def saknar(t):
     return hero(t, "l-regn", "Hund i gul regnjacka på en blöt skogsväg") + \
         intro("Det var ett tag sedan", "Vi saknar er" + t.raw(FN, ", Elin") + ".", "Mycket har hänt sedan sist. Här är det nyaste, och lite som gör vardagen enklare för " + t.raw("{{ person|lookup:'Husdjur namn'|default:'ditt husdjur' }}", "Doris") + ".") + \
-        ticks(t, [("Nya produkter.", "Vintertäcken, reflexer och mjuka bäddar i rätt storlek."), ("Studion.", "Se allt på ditt eget foto innan du bestämmer dig."), ("Påfyllning.", "Godis och kattsand som kommer av sig själv, utan bindningstid.")]) + \
+        ticks(t, [("Nya produkter.", "Vintertäcken, reflexer och mjuka bäddar i rätt storlek."), ("Provrummet.", "Byt plagg och färg innan du bestämmer dig."), ("Påfyllning.", "Godis och kattsand som kommer av sig själv, utan bindningstid.")]) + \
         button("Se vad som är nytt", SITE + "#butik") + signoff(t)
 
 
@@ -391,13 +392,15 @@ def main():
     out = {}
     for d in ("shopify", "klaviyo", "forhandsvisning"):
         os.makedirs(os.path.join(HERE, d), exist_ok=True)
+    # SITE#p-namn blir SITE/p/namn/ och SITE#sida blir SITE/sida/, samma adresser som på hemsidan
+    adr = lambda h: re.sub(re.escape(SITE) + r"#([a-z0-9/-]+)", lambda m: SITE + ("p/" + m[1][2:] if m[1].startswith("p-") else m[1]) + "/", h)
     for mid, plat, kind, fn, subj, subj_pv, pre, when in MAILS:
         m = {"kind": kind, "subject": subj, "subject_pv": subj_pv, "pre": pre}
         real = T(plat)
         ext = ".liquid" if plat == "shopify" else ".html"
-        open(os.path.join(HERE, plat, mid + ext), "w", encoding="utf8").write(page(real, m, fn(real)))
+        open(os.path.join(HERE, plat, mid + ext), "w", encoding="utf8").write(adr(page(real, m, fn(real))))
         pv = T("preview")
-        open(os.path.join(HERE, "forhandsvisning", mid + ".html"), "w", encoding="utf8").write(page(pv, m, fn(pv)))
+        open(os.path.join(HERE, "forhandsvisning", mid + ".html"), "w", encoding="utf8").write(adr(page(pv, m, fn(pv))))
         out[mid] = {"plattform": plat, "typ": kind, "amne": subj_pv, "amnesrad_i_mallen": subj, "forhandstext": pre, "nar": when}
     json.dump(out, open(os.path.join(HERE, "mejl.json"), "w", encoding="utf8"), ensure_ascii=False, indent=1)
     print(len(MAILS), "mejl byggda")

@@ -19,7 +19,7 @@
   ],
   "shortcuts": [
     { "name": "Butik", "url": "./butik/" },
-    { "name": "Prova hemma", "url": "./provahemma/" },
+    { "name": "Provrummet", "url": "./provrummet/" },
     { "name": "Mitt konto", "url": "./konto/" }
   ]
 }

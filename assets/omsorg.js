@@ -260,7 +260,7 @@
         var id = "lp-" + f[0];
         return '<label class="f' + (f[3] ? " wide" : "") + '" for="' + id + '">' + esc(f[1]) + (f[3] ? '<textarea class="field" id="' + id + '" rows="2" maxlength="140" data-on="omLp" data-k="' + f[0] + '" placeholder="' + esc(f[2]) + '">' + esc(c[f[0]] || "") + "</textarea>" : '<input class="field" id="' + id + '" maxlength="50"' + (f[4] ? ' type="tel" inputmode="tel"' : "") + ' data-on="omLp" data-k="' + f[0] + '" placeholder="' + esc(f[2]) + '" value="' + esc(c[f[0]] || "") + '">') + "</label>";
       }).join("") + "</form>" +
-      '<div class="panel stack om-prep"><h3>Förbered i dag, det tar fem minuter</h3><ul class="ticks"><li>Ett tydligt foto från sidan. ' + (photo(pet) ? "Fotot från Djurpasset används redan på affischen." : '<a href="#djurpasset">Lägg in ett foto i Djurpasset</a>, så används det på affischen.') + '</li><li>En ID-bricka med ditt telefonnummer. <a href="#studion" data-act="studioThis" data-tab="bricka">Gravera en i Studion</a>.</li><li>ID-numret på Vaktkortet, så finns det när du behöver det.</li></ul></div></div>' +
+      '<div class="panel stack om-prep"><h3>Förbered i dag, det tar fem minuter</h3><ul class="ticks"><li>Ett tydligt foto från sidan. ' + (photo(pet) ? "Fotot från Djurpasset används redan på affischen." : '<a href="#djurpasset">Lägg in ett foto i Djurpasset</a>, så används det på affischen.') + '</li><li>En ID-bricka med ditt telefonnummer. <a href="#personligt" data-act="studioThis" data-tab="bricka">Gravera en här</a>.</li><li>ID-numret på Vaktkortet, så finns det när du behöver det.</li></ul></div></div>' +
       '<div class="stack lp-side"><div id="lpWrap">' + poster(pet) + '</div><div class="acts"><button class="btn pri" data-act="omLpImg">Spara affischen</button>' + (shareFiles() ? '<button class="btn ghost" data-act="omLpImg" data-share="1">Dela affischen</button>' : "") + '<button class="btn ghost" data-act="omPrint">Skriv ut</button></div></div></div>';
   }
   ON.omLp = function (el) { var pet = T.cur(); care(pet)[el.dataset.k] = el.value; persist(); var w = $("#lpWrap"); if (w) w.innerHTML = poster(pet); };
@@ -304,14 +304,5 @@
     var a = active(pet), n = a[0];
     return '<div class="panel stack om-mini"><span class="eyebrow">Omsorg</span><h3>' + (n ? esc(n.d.h) + " " + when(n, pet) : "Påminnelser för " + esc(pet.name)) + '</h3><p class="note">' + (n ? (a.length > 1 ? "Och " + (a.length - 1) + " påminnelse" + (a.length > 2 ? "r" : "") + " till. " : "") + "Lägg dem i din egen kalender med ett klick." : "Klor, mått, vaccin och ID-registret. Lägg dem i din egen kalender.") + '</p><div class="acts"><a class="btn sm ghost" href="#omsorg" data-act="omGo" data-t="pamin">Påminnelser</a><a class="btn sm ghost" href="#omsorg" data-act="omGo" data-t="vakt">Vaktkortet</a><a class="btn sm ghost" href="#omsorg" data-act="omGo" data-t="borta">Om ' + esc(pet.name) + " försvinner</a></div></div>";
   };
-  T.omsorgHome = function (pet) {
-    var a = active(pet), n = a[0];
-    var cards = [
-      ["vakt", "Vaktkortet", "Mat, rutiner, veterinär och nödkontakt på ett kort till den som passar " + pet.name + ".", "t0"],
-      ["pamin", n ? n.d.h + " " + when(n, pet) : "Påminnelser", "Klor, mått, vaccin och ID-registret, direkt i din egen kalender.", "t1"],
-      ["borta", "Om " + pet.name + " försvinner", "En efterlysning med foto och telefonnummer, klar på en minut. Och vad du gör först.", "t2"]
-    ];
-    return '<section class="block tight om-home"><div class="wrap"><div class="head rv"><div><span class="eyebrow">Omsorg</span><h2>Mer än en butik.</h2><p class="lead">Hjälp med vardagen runt omkring, inte bara med det du köper.</p></div><a class="btn ghost sm" href="#omsorg" data-act="omGo" data-t="vakt">Öppna Omsorg</a></div><div class="omh rv">' +
-      cards.map(function (c) { return '<a class="omh-c ' + c[3] + '" href="#omsorg" data-act="omGo" data-t="' + c[0] + '"><b>' + esc(c[1]) + "</b><span>" + esc(c[2]) + '</span><i aria-hidden="true">' + T.ARROW + "</i></a>"; }).join("") + "</div></div></section>";
-  };
+  T.omsorgNext = function (pet, noBday) { var n = active(pet).filter(function (x) { return !(noBday && x.d.bday); })[0]; return n ? { h: n.d.h, when: when(n, pet) } : null; };
 })();

@@ -46,7 +46,7 @@
       ["poang", "Tufspoäng", "<p>Med ett konto får du 1 tufspoäng per 10 kronor du handlar för, räknat på det du betalar för varorna. 500 poäng ger ett AI-porträtt av ditt husdjur. Poängen gäller i 24 månader från köpet. Returnerar du en vara dras poängen för den av. Poängen kan inte bytas mot pengar och vi kan ändra programmet med 30 dagars varsel.</p>"],
       ["priser", "Priser och prisfall", "<p>Sänker vi ett pris visar vi bredvid det lägsta pris varan har haft de senaste 30 dagarna före sänkningen, så att du ser vad sänkningen är värd. Bevakar du en produkt säger vi till när priset sjunker. Det ser ut så här: " + T.prisEx() + "</p>"],
       ["omdomen", "Omdömen", "<p>Omdömen på Tufsa kommer bara från kunder som har köpt varan, och vi visar både bra och dåliga. Vi betalar inte för omdömen." + (T.shopOn && T.shopOn() ? "" : " Omdömena i visningsversionen är exempel.") + "</p>"],
-      ["ai", "AI på Tufsa", "<p>Bilderna i Studion och Provrummet är AI-genererade förhandsvisningar, och det står vid bilden. Prova hemma visar ett montage i skala. De visar utseendet, inte exakt passform eller färg. Välj storlek efter måtten i Djurpasset.</p><p>Nosa är en AI-assistent och ingen veterinär. Nosa ställer inga diagnoser och ger inga doser, och när ett svar hämtas från webben visas källorna. Är du orolig för ditt husdjur ska du ringa en veterinär.</p>"],
+      ["ai", "AI på Tufsa", "<p>Bilderna på exempeldjuren i Provrummet är AI-genererade förhandsvisningar. På egna foton visas ett montage, och i rummet ett montage i skala. Det står vid bilden. De visar utseendet, inte exakt passform eller färg. Välj storlek efter måtten i Djurpasset.</p><p>Nosa är en AI-assistent och ingen veterinär. Nosa ställer inga diagnoser och ger inga doser, och när ett svar hämtas från webben visas källorna. Är du orolig för ditt husdjur ska du ringa en veterinär.</p>"],
       ["integritet", "Integritet", integritet()],
       ["lagring", "Cookies och lagring", lagring()],
       ["sakerhet", "Produktsäkerhet", "<p>Varje produktsida anger tillverkare, ansvarig aktör inom EU, artikelnummer och varningar. Upptäcker du en säkerhetsbrist: sluta använda produkten och mejla " + esc(f.epost) + ".</p>"],
@@ -61,7 +61,7 @@
       [["Namn, e-post och adress", "För att leverera och ge service. Avtal.", "Så länge du har kontot"],
         ["Ordrar och kvitton", "Bokföringslagen kräver det.", "7 år"],
         ["Djurpass, önskelista och svep i Sniffa", "För att visa rätt storlek och förslag. Avtal.", "Tills du raderar dem eller kontot"],
-        ["Foton du laddar upp i Studion och Djurpasset", "För att göra förhandsvisningar åt dig. Ditt samtycke.", "30 dagar"],
+        ["Foton du laddar upp i Provrummet och Djurpasset", "För att göra förhandsvisningar åt dig. Ditt samtycke.", "30 dagar"],
         ["Bilder du sparar i Mina bilder", "För att du ska kunna se dem igen. Ditt samtycke.", "Tills du raderar dem"],
         ["Tufsabrevet: e-post och husdjurets namn, art, födelsedag och mått", "För att breven ska passa ditt husdjur. Bara om du kryssar i det. Ditt samtycke.", "Tills du avregistrerar dig"],
         ["Händelser som prisbevakning och ånger", "För att skicka besked du bett om, som prisfall och ångerbekräftelse. Avtal.", "Så länge bevakningen eller ärendet gäller"],
@@ -76,7 +76,7 @@
       '<table class="t rg-t"><thead><tr><th scope="col">Vad</th><th scope="col">Varför</th></tr></thead><tbody>' +
       [["Varukorg, Djurpass, önskelista och inställningar", "Nödvändigt för att butiken ska komma ihåg dina val."],
         ["Inloggning", "Nödvändigt för att du ska förbli inloggad."],
-        ["Foton och bilder i Studion", "Sparas bara när du själv laddar upp eller sparar en bild."],
+        ["Foton och bilder i Provrummet", "Sparas bara när du själv laddar upp eller sparar en bild."],
         ["Svep i Sniffa och presentmarkeringar", "Nödvändigt för att funktionerna ska fungera."],
         ["Sidan för användning utan nät", "Gör att appen startar snabbt och fungerar utan uppkoppling."]].map(function (r) { return "<tr><td>" + r[0] + "</td><td>" + r[1] + "</td></tr>"; }).join("") + "</tbody></table>" +
       "<p>Lägger vi till statistik eller annonsmätning frågar vi först, och du kan säga nej lika enkelt som ja.</p>" + (stats() ? '<div class="acts"><button class="btn ghost sm" data-act="rgConsent">Ändra mitt val om statistik</button></div>' : "");
@@ -153,9 +153,9 @@
     var f = F();
     return '<div class="wrap rg"><header class="page-head"><span class="eyebrow">Tillgänglighet</span><h1>Alla ska kunna handla här.</h1><p class="lead">Vi vill att Tufsa ska gå att använda med tangentbord, skärmläsare, förstoring och röststyrning.</p></header>' +
       '<div class="stack" style="max-width:760px">' +
-      '<section class="panel stack"><h2>Så har vi byggt sidan</h2><ul class="ticks"><li>Allt går att nå med tangentbordet, och du ser alltid var du är.</li><li>Bilder har textbeskrivningar, och knappar och fält har namn som skärmläsare läser upp.</li><li>Texten har god kontrast och går att förstora till 200 procent utan att något försvinner.</li><li>Rörelser stängs av om du har valt minskade rörelser i din enhet. Då visas en stillbild i stället för filmen på startsidan.</li><li>Svepen i Sniffa går också att göra med knappar, och produkter i Studion och Prova hemma flyttar du med piltangenterna.</li></ul></section>' +
+      '<section class="panel stack"><h2>Så har vi byggt sidan</h2><ul class="ticks"><li>Allt går att nå med tangentbordet, och du ser alltid var du är.</li><li>Bilder har textbeskrivningar, och knappar och fält har namn som skärmläsare läser upp.</li><li>Texten har god kontrast och går att förstora till 200 procent utan att något försvinner.</li><li>Rörelser stängs av om du har valt minskade rörelser i din enhet. Då visas en stillbild i stället för filmen på startsidan.</li><li>Svepen i Sniffa går också att göra med knappar, och produkter i Provrummet flyttar du med piltangenterna.</li></ul></section>' +
       '<section class="panel stack"><h2>Så testar vi</h2><p>Varje sida granskas automatiskt mot kraven i WCAG 2.1 nivå AA vid varje ändring, och vi testar de viktigaste flödena med tangentbord. Senast granskad i december 2026.</p></section>' +
-      '<section class="panel stack"><h2>Det vi vet inte fungerar fullt ut</h2><ul class="ticks"><li>Vi har inte testat hela sidan med skärmläsare än.</li><li>Filmen på startsidan har inget ljud och ingen text att missa, men den har ingen pausknapp.</li><li>Bilder som du skapar i Studion får en kort, automatisk beskrivning.</li></ul></section>' +
+      '<section class="panel stack"><h2>Det vi vet inte fungerar fullt ut</h2><ul class="ticks"><li>Vi har inte testat hela sidan med skärmläsare än.</li><li>Filmen på startsidan har inget ljud och ingen text att missa, men den har ingen pausknapp.</li><li>Bilder som du skapar i Provrummet får en kort, automatisk beskrivning.</li></ul></section>' +
       '<section class="panel stack"><h2>Säg till om något inte fungerar</h2><p>Mejla ' + esc(f.epost) + ", så hjälper vi dig och rättar felet. Får du inget svar, eller är du inte nöjd med svaret, kan du anmäla det till Post- och telestyrelsen, pts.se.</p></section></div></div>";
   };
 

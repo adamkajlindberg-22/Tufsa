@@ -1,4 +1,4 @@
-// Tufsa Studion: lägger in produkter från sortimentet i kundens foto av djuret eller rummet.
+// Tufsa Provrummet: lägger in produkter från sortimentet i kundens foto av djuret eller rummet.
 // POST { mode: "djur"|"rum", ex?: "ex-doris"|"ex-sixten"|"ex-rum", photo?: dataURL, device, animal?, items: [{ id, ci, name, colour, x, y, size?, ref? }], known? }
 // -> { image: dataURL } | { error }
 // Hemligheter (sätts i Supabase, aldrig i koden): FAL_KEY. Valfria: FAL_MODEL, SITE_URL, SITE_ORIGIN, REF_HOSTS.
