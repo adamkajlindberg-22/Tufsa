@@ -76,4 +76,92 @@
     var y = scrollY; T.render(); scrollTo(0, y); var b = $('[data-act="glBuy"][data-i="' + el.dataset.i + '"]'); if (b) b.focus({ preventScroll: true });
     toast(it.p.n + " är borttagen ur varukorgen");
   };
+
+  /* ---------- Låt familjen rösta ----------
+     Kunden väljer två till fyra sparade saker och skickar en länk. Den som får länken trycker på sin favorit och
+     skickar svaret tillbaka som en ny länk. När kunden öppnar svaret läggs rösten till. Allt ligger i länkarna. */
+  var RK = "tufsa-rost", poll = null, pick = [], rlink = "";
+  function polls() { try { return JSON.parse(localStorage.getItem(RK) || "{}") || {}; } catch (e) { return {}; } }
+  function keepPolls(o) { var k = Object.keys(o).sort(function (a, b) { return o[b].t - o[a].t; }).slice(0, 8), n = {}; k.forEach(function (x) { n[x] = o[x]; }); try { localStorage.setItem(RK, JSON.stringify(n)); } catch (e) { } }
+  function rid() { return Math.random().toString(36).slice(2, 9); }
+  function txt(x, n) { return String(x || "").replace(/\s+/g, " ").trim().slice(0, n); }
+  function pollable() { var c = T.cur(); return S.fav.map(prod).filter(function (p) { return p && !p.gift && T.inShop(p.id) && !T.fit(p, c).no; }).reverse(); }
+  function pollUrl(o) { return window.TUFSA_ADR.abs("rosta/" + enc(o)); }
+  function latest() { var o = polls(), k = Object.keys(o).sort(function (a, b) { return o[b].t - o[a].t; })[0]; return k ? o[k] : null; }
+  async function send(url, title, text, ok) {
+    if (navigator.share) { try { await navigator.share({ title: title, text: text, url: url }); return true; } catch (e) { if (e && e.name === "AbortError") return false; } }
+    var done = false; try { await navigator.clipboard.writeText(url); done = true; } catch (e) { }
+    rlink = url; toast(done ? ok : "Kopiera länken och skicka den."); return true;
+  }
+  T.pollBtn = function () { return pollable().length > 1 ? '<button class="btn sun sm" data-act="roNew">Låt familjen rösta</button>' : ""; };
+  T.pollBox = function () {
+    var o = latest(); if (!o) return ""; var n = o.v.length, top = lead(o);
+    return '<a class="ro-line" href="#rosta/' + esc(o.c) + '"><span class="ro-mini">' + o.i.map(prod).filter(Boolean).slice(0, 3).map(function (p) { return '<img src="' + T.psrc(p, 0) + '" alt="">'; }).join("") + "</span><span><b>Din omröstning</b><small>" + (n ? n + (n === 1 ? " röst" : " röster") + (top ? ", " + esc(prod(top).n) + " leder" : ", oavgjort") : "Inga röster än") + '</small></span><span class="linkbtn">Visa</span></a>';
+  };
+  function lead(o) { var c = {}; o.v.forEach(function (x) { c[x.id] = (c[x.id] || 0) + 1; }); var k = Object.keys(c).filter(prod).sort(function (a, b) { return c[b] - c[a]; }); return k.length && (k.length < 2 || c[k[0]] > c[k[1]]) ? k[0] : ""; }
+  function pickHtml() {
+    var l = pollable().slice(0, 12), full = pick.length >= 4;
+    return '<span class="eyebrow">Omröstning</span><h2>Vad ska de välja mellan?</h2><p>Välj två till fyra saker ur ' + esc(T.gen(T.cur().name)) + ' önskelista.</p><div class="ro-pick">' + l.map(function (p) { var on = pick.indexOf(p.id) >= 0; return '<button type="button" data-act="roPick" data-id="' + p.id + '" aria-pressed="' + on + '"' + (!on && full ? " disabled" : "") + '><img src="' + T.psrc(p, ciOf(p.id)) + '" alt=""><b>' + esc(p.n) + "</b><small>" + kr(p.pr) + "</small></button>"; }).join("") + "</div>" +
+      '<div class="acts"><button class="btn pri" data-act="roSend"' + (pick.length < 2 ? " disabled" : "") + ">" + (pick.length < 2 ? "Välj minst två" : "Skicka omröstningen") + '</button><button type="button" class="btn ghost" data-act="close">Avbryt</button></div>';
+  }
+  ACT.roNew = function () { pick = pollable().slice(0, 2).map(function (p) { return p.id; }); T.modal(pickHtml(), "ro-box"); };
+  ACT.roPick = function (el) {
+    var id = el.dataset.id, i = pick.indexOf(id); if (i >= 0) pick.splice(i, 1); else if (pick.length < 4) pick.push(id);
+    var b = $(".ro-box"), x = $(".ib.x", b), y = $(".ro-pick", b).scrollTop; b.innerHTML = ""; b.appendChild(x); b.insertAdjacentHTML("beforeend", pickHtml()); $(".ro-pick", b).scrollTop = y;
+    var f = $('.ro-pick [data-id="' + id + '"]', b); if (f) f.focus({ preventScroll: true });
+  };
+  ACT.roSend = async function () {
+    if (pick.length < 2) return;
+    var c = T.cur(), o = { k: rid(), w: me(), p: c.name, i: pick.map(function (id) { return [id, ciOf(id)]; }) }, code = enc(o), all = polls();
+    all[o.k] = { t: Date.now(), c: code, p: c.name, i: pick.slice(), v: [] }; keepPolls(all); T.closeAll();
+    await send(pollUrl(o), "Vad ska " + c.name + " få?", "Hjälp mig att välja till " + c.name + ". Tryck på din favorit.", "Länken är kopierad. Skicka den till familjen.");
+    T.go("rosta/" + code);
+  };
+  function cleanPoll(o) {
+    if (!o || typeof o.k !== "string" || !/^[a-z0-9]{4,12}$/.test(o.k) || !Array.isArray(o.i)) return null;
+    var seen = {}, it = o.i.filter(function (x) { return Array.isArray(x) && typeof x[0] === "string" && prod(x[0]) && !seen[x[0]] && (seen[x[0]] = 1); }).slice(0, 4).map(function (x) { var p = prod(x[0]); return { p: p, ci: Math.max(0, Math.min(p.col.length - 1, Math.floor(+x[1] || 0))) }; });
+    if (it.length < 2) return null;
+    return { k: o.k, who: txt(o.w, 30), pet: txt(o.p, 30) || "husdjuret", items: it, v: typeof o.v === "string" && seen[o.v] ? o.v : "", n: txt(o.n, 24), r: /^[a-z0-9]{4,12}$/.test(o.r || "") ? o.r : "" };
+  }
+  function tile(it, i, mode, votes, max) {
+    var p = it.p, n = votes ? votes.length : 0, on = mode === "val" && poll.pick === p.id;
+    var inner = '<span class="ro-img" style="--tint:' + TINT[i % 5] + '"><img src="' + T.psrc(p, it.ci) + '" alt=""></span><span class="ro-b"><b>' + esc(p.n) + "</b><small>" + (p.col.length > 1 ? esc(p.col[it.ci].n) + " · " : "") + kr(p.pr) + "</small></span>";
+    if (mode === "val") return '<button type="button" class="ro-t' + (on ? " on" : "") + '" data-act="roVote" data-id="' + p.id + '" aria-pressed="' + on + '">' + inner + '<span class="ro-ok" aria-hidden="true">' + (on ? "Din favorit" : "Välj den här") + "</span></button>";
+    return '<article class="ro-t res' + (n && n === max ? " on" : "") + '"><a href="#p-' + p.id + '" aria-label="' + esc(p.n) + '">' + inner + '</a><span class="ro-bar" aria-hidden="true"><i style="--w:' + (max ? n / max * 100 : 0) + '%"></i></span><p><b>' + n + (n === 1 ? " röst" : " röster") + "</b>" + (n ? " från " + esc(votes.map(function (x) { return x.n || "någon"; }).join(", ")) : "") + '</p><button class="btn ' + (n && n === max ? "pri" : "ghost") + ' sm" data-act="roBuy" data-id="' + p.id + '">' + "Välj den här</button></article>";
+  }
+  V.rosta = function (arg) {
+    var o = null; try { o = cleanPoll(dec(arg || "")); } catch (e) { o = null; }
+    if (!o) { poll = null; return '<div class="wrap"><header class="page-head"><span class="eyebrow">Omröstning</span><h1>Länken gick inte att läsa.</h1><p class="lead">Be om en ny länk, eller titta runt i butiken så länge.</p><div class="acts"><a class="btn pri" href="#butik">Till butiken</a></div></header></div>'; }
+    var all = polls(), own = all[o.k], fresh = false, g = esc(T.gen(o.pet));
+    if (own && o.v && o.r && !own.v.some(function (x) { return x.r === o.r; })) { own.v.push({ r: o.r, id: o.v, n: o.n }); keepPolls(all); fresh = true; }
+    if (own) {
+      var by = function (id) { return own.v.filter(function (x) { return x.id === id; }); }, max = Math.max.apply(null, o.items.map(function (it) { return by(it.p.id).length; })), last = fresh || o.v ? own.v.filter(function (x) { return x.r === o.r; })[0] : null;
+      poll = o;
+      return '<div class="wrap ro"><header class="page-head"><span class="eyebrow">Din omröstning</span><h1>' + (last ? esc(last.n || "Någon") + " röstar på " + esc(prod(last.id).n) + "." : own.v.length ? "Så har de röstat." : "Nu väntar vi på rösterna.") + '</h1><p class="lead">' + (own.v.length ? own.v.length + (own.v.length === 1 ? " röst" : " röster") + " hittills." : "När någon svarar får du en länk tillbaka. Öppna den på den här enheten, så räknas rösten in.") + "</p></header>" +
+        '<div class="ro-g n' + o.items.length + '">' + o.items.map(function (it, i) { return tile(it, i, "res", by(it.p.id), max); }).join("") + "</div>" +
+        '<div class="acts ro-foot"><button class="btn sun" data-act="roAgain">Skicka länken igen</button><a class="btn ghost" href="#onskelista">Till önskelistan</a><button class="linkbtn" data-act="roDel">Ta bort omröstningen</button></div>' + linkBox() + "</div>";
+    }
+    if (o.v) { poll = null; return '<div class="wrap ro"><header class="page-head"><span class="eyebrow">Omröstning</span><h1>' + esc(o.n || "Någon") + " röstar på " + esc(prod(o.v).n) + '.</h1><p class="lead">Rösten räknas in när ' + (o.who ? esc(o.who) : "den som startade omröstningen") + ' öppnar länken på sin egen enhet.</p><div class="acts"><a class="btn pri" href="#p-' + o.v + '">Titta på ' + esc(prod(o.v).n) + "</a></div></header></div>"; }
+    if (!poll || poll.k !== o.k) { poll = o; poll.pick = ""; rlink = ""; }
+    var pk = poll.pick && prod(poll.pick);
+    return '<div class="wrap ro"><header class="page-head"><span class="eyebrow">' + (o.who ? esc(o.who) + " behöver din röst" : "Din röst behövs") + "</span><h1>Vad ska " + esc(o.pet) + ' få?</h1><p class="lead">Tryck på din favorit och skicka svaret.</p></header>' +
+      '<div class="ro-g n' + o.items.length + '">' + o.items.map(function (it, i) { return tile(it, i, "val"); }).join("") + "</div>" +
+      '<form class="panel ro-send" data-act="roReply"' + (pk ? "" : " hidden") + '><label class="f" for="roN">Ditt namn<input class="field" id="roN" maxlength="24" autocomplete="given-name" placeholder="Så att de vet vem som röstat" value="' + esc(poll.name || me()) + '"></label><button class="btn pri big">Skicka rösten' + (pk ? " på " + esc(pk.n) : "") + "</button></form>" + linkBox() +
+      '<p class="note">Du behöver inget konto. Rösten ligger i länken du skickar tillbaka.</p></div>';
+  };
+  function linkBox() { return rlink ? '<label class="sn-link ro-link"><span class="sr">Länk att skicka</span><input readonly value="' + esc(rlink) + '" onfocus="this.select()"></label>' : ""; }
+  function again(f) { var y = scrollY; T.render(); scrollTo(0, y); var e = f && $(f); if (e) e.focus({ preventScroll: true }); }
+  ACT.roVote = function (el) {
+    if (!poll) return; var n = $("#roN"); if (n) poll.name = n.value; poll.pick = el.dataset.id; again('.ro-t[data-id="' + el.dataset.id + '"]');
+    var b = $(".ro-t.on"), r = b && b.getBoundingClientRect(); if (r && T.burst) T.burst(r.left + r.width / 2, r.top + r.height * .4);
+    var fm = $(".ro-send"), q = fm && fm.getBoundingClientRect(); if (q && q.bottom > innerHeight - 100) fm.scrollIntoView({ block: "center", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  };
+  ACT.roReply = async function () {
+    if (!poll || !poll.pick) return; var n = txt($("#roN").value, 24), p = prod(poll.pick); poll.name = n; poll.r = poll.r || rid();
+    var u = pollUrl({ k: poll.k, w: poll.who, p: poll.pet, i: poll.items.map(function (it) { return [it.p.id, it.ci]; }), v: p.id, n: n, r: poll.r });
+    if (await send(u, "Min röst: " + p.n, "Jag röstar på " + p.n + " till " + poll.pet + ".", "Svaret är kopierat. Skicka länken tillbaka" + (poll.who ? " till " + poll.who : "") + ".")) again();
+  };
+  ACT.roAgain = async function () { if (!poll) return; await send(pollUrl({ k: poll.k, w: poll.who, p: poll.pet, i: poll.items.map(function (it) { return [it.p.id, it.ci]; }) }), "Vad ska " + poll.pet + " få?", "Hjälp mig att välja till " + poll.pet + ". Tryck på din favorit.", "Länken är kopierad. Skicka den till familjen."); again(); };
+  ACT.roDel = function () { if (!poll) return; var all = polls(), k = poll.k, old = all[k]; delete all[k]; keepPolls(all); rlink = ""; T.go("onskelista"); toast("Omröstningen är borttagen", function () { var a = polls(); a[k] = old; keepPolls(a); T.render(); }); };
+  ACT.roBuy = function (el) { var it = poll && poll.items.filter(function (x) { return x.p.id === el.dataset.id; })[0]; if (!it) return; if (it.p.sizes && it.p.sizes.length > 1) { var f = T.fit(it.p, T.cur()); if (!f.size) { T.go("p-" + it.p.id); return; } T.addCart(it.p.id, it.ci, f.size); } else T.addCart(it.p.id, it.ci, it.p.sizes ? it.p.sizes[0] : null); };
 })();

@@ -313,6 +313,7 @@ window.T = (function () {
     if (ADR.path && !ADR.PRIV.test(h) && (raw !== h || location.hash.length > 1)) ADR.set(h, true);
         if (h.indexOf("sniffa/") === 0) { name = "sniffa"; arg = h.slice(7); }
     if (h.indexOf("lista/") === 0) { name = "lista"; arg = h.slice(6); }
+    if (h.indexOf("rosta/") === 0) { name = "rosta"; arg = h.slice(6); }
     if (h.indexOf("villkor/") === 0) { name = "villkor"; arg = h.slice(8); }
     if (h.indexOf("angra/") === 0) { name = "angra"; arg = h.slice(6); }
     if (h.indexOf("p-") === 0) { name = "produkt"; arg = h.slice(2); if (!prod(arg)) { name = "saknas"; arg = "produkt"; } }
@@ -335,6 +336,19 @@ window.T = (function () {
     t.ready.catch(function () { });
     t.finished.catch(function () { }).then(function () { root.classList.remove("vt"); vtClear(); });
   }
+  /* Felrutor i formulär på svenska, även när webbläsaren är inställd på ett annat språk. */
+  function fieldMsg(e) {
+    var v = e.validity;
+    if (v.valueMissing) return e.type === "checkbox" ? "Kryssa i rutan för att fortsätta." : e.type === "email" ? "Fyll i din e-post." : e.tagName === "SELECT" ? "Välj ett alternativ." : "Fyll i det här fältet.";
+    if (v.typeMismatch) return e.type === "email" ? "Skriv en hel e-postadress, till exempel anna@exempel.se." : "Kontrollera att det är rätt skrivet.";
+    if (v.rangeUnderflow) return "Lägsta värdet är " + e.min + "."; if (v.rangeOverflow) return "Högsta värdet är " + e.max + ".";
+    if (v.badInput) return "Skriv ett tal."; return "";
+  }
+  function fieldOk(e) { if (e && e.hasAttribute && e.hasAttribute("data-fel")) { e.setCustomValidity(""); e.removeAttribute("data-fel"); } }
+  document.addEventListener("invalid", function (ev) { var e = ev.target; fieldOk(e); var m = fieldMsg(e); if (m) { e.setCustomValidity(m); e.setAttribute("data-fel", ""); } }, true);
+  document.addEventListener("input", function (ev) { fieldOk(ev.target); }, true); document.addEventListener("change", function (ev) { fieldOk(ev.target); }, true);
+  document.addEventListener("click", function (ev) { var b = ev.target.closest && ev.target.closest("button,input[type=submit]"); if (b && b.form) $$("[data-fel]", b.form).forEach(fieldOk); }, true);
+  document.addEventListener("keydown", function (ev) { if (ev.key === "Enter" && ev.target.form) $$("[data-fel]", ev.target.form).forEach(fieldOk); }, true);
   var ALIAS = ADR.ALIAS;
   function chrome() {
     var c = cur();
@@ -530,7 +544,6 @@ window.T = (function () {
     return '<section class="block tight ph"><div class="wrap"><div class="ph-h rv"><a class="ph-av" href="#djurpasset" aria-label="Öppna ' + esc(gen(c.name)) + ' Djurpass">' + avatar(c) + "</a><div><h2>" + esc(gen(c.name)) + ' butik.</h2><p class="note">' + esc(breedName(c)) + ", " + String(c.weight).replace(".", ",") + " kg" + (age(c) ? ", " + esc(age(c)) : "") + (c.allergy && c.allergy.length ? ". Vi varnar för " + esc(c.allergy.join(" och ")) : "") + '.</p></div><a class="btn ghost sm" href="#butik/' + c.species + '" data-act="petShop">Allt som passar</a></div><div class="ph-g rv">' +
       cards.map(function (x) { var tag = x.href ? "a" : "button"; return "<" + tag + ' class="ph-c t' + x.t + '" ' + (x.href ? 'href="' + x.href + '" ' : "") + (x.act || "") + "><small>" + esc(x.k) + "</small><b>" + esc(x.h) + "</b><span>" + esc(x.p) + '</span><i aria-hidden="true">' + ARROW + "</i></" + tag + ">"; }).join("") + "</div></div>";
   }
-  ACT.wait = function (f) { S.wait = true; S.mail = $("input", f).value; save(); render(); toast("Du står på väntelistan"); };
 
   /* Startfilmen: en sömlös loop som spelas som vanlig video, så att webbläsaren avkodar den jämnt på grafikkortet.
      Skrollningen styr bara texterna ovanpå och en lätt inzoomning. Stående skärmar får en stående version, stora skärmar 4K. */
@@ -581,7 +594,6 @@ window.T = (function () {
 
   /* ---------- BUTIK ---------- */
   var shop = { a: "", cat: "", fit: false, sort: "rek", q: "", sz: "", fam: "", mt: "chest", mv: 0, pmin: null, pmax: null, sheet: false, mm: true };
-  ACT.shopMM = function () { shop.mm = !shop.mm; render(); };
   /* färgprick på ett modellkort: byt färg direkt på djuret utan att lämna butiken */
   ACT.mmCardCol = function (el) { var p = prod(el.dataset.id), ci = +el.dataset.ci, a = el.closest(".pc"), w = who(p), box = a && a.querySelector(".mmv"); if (!box) return; var on = box.querySelector(".pc-on"); box.innerHTML = onModel(w, p, ci, { ar: 0.8, z: 1 }); if (on) box.appendChild(on); a.querySelectorAll(".minidots i").forEach(function (i, n) { i.classList.toggle("on", n === ci); }); };
   /* ---------- FILTER: storlek, färg och pris. Byggda för ett stort sortiment från Shopify. ---------- */
@@ -640,7 +652,6 @@ window.T = (function () {
   function liveCount(l) { var t = nProd(l.length); $("#shopN").textContent = t; var sb = $("#fsShow"); if (sb) sb.textContent = "Visa " + t; }
   ON.shopQ = function (el) { shop.q = el.value; var l = shopList(); $("#shopRes").innerHTML = shopGrid(l); liveCount(l); reveal(); };
   ACT.shopClear = function () { shop.q = ""; shop.sz = ""; shop.fam = ""; shop.fit = false; shop.mv = 0; shop.pmin = shop.pmax = null; render(); };
-  ACT.shopCat = function (el) { go("butik/" + el.dataset.cat); };
   ACT.shopSet = function (el) { var k = el.dataset.k; shop[k] = shop[k] === el.dataset.v && /sz|fam/.test(k) ? "" : el.dataset.v; if (k === "a" || k === "cat") shop.sz = ""; render(); };
   ACT.shopOff = function (el) { var k = el.dataset.k; if (k === "pris") shop.pmin = shop.pmax = null; else if (k === "mt") shop.mv = 0; else if (k === "fit") shop.fit = false; else shop[k] = ""; render(); };
   ON.shopFit = function (el) { shop.fit = el.checked; render(); };

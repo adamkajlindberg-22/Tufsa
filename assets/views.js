@@ -184,7 +184,6 @@
   ACT.stTab = function (el) { st.tab = el.dataset.v; st.ci = 0; st.text = null; st.flip = false; render(); };
   var STABS = [["bricka", "ID-bricka"], ["skal", "Namnskål"], ["portratt", "Porträtt"], ["paket", "Födelsedagspaket"]];
   function stTabs() { return '<div class="tabs st-tabs">' + STABS.map(function (t) { return '<button class="chip" data-act="stTab" data-v="' + t[0] + '" aria-pressed="' + (st.tab === t[0]) + '">' + t[1] + "</button>"; }).join("") + "</div>"; }
-  ACT.stSet = function (el) { st[el.dataset.k] = el.dataset.v; if (el.dataset.k === "medium") st.ci = 0; render(); };
   ACT.stCol = function (el) { st.ci = +el.dataset.i; render(); };
   ON.stText = function (el) {
     var k = el.dataset.k, box = $("#stPrev"); st[k] = el.value;
@@ -273,7 +272,6 @@
     hund: [["stig-sele", "Mjuk sele som inte trycker mot halsen."], ["fjall-halsband", "Halsband för ID-brickan."], ["led-koppel", "Lätt koppel för korta turer."], ["id-bricka", "Namn och telefon, om valpen smiter."], ["moln-badd", "Egen plats att sova på."], ["sten-skal", "Tung skål som står kvar."], ["hjort-tuggben", "Något annat än möblerna att tugga på."], ["knut-rep", "Dragkamp och apport."], ["lax-godis", "Små belöningar till träningen."], ["bajspasar", "Går åt fortare än du tror."]],
     katt: [["stubbe-klostrad", "Stadig plats att klösa på från dag ett."], ["bulle-badd", "Trång och varm bädd som känns trygg."], ["sten-skal", "Låg skål som inte trycker mot morrhåren."], ["klump-kattsand", "Samma sand som hos uppfödaren gör flytten lättare."], ["fjader-vippa", "Jaktlek varje kväll."], ["pling-halsband", "Säkerhetsspänne som löser ut."], ["tonfisk-kattgodis", "För att bygga tillit."]]
   };
-  ACT.spSet = function (el) { sp[el.dataset.k] = el.dataset.v; sp.off = {}; render(); };
   ON.spTog = function (el) { sp.off[el.value] = !el.checked; render(); };
   function spItems() { var k = KIT[sp.species].slice(); if (sp.species === "katt" && sp.home !== "lägenhet") k[0] = ["tall-klostrad", "Högt klösträd med plats att blicka ut från."]; if (sp.species === "katt" && sp.home === "lägenhet") k.push(["klatter-hylla", "Vägghyllor ger höjd utan att ta golvyta."]); if (sp.species === "hund" && sp.home !== "lägenhet") k.push(["syns-vast", "Syns på grusvägen i skymningen."]); return k; }
   function spSize(p) { if (!p.sizes) return null; if (p.sz === "weight") return sp.size; var m = { S: "XS", M: "S", L: "M" }[sp.size]; return p.sizes.indexOf(m) >= 0 ? m : p.sizes[0]; }

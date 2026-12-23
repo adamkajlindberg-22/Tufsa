@@ -73,6 +73,7 @@
       setTimeout(function (n) { n.remove(); }.bind(null, p), 1100);
     }
   }
+  if (window.T) T.burst = burst;
   document.addEventListener("click", function (e) {
     var b = e.target.closest && e.target.closest('[data-act="fav"]');
     if (!b) return;

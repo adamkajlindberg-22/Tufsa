@@ -282,7 +282,6 @@
     var id = el.dataset.id, i = S.watch.indexOf(id); if (i >= 0) S.watch.splice(i, 1); else S.watch.push(id); T.save(); T.render();
     toast(i < 0 ? "Vi säger till när priset sjunker eller din storlek är tillbaka" : "Bevakningen är avslutad");
   };
-  ACT.remind = function (el) { var p = S.pets.filter(function (q) { return q.id === el.dataset.id; })[0]; if (!p) return; p.remind = !p.remind; T.save(); T.render(); toast(p.remind ? "Vi påminner dig om att mäta " + p.name + " var fjärde vecka" : "Påminnelsen är avstängd"); };
   /* växande djur: valpar och kattungar byter storlek, så de får en påminnelse om att mäta om */
   function growth(p) {
     if (!p || !p.born) return null; var m = Math.floor((Date.now() - new Date(p.born)) / (864e5 * 30.44)), lim = p.species === "hund" ? (+p.weight > 25 ? 18 : 12) : 12;
@@ -315,7 +314,7 @@
     var nl = favs.filter(function (p) { return loved[p.id]; }).length, nw = favs.filter(function (p) { return S.watch.indexOf(p.id) >= 0; }).length;
     var sorts = [["nya", "Senast sparat"], ["pris", "Lägst pris"], ["alskade", "Älskade först"]];
     return '<div class="fav-head"><div><h3>' + favs.length + (favs.length === 1 ? " sparad" : " sparade") + '</h3><p class="note">' + nl + (nl === 1 ? " älskad" : " älskade") + " och " + nw + (nw === 1 ? " bevakad" : " bevakade") + "</p></div>" +
-      '<div class="acts"><button class="btn pri sm" data-act="wishShare">Dela önskelistan</button><a class="btn ghost sm" href="#sniffa">Sniffa fram fler</a></div></div>' + (T.wishBox ? T.wishBox() : "") +
+      '<div class="acts"><button class="btn pri sm" data-act="wishShare">Dela önskelistan</button>' + (T.pollBtn ? T.pollBtn() : "") + '<a class="btn ghost sm" href="#sniffa">Sniffa fram fler</a></div></div>' + (T.wishBox ? T.wishBox() : "") + (T.pollBox ? T.pollBox() : "") +
       '<div class="chips fav-sort" role="group" aria-label="Sortera önskelistan">' + sorts.map(function (x) { var on = fsort === x[0]; return '<button class="chip' + (on ? " on" : "") + '" data-act="favSort" data-v="' + x[0] + '" aria-pressed="' + on + '">' + x[1] + "</button>"; }).join("") + "</div>" +
       '<p class="note fav-note">Bevakar du en produkt säger vi till när priset sjunker eller när ' + esc(T.gen(c.name)) + ' storlek är tillbaka i lager. Ett prisfall ser ut så här: ' + (T.prisEx ? T.prisEx() : "") + '. Visningsversion: inga mejl skickas.</p>' +
       '<div class="grid">' + l.map(function (p) { var on = S.watch.indexOf(p.id) >= 0; return '<div class="favwrap' + (loved[p.id] ? " lv" : "") + '">' + (loved[p.id] ? '<span class="fav-love">' + STAR + "Älskad</span>" : "") + T.card(p) + '<button class="watch" data-act="watch" data-id="' + p.id + '" aria-pressed="' + on + '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg>' + (on ? "Bevakas" : "Bevaka pris och lager") + "</button></div>"; }).join("") + "</div>";

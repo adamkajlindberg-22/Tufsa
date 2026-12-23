@@ -67,7 +67,7 @@
     }).filter(Boolean);
   }
   function own() { return passPhotos().concat(UP.filter(function (p) { return p.mode !== "rum"; })); }
-  function photos() { var c = T.cur(); return EXP.slice().sort(function (a, b) { return (b.sp === c.species) - (a.sp === c.species); }).concat(own()); }
+  function photos() { var c = T.cur(); return own().concat(EXP.slice().sort(function (a, b) { return (b.sp === c.species) - (a.sp === c.species); })); }
   function mine(c) { var l = own().filter(function (p) { return p.pet === c.id; }); return l[l.length - 1]; }
   function dflt() { var c = T.cur(), m = mine(c) || (T.isEx() ? own().pop() : null); return m ? m.id : c.species === "katt" ? "ex-sixten" : "ex-doris"; }
   function photo() {
@@ -114,7 +114,7 @@
   function itemsHtml() {
     return ai.items.map(function (it, i) {
       var p = prod(it.pid);
-      return '<button type="button" class="ai-it' + (i === ai.sel ? " on" : "") + (noCut(p) ? " ph" : "") + '" data-drag="it" data-n="' + i + '" style="left:' + it.x * 100 + "%;top:" + it.y * 100 + "%;width:" + it.s * 100 + '%" aria-label="Flytta ' + esc(p.n) + '. Dra eller använd piltangenterna."><img src="' + pim(p, it.ci) + '" alt="" draggable="false">' + (ai.items.length > 1 ? '<i class="ai-num">' + (i + 1) + "</i>" : "") + "</button>";
+      return '<button type="button" class="ai-it' + (i === ai.sel ? " on" : "") + (noCut(p) ? " ph" : "") + '" data-drag="it" data-n="' + i + '" style="left:' + it.x * 100 + "%;top:" + it.y * 100 + "%;width:" + it.s * 100 + "%;--rot:" + (it.r || 0) + 'deg" aria-label="Flytta ' + esc(p.n) + '. Dra eller använd piltangenterna."><img src="' + pim(p, it.ci) + '" alt="" draggable="false"' + (it.f ? ' class="flip"' : "") + ">" + (i === ai.sel ? '<i class="ai-grip" data-grip aria-hidden="true"></i>' : "") + (ai.items.length > 1 ? '<i class="ai-num">' + (i + 1) + "</i>" : "") + "</button>";
     }).join("");
   }
   function stage(ph) {
@@ -127,7 +127,7 @@
     }
     /* exempeldjuret har ingen bild av plagget: visa produkten i stället för ett klistrat montage */
     if (demoEx(ph) && p) return '<div class="ai-stage pv-prod" id="aiStage" style="' + box(ph) + '"><img src="' + T.psrc(p, it.ci, 1) + '" alt="' + esc(p.n + " i " + p.col[it.ci].n.toLowerCase()) + '"><span class="pv-on">Produktbild</span></div>';
-    return '<div class="ai-stage" id="aiStage" style="' + box(ph) + '"><img class="ai-photo" src="' + ph.src + '" alt="' + esc(who) + '" draggable="false">' + itemsHtml() +
+    return '<div class="ai-stage" id="aiStage" style="' + box(ph) + '"><img class="ai-photo" src="' + ph.src + '" alt="' + esc(who) + '" draggable="false">' + itemsHtml() + (ai.items.length && !ai.moved && !ai.busy ? '<span class="ai-tip">Dra plagget på plats. Hörnet ändrar storlek och lutning.</span>' : "") +
       (ai.items.length ? "" : '<div class="ai-hint"><b>Välj något ' + esc(who) + " ska prova.</b><span>Det hamnar i bilden, och du drar det på plats.</span></div>") +
       (ai.busy ? '<div class="ai-busy" role="status"><i class="ai-scan" aria-hidden="true"></i><b>' + (live() ? STEPS[ai.step % STEPS.length] : "Sätter ihop bilden") + "…</b>" + (live() ? "<span>Det tar oftast 10–30 sekunder.</span>" : "") + "</div>" : "") + "</div>";
   }
@@ -152,7 +152,7 @@
     var rows = one ? "" : '<div class="ai-sel">' + ai.items.map(function (x, i) { var q = prod(x.pid); return '<div class="ai-row' + (i === n ? " on" : "") + '"><button type="button" class="ai-row-h" data-act="aiSel" data-n="' + i + '" aria-pressed="' + (i === n) + '"><i class="ai-num">' + (i + 1) + '</i><img src="' + pim(q, x.ci) + '" alt=""><span><b>' + esc(q.n) + "</b><small>" + esc(q.col[x.ci].n) + " · " + kr(q.pr) + "</small></span></button></div>"; }).join("") + "</div>";
     var make = ph.ex && done(ph, ai.items[0]) && one ? "" : demoEx(ph) ? '<p class="note">Vi har ingen bild av ' + esc(p.n) + " på " + esc(ph.name) + ". Lägg in ett eget foto, så ser du plagget på " + esc(addName()) + ".</p>"
       : r ? '<p class="note">' + (r.kind === "montage" ? "Det här är ett montage av produktbilden på ditt foto. Det visar färg och ungefärlig storlek, inte hur plagget faller." : "Skapad av AI från ditt foto. Passform och färg kan skilja något mot verkligheten.") + "</p>"
-      : '<label class="ai-scale">Storlek i bilden<input type="range" min="8" max="90" value="' + Math.round(it.s * 100) + '" data-on="aiScale" data-n="' + n + '"></label><div class="ai-go"><button class="btn sun big" data-act="aiMake"' + (ai.busy ? " disabled" : "") + ">" + (ai.busy ? "Ett ögonblick…" : live() ? "Skapa bilden med AI" : "Visa före och efter") + '</button><p class="note">' + (live() ? "Fotot skickas till vår bildserver för att skapa bilden och sparas inte där." : "Visningsversion: på egna foton görs ett montage tills AI-tjänsten är påkopplad.") + "</p></div>";
+      : '<div class="ai-tune"><label class="ai-scale">Storlek<input type="range" min="8" max="90" value="' + Math.round(it.s * 100) + '" data-on="aiScale" data-n="' + n + '"></label><label class="ai-scale">Lutning<input type="range" min="-60" max="60" value="' + Math.round(it.r || 0) + '" data-on="aiRot" data-n="' + n + '"></label><button type="button" class="chip" data-act="aiFlip" data-n="' + n + '" aria-pressed="' + !!it.f + '">Spegelvänd</button></div><div class="ai-go"><button class="btn sun big" data-act="aiMake"' + (ai.busy ? " disabled" : "") + ">" + (ai.busy ? "Ett ögonblick…" : live() ? "Skapa bilden med AI" : "Visa före och efter") + '</button><p class="note">' + (live() ? "Fotot skickas till vår bildserver för att skapa bilden och sparas inte där." : "Visningsversion: på egna foton görs ett montage tills AI-tjänsten är påkopplad.") + "</p></div>";
     return '<div class="panel stack pv-buy">' + rows + '<div class="pv-h"><h2>' + esc(p.n) + '</h2><b class="price">' + kr(p.pr) + "</b></div>" + (noPass(ph) && p.sizes ? '<p class="fit no"><a href="#djurpasset">Skapa ett Djurpass</a>, så räknar vi ut storleken.</p>' : T.fitLine(p, sizePet(ph))) + colours(ph, it, n) + make +
       (ai.err ? '<p class="ai-err" role="alert">' + esc(ai.err) + "</p>" : "") +
       '<div class="acts"><button class="btn pri" data-act="aiCart">' + (one && noPass(ph) && p.sizes ? "Välj storlek" : one ? "Lägg i varukorgen" + sizeTxt(ph) : "Lägg allt i varukorgen · " + kr(sum)) + "</button>" + (ph.ex && ex.length > 1 ? '<button class="btn ghost" data-act="aiCmp" aria-pressed="' + ai.cmp + '">' + (ai.cmp ? "Visa en färg" : "Jämför färgerna") + "</button>" : "") + '</div><div class="acts pv-more">' +
@@ -203,7 +203,7 @@
   }
   function changed() { ai.err = ""; ready(photo()); }
   function keepY() { var y = scrollY; render(); scrollTo(0, y); }
-  function toStage() { var s = $("#aiStage"); if (!s || window.innerWidth >= 900) return; var y = scrollY + s.getBoundingClientRect().top - Math.max(84, (innerHeight - 90 - s.offsetHeight) / 2); setTimeout(function () { scrollTo({ top: Math.max(0, y), behavior: "smooth" }); }, 40); }
+  function toStage() { var s = $("#aiStage"), q = s && s.getBoundingClientRect(); if (!s || (innerWidth >= 900 && q.top > 60 && q.bottom < innerHeight + 40)) return; var y = scrollY + s.getBoundingClientRect().top - Math.max(84, (innerHeight - 90 - s.offsetHeight) / 2); setTimeout(function () { scrollTo({ top: Math.max(0, y), behavior: "smooth" }); }, 40); }
   ACT.aiPh = function (el) { if (ai.ph === el.dataset.id) return; ai.ph = el.dataset.id; ai.cmp = false; ai.who = null; var ph = photo(); ai.items = ai.items.filter(function (it) { return fits(prod(it.pid), ph); }).slice(0, ph.ex ? 1 : MAXI); ai.sel = 0; if (demoEx(ph) && ai.items[0]) { var it = ai.items[0], exs = exFor(ph, it.pid); if (!exs.length) ai.items = []; else if (exs.indexOf(it.ci) < 0) it.ci = exs[0]; } changed(); keepY(); };
   ACT.aiPhDel = function (el) { var id = el.dataset.id, x = UP.filter(function (p) { return p.id === id; })[0]; UP = UP.filter(function (p) { return p.id !== id; }); delX("photos", id); if (ai.ph === id) { ai.ph = ""; ai.res = null; ai.who = null; } keepY(); toast("Bilden är borttagen", function () { UP.push(x); putP(x); render(); }); };
   ACT.aiPick = function (el) {
@@ -219,6 +219,8 @@
   ON.aiSort = function (el) { ai.sort = el.value; keepY(); };
   ON.aiQ = function (el) { ai.q = el.value; var g = $(".ai-cat"); if (!g) return; var tmp = document.createElement("div"); tmp.innerHTML = grid(); var ng = tmp.querySelector(".ai-grid, .ai-cat > p.note"), old = g.querySelector(".ai-grid, .ai-cat > p.note"); if (old && ng) old.replaceWith(ng); };
   ON.aiScale = function (el) { var it = ai.items[+el.dataset.n]; it.s = +el.value / 100; var b = $('.ai-it[data-n="' + el.dataset.n + '"]'); if (b) b.style.width = it.s * 100 + "%"; };
+  ON.aiRot = function (el) { var it = ai.items[+el.dataset.n]; it.r = +el.value; var b = $('.ai-it[data-n="' + el.dataset.n + '"]'); if (b) b.style.setProperty("--rot", it.r + "deg"); };
+  ACT.aiFlip = function (el) { var it = ai.items[+el.dataset.n]; it.f = !it.f; keepY(); var b = $("[data-act=aiFlip]"); if (b) b.focus({ preventScroll: true }); };
   ON.aiSlide = function (el) { ai.slide = +el.value; var s = $("#aiStage"); if (s) s.style.setProperty("--s", ai.slide + "%"); };
   ACT.aiBack = function () { ai.res = null; keepY(); };
   ACT.aiWho = function (el) { var ph = UP.filter(function (p) { return p.id === ai.who; })[0]; ai.who = null; if (ph) { var pet = S.pets.filter(function (x) { return x.id === el.dataset.id; })[0]; ph.pet = pet ? pet.id : ""; ph.sp = pet ? pet.species : el.dataset.sp || "hund"; ph.name = pet ? pet.name : ph.sp === "katt" ? "Din katt" : "Din hund"; putP(ph); ai.items = ai.items.filter(function (it) { return fits(prod(it.pid), ph); }); changed(); } keepY(); };
@@ -254,13 +256,25 @@
   /* dra plaggen på plats */
   AFTER.provrummet = function (arg) {
     if (arg === "rummet") { T.hemma.after(); return; }
-    var s = $("#aiStage"); if (!s || ai.res || ai.cmp) return;
+    var s = $("#aiStage"), pw = photo(), p0 = ai.items[0]; if (s && ai.res) { cmpEdge(s, ai.slide); if (ai.slide !== 50) s.setAttribute("data-rort", ""); }
+    /* övriga färger hämtas i förväg, så att färgbytet sker direkt */
+    if (pw.ex && p0) setTimeout(function () { exFor(pw, p0.pid).forEach(function (i) { warm(IMG + DONE[pw.id + "|" + p0.pid + "|" + i] + ".webp"); }); }, 500);
+    if (!s || ai.res || ai.cmp) return;
     s.addEventListener("pointerdown", function (e) {
       var t = e.target.closest("[data-drag]"); if (!t) return;
       e.preventDefault(); t.setPointerCapture(e.pointerId);
       var n = +t.dataset.n, it = ai.items[n], r = s.getBoundingClientRect(), dx = e.clientX - r.left - it.x * r.width, dy = e.clientY - r.top - it.y * r.height, was = ai.sel; ai.sel = n;
-      $$(".ai-it").forEach(function (b) { b.classList.toggle("on", +b.dataset.n === n); });
-      function mv(ev) { it.x = Math.min(1, Math.max(0, (ev.clientX - dx - r.left) / r.width)); it.y = Math.min(1, Math.max(0, (ev.clientY - dy - r.top) / r.height)); t.style.left = it.x * 100 + "%"; t.style.top = it.y * 100 + "%"; }
+      $$(".ai-it").forEach(function (b) { b.classList.toggle("on", +b.dataset.n === n); }); ai.moved = true; var tip = $(".ai-tip", s); if (tip) tip.remove();
+      /* hörnet: avståndet till plaggets mitt ger storleken, vinkeln ger lutningen */
+      var ar = t.offsetHeight / t.offsetWidth, cx = r.left + it.x * r.width, cy = r.top + it.y * r.height - t.offsetHeight / 2, d0 = Math.hypot(e.clientX - cx, e.clientY - cy) || 1, a0 = Math.atan2(e.clientY - cy, e.clientX - cx), s0 = it.s, r0 = it.r || 0, grip = !!e.target.closest("[data-grip]");
+      function mv(ev) {
+        if (grip) {
+          it.s = Math.min(0.9, Math.max(0.08, s0 * Math.hypot(ev.clientX - cx, ev.clientY - cy) / d0));
+          var g = r0 + (Math.atan2(ev.clientY - cy, ev.clientX - cx) - a0) * 180 / Math.PI; g = ((g + 540) % 360) - 180; it.r = Math.abs(g) < 3 ? 0 : Math.round(Math.max(-60, Math.min(60, g)));
+          it.y = (cy - r.top + it.s * r.width * ar / 2) / r.height; t.style.top = it.y * 100 + "%"; t.style.width = it.s * 100 + "%"; t.style.setProperty("--rot", it.r + "deg");
+          var q = $("[data-on=aiScale]"), z = $("[data-on=aiRot]"); if (q) q.value = it.s * 100; if (z) z.value = it.r; return;
+        }
+        it.x = Math.min(1, Math.max(0, (ev.clientX - dx - r.left) / r.width)); it.y = Math.min(1, Math.max(0, (ev.clientY - dy - r.top) / r.height)); t.style.left = it.x * 100 + "%"; t.style.top = it.y * 100 + "%"; }
       function up() { t.removeEventListener("pointermove", mv); t.removeEventListener("pointerup", up); t.removeEventListener("pointercancel", up); if (was !== n) keepY(); }
       t.addEventListener("pointermove", mv); t.addEventListener("pointerup", up); t.addEventListener("pointercancel", up);
     });
@@ -277,12 +291,16 @@
   async function montage(ph) {
     var c = document.createElement("canvas"), k = Math.min(1, 1600 / Math.max(ph.w, ph.h)); c.width = Math.round(ph.w * k); c.height = Math.round(ph.h * k);
     var x = c.getContext("2d"); x.drawImage(await loadImg(ph.src), 0, 0, c.width, c.height);
-    /* produkten får bildens ljus: ljushet och värme tas från fotot runt platsen */
-    function tone(cx, cy, r) { var sx = Math.max(0, Math.round(cx - r)), sy = Math.max(0, Math.round(cy - r)), sw = Math.max(1, Math.min(c.width - sx, Math.round(r * 2))), sh = Math.max(1, Math.min(c.height - sy, Math.round(r * 2))), d = x.getImageData(sx, sy, sw, sh).data, R = 0, G = 0, B = 0, n = 0; for (var k = 0; k < d.length; k += 16) { R += d[k]; G += d[k + 1]; B += d[k + 2]; n++; } R /= n; G /= n; B /= n; var lum = (0.299 * R + 0.587 * G + 0.114 * B) / 255; return { br: Math.min(1.06, Math.max(0.72, 0.55 + lum * 0.6)), warm: Math.min(0.22, Math.max(0, (R - B) / 255)) }; }
+    /* Produkten får fotots ljus: färgton och ljushet från platsen, och samma fördelning av ljus och skugga.
+       Ritas utan canvas-filter, som Safari saknar. */
+    function tone(l, t, w, h) { var sx = Math.max(0, Math.round(l - w * .1)), sy = Math.max(0, Math.round(t - h * .1)), sw = Math.max(1, Math.min(c.width - sx, Math.round(w * 1.2))), sh = Math.max(1, Math.min(c.height - sy, Math.round(h * 1.2))), q = document.createElement("canvas"), z = q.getContext("2d"), R = 0, G = 0, B = 0, i, n = 64; q.width = q.height = 8; z.drawImage(c, sx, sy, sw, sh, 0, 0, 8, 8); var d = z.getImageData(0, 0, 8, 8).data; for (i = 0; i < d.length; i += 4) { R += d[i]; G += d[i + 1]; B += d[i + 2]; } R /= n; G /= n; B /= n; var lum = (0.299 * R + 0.587 * G + 0.114 * B) / 255; return { map: q, br: Math.min(1, Math.max(0.66, 0.56 + lum * 0.62)), warm: Math.min(0.3, Math.max(-0.12, (R - B) / 255)) }; }
     for (var i = 0; i < ai.items.length; i++) {
-      var it = ai.items[i], p = prod(it.pid), im = await loadImg(T.cut(p, it.ci)), w = it.s * c.width, h = w * im.naturalHeight / im.naturalWidth, l = it.x * c.width - w / 2, tp = it.y * c.height - h, tn = tone(it.x * c.width, it.y * c.height - h / 2, Math.max(w, h) * 0.6);
-      x.save(); x.fillStyle = "rgba(40,30,20," + 0.16 + ")"; x.filter = "blur(" + Math.max(2, Math.round(w * 0.035)) + "px)"; x.beginPath(); x.ellipse(it.x * c.width, it.y * c.height - h * 0.02, w * 0.44, Math.max(4, w * 0.05), 0, 0, Math.PI * 2); x.fill(); x.restore();
-      x.save(); x.filter = "brightness(" + tn.br.toFixed(2) + ") sepia(" + tn.warm.toFixed(2) + ") contrast(.96)"; x.drawImage(im, l, tp, w, h); x.restore();
+      var it = ai.items[i], p = prod(it.pid), im = await loadImg(T.cut(p, it.ci)), w = Math.max(2, Math.round(it.s * c.width)), h = Math.max(2, Math.round(w * im.naturalHeight / im.naturalWidth)), l = it.x * c.width - w / 2, tp = it.y * c.height - h, tn = tone(l, tp, w, h);
+      var o = document.createElement("canvas"), y = o.getContext("2d"), u = function (v) { return Math.max(0, Math.min(255, Math.round(v * 255))); }; o.width = w; o.height = h;
+      y.drawImage(im, 0, 0, w, h); y.globalCompositeOperation = "multiply"; y.fillStyle = "rgb(" + u(tn.br * (1 + tn.warm * .3)) + "," + u(tn.br) + "," + u(tn.br * (1 - tn.warm * .7)) + ")"; y.fillRect(0, 0, w, h);
+      y.globalCompositeOperation = "soft-light"; y.globalAlpha = .38; y.imageSmoothingQuality = "high"; y.drawImage(tn.map, 0, 0, w, h); y.globalAlpha = 1; y.globalCompositeOperation = "destination-in"; y.drawImage(im, 0, 0, w, h);
+      x.save(); x.translate(it.x * c.width, tp + h / 2); x.rotate((it.r || 0) * Math.PI / 180); if (it.f) x.scale(-1, 1);
+      x.shadowColor = "rgba(30,20,10,.42)"; x.shadowBlur = Math.max(4, w * .05); x.shadowOffsetY = Math.max(2, w * .018); x.drawImage(o, -w / 2, -h / 2); x.restore();
     }
     return c.toDataURL("image/jpeg", 0.88);
   }
@@ -386,11 +404,52 @@
     }).join("") + "</div>" + (mem ? '<p class="note">Bilderna sparas bara tills sidan laddas om i den här vyn.</p>' : '<p class="note">Bilderna sparas på den här enheten.</p>') + "</section>";
   };
 
+  /* Före/efter-reglaget. Musen drar direkt. Ett finger måste dra i sidled: den som skrollar förbi ska varken
+     fastna i bilden eller råka flytta reglaget. Ett tryck glider dit. Piltangenterna styr det dolda reglaget. */
+  var cmp = null, calmC = matchMedia("(prefers-reduced-motion: reduce)");
+  function cmpPct(st, x) { var r = st.getBoundingClientRect(); return Math.max(0, Math.min(100, Math.round((x - r.left) / r.width * 100))); }
+  function cmpSet(st, v) { var i = $(".ai-range", st); if (!i) return; i.value = v; i.dispatchEvent(new Event("input", { bubbles: true })); cmpEdge(st, v); }
+  function cmpEdge(st, v) { st.classList.toggle("no-l", v < 17); st.classList.toggle("no-r", v > 83); }
+  function cmpGlide(st, v) { st.classList.add("glide"); cmpSet(st, v); setTimeout(function () { st.classList.remove("glide"); }, 480); }
+  document.addEventListener("input", function (e) { if (e.target.classList && e.target.classList.contains("ai-range")) { var st = e.target.closest(".ai-cmp"); st.setAttribute("data-rort", ""); cmpEdge(st, +e.target.value); } });
+  document.addEventListener("pointerdown", function (e) {
+    var st = e.target.closest && e.target.closest(".ai-cmp"); if (!st || e.button > 0 || !e.isPrimary || e.target.closest("a,button")) return;
+    st.setAttribute("data-rort", ""); cmp = { st: st, x: e.clientX, y: e.clientY, id: e.pointerId, on: e.pointerType === "mouse", touch: e.pointerType !== "mouse" };
+    if (cmp.on) { cmpGlide(st, cmpPct(st, e.clientX)); try { st.setPointerCapture(e.pointerId); } catch (x) { } }
+  });
+  document.addEventListener("pointermove", function (e) {
+    if (!cmp || e.pointerId !== cmp.id) return;
+    if (!cmp.on) { var dx = Math.abs(e.clientX - cmp.x), dy = Math.abs(e.clientY - cmp.y); if (dx < 5 || dx < dy) return; cmp.on = true; try { cmp.st.setPointerCapture(e.pointerId); } catch (x) { } }
+    if (Math.abs(e.clientX - cmp.x) > 2) cmp.st.classList.remove("glide");
+    cmpSet(cmp.st, cmpPct(cmp.st, e.clientX));
+  });
+  function cmpEnd(e) {
+    if (!cmp || e.pointerId !== cmp.id) return; var c = cmp; cmp = null;
+    if (e.type === "pointerup" && !c.on && Math.abs(e.clientX - c.x) < 8 && Math.abs(e.clientY - c.y) < 8) cmpGlide(c.st, cmpPct(c.st, e.clientX));
+    if (!c.touch) { var i = $(".ai-range", c.st); if (i) setTimeout(function () { i.focus({ preventScroll: true }); }, 0); }
+  }
+  document.addEventListener("pointerup", cmpEnd); document.addEventListener("pointercancel", cmpEnd);
+  /* Första gången en bild syns gungar reglaget till en gång, så att det märks att den går att dra i. */
+  var hinted = {}, cmpIO = "IntersectionObserver" in window ? new IntersectionObserver(function (l) { l.forEach(function (x) { if (x.isIntersecting) { cmpIO.unobserve(x.target); cmpHint(x.target); } }); }, { threshold: .7 }) : null;
+  function cmpHint(st) {
+    var k = st.id; if (hinted[k] || calmC.matches) return; hinted[k] = 1; var t0 = 0, D0 = 1900;
+    function step(t) {
+      if (st.hasAttribute("data-rort") || !st.isConnected) return; t0 = t0 || t; var p = Math.min(1, (t - t0) / D0);
+      st.style.setProperty("--s", (50 + Math.sin(p * Math.PI * 2) * 17 * Math.sin(p * Math.PI)).toFixed(2) + "%"); if (p < 1) requestAnimationFrame(step); else st.style.setProperty("--s", "50%");
+    }
+    setTimeout(function () { requestAnimationFrame(step); }, 350);
+  }
+  function cmpWatch() { if (cmpIO) $$(".ai-cmp[id]").forEach(function (st) { if (!hinted[st.id]) cmpIO.observe(st); }); }
+  document.addEventListener("tufsa-sida", function () { setTimeout(cmpWatch, 60); });
+  T.cmpWatch = cmpWatch;
+  /* byt bild först när den nya är laddad, så att efterbilden aldrig försvinner ett ögonblick */
+  function warm(u, f) { var im = new Image(), d = 0, go = function () { if (!d) { d = 1; if (f) f(); } }; im.src = u; if (im.decode) im.decode().then(go, go); else im.onload = im.onerror = go; if (f) setTimeout(go, 1500); }
+
   /* ---------- startsidan: före och efter med riktiga AI-bilder ---------- */
   var HOME = [["doris", "nord-sele", "Nord Y-sele"], ["doris", "rimfrost-tacke", "Rimfrost vintertäcke"], ["doris", "skur-regnjacka", "Skur regnjacka"], ["rum", "tall-klostrad", "Tall klösträd"], ["rum", "moln-badd", "Moln hundbädd"]];
   var hk = 0;
   function homeFig() { var h = HOME[hk]; return '<div class="ai-stage ai-cmp" id="aihFig" style="aspect-ratio:1600/1067;--s:50%"><img class="ai-before" src="' + IMG + "ai-" + h[0] + '-fore.webp" alt="Före"><img class="ai-after" src="' + IMG + "ai-" + h[0] + "-" + h[1] + '.webp" alt="Efter: ' + esc(h[2]) + ' inlagd med AI"><span class="ai-lab l">Före</span><span class="ai-lab r">Efter</span><i class="ai-bar" aria-hidden="true"><b></b></i><input class="ai-range" type="range" min="0" max="100" value="50" data-on="shotSlide" aria-label="Jämför före och efter"></div>'; }
-  ACT.aihPick = function (el) { hk = +el.dataset.n; var f = $("#aihFig"); if (f) { var t = document.createElement("div"); t.innerHTML = homeFig(); f.replaceWith(t.firstChild); } $$("[data-act=aihPick]").forEach(function (b) { b.setAttribute("aria-pressed", +b.dataset.n === hk); }); };
+  ACT.aihPick = function (el) { hk = +el.dataset.n; var me = hk, h = HOME[me]; warm(IMG + "ai-" + h[0] + "-fore.webp", function () { warm(IMG + "ai-" + h[0] + "-" + h[1] + ".webp", function () { var f = $("#aihFig"); if (!f || me !== hk) return; var t = document.createElement("div"); t.innerHTML = homeFig(); t = t.firstChild; t.setAttribute("data-rort", ""); f.replaceWith(t); if (!calmC.matches) t.classList.add("ai-reveal"); }); }); $$("[data-act=aihPick]").forEach(function (b) { b.setAttribute("aria-pressed", +b.dataset.n === hk); }); };
   T.aiHome = function () {
     var c = T.cur();
     return '<section class="block aih" aria-label="Provrummet"><div class="wrap"><div class="aih-in rv"><div class="aih-fig">' + homeFig() + '</div><div class="aih-txt stack"><span class="eyebrow">Provrummet</span><h2>Se skillnaden innan du köper.</h2><p class="lead">Dra i bilden. I Provrummet byter du plagg och färg, lägger in ett foto av ' + esc(T.isEx() ? "ditt eget husdjur" : c.name) + " och ställer bädden i ditt eget rum, i rätt storlek.</p>" +

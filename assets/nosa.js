@@ -25,7 +25,7 @@
     ["presentkort", "Presentkort", "Valfritt belopp mellan 100 och 5 000 kr, med egen hälsning. Gäller i två år och skickas via e-post."],
     ["ordrar", "Ordrar och byten", "Följ paketet och byt storlek själv."],
     ["konto", "Mitt konto", "Spara Djurpass, bilder, önskelista och ordrar på alla enheter."],
-    ["onskelista", "Önskelistan", "Spara produkter och få besked när priset sjunker eller varan kommer tillbaka."],
+    ["onskelista", "Önskelistan", "Spara produkter och få besked när priset sjunker eller varan kommer tillbaka. Dela listan, eller låt familjen rösta mellan två till fyra saker."],
     ["kundservice", "Kundservice", "Fixa det själv, vanliga frågor och e-post till " + MAIL + "."],
     ["villkor", "Villkor", "Köp, leverans, retur, garanti, presentkort, poäng, integritet, cookies och AI."],
     ["angra", "Ångra köp", "Ångerblanketten: ångra hela eller delar av en order."],
