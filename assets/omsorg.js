@@ -131,10 +131,10 @@
       L.push("BEGIN:VALARM", "ACTION:DISPLAY", "DESCRIPTION:" + icsEsc(d.h), "TRIGGER:PT9H", "END:VALARM", "END:VEVENT");
     });
     L.push("END:VCALENDAR");
-    /* rader längre än 75 byte viks enligt standarden */
-    var enc = new TextEncoder();
-    return L.map(function (l) { var out = [], cur = ""; Array.from(l).forEach(function (ch) { if (enc.encode(cur + ch).length > (out.length ? 74 : 75)) { out.push(cur); cur = ""; } cur += ch; }); out.push(cur); return out.join("\r\n "); }).join("\r\n") + "\r\n";
+    return L.map(vik).join("\r\n") + "\r\n";
   }
+  /* rader längre än 75 byte viks enligt standarden */
+  function vik(l) { var enc = new TextEncoder(), out = [], cur = ""; Array.from(l).forEach(function (ch) { if (enc.encode(cur + ch).length > (out.length ? 74 : 75)) { out.push(cur); cur = ""; } cur += ch; }); out.push(cur); return out.join("\r\n "); }
   async function saveFile(blob, name, ok) {
     try {
       if (dl) { await dl.save({ filename: name, data: blob }); toast(ok); return; }
@@ -142,6 +142,12 @@
     } catch (e) { var c = e && e.code; if (c === "declined" || (e && e.name === "AbortError")) return; toast("Filen gick inte att spara här. Öppna sidan i en webbläsare och försök igen."); }
   }
   function slug(s) { return s.toLowerCase().replace(/[^a-z0-9åäö]+/g, "-").replace(/^-|-$/g, ""); }
+  /* en återkommande påminnelse som egen kalenderfil (används av Påfyllning) */
+  T.kalender = function (uid, h, p, day, rr) {
+    var st = new Date().toISOString().replace(/[-:]/g, "").replace(/\.\d+/, ""), d = day.replace(/-/g, "");
+    var L = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Tufsa//Pafyllning//SV", "CALSCALE:GREGORIAN", "BEGIN:VEVENT", "UID:" + uid + "@tufsa", "DTSTAMP:" + st, "DTSTART;VALUE=DATE:" + d, "SUMMARY:" + icsEsc(h), "DESCRIPTION:" + icsEsc(p), "RRULE:" + rr, "BEGIN:VALARM", "ACTION:DISPLAY", "DESCRIPTION:" + icsEsc(h), "TRIGGER:PT9H", "END:VALARM", "END:VEVENT", "END:VCALENDAR"];
+    saveFile(new Blob([L.map(vik).join("\r\n") + "\r\n"], { type: "text/calendar" }), uid + ".ics", "Kalenderfilen är sparad. Öppna den för att lägga in påminnelsen.");
+  };
   ACT.omIcs = function () { var pet = T.cur(); saveFile(new Blob([ics(pet)], { type: "text/calendar" }), "tufsa-" + slug(pet.name) + "-paminnelser.ics", "Kalenderfilen är sparad. Öppna den för att lägga in påminnelserna."); };
 
   /* ---------- Vaktkortet ---------- */
@@ -163,7 +169,7 @@
         var id = "vk-" + f[0];
         return '<label class="f' + (f[3] ? " wide" : "") + '" for="' + id + '">' + f[1] + (f[3] ? '<textarea class="field" id="' + id + '" rows="2" maxlength="240" data-on="omVk" data-k="' + f[0] + '" placeholder="' + esc(f[2]) + '">' + esc(c[f[0]] || "") + "</textarea>" : '<input class="field" id="' + id + '" maxlength="60"' + (f[4] ? ' type="tel" inputmode="tel"' : "") + ' data-on="omVk" data-k="' + f[0] + '" placeholder="' + esc(f[2]) + '" value="' + esc(c[f[0]] || "") + '">') + "</label>";
       }).join("") +
-      '<p class="note">Uppgifterna sparas på ' + gen(pet.name) + " Djurpass" + (pet.ex ? ", men exempeldjurets bara tills sidan laddas om" : "") + ". Tufsa ger inga råd om mediciner; skriv det veterinären har sagt.</p></form>" +
+      '<p class="note">Uppgifterna sparas på ' + esc(gen(pet.name)) + " Djurpass" + (pet.ex ? ", men exempeldjurets bara tills sidan laddas om" : "") + ". Tufsa ger inga råd om mediciner; skriv det veterinären har sagt.</p></form>" +
       '<div class="stack vk-side"><div id="vkWrap">' + vaktCard(pet) + '</div><div class="acts"><button class="btn pri" data-act="omVkImg">Spara som bild</button>' + (canShareText() ? '<button class="btn ghost" data-act="omVkShare">Skicka till hundvakten</button>' : '<button class="btn ghost" data-act="omVkCopy">Kopiera som text</button>') + '<button class="btn ghost" data-act="omPrint">Skriv ut</button></div><p class="note">Fäst det på kylskåpet eller skicka det i förväg. Den som passar ' + esc(pet.name) + " har då telefonnumren nära till hands.</p></div></div>";
   }
   ON.omVk = function (el) { var pet = T.cur(); care(pet)[el.dataset.k] = el.value; persist(); var w = $("#vkWrap"); if (w) w.innerHTML = vaktCard(pet); };

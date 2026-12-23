@@ -47,7 +47,7 @@ for (const c of D.CATS) {
 }
 for (const p of P) nycklar.push("p-" + p.id);
 for (const j of D.JOURNAL) nycklar.push("journal/" + j.id);
-for (const s of [...las("assets/regler.js").matchAll(/^ {6}\["([a-z]+)", "/gm)].map((m) => m[1])) nycklar.push("villkor/" + s);
+for (const s of [...las("assets/regler.js").matchAll(/^ {6}(?:T\.has\("[a-z]+"\) && )?\["([a-z]+)", "/gm)].map((m) => m[1])) nycklar.push("villkor/" + s);
 for (const n of Object.keys(A.PAGES)) if (!["hem", "butik", "saknas"].includes(n)) nycklar.push(n);
 
 /* ---------- innehållet som syns innan JavaScript har laddat ---------- */

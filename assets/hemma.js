@@ -250,7 +250,7 @@
   /* ---------- vyn ---------- */
   var CAM = '<svg viewBox="0 0 24 24"><path d="M4 8h3l1.500-2h7L17 8h3v11H4z"/><circle cx="12" cy="13.200" r="3.400"/></svg>';
   function chips(act, l, sel) { return '<div class="chips">' + l.map(function (o) { return '<button type="button" class="chip" data-act="' + act + '" data-v="' + esc(o[0]) + '" aria-pressed="' + (String(sel) === String(o[0])) + '">' + esc(o[1]) + "</button>"; }).join("") + "</div>"; }
-  function demo() { return '<figure class="hm-demo" aria-hidden="true"><img class="room" src="' + T.IMG + 'room-900.webp" alt=""><i class="a4"></i><span class="mline a4l"><b>A4 · 29,7 cm</b></span><img class="bed" src="' + T.IMG + 'c-moln-badd.webp" alt=""><span class="mline bedl"><b>110 cm</b></span><span class="tag">Moln hundbädd, storlek L</span><span class="ok">Får plats</span></figure>'; }
+  function demo() { return '<figure class="hm-demo" aria-hidden="true"><img class="room" src="' + T.IMG + 'room-900.webp" alt=""><i class="a4"></i><span class="mline a4l"><b>A4 · 29,7 cm</b></span><img class="bed" src="' + T.IMG + 'c-moln-badd.webp" alt=""><span class="mline bedl"><b>110 cm</b></span><span class="tag">' + (T.live() ? "Hundbädd" : "Moln hundbädd") + ', storlek L</span><span class="ok">Får plats</span></figure>'; }
   function start() {
     var out = !T.acct.isIn() && left() <= 0;
     var pk = hm.from && prod(hm.from);
@@ -258,15 +258,19 @@
       : '<h2>Börja med en bild av platsen.</h2><p>Stå rakt framför, få med golvet och gärna en dörr eller ett A4-papper på golvet. Då vet vi hur stort allt är.</p><div class="acts"><label class="btn sun hm-file hm-cam">' + CAM + 'Ta en bild<input type="file" accept="image/*" capture="environment" data-ch="hmFile"></label><label class="btn pri hm-file">Välj en bild<input type="file" accept="image/*" data-ch="hmFile"></label><button class="btn ghost" data-act="hmEx">Prova med vårt exempelrum</button></div><p class="note">' + (T.acct.isIn() ? "Bilden stannar i din webbläsare tills du sparar den på kontot." : left() + " av " + FREE + " bilder kvar utan konto. Bilden stannar i din webbläsare.") + "</p>") +
       '</div>' + demo() + '</div><div class="steps hm-steps"><div><b>Ta eller välj en bild</b><span class="note">Av platsen där bädden, klösträdet eller skålen ska stå.</span></div><div><b>Visa ett mått</b><span class="note">Dra en linje över något du vet längden på. Ett A4-papper på golvet räcker.</span></div><div><b>Se den på plats</b><span class="note">Produkten läggs in i rätt storlek med skugga och ljus från din bild.</span></div></div></div>';
   }
+  /* bilder från Shopify måste hämtas med CORS, annars får montaget inte sparas */
+  function co(p) { return p.ext ? ' crossorigin="anonymous"' : ""; }
   function view() {
+    if (!list().length) return '<div class="panel stack"><h2>Snart kan du prova i rummet.</h2><p>Just nu finns inga bäddar, klösträd eller skålar som går att ställa i en bild. Hela sortimentet hittar du i butiken.</p><div class="acts"><a class="btn pri" href="#butik/baddar">Se bäddar</a><a class="btn ghost" href="#butik/kattmobler">Se kattmöbler</a></div></div>';
+    hm.extra = hm.extra.filter(function (it) { return can(it.pid); });
     var p = P(), g = hm.src ? geo() : null, ks = Object.keys(p.dim);
     if (!hm.src) return start();
     var ref = REFS.filter(function (r) { return r[0] === hm.kind; })[0];
     var stage = '<div class="stage hm-stage' + (hm.set ? " set" : "") + '" id="hmStage" style="--ar:' + hm.ar.toFixed(4) + '"><img class="hm-photo" id="hmPhoto" src="' + hm.src + '" alt="' + (hm.ex ? "Exempelrum med ljus vägg och trägolv" : "Din bild av rummet") + '" draggable="false">' +
       '<svg class="hm-svg" aria-hidden="true"><line id="hmRefL" class="ref"/>' + (hm.meas ? '<line id="hmMeasL" class="meas"/>' : "") + "</svg>" +
       (hm.set && hm.pet ? (function () { var pg = petGeo(); return '<img class="hm-pet' + (pg.sil ? " sil" : "") + '" id="hmPet" src="' + T.IMG + "c-pet-" + pg.c.species + '.webp" alt="' + esc(pg.c.name) + (pg.sil ? ", silhuett" : "") + " i skala, ungefär " + Math.round(pg.h) + ' cm hög. Flytta med piltangenterna." tabindex="0" draggable="false"><span class="hm-dim pet" id="hmPetT"></span>'; })() : "") +
-      (hm.set ? hm.extra.map(function (it, i) { var q = prod(it.pid); return '<i class="hm-sh" id="hmXs' + i + '"></i><img class="hm-prod ex" id="hmX' + i + '" src="' + T.cut(q, it.ci) + '" alt="' + esc(q.n + ", " + q.col[it.ci].n) + '. Flytta med piltangenterna." tabindex="0" draggable="false">'; }).join("") : "") +
-      (hm.set ? '<i class="hm-sh" id="hmSh"></i><img class="hm-prod" id="hmProd" src="' + T.cut(p, hm.ci) + '" alt="' + esc(p.n + ", " + p.col[hm.ci].n) + '. Flytta med piltangenterna." tabindex="0" draggable="false"><span class="hm-dim" id="hmDim"></span>' : "") +
+      (hm.set ? hm.extra.map(function (it, i) { var q = prod(it.pid); return '<i class="hm-sh" id="hmXs' + i + '"></i><img class="hm-prod ex" id="hmX' + i + '"' + co(q) + ' src="' + T.cut(q, it.ci) + '" alt="' + esc(q.n + ", " + q.col[it.ci].n) + '. Flytta med piltangenterna." tabindex="0" draggable="false">'; }).join("") : "") +
+      (hm.set ? '<i class="hm-sh" id="hmSh"></i><img class="hm-prod" id="hmProd"' + co(p) + ' src="' + T.cut(p, hm.ci) + '" alt="' + esc(p.n + ", " + p.col[hm.ci].n) + '. Flytta med piltangenterna." tabindex="0" draggable="false"><span class="hm-dim" id="hmDim"></span>' : "") +
       '<span class="hm-tag ref" id="hmRefT"></span>' + (hm.set ? "" : '<button class="hm-h" id="hmA" aria-label="Måttlinjens ena ände. Flytta med piltangenterna."></button><button class="hm-h" id="hmB" aria-label="Måttlinjens andra ände. Flytta med piltangenterna."></button>') +
       (hm.meas ? '<span class="hm-tag meas" id="hmMeasT"></span><button class="hm-h meas" id="hmC" aria-label="Mätlinjens ena ände"></button><button class="hm-h meas" id="hmD" aria-label="Mätlinjens andra ände"></button>' : "") +
       '<span class="ai-stamp">' + (hm.set ? "Montage i skala · dra produkten på plats" : "Dra linjens ändar över det du mäter") + "</span></div>";

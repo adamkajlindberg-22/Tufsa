@@ -58,7 +58,7 @@
           '<div class="acts">' + (on ? '<button class="btn ghost sm" data-act="glUndo" data-i="' + i + '">Ångra</button>' : '<button class="btn sun sm" data-act="glBuy" data-i="' + i + '">Köp som present</button>') + "</div></div></article>";
       }).join("") + "</div>" +
       '<div class="panel gl-foot"><div><h3>Så fungerar det</h3><p>Det du väljer läggs i varukorgen i rätt storlek och märks som present. Kryssa i <b>Det här är en present</b> i kassan, så skriver vi din hälsning på ett kort i paketet.</p>' +
-      '<p class="note">Visningsversion: markeringen "Du köper den här" syns bara på den här enheten. När butiken öppnar syns den för alla som har länken, men inte för den som har önskat, så att presenten förblir en överraskning.</p></div>' +
+      '<p class="note">Markeringen ”Du köper den här” syns bara på den här enheten. Är ni flera som handlar, säg till varandra vem som köper vad.</p></div>' +
       '<div class="acts"><button class="btn pri" data-act="cart">Visa varukorgen</button><a class="btn ghost" href="#presentkort">Ge ett presentkort i stället</a></div></div></div>';
   };
   ACT.glBuy = function (el) {

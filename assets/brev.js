@@ -74,6 +74,7 @@
   var st = { sp: null, sent: false };
   function spDefault() { var c = T.cur ? T.cur() : null; return c && !c.ex ? [c.species] : []; }
   function box(where) {
+    if (!T.mailOn()) return "";
     var b = brev(), id = "br" + where;
     if (b && b.mail) return '<div class="br br-on"><div><b class="br-h">Tufsabrevet</b><p>' + (!cfg() ? "Du är anmäld med " + esc(b.mail) + ". Visningsversion: inget mejl skickas ännu." : Date.now() - b.at < 36e5 ? "Tack! Bekräfta i mejlet vi har skickat till " + esc(b.mail) + ". Utan bekräftelse skickar vi ingenting." : "Du är anmäld till Tufsabrevet med " + esc(b.mail) + ".") + '</p></div><button type="button" class="linkbtn" data-act="brevOff">Avsluta prenumerationen</button></div>';
     var sp = st.sp || spDefault();

@@ -1,16 +1,154 @@
 [
-  { "key": "djur", "name": "Tufsa: djur", "type": "single_line_text_field", "description": "Vilket djur produkten är för: hund, katt eller alla.", "choices": ["hund", "katt", "alla"] },
-  { "key": "typ", "name": "Tufsa: produkttyp", "type": "single_line_text_field", "description": "Styr hur produkten provas: på djuret (sele, halsband …) eller i rummet (bädd, klösträd …).", "choices": ["sele", "halsband", "bandana", "koppel", "tacke", "regn", "kyl", "vast", "lampa", "badd", "klostrad", "klostrad-liten", "hylla", "skal", "boll", "rep", "vippa", "matta", "leksak", "bricka", "pase", "ben", "burk", "sack", "rulle", "ovrigt"] },
-  { "key": "kategori", "name": "Tufsa: kategori", "type": "single_line_text_field", "description": "Kategorin i butiken. Tom = räknas fram från produkttypen.", "choices": ["selar", "halsband", "koppel", "tacken", "reflex", "kattmobler", "baddar", "skalar", "leksaker", "personligt", "godis", "skotsel"] },
-  { "key": "matt", "name": "Tufsa: storleken gäller", "type": "single_line_text_field", "description": "Vilket mått på djuret storleksalternativet gäller: bröstomfång, halsomfång, rygglängd eller vikt.", "choices": ["chest", "neck", "back", "weight"] },
-  { "key": "storlekstabell", "name": "Tufsa: storlekstabell", "type": "json", "description": "Min och max per storlek, i cm (vikt i kg). Nycklarna är storleksalternativens namn, t.ex. {\"S\":[40,52],\"M\":[52,66]}." },
-  { "key": "verkliga_matt", "name": "Tufsa: verkliga mått", "type": "json", "description": "Bredd, höjd och djup i cm per storlek, t.ex. {\"M\":[85,22,65]}. \"*\" gäller alla storlekar. Krävs för att produkten ska kunna ställas in i ett rum." },
-  { "key": "frilagda_bilder", "name": "Tufsa: frilagda bilder", "type": "list.file_reference", "description": "Produkten utan bakgrund (PNG eller WebP med genomskinlighet), en bild per färg i samma ordning som färgerna. Används av Provrummet.", "fileTypes": ["Image"] },
-  { "key": "allergener", "name": "Tufsa: innehåller", "type": "list.single_line_text_field", "description": "Råvaror som kan ge allergi, med små bokstäver: kyckling, nöt, lax, vete … Jämförs med allergierna i Djurpasset." },
-  { "key": "material", "name": "Tufsa: material", "type": "single_line_text_field", "description": "Material, kort. Visas på produktsidan." },
-  { "key": "ursprung", "name": "Tufsa: ursprung", "type": "json", "description": "Tillverkningsland, en mening om tillverkningen och hur produkten sorteras: {\"land\":\"Portugal\",\"text\":\"…\",\"sortering\":\"…\"}." },
-  { "key": "manader", "name": "Tufsa: säsong", "type": "list.number_integer", "description": "Månader då produkten lyfts fram, 1–12. Används av säsongskalendern." },
-  { "key": "basta", "name": "Tufsa: lyft fram", "type": "boolean", "description": "Visas först bland förslagen till kundens djur." },
-  { "key": "prenumeration", "name": "Tufsa: kan prenumereras", "type": "boolean", "description": "Kan läggas till i Påfyllning." },
-  { "key": "lagsta_pris_30", "name": "Tufsa: lägsta pris 30 dagar", "type": "number_decimal", "description": "Vid prissänkning: lägsta pris de 30 dagarna före sänkningen, i kronor. Visas bredvid det nya priset. Töm fältet när kampanjen är slut." }
+  {
+    "key": "djur",
+    "name": "Tufsa: djur",
+    "type": "single_line_text_field",
+    "description": "Vilket djur produkten är för: hund, katt eller alla.",
+    "choices": [
+      "hund",
+      "katt",
+      "alla"
+    ]
+  },
+  {
+    "key": "typ",
+    "name": "Tufsa: produkttyp",
+    "type": "single_line_text_field",
+    "description": "Styr hur produkten provas: på djuret (sele, halsband …) eller i rummet (bädd, klösträd …).",
+    "choices": [
+      "sele",
+      "halsband",
+      "bandana",
+      "koppel",
+      "tacke",
+      "regn",
+      "kyl",
+      "vast",
+      "lampa",
+      "badd",
+      "klostrad",
+      "klostrad-liten",
+      "hylla",
+      "skal",
+      "boll",
+      "rep",
+      "vippa",
+      "matta",
+      "leksak",
+      "bricka",
+      "pase",
+      "ben",
+      "burk",
+      "sack",
+      "rulle",
+      "ovrigt"
+    ]
+  },
+  {
+    "key": "kategori",
+    "name": "Tufsa: kategori",
+    "type": "single_line_text_field",
+    "description": "Kategorin i butiken. Tom = räknas fram från produkttypen.",
+    "choices": [
+      "selar",
+      "halsband",
+      "koppel",
+      "tacken",
+      "reflex",
+      "kattmobler",
+      "baddar",
+      "skalar",
+      "leksaker",
+      "personligt",
+      "godis",
+      "skotsel"
+    ]
+  },
+  {
+    "key": "matt",
+    "name": "Tufsa: storleken gäller",
+    "type": "single_line_text_field",
+    "description": "Vilket mått på djuret storleksalternativet gäller: bröstomfång, halsomfång, rygglängd eller vikt.",
+    "choices": [
+      "chest",
+      "neck",
+      "back",
+      "weight"
+    ]
+  },
+  {
+    "key": "storlekstabell",
+    "name": "Tufsa: storlekstabell",
+    "type": "json",
+    "description": "Min och max per storlek, i cm (vikt i kg). Nycklarna är storleksalternativens namn, t.ex. {\"S\":[40,52],\"M\":[52,66]}."
+  },
+  {
+    "key": "verkliga_matt",
+    "name": "Tufsa: verkliga mått",
+    "type": "json",
+    "description": "Bredd, höjd och djup i cm per storlek, t.ex. {\"M\":[85,22,65]}. \"*\" gäller alla storlekar. Krävs för att produkten ska kunna ställas in i ett rum."
+  },
+  {
+    "key": "frilagda_bilder",
+    "name": "Tufsa: frilagda bilder",
+    "type": "list.file_reference",
+    "description": "Produkten utan bakgrund (PNG eller WebP med genomskinlighet), en bild per färg i samma ordning som färgerna. Används av Provrummet.",
+    "fileTypes": [
+      "Image"
+    ]
+  },
+  {
+    "key": "allergener",
+    "name": "Tufsa: innehåller",
+    "type": "list.single_line_text_field",
+    "description": "Råvaror som kan ge allergi, med små bokstäver: kyckling, nöt, lax, vete … Jämförs med allergierna i Djurpasset."
+  },
+  {
+    "key": "material",
+    "name": "Tufsa: material",
+    "type": "single_line_text_field",
+    "description": "Material, kort. Visas på produktsidan."
+  },
+  {
+    "key": "ursprung",
+    "name": "Tufsa: ursprung",
+    "type": "json",
+    "description": "Tillverkningsland, en mening om tillverkningen och hur produkten sorteras: {\"land\":\"Portugal\",\"text\":\"…\",\"sortering\":\"…\"}."
+  },
+  {
+    "key": "manader",
+    "name": "Tufsa: säsong",
+    "type": "list.number_integer",
+    "description": "Månader då produkten lyfts fram, 1–12. Används av säsongskalendern."
+  },
+  {
+    "key": "basta",
+    "name": "Tufsa: lyft fram",
+    "type": "boolean",
+    "description": "Visas först bland förslagen till kundens djur."
+  },
+  {
+    "key": "prenumeration",
+    "name": "Tufsa: kan prenumereras",
+    "type": "boolean",
+    "description": "Kan läggas till i Påfyllning."
+  },
+  {
+    "key": "lagsta_pris_30",
+    "name": "Tufsa: lägsta pris 30 dagar",
+    "type": "number_decimal",
+    "description": "Vid prissänkning: lägsta pris de 30 dagarna före sänkningen, i kronor. Visas bredvid det nya priset. Töm fältet när kampanjen är slut."
+  },
+  {
+    "key": "tillverkare",
+    "name": "Tufsa: tillverkare",
+    "type": "single_line_text_field",
+    "description": "Tillverkarens namn, postadress och e-post. Visas under Produktsäkerhet."
+  },
+  {
+    "key": "varningar",
+    "name": "Tufsa: varningar",
+    "type": "single_line_text_field",
+    "description": "Varningar och säkerhetsinformation på svenska."
+  }
 ]

@@ -78,7 +78,7 @@
   }
   function spOf(ph) { if (ph.sp) return ph.sp; var pet = T.pets().filter(function (x) { return x.id === ph.pet; })[0]; return pet ? pet.species : "hund"; }
   function petOf(ph) { return T.pets().concat(T.EX).filter(function (x) { return x.id === (ph.ex ? ph.id : ph.pet); })[0] || T.petFor(spOf(ph)); }
-  function demoEx(ph) { return !live() && !!ph.ex; }
+  function demoEx(ph) { return !live() && !T.live() && !!ph.ex; }
   /* storleken gäller alltid kundens eget husdjur, även när bilden visar ett exempeldjur */
   /* eget foto utan Djurpass: då vet vi inga mått, och exempeldjurets storlek får aldrig hamna i varukorgen */
   function noPass(ph) { return !ph.ex && !T.S.pets.some(function (x) { return x.id === ph.pet || x.species === spOf(ph); }); }
@@ -100,7 +100,7 @@
   }
   function catalogue(all) {
     var ph = photo(), q = T.norm ? T.norm(ai.q) : ai.q.toLowerCase(), now = ai.items[0] && ai.items[0].pid;
-    var l = list().filter(function (p) { return cutOK(p) && fits(p, ph) && (!ph.ex || live() || exFor(ph, p.id).length || p.id === now); });
+    var l = list().filter(function (p) { return cutOK(p) && fits(p, ph) && (!demoEx(ph) || exFor(ph, p.id).length || p.id === now); });
     if (all) return l;
     l = l.filter(function (p) { return !ai.cat || p.cat === ai.cat; });
     if (q) l = l.filter(function (p) { var h = p.n + " " + (p.t || []).join(" ") + " " + p.cat; h = T.norm ? T.norm(h) : h.toLowerCase(); return q.split(/\s+/).every(function (w) { return h.indexOf(w) >= 0; }); });
@@ -128,7 +128,7 @@
     /* exempeldjuret har ingen bild av plagget: visa produkten i stället för ett klistrat montage */
     if (demoEx(ph) && p) return '<div class="ai-stage pv-prod" id="aiStage" style="' + box(ph) + '"><img src="' + T.psrc(p, it.ci, 1) + '" alt="' + esc(p.n + " i " + p.col[it.ci].n.toLowerCase()) + '"><span class="pv-on">Produktbild</span></div>';
     return '<div class="ai-stage" id="aiStage" style="' + box(ph) + '"><img class="ai-photo" src="' + ph.src + '" alt="' + esc(who) + '" draggable="false">' + itemsHtml() + (ai.items.length && !ai.moved && !ai.busy ? '<span class="ai-tip">Dra plagget på plats. Hörnet ändrar storlek och lutning.</span>' : "") +
-      (ai.items.length ? "" : '<div class="ai-hint"><b>Välj något ' + esc(who) + " ska prova.</b><span>Det hamnar i bilden, och du drar det på plats.</span></div>") +
+      (ai.items.length ? "" : '<div class="ai-hint"><b>Välj något ' + esc(who) + " ska prova.</b><span>Det hamnar i bilden, och du drar det på plats.</span></div>").replace(/^<div class="ai-hint">.*$/, function (m) { return catalogue(true).length ? m : ""; }) +
       (ai.busy ? '<div class="ai-busy" role="status"><i class="ai-scan" aria-hidden="true"></i><b>' + (live() ? STEPS[ai.step % STEPS.length] : "Sätter ihop bilden") + "…</b>" + (live() ? "<span>Det tar oftast 10–30 sekunder.</span>" : "") + "</div>" : "") + "</div>";
   }
   function addName() { return T.isEx() ? "ditt husdjur" : T.cur().name; }
@@ -151,22 +151,22 @@
     var r = ai.res, one = ai.items.length === 1, it = ai.items[ai.sel] || ai.items[0], p = prod(it.pid), n = ai.items.indexOf(it), sum = ai.items.reduce(function (a, x) { return a + prod(x.pid).pr; }, 0), ex = exFor(ph, p.id);
     var rows = one ? "" : '<div class="ai-sel">' + ai.items.map(function (x, i) { var q = prod(x.pid); return '<div class="ai-row' + (i === n ? " on" : "") + '"><button type="button" class="ai-row-h" data-act="aiSel" data-n="' + i + '" aria-pressed="' + (i === n) + '"><i class="ai-num">' + (i + 1) + '</i><img src="' + pim(q, x.ci) + '" alt=""><span><b>' + esc(q.n) + "</b><small>" + esc(q.col[x.ci].n) + " · " + kr(q.pr) + "</small></span></button></div>"; }).join("") + "</div>";
     var make = ph.ex && done(ph, ai.items[0]) && one ? "" : demoEx(ph) ? '<p class="note">Vi har ingen bild av ' + esc(p.n) + " på " + esc(ph.name) + ". Lägg in ett eget foto, så ser du plagget på " + esc(addName()) + ".</p>"
-      : r ? '<p class="note">' + (r.kind === "montage" ? "Det här är ett montage av produktbilden på ditt foto. Det visar färg och ungefärlig storlek, inte hur plagget faller." : "Skapad av AI från ditt foto. Passform och färg kan skilja något mot verkligheten.") + "</p>"
-      : '<div class="ai-tune"><label class="ai-scale">Storlek<input type="range" min="8" max="90" value="' + Math.round(it.s * 100) + '" data-on="aiScale" data-n="' + n + '"></label><label class="ai-scale">Lutning<input type="range" min="-60" max="60" value="' + Math.round(it.r || 0) + '" data-on="aiRot" data-n="' + n + '"></label><button type="button" class="chip" data-act="aiFlip" data-n="' + n + '" aria-pressed="' + !!it.f + '">Spegelvänd</button></div><div class="ai-go"><button class="btn sun big" data-act="aiMake"' + (ai.busy ? " disabled" : "") + ">" + (ai.busy ? "Ett ögonblick…" : live() ? "Skapa bilden med AI" : "Visa före och efter") + '</button><p class="note">' + (live() ? "Fotot skickas till vår bildserver för att skapa bilden och sparas inte där." : "Visningsversion: på egna foton görs ett montage tills AI-tjänsten är påkopplad.") + "</p></div>";
+      : r ? '<p class="note">' + (r.kind === "montage" ? "Det här är ett montage av produktbilden på " + (ph.ex ? "exempelfotot" : "ditt foto") + ". Det visar färg och ungefärlig storlek, inte hur plagget faller." : "Skapad av AI från ditt foto. Passform och färg kan skilja något mot verkligheten.") + "</p>"
+      : '<div class="ai-tune"><label class="ai-scale">Storlek<input type="range" min="8" max="90" value="' + Math.round(it.s * 100) + '" data-on="aiScale" data-n="' + n + '"></label><label class="ai-scale">Lutning<input type="range" min="-60" max="60" value="' + Math.round(it.r || 0) + '" data-on="aiRot" data-n="' + n + '"></label><button type="button" class="chip" data-act="aiFlip" data-n="' + n + '" aria-pressed="' + !!it.f + '">Spegelvänd</button></div><div class="ai-go"><button class="btn sun big" data-act="aiMake"' + (ai.busy ? " disabled" : "") + ">" + (ai.busy ? "Ett ögonblick…" : live() ? "Skapa bilden med AI" : "Visa före och efter") + '</button><p class="note">' + (live() ? "Fotot skickas till vår bildserver för att skapa bilden och sparas inte där." : T.live() ? "Produktbilden läggs in på fotot i rätt färg. Bilden stannar i din webbläsare." : "Visningsversion: på egna foton görs ett montage tills AI-tjänsten är påkopplad.") + "</p></div>";
     return '<div class="panel stack pv-buy">' + rows + '<div class="pv-h"><h2>' + esc(p.n) + '</h2><b class="price">' + kr(p.pr) + "</b></div>" + (noPass(ph) && p.sizes ? '<p class="fit no"><a href="#djurpasset">Skapa ett Djurpass</a>, så räknar vi ut storleken.</p>' : T.fitLine(p, sizePet(ph))) + colours(ph, it, n) + make +
       (ai.err ? '<p class="ai-err" role="alert">' + esc(ai.err) + "</p>" : "") +
       '<div class="acts"><button class="btn pri" data-act="aiCart">' + (one && noPass(ph) && p.sizes ? "Välj storlek" : one ? "Lägg i varukorgen" + sizeTxt(ph) : "Lägg allt i varukorgen · " + kr(sum)) + "</button>" + (ph.ex && ex.length > 1 ? '<button class="btn ghost" data-act="aiCmp" aria-pressed="' + ai.cmp + '">' + (ai.cmp ? "Visa en färg" : "Jämför färgerna") + "</button>" : "") + '</div><div class="acts pv-more">' +
-      (r ? '<button class="linkbtn" data-act="aiSave">Spara bilden</button><button class="linkbtn" data-act="aiDl">Ladda ner</button>' : "") + (r && !ph.ex ? '<button class="linkbtn" data-act="aiBack">Ändra placeringen</button>' : "") + (ph.ex ? "" : '<button class="linkbtn" data-act="aiRm" data-n="' + n + '">Ta bort plagget</button>') + '<a class="linkbtn" href="#p-' + p.id + '">Till produktsidan</a></div></div>';
+      (r ? '<button class="linkbtn" data-act="aiSave">Spara bilden</button><button class="linkbtn" data-act="aiDl">Ladda ner</button>' : "") + (r && r.kind !== "exempel" ? '<button class="linkbtn" data-act="aiBack">Ändra placeringen</button>' : "") + (ph.ex ? "" : '<button class="linkbtn" data-act="aiRm" data-n="' + n + '">Ta bort plagget</button>') + '<a class="linkbtn" href="#p-' + p.id + '">Till produktsidan</a></div></div>';
   }
   function grid() {
     var l = catalogue(), ph = photo(), tot = catalogue(true).length, cs = cats();
-    return '<div class="ai-cat panel stack"><div class="ai-cat-h"><h2>Välj plagg</h2><span class="note">' + tot + " till " + (spOf(ph) === "katt" ? "katt" : "hund") + "</span></div>" +
+    return '<div class="ai-cat panel stack"><div class="ai-cat-h"><h2>Välj plagg</h2><span class="note">' + (tot ? tot + " till " + (spOf(ph) === "katt" ? "katt" : "hund") : "") + "</span></div>" +
       (tot > 8 ? '<div class="ai-cat-f"><input class="field" type="search" placeholder="Sök plagg" value="' + esc(ai.q) + '" data-on="aiQ" aria-label="Sök bland plaggen"><select class="field" data-ch="aiSort" aria-label="Sortera">' + [["bast", "Passar bäst"], ["billig", "Lägsta pris"], ["dyr", "Högsta pris"], ["namn", "Namn"]].map(function (o) { return '<option value="' + o[0] + '"' + (ai.sort === o[0] ? " selected" : "") + ">" + o[1] + "</option>"; }).join("") + "</select></div>" : "") +
       (cs.length > 1 && tot > 8 ? '<div class="chips ai-cats"><button type="button" class="chip" data-act="aiCat" data-v="" aria-pressed="' + !ai.cat + '">Alla</button>' + cs.map(function (c) { return '<button type="button" class="chip" data-act="aiCat" data-v="' + c.id + '" aria-pressed="' + (ai.cat === c.id) + '">' + esc(c.n) + "</button>"; }).join("") + "</div>" : "") +
       (l.length ? '<div class="ai-grid" id="aiGrid">' + l.map(function (p) {
         var inn = ai.items.some(function (it) { return it.pid === p.id; }), f = sizeFor(p, ph);
         return '<button type="button" class="ai-pc' + (inn ? " in" : "") + '" data-act="aiPick" data-id="' + p.id + '" aria-pressed="' + inn + '"><span class="ai-pc-i"><img src="' + pim(p, 0) + '" alt="" loading="lazy"></span><b>' + esc(p.n) + "</b><small>" + kr(p.pr) + (f && f !== "En storlek" ? " · storlek " + esc(f) : "") + "</small></button>";
-      }).join("") + "</div>" : '<p class="note">Inget plagg matchar sökningen.</p>') +
+      }).join("") + "</div>" : (tot ? '<p class="note">Inget plagg matchar sökningen.</p>' : '<p class="note">Just nu finns inga plagg att prova här. Rätt storlek står på varje produkt i butiken.</p><div class="acts"><a class="btn ghost" href="#butik/' + spOf(ph) + '">Till butiken</a></div>')) +
       (demoEx(ph) ? '<p class="note">På ett eget foto provar du alla plagg i butiken.</p>' : "") + "</div>";
   }
   function whoPanel() {
@@ -176,7 +176,8 @@
   }
   function djur() {
     var ph = photo();
-    if (ph.ex && !ai.items.length) { addItem(ph.sp === "katt" ? "tur-kattsele" : "nord-sele", 0); ready(ph); }
+    ai.items = ai.items.filter(function (it) { return prod(it.pid); });
+    if (ph.ex && !ai.items.length) { var f = T.live() ? (catalogue(true)[0] || {}).id : ph.sp === "katt" ? "tur-kattsele" : "nord-sele"; if (f) { addItem(f, 0); ready(ph); } }
     return '<div class="ai-main"><div class="stack ai-left">' + stage(ph) + whoPanel() + strip(ph) + buyPanel(ph) + "</div>" + grid() + "</div>";
   }
 
@@ -186,7 +187,7 @@
     if (rum) { h = "Se den hemma hos dig."; lead = "Fota platsen, visa ett mått och se bädden eller klösträdet stå där i rätt storlek."; }
     else if (noPass(ph)) { h = "Prova på ditt husdjur."; lead = "Välj plagg och färg, och dra det på plats."; }
     else if (!ph.ex) { h = "Prova på " + petOf(ph).name + "."; lead = "Välj plagg och färg, och dra det på plats. Storleken räknas från måtten i Djurpasset."; }
-    else { h = T.isEx() ? "Prova på ditt husdjur." : "Prova på " + c.name + "."; lead = T.isEx() ? "Byt plagg och färg på " + ph.name + ", eller lägg in ett foto av ditt eget husdjur." : "Lägg in ett foto av " + c.name + ". Så länge visar " + ph.name + " hur plaggen sitter, och storleken gäller " + (sizePet(ph).id === c.id ? c.name : ph.name) + "."; }
+    else { h = T.isEx() ? "Prova på ditt husdjur." : "Prova på " + c.name + "."; lead = !catalogue(true).length ? "Lägg in ett foto, så är det klart när plaggen finns här." : T.isEx() ? "Byt plagg och färg på " + ph.name + ", eller lägg in ett foto av ditt eget husdjur." : "Lägg in ett foto av " + c.name + ". Så länge visar " + ph.name + " hur plaggen sitter, och storleken gäller " + (sizePet(ph).id === c.id ? c.name : ph.name) + "."; }
     var tab = function (k, t, on) { return '<a href="#' + k + '"' + (on ? ' aria-current="page"' : "") + ">" + t + "</a>"; };
     return '<div class="wrap pv"><header class="page-head pv-head"><span class="eyebrow">Provrummet</span><h1>' + esc(h) + '</h1><p class="lead">' + esc(lead) + '</p><nav class="seg" aria-label="Vad vill du prova?">' + tab("provrummet", "På husdjuret", !rum) + tab("provrummet/rummet", "I rummet", rum) + "</nav></header>" + (rum ? T.hemma.view() : djur()) + '<div class="block tight"></div></div>';
   };
@@ -285,7 +286,7 @@
   };
 
   /* ---------- skapa bilden ---------- */
-  function loadImg(src) { return new Promise(function (res, rej) { var i = new Image(); i.onload = function () { res(i); }; i.onerror = rej; i.src = src; }); }
+  function loadImg(src) { return new Promise(function (res, rej) { var i = new Image(); if (/^https?:/.test(src) && src.indexOf(location.origin) !== 0) i.crossOrigin = "anonymous"; i.onload = function () { res(i); }; i.onerror = rej; i.src = src; }); }
   function label(ph) { ph = ph || photo(); var n = ai.items.map(function (it) { var p = prod(it.pid); return p.n + " i " + p.col[it.ci].n.toLowerCase(); }); return (ph.ex || ph.pet ? petOf(ph).name : ph.name) + " med " + (n.length > 1 ? n.slice(0, -1).join(", ") + " och " + n[n.length - 1] : n[0]); }
   /* montage i webbläsaren: produktbilderna på fotot, med en mjuk skugga. Märks som montage. */
   async function montage(ph) {
@@ -447,13 +448,14 @@
 
   /* ---------- startsidan: före och efter med riktiga AI-bilder ---------- */
   var HOME = [["doris", "nord-sele", "Nord Y-sele"], ["doris", "rimfrost-tacke", "Rimfrost vintertäcke"], ["doris", "skur-regnjacka", "Skur regnjacka"], ["rum", "tall-klostrad", "Tall klösträd"], ["rum", "moln-badd", "Moln hundbädd"]];
+  var GEN = ["Sele", "Vintertäcke", "Regnjacka", "Klösträd", "Hundbädd"]; /* exempelprodukternas namn används inte i en riktig butik */
   var hk = 0;
-  function homeFig() { var h = HOME[hk]; return '<div class="ai-stage ai-cmp" id="aihFig" style="aspect-ratio:1600/1067;--s:50%"><img class="ai-before" src="' + IMG + "ai-" + h[0] + '-fore.webp" alt="Före"><img class="ai-after" src="' + IMG + "ai-" + h[0] + "-" + h[1] + '.webp" alt="Efter: ' + esc(h[2]) + ' inlagd med AI"><span class="ai-lab l">Före</span><span class="ai-lab r">Efter</span><i class="ai-bar" aria-hidden="true"><b></b></i><input class="ai-range" type="range" min="0" max="100" value="50" data-on="shotSlide" aria-label="Jämför före och efter"></div>'; }
+  function homeFig() { var h = HOME[hk]; return '<div class="ai-stage ai-cmp" id="aihFig" style="aspect-ratio:1600/1067;--s:50%"><img class="ai-before" src="' + IMG + "ai-" + h[0] + '-fore.webp" alt="Före"><img class="ai-after" src="' + IMG + "ai-" + h[0] + "-" + h[1] + '.webp" alt="Efter: ' + esc(T.live() ? GEN[hk] : h[2]) + ' inlagd med AI"><span class="ai-lab l">Före</span><span class="ai-lab r">Efter</span><i class="ai-bar" aria-hidden="true"><b></b></i><input class="ai-range" type="range" min="0" max="100" value="50" data-on="shotSlide" aria-label="Jämför före och efter"></div>'; }
   ACT.aihPick = function (el) { hk = +el.dataset.n; var me = hk, h = HOME[me]; warm(IMG + "ai-" + h[0] + "-fore.webp", function () { warm(IMG + "ai-" + h[0] + "-" + h[1] + ".webp", function () { var f = $("#aihFig"); if (!f || me !== hk) return; var t = document.createElement("div"); t.innerHTML = homeFig(); t = t.firstChild; t.setAttribute("data-rort", ""); f.replaceWith(t); if (!calmC.matches) t.classList.add("ai-reveal"); }); }); $$("[data-act=aihPick]").forEach(function (b) { b.setAttribute("aria-pressed", +b.dataset.n === hk); }); };
   T.aiHome = function () {
     var c = T.cur();
     return '<section class="block aih" aria-label="Provrummet"><div class="wrap"><div class="aih-in rv"><div class="aih-fig">' + homeFig() + '</div><div class="aih-txt stack"><span class="eyebrow">Provrummet</span><h2>Se skillnaden innan du köper.</h2><p class="lead">Dra i bilden. I Provrummet byter du plagg och färg, lägger in ett foto av ' + esc(T.isEx() ? "ditt eget husdjur" : c.name) + " och ställer bädden i ditt eget rum, i rätt storlek.</p>" +
-      '<div class="chips">' + HOME.map(function (h, i) { return '<button type="button" class="chip" data-act="aihPick" data-n="' + i + '" aria-pressed="' + (i === hk) + '">' + esc(h[2]) + "</button>"; }).join("") + '</div><div class="acts"><a class="btn pri" href="#provrummet">Prova på husdjuret</a><a class="btn ghost" href="#provrummet/rummet">Prova i rummet</a></div></div></div></div></section>';
+      '<div class="chips">' + HOME.map(function (h, i) { return '<button type="button" class="chip" data-act="aihPick" data-n="' + i + '" aria-pressed="' + (i === hk) + '">' + esc(T.live() ? GEN[i] : h[2]) + "</button>"; }).join("") + '</div><div class="acts"><a class="btn pri" href="#provrummet">Prova på husdjuret</a><a class="btn ghost" href="#provrummet/rummet">Prova i rummet</a></div></div></div></div></section>';
   };
   T.aiHas = function (c) { return !!c.photo || UP.some(function (p) { return p.pet === c.id; }); };
   T.aiCount = function () { return SH.length; };

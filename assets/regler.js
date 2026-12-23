@@ -24,11 +24,11 @@
   /* p.low30 är det lägsta pris produkten haft de 30 dagarna före sänkningen (prisinformationslagen 7 a §).
      Utan det visas bara priset, aldrig ett överstruket jämförpris. */
   function sankt(p) { return p && p.low30 && p.low30 > p.pr; }
-  T.prisHtml = function (p) {
-    if (!sankt(p)) return kr(p.pr);
-    return '<span class="pr-now">' + kr(p.pr) + '</span><span class="pr-low">Lägsta pris de senaste 30 dagarna: ' + kr(p.low30) + "</span>";
+  T.prisHtml = function (p, v) {
+    if (!sankt(p)) return v ? kr(v) : T.pris(p);
+    return '<span class="pr-now">' + (v ? kr(v) : T.pris(p)) + '</span><span class="pr-low">Lägsta pris de senaste 30 dagarna: ' + kr(p.low30) + "</span>";
   };
-  T.prisKort = function (p) { return sankt(p) ? '<span class="pr-sale" title="Sänkt. Lägsta pris de senaste 30 dagarna: ' + kr(p.low30) + '">' + kr(p.pr) + "</span>" : kr(p.pr); };
+  T.prisKort = function (p) { return sankt(p) ? '<span class="pr-sale" title="Sänkt. Lägsta pris de senaste 30 dagarna: ' + kr(p.low30) + '">' + T.pris(p) + "</span>" : T.pris(p); };
   T.prisEx = function () { return '<span class="pd-ex"><b>399 kr</b> <span>lägsta pris de senaste 30 dagarna: 449 kr</span></span>'; };
 
   /* ---------- villkoren ---------- */
@@ -41,9 +41,9 @@
       ["leverans", "Leverans", "<p>Lagervaror skickas från lager inom EU och levereras inom 2–4 vardagar. Personliga produkter tillverkas efter beställning och levereras inom 5–8 vardagar. Frakt kostar " + kr(T.SHIP) + " och är fri över " + kr(T.FREE) + ". Blir en leverans försenad hör vi av oss, och du kan häva köpet om den dröjer mer än 30 dagar.</p>"],
       ["anger", "Ångerrätt och öppet köp", "<p>Du har 14 dagars ångerrätt från dagen du tog emot varan. Hos oss har du dessutom 30 dagars öppet köp på oanvända varor.</p><ul class=\"ticks\"><li>Ångra köpet med <a href=\"#angra\">ångerblanketten</a>, eller mejla " + esc(f.epost) + ". Det räcker att du tydligt skriver att du ångrar köpet.</li><li>Skicka tillbaka varan inom 14 dagar från att du meddelat oss. Returfrakten betalar du, utom vid första storleksbytet.</li><li>Vi betalar tillbaka inom 14 dagar från att vi fått ditt meddelande, men får vänta tills varan är tillbaka hos oss. Pengarna kommer på samma sätt som du betalade.</li><li>Du får undersöka varan som i en butik. Har den använts mer än så kan vi dra av för värdeminskningen.</li></ul><p><b>Undantag:</b> produkter som tillverkats efter dina anvisningar, som graverade ID-brickor, namnskålar och porträtt, omfattas inte av ångerrätten. Godis och tugg i förseglad förpackning kan inte returneras om förseglingen är bruten, av hygienskäl.</p><div class=\"acts\"><a class=\"btn pri sm\" href=\"#angra\">Öppna ångerblanketten</a></div>"],
       ["garanti", "Passformsgaranti", "<p>Första storleksbytet per produkt är kostnadsfritt, och vi skickar returetiketten. Varan ska vara oanvänd utomhus och fri från hår så långt det går.</p>"],
-      ["pafyllning", "Påfyllning", "<p>Påfyllning har ingen bindningstid. Du pausar, hoppar över eller avslutar med ett klick under Mitt konto eller i påminnelsemejlet, som skickas tre dagar före varje leverans.</p>"],
-      ["presentkort", "Presentkort", "<p>Ett presentkort gäller i två år från köpet och kan användas i hela butiken, i flera köp. Det som är kvar finns kvar till nästa gång. Presentkort kan inte lösas in mot pengar. Förlorar du koden skickar vi den igen till e-posten den köptes med.</p>"],
-      ["poang", "Tufspoäng", "<p>Med ett konto får du 1 tufspoäng per 10 kronor du handlar för, räknat på det du betalar för varorna. 500 poäng ger ett AI-porträtt av ditt husdjur. Poängen gäller i 24 månader från köpet. Returnerar du en vara dras poängen för den av. Poängen kan inte bytas mot pengar och vi kan ändra programmet med 30 dagars varsel.</p>"],
+      T.has("pafyllning") && ["pafyllning", "Påfyllning", "<p>Påfyllning har ingen bindningstid. Du pausar, hoppar över eller avslutar med ett klick under Mitt konto eller i påminnelsemejlet, som skickas tre dagar före varje leverans.</p>"],
+      T.has("presentkort") && ["presentkort", "Presentkort", "<p>Ett presentkort gäller i två år från köpet och kan användas i hela butiken, i flera köp. Det som är kvar finns kvar till nästa gång. Presentkort kan inte lösas in mot pengar. Förlorar du koden skickar vi den igen till e-posten den köptes med.</p>"],
+      T.has("poang") && ["poang", "Tufspoäng", "<p>Med ett konto får du 1 tufspoäng per 10 kronor du handlar för, räknat på det du betalar för varorna. 500 poäng ger ett AI-porträtt av ditt husdjur. Poängen gäller i 24 månader från köpet. Returnerar du en vara dras poängen för den av. Poängen kan inte bytas mot pengar och vi kan ändra programmet med 30 dagars varsel.</p>"],
       ["priser", "Priser och prisfall", "<p>Sänker vi ett pris visar vi bredvid det lägsta pris varan har haft de senaste 30 dagarna före sänkningen, så att du ser vad sänkningen är värd. Bevakar du en produkt säger vi till när priset sjunker. Det ser ut så här: " + T.prisEx() + "</p>"],
       ["omdomen", "Omdömen", "<p>Omdömen på Tufsa kommer bara från kunder som har köpt varan, och vi visar både bra och dåliga. Vi betalar inte för omdömen." + (T.shopOn && T.shopOn() ? "" : " Omdömena i visningsversionen är exempel.") + "</p>"],
       ["ai", "AI på Tufsa", "<p>Bilderna på exempeldjuren i Provrummet är AI-genererade förhandsvisningar. På egna foton visas ett montage, och i rummet ett montage i skala. Det står vid bilden. De visar utseendet, inte exakt passform eller färg. Välj storlek efter måtten i Djurpasset.</p><p>Nosa är en AI-assistent och ingen veterinär. Nosa ställer inga diagnoser och ger inga doser, och när ett svar hämtas från webben visas källorna. Är du orolig för ditt husdjur ska du ringa en veterinär.</p>"],
@@ -52,7 +52,7 @@
       ["sakerhet", "Produktsäkerhet", "<p>Varje produktsida anger tillverkare, ansvarig aktör inom EU, artikelnummer och varningar. Upptäcker du en säkerhetsbrist: sluta använda produkten och mejla " + esc(f.epost) + ".</p>"],
       ["tvist", "Reklamation och tvist", "<p>Du har tre års reklamationsrätt för fel som fanns när du fick varan. Reklamera inom skälig tid, och inom två månader räknas alltid som skälig tid. Kan vi inte komma överens kan du vända dig till Allmänna reklamationsnämnden, arn.se. Vi följer nämndens rekommendationer.</p>"],
       ["tillganglighet", "Tillgänglighet", "<p>Sidan ska gå att använda med tangentbord, skärmläsare och förstoring. <a href=\"#tillganglighet\">Läs hur vi arbetar med tillgänglighet</a>.</p>"]
-    ];
+    ].filter(Boolean);
   }
   function integritet() {
     var f = F();
@@ -65,7 +65,7 @@
         ["Bilder du sparar i Mina bilder", "För att du ska kunna se dem igen. Ditt samtycke.", "Tills du raderar dem"],
         ["Tufsabrevet: e-post och husdjurets namn, art, födelsedag och mått", "För att breven ska passa ditt husdjur. Bara om du kryssar i det. Ditt samtycke.", "Tills du avregistrerar dig"],
         ["Händelser som prisbevakning och ånger", "För att skicka besked du bett om, som prisfall och ångerbekräftelse. Avtal.", "Så länge bevakningen eller ärendet gäller"],
-        ["Samtal med Nosa", "Sparas inte, om du inte själv sparar dem.", "–"]].map(function (r) { return "<tr><td>" + r[0] + "</td><td>" + r[1] + "</td><td>" + r[2] + "</td></tr>"; }).join("") + "</tbody></table>" +
+        ["Samtal med Nosa", "För att svara på din fråga. Sparas bara om du själv väljer det.", "Tills du raderar det"]].map(function (r) { return "<tr><td>" + r[0] + "</td><td>" + r[1] + "</td><td>" + r[2] + "</td></tr>"; }).join("") + "</tbody></table>" +
       "<p><b>Foton.</b> Ett foto du laddar upp skickas till vår bildtjänst, som lägger in produkten och skickar tillbaka bilden. Tjänsten behandlar bilden åt oss och får inte använda den till något annat, inte heller för att träna AI. Ta gärna bilder där inga personer syns.</p>" +
       "<p><b>Vilka som får uppgifter.</b> Betaltjänsten när du betalar, fraktbolaget när vi skickar, e-posttjänsten när vi mejlar och Google om du loggar in med Google. Om en tjänst behandlar uppgifter utanför EU sker det med EU:s standardavtalsklausuler.</p>" +
       "<p><b>Dina rättigheter.</b> Du kan få ut, rätta, flytta och radera dina uppgifter, och invända mot behandlingen. Det mesta gör du själv nedan eller under Mitt konto. Är du missnöjd kan du klaga hos Integritetsskyddsmyndigheten, imy.se.</p>" +
@@ -84,7 +84,7 @@
 
   V.villkor = function (arg) {
     var s = secs();
-    return '<div class="wrap rg"><header class="page-head"><span class="eyebrow">Villkor och integritet</span><h1>Villkor.</h1><p class="lead">Köp, retur, integritet och AI, sagt så enkelt som möjligt.</p><p class="ex-note">Utkast i visningsversionen. Texterna ska granskas av jurist innan butiken öppnar.</p></header>' +
+    return '<div class="wrap rg"><header class="page-head"><span class="eyebrow">Villkor och integritet</span><h1>Villkor.</h1><p class="lead">Köp, retur, integritet och AI, sagt så enkelt som möjligt.</p>' + ((window.TUFSA_FIRMA || {}).granskad ? "" : '<p class="ex-note">Utkast. Texterna ska granskas av jurist innan butiken öppnar.</p>') + "</header>" +
       '<div class="rg-in"><nav class="rg-toc" aria-label="Innehåll i villkoren"><b>Innehåll</b>' + s.map(function (x) { return '<a href="#villkor/' + x[0] + '">' + x[1] + "</a>"; }).join("") + "</nav>" +
       '<div class="stack rg-body">' + s.map(function (x) { return '<section class="panel stack" id="rg-' + x[0] + '" tabindex="-1"><h2>' + x[1] + "</h2>" + x[2] + "</section>"; }).join("") + "</div></div></div>";
   };

@@ -38,19 +38,19 @@
   function delText() { return T.DEL.map(function (d) { return d[1] + " " + (d[2] ? "+" + d[2] + " kr" : "utan tillägg") + ", " + (d[3] === d[4] ? d[3] + " vardag" : d[3] + "–" + d[4] + " vardagar"); }).join("; "); }
   function facts() {
     return [
-      "Frakt: " + T.SHIP + " kr, fri frakt när varorna kostar " + T.FREE + " kr eller mer. Leveranssätt: " + delText() + ". Presentkort skickas via e-post utan frakt.",
+      "Frakt: " + T.SHIP + " kr, fri frakt när varorna kostar " + T.FREE + " kr eller mer. Leveranssätt: " + delText() + "." + (T.has("presentkort") ? " Presentkort skickas via e-post utan frakt." : " Presentkort säljs inte än."),
       "Leveranstid: lagervaror 2–4 vardagar från lager inom EU. Personliga produkter (gravyr, porträtt, namnskål) tillverkas efter beställning, 5–8 vardagar.",
       "Betalning: Swish, Klarna eller kort. Priser i kronor inklusive moms.",
       "Retur: 14 dagars ångerrätt enligt lag och 30 dagars öppet köp. Personliga produkter och öppnat godis kan inte returneras. Passformsgaranti: första storleksbytet per produkt är gratis, vi skickar returetikett och den nya storleken samma dag som returen skannas in. Tre års reklamationsrätt.",
-      "Påfyllning: välj intervall 2, 4, 6 eller 8 veckor. Mejl tre dagar före varje leverans. Pausa, hoppa över eller avsluta med ett klick, ingen bindningstid.",
-      "Poäng: 1 poäng per 10 kronor. 500 poäng ger ett porträtt på köpet. Poängen gäller i 24 månader.",
+      !T.has("pafyllning") ? "Påfyllning: en påminnelse i kundens egen kalender var 2:a, 4:e, 6:e eller 8:e vecka. Inget skickas automatiskt, kunden beställer själv med ett klick." : "Påfyllning: välj intervall 2, 4, 6 eller 8 veckor. Mejl tre dagar före varje leverans. Pausa, hoppa över eller avsluta med ett klick, ingen bindningstid.",
+      !T.has("poang") ? "" : "Poäng: 1 poäng per 10 kronor. 500 poäng ger ett porträtt på köpet. Poängen gäller i 24 månader.",
       "Ångra köp: ångerblanketten finns på sidan Ångra köp (#angra) och under varje order. Returfrakten betalar kunden, utom vid första storleksbytet. Pengarna tillbaka inom 14 dagar. Presentkort gäller i två år.",
       "Priser: vid prissänkning visas lägsta pris de senaste 30 dagarna. Inga cookies för spårning eller annonser. Kunden kan ladda ner sina uppgifter och radera foton under Villkor, Integritet. Tillgänglighet: se sidan Tillgänglighet. Nyhetsbrevet heter Tufsabrevet: anmälan i sidfoten eller under Mitt konto, med bekräftelse via mejl och avregistrering i varje brev.",
       "Foder: Tufsa säljer inte foder än. Sortimentet är tillbehör, bäddar, kattmöbler, personliga produkter, godis och tugg.",
       "Kontakt: Nosa svarar dygnet runt. Om en order: e-post " + MAIL + ", svar inom ett dygn. Ingen telefon eller mänsklig chatt.",
       "Foton som laddas upp används bara för förhandsvisningar och raderas efter 30 dagar. Bilder kunden sparar i Mina bilder finns kvar tills kunden raderar dem. Chatten med Nosa sparas bara om kunden väljer det.",
-      "Visningsversion: produkter, priser och omdömen är exempel och inga köp genomförs."
-    ].join("\n");
+      T.live() ? "" : "Visningsversion: produkter, priser och omdömen är exempel och inga köp genomförs."
+    ].filter(Boolean).join("\n");
   }
   function petLine() {
     var c = cur();
@@ -94,13 +94,13 @@
     [["omsorg", "vaktkort", "hundvakt", "kattvakt", "påminnels", "kalender"], "Under Omsorg gör du ett vaktkort till hund- eller kattvakten med mat, rutiner och nödkontakter, lägger påminnelser om klor, fästingar och vaccin i din kalender och har en färdig efterlysning om husdjuret skulle försvinna. {{omsorg}}"],
     [["borta", "försvunnen", "försvunnit", "sprungit", "rymt", "efterlys", "borttappad"], "Agera direkt. Gör en efterlysning med foto och telefonnummer under Omsorg och dela den i lokala grupper. Anmäl till polisen på 114 14, ring veterinärkliniker och djurhem i närheten och kontrollera att ditt nummer står rätt i ID-registret. Hundar: stanna kvar och ropa lugnt. Katter gömmer sig ofta nära hemmet, så leta i buskar och förråd när det är tyst, gärna i skymningen. {{omsorg}}"],
     [["valpstart", "kattungestart", "ny valp", "ny kattunge", "valp\\b", "valpen", "kattunge"], "Första tiden räcker det med lugn, rutiner och några få saker: en mjuk sele, ett lätt koppel, en bädd som luktar hemma, något att tugga på och skålar. Valpstart sätter ihop paketet efter storlek och boende, så du slipper köpa sådant som inte behövs. {{start}} [[stig-sele]] [[moln-badd]]"],
-    [["påfyllning", "prenumer", "automatiskt", "återkommande"], "Med Påfyllning kommer godis, tuggben, bajspåsar och kattsand av sig själva var 2:a, 4:e, 6:e eller 8:e vecka. Vi mejlar tre dagar före varje leverans, och du pausar, hoppar över eller avslutar med ett klick. Ingen bindningstid. {{pafyllning}}"],
-    [["presentkort", "\\bpresent(er)?\\b", "presenten", "gåva", "ge bort"], "Ett presentkort kan vara på valfritt belopp mellan 100 och 5 000 kr, med din egen hälsning. Det gäller i två år i hela butiken och skickas via e-post direkt. Graverade ID-brickor och porträtt är också populära presenter. {{presentkort}} [[id-bricka]]"],
+    [["påfyllning", "prenumer", "automatiskt", "återkommande"], T.live() && !T.has("pafyllning") ? "Under Påfyllning väljer du hur ofta godis, tuggben, påsar eller kattsand brukar ta slut. Du får en påminnelse i din egen kalender och beställer igen med ett klick. Inget skickas automatiskt. {{pafyllning}}" : "Med Påfyllning kommer godis, tuggben, bajspåsar och kattsand av sig själva var 2:a, 4:e, 6:e eller 8:e vecka. Vi mejlar tre dagar före varje leverans, och du pausar, hoppar över eller avslutar med ett klick. Ingen bindningstid. {{pafyllning}}"],
+    [["presentkort", "\\bpresent(er)?\\b", "presenten", "gåva", "ge bort"], T.live() ? "Dela husdjurets önskelista med den som vill ge något. Då ser hen rätt storlek direkt." + (TS.gift ? " Vi har också presentkort som kommer via e-post. {{presentkort}}" : "") + " {{onskelista}}" : "Ett presentkort kan vara på valfritt belopp mellan 100 och 5 000 kr, med din egen hälsning. Det gäller i två år i hela butiken och skickas via e-post direkt. Graverade ID-brickor och porträtt är också populära presenter. {{presentkort}} [[id-bricka]]"],
     [["retur", "returnera", "ångra", "öppet köp", "ångerrätt", "ångerblankett", "skicka tillbaka", "pengarna tillbaka"], "Du har 14 dagars ångerrätt från dagen du tog emot varan, och 30 dagars öppet köp på oanvända varor. Ångra köpet med ångerblanketten, där du väljer order och varor, eller mejla " + MAIL + ". Personliga produkter som gravyr och porträtt, och godis med bruten försegling, kan inte returneras. Fel storlek? Första storleksbytet är gratis: du startar det under Ordrar och byten. {{angra}} {{ordrar}}"],
     [["byta storlek", "byt storlek", "fel storlek", "passformsgaranti", "för liten", "för stor"], "Första storleksbytet per produkt är gratis. Gå till Ordrar och byten, välj ordern och den nya storleken. Vi skickar returetiketten och den nya storleken samma dag som returen skannas in. {{ordrar}}"],
     [["spåra", "var är mitt paket", "mitt paket", "ordern", "min order", "leveransstatus"], "Under Ordrar och byten följer du paketet steg för steg och kan byta storlek själv. Gäller det något annat med ordern, mejla " + MAIL + " med ordernumret, så svarar vi inom ett dygn på vardagar. {{ordrar}}"],
     [["betal", "swish", "klarna", "\\bkort\\b", "kortet", "faktura", "delbetal"], "Du betalar med Swish, Klarna eller kort. Med Klarna kan du välja faktura eller delbetalning. Priserna är i kronor inklusive moms."],
-    [["poäng", "bonus", "rabatt", "lojalitet"], "Du får 1 poäng per 10 kronor du handlar för. 500 poäng ger ett porträtt på köpet. Poängen syns på ditt konto. {{konto}}"],
+    [["poäng", "bonus", "rabatt", "lojalitet"], !T.has("poang") ? "Vi har inget poängprogram just nu. Fri frakt får du när varorna kostar " + T.FREE + " kr eller mer, och första storleksbytet är gratis. {{butik}}" : "Du får 1 poäng per 10 kronor du handlar för. 500 poäng ger ett porträtt på köpet. Poängen syns på ditt konto. {{konto}}"],
     [["konto", "logga in", "skapa konto", "registrera", "lösenord", "synka"], "Med ett Tufsa-konto finns Djurpasset, bilderna från Provrummet, önskelistan och ordrarna kvar på mobilen och datorn. Det tar en halv minut att skapa. {{konto}}"],
     [["önskelist", "spara produkt", "bevaka", "prisbevakning", "tillbaka i lager"], "Tryck på hjärtat på en produkt så hamnar den på önskelistan. Där kan du bevaka pris och lager, så säger vi till när den blir billigare eller kommer tillbaka. {{onskelista}}"],
     [["kontakt", "mejl", "e-post", "maila", "support", "kundtjänst", "kundservice", "människa", "ringa er", "ring er", "ringa till er", "ert telefonnummer", "ert nummer", "prata med någon"], "Jag svarar direkt, dygnet runt. Gäller det en order eller något jag inte kan lösa, mejla " + MAIL + " och skriv gärna ordernumret, så svarar vi inom ett dygn på vardagar. Det vanligaste fixar du själv under Kundservice. {{kundservice}}"],
@@ -209,7 +209,8 @@
   }
 
   function spOf(ql) { var bh = breedHit(ql); if (bh) return bh.sp; var k = /katt|kissen|kattunge|kattlåda|klös/.test(ql), h = /hund|valp|koppel|vovve/.test(ql); if (k && !h) return "katt"; if (h && !k) return "hund"; var c = cur(); return c && !k && !h ? c.species : ""; }
-  function fitSp(t, sp) { return sp ? t.replace(/\[\[([a-z0-9-]+)\]\]/g, function (m, id) { var p = prod(id); return p && p.a !== "alla" && p.a !== sp ? "" : m; }) : t; }
+  function real(t) { return !T.live() ? t : t.replace(/\[\[([a-z0-9-]+)\]\]/g, function (m, id) { var p = T.lik(id); return p ? "[[" + p.id + "]]" : ""; }); }
+  function fitSp(t, sp) { t = real(t); return sp ? t.replace(/\[\[([a-z0-9-]+)\]\]/g, function (m, id) { var p = prod(id); return p && p.a !== "alla" && p.a !== sp ? "" : m; }) : t; }
   function local(q) { var r = local0(q); if (r && r.t) r.t = fitSp(r.t, spOf(norm(q))); return r; }
   function local0(q) {
     var ql = norm(q), v = T.view(), here = v.name === "produkt" ? prod(v.arg) : null;
@@ -237,7 +238,7 @@
   var lim = null;
   function rules(web) {
     var c = cur();
-    return "Du är Nosa, AI-assistenten i Tufsa, en svensk nätbutik för hund- och kattägare. Butiken är en visningsversion.\n" +
+    return "Du är Nosa, AI-assistenten i Tufsa, en svensk nätbutik för hund- och kattägare." + (T.live() ? "" : " Butiken är en visningsversion.") + "\n" +
       "Svara på svenska, varmt, konkret och kort: oftast 50–150 ord, korta stycken, inga rubriker och inga emojier. Punktlista bara när det verkligen hjälper.\n" +
       "Du hjälper med butiken, produkterna, verktygen, priser, frakt, retur och konto, och med allmänna frågor om hundar och katter: kost, skötsel, träning, beteende, aktivering och säkerhet.\n\n" +
       "REGLER\n- Du är en AI och ingen veterinär. Ställ aldrig diagnos, ge aldrig doser av läkemedel eller kosttillskott och bedöm inga symtom. Vid tecken på sjukdom, skada eller förgiftning: hänvisa direkt till veterinär eller djursjukhus och rekommendera inga produkter.\n" +

@@ -17,7 +17,7 @@ window.TS = (function () {
   var on = !!CFG.domain && !inClaude;
   var VER = CFG.apiVersion || "2026-07", NS = "tufsa";
   var country = CFG.country || "SE", language = CFG.language || "SV";
-  var api = { on: on, test: !!CFG.test, domain: CFG.domain || "", currency: "SEK", name: "", count: 0, error: null };
+  var api = { on: on, test: !!CFG.test, domain: CFG.domain || "", currency: "SEK", name: "", count: 0, utanBild: [], error: null };
   if (!on) { api.ready = Promise.resolve(false); return api; }
 
   function endpoint() { return /^https:\/\//.test(CFG.domain) ? CFG.domain : "https://" + CFG.domain + "/api/" + VER + "/graphql.json"; }
@@ -30,7 +30,7 @@ window.TS = (function () {
   }
 
   /* ---------- fält som läses från varje produkt ---------- */
-  var KEYS = ["djur", "typ", "kategori", "matt", "storlekstabell", "verkliga_matt", "frilagda_bilder", "allergener", "material", "ursprung", "manader", "basta", "prenumeration", "lagsta_pris_30"];
+  var KEYS = ["djur", "typ", "kategori", "matt", "storlekstabell", "verkliga_matt", "frilagda_bilder", "allergener", "material", "ursprung", "manader", "basta", "prenumeration", "lagsta_pris_30", "tillverkare", "varningar"];
   /* Betyg från en omdömesapp (till exempel Judge.me eller Okendo) i Shopifys standardfält reviews.rating och reviews.rating_count.
      Utan dem visas inga omdömen alls: exempelomdömena hör bara till exempelsortimentet. */
   var REVIEWS = [{ namespace: "reviews", key: "rating" }, { namespace: "reviews", key: "rating_count" }];
@@ -38,12 +38,12 @@ window.TS = (function () {
   var PRODUCTS = "query Sortiment($first: Int!, $after: String, $ids: [HasMetafieldsIdentifier!]!, $country: CountryCode, $language: LanguageCode) @inContext(country: $country, language: $language) {" +
     " shop { name paymentSettings { currencyCode } }" +
     " products(first: $first, after: $after) { pageInfo { hasNextPage endCursor } nodes {" +
-    " id handle title description productType tags availableForSale" +
+    " id handle title description productType tags availableForSale isGiftCard" +
     " options { name optionValues { name swatch { color } } }" +
     " priceRange { minVariantPrice { amount currencyCode } }" +
     " featuredImage { url width height altText }" +
     " images(first: 10) { nodes { url width height altText } }" +
-    " variants(first: 100) { nodes { id availableForSale price { amount } selectedOptions { name value } image { url } } }" +
+    " variants(first: 100) { nodes { id sku availableForSale price { amount } selectedOptions { name value } image { url } } }" +
     " metafields(identifiers: $ids) { namespace key type value reference { " + IMGF + " } references(first: 12) { nodes { " + IMGF + " } } }" +
     " } } }";
   var CART = "mutation Kassa($input: CartInput!, $country: CountryCode, $language: LanguageCode) @inContext(country: $country, language: $language) {" +
@@ -51,16 +51,19 @@ window.TS = (function () {
 
   /* ---------- tolkning ---------- */
   var COLOR = { gran: "#1F5C4A", grön: "#2F6B4A", gron: "#2F6B4A", green: "#2F6B4A", "moss green": "#5C6B3A", mossgrön: "#5C6B3A", lingon: "#C8432F", röd: "#C8432F", rod: "#C8432F", red: "#C8432F", "red clay": "#A8553A", rost: "#B5562B", hav: "#2F6C8F", blå: "#2F6C8F", bla: "#2F6C8F", blue: "#2F6C8F", navy: "#23324F", marin: "#23324F", sand: "#C9A77A", beige: "#D8C9A8", havre: "#D8C9A8", oat: "#D8C9A8", natt: "#23262B", svart: "#23262B", black: "#23262B", charcoal: "#3A3D42", grafit: "#3A3D42", grå: "#A7A9A4", gra: "#A7A9A4", grey: "#A7A9A4", gray: "#A7A9A4", senap: "#D9A52B", mustard: "#D9A52B", gul: "#F2C230", yellow: "#F2C230", ljung: "#8E5A8C", lila: "#8E5A8C", purple: "#8E5A8C", rosa: "#E5A0A8", pink: "#E5A0A8", vit: "#F2EFE8", white: "#F2EFE8", ivory: "#F1E9D6", elfenben: "#F1E9D6", brun: "#7A4B2A", brown: "#7A4B2A", cognac: "#A9652F", oliv: "#6B7A3A", olive: "#6B7A3A", orange: "#FF8A2A", silver: "#C9CED3", guld: "#D9B44A", gold: "#D9B44A" };
+  /* Svenska ord skrivs ihop (hundsele, matskål, klöstunna), så mönstren söker i slutet av ord lika väl som i början. */
   var KIND = [
-    ["regn", /regn|\brain\b|raincoat/], ["kyl", /kylv|cooling/], ["sele", /\bsele|selen\b|harness/], ["bandana", /bandana|snood|ruff|scarf|halsduk/],
-    ["halsband", /halsband|collar/], ["koppel", /koppel|leash|long ?line|\blead\b/], ["tacke", /täcke|tacke|jacka|tröja|troja|fleece|coat|jacket|sweater|tabard|cape|kappa/],
-    ["vast", /väst|vast|vest|reflex|saddlebag|backpack|ryggsäck/], ["lampa", /lampa|lamp|\blight\b|\bled\b/], ["klostrad", /klösträd|klostrad|cat tree|scratch/],
-    ["hylla", /hylla|shelf|vägg/], ["badd", /bädd|badd|\bbed\b|\bmat\b|madrass|blanket|filt|cushion|dyna|crate cover/], ["skal", /skål|skal\b|bowl|feeder|bottle|vattenflaska/],
-    ["bricka", /bricka|id tag|\btag\b|patch|märke/], ["boll", /boll|ball|bumper|fetch/], ["rep", /\brep\b|repleksak|rope|tug/], ["vippa", /vippa|wand|teaser|fjäder/],
-    ["pase", /godis|treats?\b|snack/], ["ben", /tugg|chew|\bben\b/], ["burk", /vax|balm|wax|schampo|shampoo/], ["sack", /kattsand|litter/], ["rulle", /påsar|pasar|waste|bajs/],
-    ["leksak", /leksak|toy|plush|gosedjur/]
+    ["regn", /regn(?!båg)|\brain|raincoat/], ["kyl", /kylv|kyltäcke|cooling/], ["sele", /sele(?![a-zåäö])|selen(?![a-zåäö])|selar|harness/], ["bandana", /bandana|snood|\bruff\b|\bscarf\b|halsduk/],
+    ["halsband", /halsband|collar/], ["koppel", /koppel|spårlina|långlina|leash|long ?line|\blead\b/], ["tacke", /täcke|tacke|jacka|jackor|tröja|tröjor|troja|fleece|\bcoat|jacket|sweater|tabard|\bcape\b|kappa/],
+    ["vast", /väst(?!an)|\bvast\b|\bvest\b|reflex|saddlebag|backpack|ryggsäck/], ["lampa", /lampa|lampor|\blamp|\blight\b|\bled\b/], ["klostrad", /klösträd|klostrad|klöstunna|klösbräd|klösmöb|klöspelare|klösmatt|cat tree|scratch/],
+    ["hylla", /hylla|hyllor|\bshelf|väggsteg/], ["badd", /bädd|\bbadd|(?:hund|katt|djur|valp)säng|\bbed\b|\bmat\b|madrass|blanket|filt(?!er)|cushion|liggdyna|\bdyna|crate cover/], ["skal", /skål(?!under)|skal\b|\bbowl|feeder|bottle|vattenflaska|vattenfontän|foderautomat/],
+    ["bricka", /bricka|brickor|\bid tag|\btag\b|namnmärke/], ["boll", /boll|\bball|bumper|fetch/], ["rep", /\brep\b|repleksak|\brope|\btug\b/], ["vippa", /vippa|vippor|\bwand|teaser|fjäder/],
+    ["pase", /godis|\btreats?\b|snack/], ["ben", /tugg|\bchew|(?:hjort|märg|gris)ben|\bben\b/], ["burk", /tassvax|\bvax|balm|\bwax|schampo|shampoo|balsam/], ["sack", /kattsand|litter/], ["rulle", /påsar|pasar|\bwaste|bajs/],
+    ["leksak", /leksak|slickmatt|aktivering|\btoy|plush|gosedjur|\bmus\b/]
   ];
   var CAT = { sele: "selar", halsband: "halsband", bandana: "halsband", koppel: "koppel", tacke: "tacken", regn: "tacken", kyl: "tacken", vast: "reflex", lampa: "reflex", klostrad: "kattmobler", "klostrad-liten": "kattmobler", hylla: "kattmobler", badd: "baddar", skal: "skalar", boll: "leksaker", rep: "leksaker", vippa: "leksaker", matta: "leksaker", leksak: "leksaker", bricka: "personligt", pase: "godis", ben: "godis", burk: "skotsel", sack: "skotsel", rulle: "skotsel" };
+  /* personliga produkter känns igen på sitt handtag i Shopify och får då verktyget Gör det personligt */
+  var STUDIO = { "id-bricka": "bricka", namnskal: "skal", "portratt-poster": "portratt", "portratt-canvas": "portratt", "portratt-mugg": "portratt", fodelsedagspaket: "paket" };
   var WEAR = { sele: 1, halsband: 1, bandana: 1, koppel: 1, tacke: 1, regn: 1, kyl: 1, vast: 1, lampa: 1 };
   var ROOM = { badd: 1, klostrad: 1, "klostrad-liten": 1, hylla: 1, skal: 1 };
   var MEAS = [["chest", /bröst|brost|chest|girth/], ["neck", /hals|neck/], ["back", /rygg|back length|\bback\b/], ["weight", /vikt|weight|\bkg\b/]];
@@ -70,6 +73,11 @@ window.TS = (function () {
   function range(v) { var m = /(\d+(?:[.,]\d+)?)\s*[–—-]\s*(\d+(?:[.,]\d+)?)/.exec(v); return m ? [num(m[1]), num(m[2])] : null; }
   function json(v) { try { return JSON.parse(v); } catch (e) { return null; } }
   function measOf(s) { s = String(s).toLowerCase(); for (var i = 0; i < MEAS.length; i++) if (MEAS[i][1].test(s)) return MEAS[i][0]; return null; }
+  /* namnet väger tyngst, sedan produkttypen och sist taggarna. Det som står efter "till" eller "för" beskriver något annat: "lampa till halsband" är en lampa. */
+  function guess(sp) {
+    var k = kindOf(String(sp.title).toLowerCase().split(/\s(?:till|för|for|med|with)\s/)[0]); if (k !== "ovrigt") return k;
+    k = kindOf(String(sp.productType || "").toLowerCase()); return k !== "ovrigt" ? k : kindOf((sp.tags || []).join(" ").toLowerCase());
+  }
   function kindOf(s) { for (var i = 0; i < KIND.length; i++) if (KIND[i][1].test(s)) return KIND[i][0]; return "ovrigt"; }
   function slug(h) { return String(h).toLowerCase().replace(/[^a-z0-9-]/g, "-"); } /* Shopifys handtag är unika: korta aldrig av dem */
   function imgUrl(u, w) { if (!u) return ""; if (!/cdn\.shopify\.com|\/cdn\/shop\//.test(u)) return u; return u + (u.indexOf("?") < 0 ? "?" : "&") + "width=" + w; }
@@ -91,15 +99,21 @@ window.TS = (function () {
       ["chest", "neck", "back", "weight"].some(function (m) { var o = rest.filter(function (x) { return measOf(x.name) === m; })[0]; if (o) { sizeOpt = o; meas = m; } return !!o; });
       if (!sizeOpt) sizeOpt = rest.filter(function (o) { return SIZEOPT.test(o.name) && o.optionValues.length > 1; })[0] || rest.filter(function (o) { return o.optionValues.length > 1; })[0] || null;
     }
-    var variants = (sp.variants.nodes || []).map(function (v) { var o = {}; v.selectedOptions.forEach(function (s) { o[s.name] = s.value; }); return { id: v.id, o: o, ok: v.availableForSale, img: v.image && v.image.url, pr: num(v.price.amount) }; });
+    var variants = (sp.variants.nodes || []).map(function (v) { var o = {}; v.selectedOptions.forEach(function (s) { o[s.name] = s.value; }); return { id: v.id, o: o, sku: v.sku || "", ok: v.availableForSale, img: v.image && v.image.url, pr: num(v.price.amount) }; });
     var p = { id: id, ext: 1, gid: sp.id, handle: sp.handle, n: sp.title, d: (sp.description || "").slice(0, 600), m: val("material") || "Se beskrivningen", pr: num(sp.priceRange.minVariantPrice.amount), t: (sp.tags || []).map(function (t) { return t.toLowerCase(); }), variants: variants, colOpt: colOpt && colOpt.name, sizeOpt: sizeOpt && sizeOpt.name, soldOut: !sp.availableForSale };
+    /* olika pris på olika varianter: korten visar "från", produktsidan priset på det kunden valt */
+    var vp = variants.map(function (v) { return v.pr; }); if (Math.max.apply(null, vp) > p.pr) p.fr = 1;
+    if (sp.isGiftCard) p.gc = 1;
+    if (STUDIO[id]) { p.studio = STUDIO[id]; p.cat = "personligt"; }
+    if (val("tillverkare")) p.maker = val("tillverkare"); if (val("varningar")) p.varn = val("varningar");
     /* djur */
     var dj = (val("djur") || "").toLowerCase();
     if (!/^(hund|katt|alla)$/.test(dj)) { var isK = /katt|\bcat|kitten|kattunge/.test(text), isH = /hund|\bdog|valp|puppy/.test(text); dj = isK && !isH ? "katt" : isH && !isK ? "hund" : "alla"; }
     p.a = dj;
     var low = num(val("lagsta_pris_30")); if (low > p.pr) p.low30 = low; /* jämförpris enligt 30-dagarsregeln; compareAtPrice används inte */
-    p.kind = val("typ") || kindOf(text);
-    p.cat = val("kategori") || CAT[p.kind] || "leksaker";
+    p.kind = val("typ") || guess(sp);
+    var kv = String(val("kategori") || "").toLowerCase().trim(); /* felskriven kategori: gissa hellre än att produkten försvinner */
+    p.cat = (D.CATS.some(function (c) { return c.id === kv; }) && kv) || (p.studio ? "personligt" : CAT[p.kind]) || "ovrigt";
     if (WEAR[p.kind]) p.wear = 1;
     /* färger och foto per färg */
     var cols = colOpt ? colOpt.optionValues : [{ name: "En färg" }];
@@ -170,7 +184,7 @@ window.TS = (function () {
     if (/inContext|language|country|LanguageCode|CountryCode/i.test(err.message) && (language || country)) { language = null; country = null; return load(); }
     throw err;
   }
-  var DBN = "tufsa-katalog", KEY = CFG.domain + "|" + VER + "|2";
+  var DBN = "tufsa-katalog", KEY = CFG.domain + "|" + VER + "|4";
   function idb(mode, fn) {
     return new Promise(function (ok) {
       try {
@@ -198,15 +212,21 @@ window.TS = (function () {
   }
 
   api.ready = catalog().then(function (list) {
-    var ps = list.map(function (sp, i) { try { return mapProduct(sp, i); } catch (e) { return null; } }).filter(function (p) { return p && p.n && p.imgs[0]; });
-    var seen = {}; ps = ps.filter(function (p) { if (seen[p.id]) return false; seen[p.id] = 1; return true; });
+    var ps = list.map(function (sp, i) { try { return mapProduct(sp, i); } catch (e) { return null; } }).filter(function (p) { if (p && p.n && !p.imgs[0] && !p.gc) api.utanBild.push(p.n); return p && p.n && (p.imgs[0] || p.gc); });
+    var seen = {}; ps = ps.filter(function (p) { if (seen[p.id]) return false; seen[p.id] = 1; if (p.gc) { if (!api.gift) api.gift = p; return false; } return true; });
     if (!ps.length) throw new Error("Butiken har inga publicerade produkter");
     /* exempelprodukterna finns kvar för exempelinnehåll (Doris och Provrummets exempel), men visas inte i butiken */
     D.PX = D.P.slice();
     D.P.length = 0; ps.forEach(function (p) { D.P.push(p); });
+    if (ps.some(function (p) { return p.cat === "ovrigt"; }) && !D.CATS.some(function (c) { return c.id === "ovrigt"; })) D.CATS.push({ id: "ovrigt", n: "Övrigt", k: "bajspasar" });
     api.count = ps.length;
     return true;
-  }).catch(function (e) { api.error = e.message; api.on = false; return false; });
+  }).catch(function (e) {
+    api.error = e.message;
+    /* testläge: exempelsortimentet visas. Skarp butik: aldrig exempelprodukter, sidan säger som det är och varukorgen ligger kvar. */
+    if (api.test) { api.on = false; return false; }
+    api.down = true; D.PX = D.P.slice(); D.P.length = 0; return false;
+  });
 
   /* ---------- varianter och kassa ---------- */
   function score(val, meas, pet) {
@@ -232,9 +252,9 @@ window.TS = (function () {
   api.checkout = function (cart, pet) {
     var lines = [], skipped = [];
     cart.forEach(function (i) {
-      var p = i.p, v = p && api.variant(p, i.ci, i.size, pet);
-      if (!v) { skipped.push(p ? p.n : i.id); return; }
-      lines.push({ merchandiseId: v.id, quantity: i.qty, attributes: i.note ? [{ key: "Hälsning", value: String(i.note).slice(0, 200) }] : [] });
+      var p = i.p, v = p && (p.gc ? p.variants.filter(function (x) { return x.pr === i.amt; })[0] : api.variant(p, i.ci, i.size, pet));
+      if (!v || !v.ok) { skipped.push(p ? p.n : i.id); return; }
+      lines.push({ merchandiseId: v.id, quantity: i.qty, attributes: i.note ? [{ key: p.studio ? "Text och val" : "Hälsning", value: String(i.note).slice(0, 200) }] : [] });
     });
     if (!lines.length) return Promise.reject(new Error("Inget i varukorgen finns i butiken."));
     var input = { lines: lines };

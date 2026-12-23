@@ -42,6 +42,8 @@ Alla fält ägs av produkten (PRODUCT) och ska vara läsbara för Storefront API
 | `tufsa.manader` | Lista med heltal | Månader då produkten lyfts fram (1–12) | `11, 12, 1, 2` |
 | `tufsa.basta` | Sant/falskt | Visas först bland förslagen | `true` |
 | `tufsa.prenumeration` | Sant/falskt | Kan läggas i Påfyllning | `true` |
+| `tufsa.tillverkare` | Enradstext | Tillverkarens namn, postadress och e-post, och ansvarig aktör i EU om tillverkaren finns utanför EU. Krävs enligt EU:s produktsäkerhetsförordning. | `Nordic Pets AB, Storgatan 5, 211 34 Malmö, info@exempel.se` |
+| `tufsa.varningar` | Enradstext | Varningar och säkerhetsinformation på svenska. Tom = en allmän text för kategorin. | `Använd under uppsikt.` |
 | `tufsa.lagsta_pris_30` | Decimaltal | Vid prissänkning: lägsta pris de 30 dagarna före sänkningen. Sidan visar det bredvid det nya priset. Shopifys jämförpris (compare-at) används inte, eftersom prisinformationslagen kräver just det lägsta priset de senaste 30 dagarna. Töm fältet när kampanjen är slut. | `449` |
 
 ### Produkttyper
@@ -50,7 +52,7 @@ Alla fält ägs av produkten (PRODUCT) och ska vara läsbara för Storefront API
 |---|---|---|
 | `sele`, `halsband`, `bandana`, `koppel`, `tacke`, `regn`, `kyl`, `vast`, `lampa` | `badd`, `klostrad`, `klostrad-liten`, `hylla`, `skal` | `boll`, `rep`, `vippa`, `matta`, `leksak`, `bricka`, `pase`, `ben`, `burk`, `sack`, `rulle`, `ovrigt` |
 
-Kategorierna i butiken är i dag `selar`, `halsband`, `koppel`, `tacken`, `reflex`, `kattmobler`, `baddar`, `skalar`, `leksaker`, `personligt`, `godis` och `skotsel`. En ny kategori, till exempel resa, läggs till i `assets/data.js` och som nytt val i fältet.
+Kategorierna i butiken är i dag `selar`, `halsband`, `koppel`, `tacken`, `reflex`, `kattmobler`, `baddar`, `skalar`, `leksaker`, `personligt`, `godis` och `skotsel`. Varor som inte passar någonstans hamnar under Övrigt, som bara syns när den behövs. En ny kategori, till exempel resa, läggs till i `assets/data.js` och som nytt val i fältet.
 
 ### Frilagda bilder
 
@@ -84,13 +86,27 @@ Lägg till `?butik=dog-adventure-gear.mock.shop` efter adressen till sidan. Då 
 - **Lager:** storlekar som är slut märks "slut just nu" och kan inte läggas i varukorgen.
 - **Kassa:** varukorgen skickas med `cartCreate`. Kunden betalar, väljer frakt och får orderbekräftelse i Shopify.
 - **Varukorgen** sparas fortfarande i webbläsaren tills kunden går till kassan. Varor som inte längre finns i butiken tas bort när sidan laddas.
-- **Exempelinnehåll** som bygger på exempelhunden Doris finns kvar: filmen, färgbilderna på Nord-selen och Provrummets exempelbilder. Exempelprodukter kan inte läggas i varukorgen när en butik är inkopplad.
+- **Exempelinnehåll** som bygger på exempelhunden Doris finns kvar: filmen och före- och efterbilderna på startsidan. Exempelprodukterna visas aldrig när en butik är inkopplad.
 
-## Inte byggt än
+## Skarpt läge
 
-- **Ordrar och spårning** från Shopify på sidan Ordrar. Det kräver inloggning via Shopifys Customer Account API.
-- **Presentkort** säljs inte via Shopify än.
-- **Filter** på storlek, färg och pris för stora sortiment.
+När `TUFSA_SHOP.domain` är ifyllt går sidan över till skarpt läge (`assets/skarp.js`). Då försvinner exempelorder, exempelomdömen och alla rader om visningsversion, och sidan lovar bara det som fungerar:
+
+| Del | Så fungerar den | Slås på fullt ut när |
+|---|---|---|
+| Ordrar | Länk till Shopifys kundkonto. Storleksbyte skickas som ett färdigt mejl. | `TUFSA_FIRMA.kundsida` kan peka på en annan adress |
+| Ångra köp och kontaktformulär | Öppnas som färdiga mejl till er adress | – |
+| Presentkort | Syns när en presentkortsprodukt är publicerad. Beloppen är dess varianter. | Av sig självt |
+| Gör det personligt | Syns när en produkt har handtaget `id-bricka`, `namnskal`, `portratt-poster`, `portratt-canvas`, `portratt-mugg` eller `fodelsedagspaket` | Av sig självt |
+| Påfyllning | Påminnelse i kundens kalender | `TUFSA_TJANSTER.pafyllning = true` med en prenumerationsapp |
+| Tufspoäng | Nämns inte | `TUFSA_TJANSTER.poang = true` med ett poängprogram |
+| Tufsabrevet och bevakningar | Döljs | När Klaviyo är ifyllt |
+| Provrummet | Visar de produkter som har `tufsa.frilagda_bilder`. I rummet krävs även `tufsa.verkliga_matt`. | När fälten är ifyllda |
+| Startpaket och säsongstips | Väljer motsvarande vara i lager ur ert sortiment, efter produkttyp | Av sig självt |
+| Kategori | `tufsa.kategori`, annars gissad från namnet, sedan produkttypen och taggarna. Okända varor hamnar under Övrigt. | Av sig självt |
+| Butiken svarar inte | Senast sparade katalog visas, annars ett besked med knappen Försök igen. Varukorgen ligger kvar. Exempelprodukter visas aldrig. | – |
+
+Kostar storlekarna olika visar korten "från" och produktsidan priset på den valda storleken. Kör `node verktyg/startklar.mjs` före lanseringen: den listar vad som saknas i inställningarna och på produkterna.
 
 ## Omdömen
 
