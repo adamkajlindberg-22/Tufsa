@@ -127,7 +127,7 @@
     }
     /* exempeldjuret har ingen bild av plagget: visa produkten i stället för ett klistrat montage */
     if (demoEx(ph) && p) return '<div class="ai-stage pv-prod" id="aiStage" style="' + box(ph) + '"><img src="' + T.psrc(p, it.ci, 1) + '" alt="' + esc(p.n + " i " + p.col[it.ci].n.toLowerCase()) + '"><span class="pv-on">Produktbild</span></div>';
-    return '<div class="ai-stage" id="aiStage" style="' + box(ph) + '"><img class="ai-photo" src="' + ph.src + '" alt="' + esc(who) + '" draggable="false">' + itemsHtml() + (ai.items.length && !ai.moved && !ai.busy ? '<span class="ai-tip">Dra plagget på plats. Hörnet ändrar storlek och lutning.</span>' : "") +
+    return '<div class="ai-stage" id="aiStage" style="' + box(ph) + '"><img class="ai-photo" src="' + ph.src + '" alt="' + esc(who) + '" draggable="false">' + itemsHtml() + (ai.items.length && !ai.moved && !ai.busy ? '<span class="ai-tip">Dra på plats. Hörnet ändrar storlek.</span>' : "") +
       (ai.items.length ? "" : '<div class="ai-hint"><b>Välj något ' + esc(who) + " ska prova.</b><span>Det hamnar i bilden, och du drar det på plats.</span></div>").replace(/^<div class="ai-hint">.*$/, function (m) { return catalogue(true).length ? m : ""; }) +
       (ai.busy ? '<div class="ai-busy" role="status"><i class="ai-scan" aria-hidden="true"></i><b>' + (live() ? STEPS[ai.step % STEPS.length] : "Sätter ihop bilden") + "…</b>" + (live() ? "<span>Det tar oftast 10–30 sekunder.</span>" : "") + "</div>" : "") + "</div>";
   }
@@ -203,8 +203,12 @@
     ai.items.push({ pid: pid, ci: ci || 0, x: Math.min(0.85, 0.5 + (n ? (n % 2 ? -0.26 : 0.2) : 0)), y: 0.62, s: 0.3 }); ai.sel = n;
   }
   function changed() { ai.err = ""; ready(photo()); }
-  function keepY() { var y = scrollY; render(); scrollTo(0, y); }
-  function toStage() { var s = $("#aiStage"), q = s && s.getBoundingClientRect(); if (!s || (innerWidth >= 900 && q.top > 60 && q.bottom < innerHeight + 40)) return; var y = scrollY + s.getBoundingClientRect().top - Math.max(84, (innerHeight - 90 - s.offsetHeight) / 2); setTimeout(function () { scrollTo({ top: Math.max(0, y), behavior: "smooth" }); }, 40); }
+  function keepY() {
+    var y = scrollY, R = [".ai-grid", ".ai-cats", ".ai-strip"], k = R.map(function (q) { var e = $(q); return e ? e.scrollLeft : 0; }), c = ai.cat;
+    render(); scrollTo(0, y); /* raderna står kvar där man var, utom plaggen när man byter kategori */
+    R.forEach(function (q, i) { var e = $(q); if (e && k[i] && (i || c === keepY.c)) e.scrollLeft = k[i]; }); keepY.c = c;
+  }
+  function toStage() { var s = $("#aiStage"), q = s && s.getBoundingClientRect(); if (!s || (innerWidth >= 900 && q.top > 60 && q.bottom < innerHeight + 40) || (getComputedStyle(s).position === "sticky" && q.top > 40 && q.bottom < innerHeight - 90)) return; var y = scrollY + s.getBoundingClientRect().top - Math.max(84, (innerHeight - 90 - s.offsetHeight) / 2); setTimeout(function () { scrollTo({ top: Math.max(0, y), behavior: "smooth" }); }, 40); }
   ACT.aiPh = function (el) { if (ai.ph === el.dataset.id) return; ai.ph = el.dataset.id; ai.cmp = false; ai.who = null; var ph = photo(); ai.items = ai.items.filter(function (it) { return fits(prod(it.pid), ph); }).slice(0, ph.ex ? 1 : MAXI); ai.sel = 0; if (demoEx(ph) && ai.items[0]) { var it = ai.items[0], exs = exFor(ph, it.pid); if (!exs.length) ai.items = []; else if (exs.indexOf(it.ci) < 0) it.ci = exs[0]; } changed(); keepY(); };
   ACT.aiPhDel = function (el) { var id = el.dataset.id, x = UP.filter(function (p) { return p.id === id; })[0]; UP = UP.filter(function (p) { return p.id !== id; }); delX("photos", id); if (ai.ph === id) { ai.ph = ""; ai.res = null; ai.who = null; } keepY(); toast("Bilden är borttagen", function () { UP.push(x); putP(x); render(); }); };
   ACT.aiPick = function (el) {

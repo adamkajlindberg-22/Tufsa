@@ -51,7 +51,7 @@ window.T = (function () {
     var c = JSON.parse(JSON.stringify(S)); if (!c.chatSave) c.chat = [];
     try { localStorage.setItem(LS, JSON.stringify(c)); } catch (e) { try { c.pets.forEach(function (p) { delete p.photo; delete p.model; }); localStorage.setItem(LS, JSON.stringify(c)); } catch (e2) { } }
   }
-  var kr = function (n) { var c = window.TS && TS.on && TS.currency; if (c && c !== "SEK") return Number(n).toLocaleString("sv-SE", { style: "currency", currency: c, maximumFractionDigits: n % 1 ? 2 : 0 }); return Math.round(n).toLocaleString("sv-SE") + " kr"; };
+  var kr = function (n) { var c = window.TS && TS.on && TS.currency; if (c && c !== "SEK") return Number(n).toLocaleString("sv-SE", { style: "currency", currency: c, maximumFractionDigits: n % 1 ? 2 : 0 }); return String(Math.round(n)).replace(/\B(?=(\d{3})+$)/g, "\u00a0") + " kr"; };
   var pets = function () { return S.pets.length ? S.pets : EX; };
   var cur = function () { var l = pets(); return l.filter(function (p) { return p.id === S.act; })[0] || l[0]; };
   var isEx = function () { return !S.pets.length; };
@@ -331,7 +331,7 @@ window.T = (function () {
     var ph = PH[view.name], hd = $(".page-head", main);
     if (ph && hd) { hd.classList.add("has-ph"); hd.insertAdjacentHTML("beforeend", '<div class="ph-img">' + limg(ph[0], ph[1]) + "</div>"); }
     phx(hd, view.name);
-    if (AFTER[view.name] && !$(".nere", main)) AFTER[view.name](view.arg); chrome(); reveal(); arc();
+    if (AFTER[view.name] && !$(".nere", main)) AFTER[view.name](view.arg); chrome(); reveal(); arc(); document.documentElement.setAttribute("data-klar", "");
   }
   /* Sidhuvudet på varje undersida: ett färgat kort med en stor sol och en produkt som svävar. */
   var HX = { saknas: [3, "studs-boll"], omsorg: [2, "id-bricka"], modell:[1,"nord-sele"], butik: [0, "stig-sele"], djurpasset: [2, "pet-hund"], nosa: [3, "studs-boll"], kassa: [1], tack: [0, "sten-skal"], kundservice: [2, "knut-rep"], presentkort: [0, "fodelsedagspaket"], villkor: [4, "tassvax"], ordrar: [2], storleksguiden: [1], personligt: [4], pafyllning: [3], sasong: [3], matkollen: [2], start: [0], journal: [0], om: [1] };
@@ -347,7 +347,10 @@ window.T = (function () {
       var pt = cur(), ck = pt.ex ? "pet-" + pt.species : ""; hd.classList.add("has-art");
       hd.insertAdjacentHTML("beforeend", '<div class="phx-art" data-tilt="10" aria-hidden="true"><i class="phx-disc"></i><i class="phx-ring"></i>' + (ck && D.CUT[ck] ? '<img class="phx-cut" src="' + IMG + "c-" + ck + '.webp" alt="" draggable="false">' : pt.photo || pt.av ? '<img class="phx-foto" src="' + esc(pt.photo || pt.av) + '" alt="">' : '<span class="phx-pet">' + A.pet(pet0(pt), { noShadow: 1 }) + "</span>") + STK + "</div>"); return;
     }
-    if (x[1] && D.CUT[x[1]]) { hd.classList.add("has-art"); hd.insertAdjacentHTML("beforeend", '<div class="phx-art" data-tilt="10" aria-hidden="true"><i class="phx-disc"></i><i class="phx-ring"></i><img class="phx-cut" src="' + IMG + "c-" + x[1] + '.webp" alt="" draggable="false">' + STK + "</div>"); }
+    var bild = x[1] && D.CUT[x[1]] ? IMG + "c-" + x[1] + ".webp" : "";
+    /* i en kategori visar sidhuvudet en vara därifrån */
+    if (name === "butik" && (shop.cat || shop.a)) { var egen = D.P.filter(function (p) { return !p.gift && (!shop.cat || p.cat === shop.cat) && (!shop.a || p.a === shop.a) && cut(p); })[0]; if (egen) bild = cut(egen); }
+    if (bild) { hd.classList.add("has-art"); hd.insertAdjacentHTML("beforeend", '<div class="phx-art" data-tilt="10" aria-hidden="true"><i class="phx-disc"></i><i class="phx-ring"></i><img class="phx-cut" src="' + bild + '" alt="" draggable="false">' + STK + "</div>"); }
   }
   function navh() { document.documentElement.style.setProperty("--navh", $("#nav").offsetHeight + "px"); }
   navh(); addEventListener("resize", navh);
@@ -615,11 +618,11 @@ window.T = (function () {
     function play() { var q = vid.play(); if (q && q.catch) q.catch(function () { }); }
     if (reduce || lite) sf.classList.add("static");
     else {
-      var tall = matchMedia("(orientation: portrait)").matches, px = Math.max(innerWidth, innerHeight) * (devicePixelRatio || 1) * 1.07;
       /* Filmen finns i flera upplösningar. Skärmen får den minsta som är minst lika stor som den (med marginal för
          inzoomningen vid skrollning). AV1 ger samma skärpa med hälften så stor fil och används bara när webbläsaren
          säger att den spelar den mjukt och strömsnålt, annars H.264. */
       var pick = function () {
+        var tall = matchMedia("(orientation: portrait)").matches, px = Math.max(innerWidth, innerHeight) * (devicePixelRatio || 1) * 1.07;
         if (tall) return Promise.resolve("hero-mobil.mp4");
         var big = px > 2700, h264 = big ? "hero-4k.mp4" : px > 1500 ? "hero-1440.mp4" : "hero-1080.mp4";
         var mc = navigator.mediaCapabilities;
@@ -650,7 +653,7 @@ window.T = (function () {
     function read() { if (!raf && !dead) raf = requestAnimationFrame(paint); }
     addEventListener("scroll", read, { passive: true }); addEventListener("resize", read);
     cleanups.push(function () { dead = true; cancelAnimationFrame(raf); if (io) io.disconnect(); removeEventListener("scroll", read); removeEventListener("resize", read); document.body.classList.remove("over", "over-glass"); try { vid.pause(); } catch (e) { } });
-    paint();
+    if (document.documentElement.hasAttribute("data-klar")) paint(); else read(); /* första gången: låt sidan läggas ut en gång, inte två */
   };
 
   /* ---------- BUTIK ---------- */
@@ -709,11 +712,18 @@ window.T = (function () {
     return { lo: lo, hi: hi, st: st };
   }
   function nProd(n) { return n + (n === 1 ? " produkt" : " produkter"); }
-  function shopGrid(list) { var c = cur(), any = shop.q || nFilters(); return list.length ? '<div class="grid">' + list.map(card).join("") + "</div>" : '<div class="panel acct-empty"><div><h3>Inget matchar just nu.</h3><p>' + (shop.q ? "Inget i sortimentet matchar ”" + esc(shop.q) + "”. " : "") + (any ? "Ta bort ett filter, så visas fler produkter." : "Inget i den här kategorin passar " + esc(c.name) + " just nu.") + '</p></div>' + (any ? '<button class="btn ghost sm" data-act="shopClear">Rensa filtren</button>' : "") + "</div>"; }
+  function shopGrid(list) {
+    if (list.length) return '<div class="grid">' + list.map(card).join("") + "</div>";
+    var c = cur(), any = shop.q || nFilters(), q = esc(shop.q.trim()), ids = q && T.sokIds ? T.sokIds(shop.q) || {} : {}, alla = D.P.filter(function (p) { return ids[p.id] != null; }).length;
+    if (alla) return '<div class="panel acct-empty"><div><h3>Inte här, men i resten av butiken.</h3><p>”' + q + "” ger " + (alla === 1 ? "en träff" : alla + " träffar") + ' om du söker i hela sortimentet.</p></div><button class="btn pri sm" data-act="shopAlla">Visa ' + (alla === 1 ? "träffen" : "alla " + alla) + "</button></div>";
+    if (q) return '<div class="panel acct-empty"><div><h3>Inga träffar på ”' + q + '”.</h3><p>Prova ett annat ord, eller fråga Nosa om du är osäker på vad det heter.</p></div><div class="acts"><button class="btn pri sm" data-act="shopClear">Rensa sökningen</button><a class="btn ghost sm" href="#nosa">Fråga Nosa</a></div></div>';
+    return '<div class="panel acct-empty"><div><h3>Inget matchar just nu.</h3><p>' + (any ? "Ta bort ett filter, så visas fler produkter." : "Inget i den här kategorin passar " + esc(c.name) + " just nu.") + "</p></div>" + (any ? '<button class="btn ghost sm" data-act="shopClear">Rensa filtren</button>' : "") + "</div>";
+  }
+  ACT.shopAlla = function () { shopSok(shop.q); };
   function liveCount(l) { var t = nProd(l.length); $("#shopN").textContent = t; var sb = $("#fsShow"); if (sb) sb.textContent = "Visa " + t; }
   /* "Visa alla" i sökrutan: butiken med sökordet ifyllt och inga andra filter */
   function shopSok(q) { shop.a = shop.cat = shop.sz = shop.fam = ""; shop.fit = false; shop.mv = 0; shop.pmin = shop.pmax = null; shop.sort = "rek"; shop.q = String(q || "").slice(0, 60); shop.hit = true; closeAll(); if (view.name === "butik" && !view.arg) { render(); scrollTo(0, 0); } else go("butik"); }
-  ON.shopQ = function (el) { shop.q = el.value; var l = shopList(); $("#shopRes").innerHTML = shopGrid(l); liveCount(l); reveal(); };
+  ON.shopQ = function (el) { shop.q = el.value; var hh = $(".shop-hit h1"); if (hh && shop.q.trim()) hh.textContent = "”" + shop.q.trim() + "”"; var l = shopList(); $("#shopRes").innerHTML = shopGrid(l); liveCount(l); reveal(); };
   ACT.shopClear = function () { shop.hit = false; shop.q = ""; shop.sz = ""; shop.fam = ""; shop.fit = false; shop.mv = 0; shop.pmin = shop.pmax = null; render(); };
   ACT.shopSet = function (el) { var k = el.dataset.k; shop[k] = shop[k] === el.dataset.v && /sz|fam/.test(k) ? "" : el.dataset.v; if (k === "a" || k === "cat") shop.sz = ""; render(); };
   ACT.shopOff = function (el) { var k = el.dataset.k; if (k === "pris") shop.pmin = shop.pmax = null; else if (k === "mt") shop.mv = 0; else if (k === "fit") shop.fit = false; else shop[k] = ""; render(); };
@@ -741,6 +751,8 @@ window.T = (function () {
   ACT.fsClose = function () { shop.sheet = false; render(); var t = $("#fsTog"); if (t) t.focus(); };
   /* valt djurslag och kategori syns i adressen, så att urvalet går att dela och hitta i sökmotorer */
   AFTER.butik = function () {
+    /* den valda kategorin ska synas i raden på mobilen */
+    $$(".shop-page .facets .col").forEach(function (r) { var b = $('[aria-pressed="true"]', r); if (b && r.scrollWidth > r.clientWidth + 4) r.scrollLeft = b.offsetLeft - r.offsetLeft - (r.clientWidth - b.offsetWidth) / 2; });
     var k = "butik" + (shop.a ? "/" + shop.a : "") + (shop.cat ? "/" + shop.cat : ""); if (k === here || here.indexOf("butik") !== 0 || ADR.key().indexOf("butik") !== 0) return;
     ADR.set(k, true); here = k; ADR.head(k, D);
   };
@@ -903,7 +915,7 @@ window.T = (function () {
   AFTER.produkt = function () {
     var m = $("#pdMain"), bar = $("#buybar"); if (!m || !bar) return;
     function chk() { bar.hidden = m.getBoundingClientRect().bottom > 60; }
-    addEventListener("scroll", chk, { passive: true }); cleanups.push(function () { removeEventListener("scroll", chk); }); chk();
+    addEventListener("scroll", chk, { passive: true }); cleanups.push(function () { removeEventListener("scroll", chk); }); requestAnimationFrame(chk);
   };
 
   /* ---------- KASSA ---------- */
