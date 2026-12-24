@@ -99,11 +99,11 @@
     ai.res = n ? { src: IMG + n + ".webp", kind: "exempel", stamp: "AI-genererat exempel", label: label(ph) } : null;
   }
   function catalogue(all) {
-    var ph = photo(), q = T.norm ? T.norm(ai.q) : ai.q.toLowerCase(), now = ai.items[0] && ai.items[0].pid;
+    var ph = photo(), q = ai.q.trim(), now = ai.items[0] && ai.items[0].pid;
     var l = list().filter(function (p) { return cutOK(p) && fits(p, ph) && (!demoEx(ph) || exFor(ph, p.id).length || p.id === now); });
     if (all) return l;
     l = l.filter(function (p) { return !ai.cat || p.cat === ai.cat; });
-    if (q) l = l.filter(function (p) { var h = p.n + " " + (p.t || []).join(" ") + " " + p.cat; h = T.norm ? T.norm(h) : h.toLowerCase(); return q.split(/\s+/).every(function (w) { return h.indexOf(w) >= 0; }); });
+    if (q) { var so = T.sokIds(ai.q); l = l.filter(function (p) { return so[p.id]; }); }
     var key = { bast: function (p) { return (exFor(ph, p.id).length ? 0 : 1000) + list().indexOf(p); }, billig: function (p) { return p.pr; }, dyr: function (p) { return -p.pr; }, namn: null }[ai.sort];
     return l.slice().sort(function (a, b) { return key ? key(a) - key(b) : a.n.localeCompare(b.n, "sv"); });
   }
