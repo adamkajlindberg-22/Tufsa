@@ -84,7 +84,7 @@ Lägg till `?butik=dog-adventure-gear.mock.shop` efter adressen till sidan. Då 
 
 - **Storlek:** storleken räknas fram från Djurpassets mått och storlekstabellen. Finns ingen tabell läses intervallen i storleksnamnen, till exempel `65–85 cm`.
 - **Lager:** storlekar som är slut märks "slut just nu" och kan inte läggas i varukorgen.
-- **Kassa:** varukorgen skickas med `cartCreate`. Kunden betalar, väljer frakt och får orderbekräftelse i Shopify.
+- **Kassa:** varukorgen skickas med `cartCreate`. Kunden betalar, väljer frakt och får orderbekräftelse i Shopify. Under Inställningar, Frakt och leverans, ska bara Sverige finnas som fraktzon: Tufsa levererar inte till andra länder.
 - **Varukorgen** sparas fortfarande i webbläsaren tills kunden går till kassan. Varor som inte längre finns i butiken tas bort när sidan laddas.
 - **Exempelinnehåll** som bygger på exempelhunden Doris finns kvar: filmen och före- och efterbilderna på startsidan. Exempelprodukterna visas aldrig när en butik är inkopplad.
 

@@ -99,6 +99,7 @@ window.TD = (function () {
     ["Kan Nosa svara på frågor om husdjurens hälsa?", "Nosa svarar på allmänna frågor om kost, skötsel, träning och beteende och visar källorna när svaret hämtas från webben. Nosa är en AI och ställer inga diagnoser och ger inga doser. Vid symtom som kräkningar, hälta, andningsproblem eller misstänkt förgiftning ska du kontakta veterinär direkt."],
     ["Hur når jag er?", "Nosa, vår AI-assistent, svarar direkt dygnet runt. Gäller det en order mejlar du support@tufs.se med ordernumret, så svarar vi inom ett dygn på vardagar. Vi har ingen telefon."],
     ["Hur avslutar jag en påfyllning?", "Med ett klick under Påfyllning. Ingen bindningstid och ingen uppsägningstid. Vi mejlar tre dagar före varje leverans så att du hinner pausa eller hoppa över."],
+    ["Skickar ni utanför Sverige?", "Nej, vi levererar bara till adresser i Sverige."],
     ["Varifrån skickas varorna?", "Från lager och tryckerier inom EU. På varje produktsida står varifrån varan skickas och hur lång leveranstiden är."],
     ["Säljer ni foder?", "Inte än. Vi börjar med tillbehör, bäddar, kattmöbler, personliga produkter och godis. Journalen har en guide till hur du läser tabellen på foderpåsen."]
   ];
