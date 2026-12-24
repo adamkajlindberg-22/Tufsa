@@ -59,7 +59,7 @@ function innehall(o, l) {
   if (o.p) {
     const c = D.CATS.find((x) => x.id === o.p.cat);
     h += `<p><img src="${esc(/^https?:/.test(o.img) ? o.img : l.fil(`assets/img/p-${o.p.id}-480.webp`))}" alt="${esc(o.p.n)}" width="480"></p><p><b>${esc(kr(o.p.pr))}</b></p>` + (c ? `<p>${lank("butik/" + c.id, "Fler: " + c.n)}</p>` : "");
-  } else if (o.j) h += o.j.b.map((p) => `<p>${esc(p)}</p>`).join("") + `<p>${lank("journal", "Alla guider")}</p>`;
+  } else if (o.j) h += o.j.b.map((p) => `<p>${esc(p)}</p>`).join("") + (o.j.s || []).map((x) => `<h2>${esc(x[0])}</h2><p>${esc(x[1])}</p>`).join("") + (o.j.c ? `<ul>${o.j.c.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>` : "") + `<p>${lank("journal", "Alla guider")}</p>`;
   else if (o.shop) h += varor(P.filter((p) => (!o.shop.cat || p.cat === o.shop.cat) && (!o.shop.a || p.a === o.shop.a || p.a === "alla")));
   else if (o.k === "butik") h += kat() + varor(P);
   else if (o.k === "hem") h += kat();

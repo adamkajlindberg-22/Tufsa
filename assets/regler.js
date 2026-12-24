@@ -163,7 +163,7 @@
   ACT.rgExport = function () {
     var keys = ["acct", "pets", "fav", "looks", "subs", "orders", "points", "watch", "addr", "sniff"], d = { skapad: new Date().toISOString(), foretag: F().namn, uppgifter: {} };
     keys.forEach(function (k) { d.uppgifter[k] = S[k]; });
-    var txt = JSON.stringify(d, function (k, v) { return k === "photo" || k === "model" ? "(foto, sparat på din enhet)" : v; }, 2);
+    var txt = JSON.stringify(d, function (k, v) { return k === "model" ? undefined : v; }, 2);
     var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([txt], { type: "application/json" })); a.download = "tufsa-mina-uppgifter.json";
     document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
     toast("Dina uppgifter är nedladdade");

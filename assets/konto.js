@@ -58,6 +58,45 @@
     S.points = Math.max(S.points, loc.points || 0); if (!S.act || !S.pets.some(function (p) { return p.id === S.act; })) S.act = loc.act;
     putPhotos(ph); S.acct = cleanAcct(d.acct, d.at); S.mail = S.acct.mail; lastSig = ""; T.save();
   }
+  /* Läser in filen från "Ladda ner mina uppgifter". Det som redan finns här vinner över filen. */
+  var FOTO = /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/, ALG = ["kyckling", "nöt", "fisk", "spannmål"], flytt = null;
+  function rent(v, k) {
+    if (typeof v === "string") return (k === "photo" || k === "av") && FOTO.test(v) ? v : v.replace(/[<>"`]/g, "").slice(0, 1200);
+    if (Array.isArray(v)) return v.slice(0, 800).map(function (x) { return rent(x, ""); });
+    if (v && typeof v === "object") { var o = {}; Object.keys(v).slice(0, 60).forEach(function (n) { if (/^[\wåäö]{1,20}$/i.test(n) && n !== "__proto__") o[n] = rent(v[n], n); }); return o; }
+    return typeof v === "number" || typeof v === "boolean" ? v : null;
+  }
+  function lasFil(txt) {
+    var j = JSON.parse(txt), u = j && j.uppgifter; if (!u || typeof u !== "object") throw 0;
+    u = rent(u, ""); var d = {}; ["pets", "fav", "looks", "subs", "orders", "watch", "sniff"].forEach(function (k) { d[k] = Array.isArray(u[k]) ? val(u, k) : []; });
+    d.pets = d.pets.filter(function (p) { return p.name.trim(); }).slice(0, 20).map(function (p) { p.id = /^[\w-]{1,40}$/.test(p.id) ? p.id : "p" + Date.now() + Math.floor(Math.random() * 1e4); p.name = p.name.slice(0, 24); p.allergy = p.allergy.filter(function (a) { return ALG.indexOf(a) >= 0; }); delete p.model; delete p.ex; delete p.av; if (!FOTO.test(p.photo || "")) { delete p.photo; delete p.photoAt; } return p; });
+    d.addr = val(u, "addr"); d.points = val(u, "points"); return d;
+  }
+  function lasIn(d) {
+    var nyP = d.pets.filter(function (p) { return !S.pets.some(function (q) { return q.id === p.id; }); }), nyF = d.fav.filter(function (f) { return S.fav.indexOf(f) < 0; });
+    S.pets = S.pets.concat(nyP); S.fav = nyF.concat(S.fav); d.watch.forEach(function (f) { if (S.watch.indexOf(f) < 0) S.watch.push(f); });
+    d.orders.forEach(function (o) { if (!S.orders.some(function (q) { return q.nr === o.nr; })) S.orders.push(o); });
+    d.looks.forEach(function (l) { if (!S.looks.some(function (q) { return q.pet === l.pet && q.pid === l.pid && q.ci === l.ci; })) S.looks.push(l); });
+    d.subs.forEach(function (s) { if (!S.subs.some(function (q) { return q.id === s.id; })) S.subs.push(s); });
+    d.sniff.forEach(function (s) { if (!S.sniff.some(function (q) { return q.id === s.id && q.sp === s.sp; })) S.sniff.push(s); });
+    if (!S.addr && d.addr && d.addr.adr) S.addr = d.addr; if (!S.orders.length || !S.points) S.points = Math.max(S.points, d.points);
+    if (!S.act && S.pets.length) S.act = S.pets[0].id; T.tidy(S); T.save(); return [nyP.length, nyF.length];
+  }
+  function flyttBox() {
+    return '<details class="fold flytt"><summary>Byter du telefon eller webbläsare?</summary><div class="stack"><p>Spara dina uppgifter i en fil, skicka den till den nya enheten och läs in den där. Djurpass med foto, viktdagbok, vaktkort, önskelista och ordrar följer med.</p><div class="acts"><button type="button" class="btn ghost sm" data-act="rgExport">1. Spara filen</button><label class="btn ghost sm" for="flyttF">2. Läs in filen<input class="sr" id="flyttF" type="file" accept=".json,application/json" data-ch="flyttF"></label></div><p class="note">Filen innehåller personliga uppgifter. Skicka den bara till dig själv, och radera den när du är klar.</p></div></details>';
+  }
+  T.flyttBox = flyttBox;
+  T.ON.flyttF = function (el) {
+    var f = el.files && el.files[0]; if (!f) return; el.value = "";
+    if (f.size > 25e6) { toast("Filen är för stor för att komma från Tufsa"); return; }
+    f.text().then(function (t) {
+      flytt = lasFil(t); var n = [];
+      if (flytt.pets.length) n.push("Djurpass: " + flytt.pets.map(function (p) { return p.name; }).join(", ")); if (flytt.fav.length) n.push("Sparade i önskelistan: " + flytt.fav.length); if (flytt.orders.length) n.push("Ordrar: " + flytt.orders.length);
+      if (!n.length) { toast("Filen innehåller inga uppgifter att läsa in"); return; }
+      T.modal('<span class="eyebrow">Läs in uppgifter</span><h2>Det här finns i filen.</h2><ul class="ticks">' + n.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + '</ul><p class="note">Det läggs till det som redan finns här. Inget tas bort.</p><div class="acts"><button class="btn pri" data-act="flyttJa">Läs in</button><button class="btn ghost" data-act="close">Avbryt</button></div>');
+    }).catch(function () { toast("Det gick inte att läsa filen. Välj filen som du sparade från Tufsa."); });
+  };
+  ACT.flyttJa = function () { if (!flytt) return; var r = lasIn(flytt); flytt = null; T.closeAll(); T.chrome(); T.render(); toast(r[0] ? (r[0] === 1 ? "1 Djurpass är inläst" : r[0] + " Djurpass är inlästa") : r[1] ? "Önskelistan är inläst" : "Allt i filen fanns redan här"); };
   function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
   function limit(p, ms) { return Promise.race([p, new Promise(function (_, rej) { setTimeout(function () { rej({ code: "timeout" }); }, ms); })]); }
   function fail(e) { var c = e && e.code; cloud.err = true; if (c && c !== "unavailable" && c !== "timeout" && c !== "resource_exhausted" && c !== "quota_exceeded") cloud.state = "lokal"; }
@@ -349,7 +388,7 @@
     if (kt === "djur") {
       var petsH = own.length ? own.map(function (p) { return '<a class="acct-pet" href="#djurpasset" data-act="petGo" data-id="' + esc(p.id) + '">' + T.avatar(p) + "<span><b>" + esc(p.name) + "</b><small>" + esc(T.breedName(p)) + " · " + String(p.weight).replace(".", ",") + " kg · " + esc(T.age(p)) + '</small></span><span class="go">Öppna</span></a>'; }).join("") + '<a class="acct-pet add" href="#djurpasset" data-act="petAdd">Lägg till ett husdjur</a>'
         : '<div class="acct-empty"><p>Du har inget eget Djurpass än. Skapa ett, så visar hela butiken rätt storlek för ditt husdjur.</p><a class="btn pri sm" href="#djurpasset" data-act="petAdd">Skapa Djurpass</a></div>';
-      pane = '<div class="kdjur' + (a ? "" : " nocard") + '">' + (a ? '<div class="kd-card">' + T.passCard(c, 9) + '<p class="note pass-hint">' + (T.isEx() ? esc(c.name) + " är ett exempeldjur." : "Kortet går att vända.") + "</p></div>" : "") + '<div class="stack"><section class="panel stack"><h3>Mina husdjur</h3><div class="acct-pets">' + petsH + "</div></section>" + growthPanel(own) + (T.omsorgPanel ? T.omsorgPanel(c) : "") + "</div></div>";
+      pane = '<div class="kdjur' + (a ? "" : " nocard") + '">' + (a ? '<div class="kd-card">' + T.passCard(c, 9) + '<p class="note pass-hint">' + (T.isEx() ? esc(c.name) + " är ett exempeldjur." : "Kortet går att vända.") + "</p></div>" : "") + '<div class="stack"><section class="panel stack"><h3>Mina husdjur</h3><div class="acct-pets">' + petsH + "</div></section>" + growthPanel(own) + (T.omsorgPanel ? T.omsorgPanel(c) : "") + flyttBox() + "</div></div>";
     } else if (kt === "bilder") pane = (T.aiShots ? T.aiShots() : "") + shotsGrid() + looksGrid();
     else if (kt === "fav") pane = favPane();
     else if (kt === "ordrar") pane = ordPane();

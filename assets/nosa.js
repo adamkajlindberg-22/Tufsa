@@ -17,6 +17,7 @@
     ["provrummet/rummet", "Provrummet, i rummet", "Ta en bild av rummet, visa ett mått och placera bäddar, klösträd och skålar i rätt skala efter produkternas verkliga mått."],
     ["personligt", "Gör det personligt", "Graverade ID-brickor, namnskålar, porträtt och födelsedagspaket. Resultatet syns direkt."],
     ["storleksguiden", "Storleksguiden", "Så mäter du bröst, hals och rygg med måttband. Uppskattar måtten från ras och vikt."],
+    ["matkollen", "Matkollen", "Sök om hunden eller katten får äta ett livsmedel eller en växt, med svar från veterinära källor."],
     ["omsorg/vikt", "Vikt och mat", "Viktdagbok med kurva, och en räknare för hur många gram foder husdjuret behöver per dag och hur länge påsen räcker."],
     ["omsorg", "Omsorg", "Vaktkort till hund- eller kattvakten som bild eller länk, påminnelser i kalendern om klor, fästingar, vaccin och födelsedag, och en färdig efterlysning om husdjuret försvinner."],
     ["start", "Valpstart", "Paket för första månaden med valp eller kattunge, efter storlek och boende."],
@@ -208,6 +209,8 @@
   function local(q) { var r = local0(q); if (r && r.t) r.t = fitSp(r.t, spOf(norm(q))); return r; }
   function local0(q) {
     var ql = norm(q), v = T.view(), here = v.name === "produkt" ? prod(v.arg) : null;
+    /* "får hunden äta X?" besvaras ur Matkollen. Har det redan hänt gäller veterinärsvaret. */
+    if (T.matkoll && !/ätit|\båt\b|svalt|kräk|mår|sjuk|förgift|\bdos/.test(ql) && /(\bfår\b|\bkan\b|\btål).*(äta|dricka|\btål|smaka)|\btål\b|giftig|farlig/.test(ql) && !/hur (mycket|ofta)|när /.test(ql)) { var mk = T.matkoll(ql, spOf(ql) || cur().species); if (mk) return { t: mk.t + " {{matkollen}}", alert: mk.a ? 1 : 0 }; }
     if (VET.test(ql)) return { t: VETMSG, alert: 1 };
     if (/frakt|leverans|leveranstid|när kommer|skickas|hemleverans|ombud|express|paketbox/.test(ql) && !/retur|byt/.test(ql)) return { t: shipAnswer() };
     var p = namedProduct(ql);

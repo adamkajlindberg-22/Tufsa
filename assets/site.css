@@ -2614,6 +2614,70 @@ label.note:has(>select){max-width:100%;min-width:0}label.note>select.field{max-w
 .vi-tab[open] summary:after,.sn-alla[open] summary:after{transform:translateY(2px) rotate(-135deg)}
 @media (max-width:760px){.row:has(>.ras)>.f{grid-column:1/-1}}
 
+/* Runda 56: Matkollen, guider med bocklistor, flytt av uppgifter */
+.mk{--r:#B4372B;--rb:#F9DDD6;--o:#8A5A00;--ob:#FBE3A2;--g:#1A4A36;--gb:#DCE8D6}
+.seg button[aria-pressed="true"]{background:var(--pine);color:var(--on-pine)}
+.mk-i{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.mk-s{display:flex;gap:12px;align-items:center;margin-top:18px;position:relative;z-index:2}
+.mk-q{flex:1;display:flex;align-items:center;gap:12px;height:64px;padding:0 22px;border-radius:99px;background:var(--panel);border:1.5px solid var(--line);box-shadow:0 18px 40px -28px rgba(14,42,30,.55);transition:border-color .25s,box-shadow .25s}
+.mk-q:focus-within{border-color:var(--pine);box-shadow:0 0 0 4px color-mix(in srgb,var(--sun) 55%,transparent)}
+.mk-q svg{width:24px;height:24px;flex:none;fill:none;stroke:var(--ink);stroke-width:2;stroke-linecap:round}
+.mk-q input{flex:1;min-width:0;border:0;background:none;outline:0;font:500 clamp(17px,1.5vw,20px)/1.2 var(--body);color:var(--ink);height:100%;-webkit-appearance:none;appearance:none}
+.mk-q input::-webkit-search-cancel-button{cursor:pointer}
+.mk-pop{margin-top:12px}
+#mkSvar:not(:empty){margin-top:20px;display:grid;gap:14px}
+.mk-kort{border-radius:clamp(24px,3vw,36px);padding:clamp(22px,3vw,38px);display:grid;gap:14px;background:var(--panel);animation:mkIn .45s var(--ease) both}
+.mk-kort p{margin:0;font-size:clamp(17px,1.4vw,19px);line-height:1.55;max-width:62ch}.mk-kort .note{font-size:14.5px}
+.mk-kort header{display:flex;gap:16px;align-items:center}
+.mk-kort header .mk-i{width:58px;height:58px;padding:14px;border-radius:50%;background:var(--c);color:#fff}
+.mk-kort h2{font-size:clamp(28px,3.4vw,44px);line-height:1.08}.mk-kort small{font:600 15px/1.3 var(--body);display:block;margin-bottom:3px}
+.mk-kort.mk-a{background:var(--rb);--c:var(--r)}.mk-kort.mk-n{background:#F6E3D3;--c:#8F4A1C}.mk-kort.mk-l{background:var(--ob);--c:var(--o)}.mk-kort.mk-j{background:var(--gb);--c:var(--g)}
+.mk-kort h2{color:var(--c,var(--ink))}.mk-kort.mk-0{border:1px solid var(--line)}
+.mk-al{padding:10px 14px;border-radius:14px;background:rgba(255,253,248,.75)}
+.mk-akut{background:var(--panel);border-radius:22px;padding:18px 20px;display:grid;gap:10px}
+.mk-akut ol{margin:0;padding-left:22px;display:grid;gap:6px;line-height:1.5}
+.mk-mer{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.mk-r{display:inline-flex;gap:8px;align-items:center;min-height:44px;padding:8px 16px 8px 12px;border-radius:99px;border:1px solid var(--line);background:var(--panel);font:600 15px var(--body);color:var(--ink);cursor:pointer}
+.mk-r.mk-a,.mk-g.mk-a h3{color:var(--r)}.mk-r.mk-n,.mk-g.mk-n h3{color:#8F4A1C}.mk-r.mk-l,.mk-g.mk-l h3{color:var(--o)}.mk-r.mk-j,.mk-g.mk-j h3{color:var(--g)}
+.mk-r span{color:var(--ink)}
+.mk-lista{display:grid;gap:14px;grid-template-columns:repeat(4,minmax(0,1fr));margin-top:28px;align-items:start}
+.mk-g{border-radius:24px;padding:20px 12px 12px;background:var(--panel);border:1px solid var(--line)}
+.mk-g.mk-a{background:var(--rb);border-color:transparent}.mk-g.mk-n{background:#F6E3D3;border-color:transparent}.mk-g.mk-l{background:#FDF0CB;border-color:transparent}.mk-g.mk-j{background:var(--gb);border-color:transparent}
+.mk-g h3{display:flex;align-items:center;gap:8px;font-size:20px;padding:0 8px 8px}.mk-g h3 small{margin-left:auto;font:600 14px var(--body);color:var(--ink)}
+.mk-g>div{display:grid}
+.mk-g button{border:0;background:none;text-align:left;font:500 15.5px/1.3 var(--body);color:var(--ink);padding:11px 8px;min-height:44px;border-radius:12px;cursor:pointer}
+@media (hover:hover){.mk-g button:hover{background:rgba(255,253,248,.8)}.mk-r:hover{border-color:var(--ink)}}
+.mk-k{margin:24px 0 clamp(40px,6vw,80px);max-width:80ch}.mk-k a{text-decoration:underline}
+@keyframes mkIn{from{opacity:0;transform:translateY(12px)}}
+@media (max-width:1040px){.mk-lista{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:620px){.mk-s{flex-direction:column;align-items:stretch}.mk-q{flex:none;height:58px;padding:0 18px}.mk-lista{gap:10px}.mk-g{padding:16px 6px 8px;border-radius:20px}.mk-g h3{font-size:17px;gap:5px}.mk-g h3 .mk-i{width:19px;height:19px}.mk-g button{font-size:14.5px;hyphens:auto}.mk-pop{flex-wrap:nowrap;overflow-x:auto;margin-inline:-18px;padding-inline:18px;scrollbar-width:none}.mk-kort header .mk-i{width:48px;height:48px;padding:11px}}
+@media (prefers-reduced-motion:reduce){.mk-kort{animation:none}}
+.mk-kn{display:flex;align-items:center;gap:18px;padding:18px 22px;border-radius:26px;background:var(--gb,#DCE8D6);color:var(--ink);text-decoration:none;margin:18px 0}
+.mk-kn b{display:block;font:400 clamp(20px,2vw,26px)/1.15 var(--display)}.mk-kn small{font-size:15px;color:color-mix(in srgb,var(--ink) 80%,transparent)}
+.mk-kn-i{display:flex;flex:none}.mk-kn-i .mk-i{width:44px;height:44px;padding:10px;border-radius:50%;background:#1A4A36;color:#fff}.mk-kn-i .mk-i+.mk-i{margin-left:-12px;background:#B4372B;box-shadow:0 0 0 3px #DCE8D6}
+.jf{margin:6px 0 16px}
+.jp-s{display:grid;gap:clamp(18px,2.4vw,26px)}
+.jp-s section{display:grid;gap:6px}.jp-s h2{font-size:clamp(21px,2vw,26px)}.jp-s p{margin:0;font-size:clamp(17px,1.4vw,18.5px);line-height:1.6;max-width:65ch}
+.jp-s .vet{background:#F9DDD6;border-radius:22px;padding:18px 20px}
+.jp-c{background:var(--sage);border-radius:clamp(24px,3vw,32px);padding:clamp(20px,3vw,32px);display:grid;gap:6px;transition:background .4s}
+.jp-c header{display:flex;justify-content:space-between;align-items:baseline;gap:12px}.jp-c h2{font-size:clamp(24px,2.6vw,32px)}
+.jp-c .check{min-height:48px;display:flex;align-items:center;gap:12px;font-size:17px;border-bottom:1px solid rgba(14,42,30,.12)}.jp-c .check:last-of-type{border:0}
+.jp-c input:checked+span{opacity:.62;text-decoration:line-through}
+.jp-c.klar{background:#F9D47B}.jp-c .linkbtn{justify-self:start;margin-top:4px}
+.jp-p{display:block;height:8px;border-radius:9px;background:rgba(255,253,248,.8);overflow:hidden;margin:6px 0 4px}.jp-p b{display:block;height:100%;background:var(--pine);border-radius:9px}
+.flytt{border:1px solid var(--line);border-radius:24px;background:var(--panel);padding:4px 22px}
+.flytt summary{min-height:56px;display:flex;align-items:center;justify-content:space-between;gap:12px;font:600 16.5px var(--body);cursor:pointer;list-style:none}.flytt summary::-webkit-details-marker{display:none}
+.flytt summary:after{content:"+";font:400 24px/1 var(--body);color:var(--berry)}.flytt[open] summary:after{content:"–"}
+.flytt .stack{padding:0 0 20px}.flytt label.btn{position:relative;cursor:pointer}.flytt label.btn:focus-within{outline:3px solid var(--sun);outline-offset:2px}
+.pf-mer{margin-top:16px}
+@media (min-width:900px){.rev{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.hm-demo .mline{align-items:flex-start}.hm-demo .mline b{flex:none}
+/* I kassan på mobilen ligger ordern precis före köpknappen */
+@media (max-width:940px){.two:has(>.ko-sum)>form.stack{display:contents}.two:has(>.ko-sum){grid-template-columns:minmax(0,1fr)}.two:has(>.ko-sum)>.ko-sum{order:1}.two:has(>.ko-sum)>form.stack>button.btn.pri{order:2}.two:has(>.ko-sum)>form.stack>button.btn.pri~.note{order:3}}
+.mk-q svg *{fill:none}
+@media (min-width:901px){.mk .phx{min-height:0;padding-block:34px}.mk .phx .phx-art{justify-self:end;width:200px;height:200px;min-height:0;margin-block:-6px}.mk .phx .stk{width:70px;height:70px}.mk .phx h1{font-size:clamp(40px,4.4vw,62px)}}
+@media (max-width:620px){.jr .jc{padding:18px 20px}.jr .jc .linkbtn{display:none}.jr .jc h3{font-size:22px}}
+
 /* Webbversionen: installationskort */
 #installCard{position:fixed;z-index:80;left:50%;transform:translateX(-50%);bottom:24px;width:min(440px,calc(100% - 24px));display:flex;align-items:center;gap:12px;padding:12px 12px 12px 14px;background:var(--panel);border:1px solid var(--line);border-radius:18px;box-shadow:0 18px 40px -18px rgba(14,42,30,.45);animation:icIn .4s ease both}
 #installCard img{border-radius:11px;flex:none}
