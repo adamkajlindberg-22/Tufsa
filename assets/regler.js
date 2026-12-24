@@ -60,7 +60,7 @@
       '<table class="t rg-t"><thead><tr><th scope="col">Vad</th><th scope="col">Varför</th><th scope="col">Hur länge</th></tr></thead><tbody>' +
       [["Namn, e-post och adress", "För att leverera och ge service. Avtal.", "Så länge du har kontot"],
         ["Ordrar och kvitton", "Bokföringslagen kräver det.", "7 år"],
-        ["Djurpass, önskelista, omröstningar och svep i Sniffa", "För att visa rätt storlek och förslag. Avtal.", "Tills du raderar dem eller kontot"],
+        ["Djurpass med vikt och vaktkort, önskelista, omröstningar och svep i Sniffa", "För att visa rätt storlek och förslag. Avtal.", "Tills du raderar dem eller kontot"],
         ["Foton du laddar upp i Provrummet och Djurpasset", "För att göra förhandsvisningar åt dig. Ditt samtycke.", "30 dagar"],
         ["Bilder du sparar i Mina bilder", "För att du ska kunna se dem igen. Ditt samtycke.", "Tills du raderar dem"],
         ["Tufsabrevet: e-post och husdjurets namn, art, födelsedag och mått", "För att breven ska passa ditt husdjur. Bara om du kryssar i det. Ditt samtycke.", "Tills du avregistrerar dig"],

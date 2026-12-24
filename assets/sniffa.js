@@ -302,10 +302,11 @@
       '<div class="acts"><button class="btn sun sm" data-act="snStyleCard">Spara stilkortet</button></div></div>';
   }
   function badgesHtml() {
-    var s = stats(), got = earned();
-    return '<div class="sn-badges panel"><div class="sn-bh"><h3>Märken</h3><span class="sn-streak"><b>' + s.streak + "</b> " + (s.streak === 1 ? "dag" : "dagar") + " i rad</span></div>" +
-      '<ul class="sn-bl">' + BADGES.map(function (b) { var on = got.indexOf(b[0]) >= 0; return '<li class="' + (on ? "on" : "") + '"><span class="sn-bi">' + PAWI + "</span><b>" + esc(b[1]) + "</b><small>" + (on ? esc(b[2]) : "Låst: " + esc(lower(b[2]))) + "</small></li>"; }).join("") + "</ul>" +
-      '<p class="note">' + got.length + " av " + BADGES.length + " märken</p></div>";
+    var s = stats(), got = earned(), li = function (b) { var on = got.indexOf(b[0]) >= 0; return '<li class="' + (on ? "on" : "") + '"><span class="sn-bi">' + PAWI + "</span><b>" + esc(b[1]) + "</b><small>" + esc(b[2]) + (on ? "" : '<span class="sr"> (inte klart än)</span>') + "</small></li>"; };
+    /* de tre som är närmast visas; resten ligger bakom en knapp så att sidan handlar om att svepa */
+    var kvar = BADGES.filter(function (b) { return got.indexOf(b[0]) < 0; }), klara = BADGES.filter(function (b) { return got.indexOf(b[0]) >= 0; }).reverse(), forst = klara.slice(0, 1).concat(kvar).concat(klara.slice(1)).slice(0, 3), rest = BADGES.filter(function (b) { return forst.indexOf(b) < 0; });
+    return '<div class="sn-badges panel"><div class="sn-bh"><h3>Märken</h3><span class="sn-streak">' + (s.streak ? "<b>" + s.streak + "</b> " + (s.streak === 1 ? "dag" : "dagar") + " i rad" : got.length + " av " + BADGES.length) + "</span></div>" +
+      '<ul class="sn-bl">' + forst.map(li).join("") + '</ul><details class="sn-alla"><summary>Visa alla ' + BADGES.length + ' märken</summary><ul class="sn-bl">' + rest.map(li).join("") + "</ul></details></div>";
   }
   function tasteHtml(c) {
     var t = taste(c.species);

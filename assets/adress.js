@@ -7,7 +7,7 @@ window.TUFSA_ADR = (function () {
   var rot = el && location.protocol !== "file:" ? el.getAttribute("data-rot") : null, path = rot != null, base = "";
   if (path) base = new URL(rot || "./", location.href).pathname;
   /* Koder i delade länkar (önskelistor, matchningar) och ordernummer stannar efter #, så att de aldrig skickas till servern. */
-  var PRIV = /^(lista|rosta|sniffa|angra)\//, last = "hem";
+  var PRIV = /^(lista|rosta|sniffa|angra|vakt)\//, last = "hem";
   function pathOf(k) { return k === "hem" ? "" : k.indexOf("p-") === 0 ? "p/" + encodeURIComponent(k.slice(2)) + "/" : k.split("/").map(encodeURIComponent).join("/") + "/"; }
   function test() { var m = path && /[?&](butik=[^&#]+)/.exec(location.search); return m ? "?" + m[1] : ""; }
   function url(k) { if (!path) return "#" + k; return PRIV.test(k) ? base + test() + "#" + k : base + pathOf(k) + test(); }
@@ -46,6 +46,9 @@ window.TUFSA_ADR = (function () {
     storleksguiden: ["Storleksguide för hund och katt", "Hitta rätt storlek på sele, halsband och täcke från ras, vikt och mått. Med bilder som visar var du mäter."],
     djurpasset: ["Djurpasset", "Mått, allergier och foto på ett ställe. Butiken visar rätt storlek och varnar för fel innehåll."],
     omsorg: ["Omsorg: vaktkort och påminnelser", "Gör ett kort till den som passar ditt husdjur, få påminnelser i kalendern och en efterlysning på en minut."],
+    "omsorg/vikt": ["Vikt och mat för hund och katt", "Följ vikten i en kurva och räkna ut hur mycket mat ditt husdjur behöver per dag. Se också när påsen tar slut."],
+    "omsorg/paminnelser": ["Påminnelser för hund och katt", "Klor, mått, fästingar, vaccin och ID-registret. Lägg allt i din egen kalender med ett klick."],
+    "omsorg/borta": ["Om hunden eller katten försvinner", "Fem steg att göra direkt, och en efterlysning med foto som är klar på en minut."],
     nosa: ["Nosa, AI-assistenten", "Fråga om produkter, storlekar, frakt, kost och skötsel. Nosa svarar dygnet runt."],
     sniffa: ["Sniffa: svep fram favoriter", "Svep mellan produkter som passar ditt husdjur. Det du gillar sparas i önskelistan."],
     sasong: ["Säsongskalendern", "Fästingar i april, värme i juli, mörker i november och raketer på nyår. Se vad som är klokt att tänka på varje månad."],
@@ -59,7 +62,7 @@ window.TUFSA_ADR = (function () {
     tillganglighet: ["Tillgänglighet", "Så arbetar vi för att alla ska kunna använda Tufsa, och det här återstår."],
     angra: ["Ångra köp", "Fyll i ångerblanketten på en minut. Du behöver inte ange något skäl."],
     konto: ["Mitt konto", "Djurpass, bilder, önskelista och ordrar på ett ställe.", 1], onskelista: ["Önskelista", "Det du har sparat och bevakar.", 1], ordrar: ["Ordrar och byten", "Följ paket och byt storlek.", 1],
-    kassa: ["Kassa", "Din varukorg och betalning.", 1], tack: ["Tack", "Din order är mottagen.", 1], lista: ["Delad önskelista", "En önskelista som någon har delat med dig.", 1], rosta: ["Hjälp till att välja", "Tryck på din favorit och skicka svaret.", 1], saknas: ["Sidan finns inte", "Den sidan finns inte.", 1]
+    kassa: ["Kassa", "Din varukorg och betalning.", 1], tack: ["Tack", "Din order är mottagen.", 1], vakt: ["Vaktkort", "Allt du behöver veta när du passar ett husdjur.", 1], lista: ["Delad önskelista", "En önskelista som någon har delat med dig.", 1], rosta: ["Hjälp till att välja", "Tryck på din favorit och skicka svaret.", 1], saknas: ["Sidan finns inte", "Den sidan finns inte.", 1]
   };
   var ALIAS = { studion: "provrummet", modell: "provrummet", provahemma: "provrummet/rummet", rumsprovning: "provrummet/rummet", "p-presentkort": "presentkort", kontakt: "kundservice", djurguiden: "nosa", hjalp: "nosa" };
   function cut(s, n) { s = String(s || "").replace(/\s+/g, " ").trim(); return s.length <= n ? s : s.slice(0, n).replace(/\s\S*$/, "") + " …"; }
@@ -88,9 +91,9 @@ window.TUFSA_ADR = (function () {
     }
     if (name === "journal" && arg && (x = D.JOURNAL.filter(function (j) { return j.id === arg; })[0])) { o.j = x; o.type = "article"; o.t = x.h; o.d = cut(x.p + " " + x.b[0], 155); return o; }
     if (name === "villkor" && arg) o.canon = "villkor";
-    if ((name === "lista" || name === "rosta" || name === "sniffa" || name === "angra") && arg) o.canon = name;
-    if (k === "provrummet/rummet") { name = k; arg = ""; }
-    if (!M[name] || (arg && !/^(villkor|lista|rosta|sniffa|angra)$/.test(name))) { name = "saknas"; o.canon = ""; }
+    if ((name === "lista" || name === "rosta" || name === "sniffa" || name === "angra" || name === "vakt") && arg) o.canon = name;
+    if (M[k]) { name = k; arg = ""; }
+    if (!M[name] || (arg && !/^(villkor|lista|rosta|sniffa|angra|vakt)$/.test(name))) { name = "saknas"; o.canon = ""; }
     o.t = M[name][0]; o.d = M[name][1]; o.hide = !!M[name][2]; return o;
   }
   function title(o) { return o.k === "hem" ? o.t : o.t + " · Tufsa"; }

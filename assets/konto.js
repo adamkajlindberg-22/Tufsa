@@ -30,7 +30,7 @@
     if (k === "addr") return v && typeof v === "object" && !Array.isArray(v) ? { adr: str(v.adr, 80), post: str(v.post, 10), ort: str(v.ort, 40) } : null;
     if (!Array.isArray(v)) return [];
     v = JSON.parse(JSON.stringify(v));
-    if (k === "pets") v = v.filter(okPet);
+    if (k === "pets") v = v.filter(okPet).map(T.tidyPet);
     if (k === "fav" || k === "watch") v = v.filter(function (x) { return typeof x === "string" && prod(x); });
     if (k === "looks") v = v.filter(function (x) { return x && prod(x.pid); });
     if (k === "sniff") v = v.filter(function (x) { return x && prod(x.id) && (x.v === 1 || x.v === -1 || x.v === 2 || x.v === 3) && (x.sp === "hund" || x.sp === "katt"); }).map(function (x) { var o = { id: x.id, ci: +x.ci || 0, v: x.v, sp: x.sp, at: +x.at || 0 }; if (x.d) o.d = 1; if (x.m) o.m = 1; if (typeof x.dd === "string" && /^\d{4}-\d\d-\d\d$/.test(x.dd)) o.dd = x.dd; return o; }).slice(-600);

@@ -35,6 +35,200 @@ window.TA = (function () {
     brittisk: { n: "Brittisk korthår", coat: "#8D949B", pat: "solid", w: 5.5, ch: 40, nk: 24, bk: 40 },
     svartvit: { n: "Huskatt, svartvit", coat: "#26262A", coat2: "#F4F1EA", pat: "tux", w: 4.5, ch: 36, nk: 22, bk: 40 }
   };
+  var HUNDAR = [
+    "blandliten|Blandras, liten|terS|||solid|#C9A27A||7|n|liten blandras",
+    "blandstor|Blandras, stor|ret||plume|solid|#8E6B4A||32|n|stor blandras",
+    "affen|Affenpinscher|toy|fold|stub|solid|#2E2B2A||4|n|",
+    "airedale|Airedaleterrier|terL|fold|stub|saddle|#B98146|#2B2622|25|n|airedale",
+    "malamute|Alaskan malamute|spz||curl|bib|#5F6266|#F4F1EA|38|n|malamute",
+    "husky|Siberian husky|spz||curl|bib|#6E747B|#F4F1EA|23|n|husky",
+    "amstaff|American staffordshire terrier|bulL|fold|long|solid|#8A7E76||28|m|amstaff",
+    "bully|American bully|bulL|fold|long|solid|#9AA0A6||35|m|bully,xl bully",
+    "basenji|Basenji|sigS|point|curl|bib|#B9682F|#F4F1EA|10|n|",
+    "basset|Basset hound|low|flop|long|spot|#F4F1EA|#8A4B2A|28|k|basset",
+    "beagle|Beagle|bea|flop|long|spot|#F4F1EA|#A9622F|13|n|",
+    "bearded|Bearded collie|shp|flop|plume|bib|#7E8388|#F4F1EA|23|n|bearded",
+    "beauceron|Beauceron|shp|fold|long|saddle|#A9622F|#1F1E1E|40|n|",
+    "bedling|Bedlingtonterrier|terM|flop|long|curly|#D9DEE2||9|v|bedlington",
+    "groen|Belgisk vallhund, groenendael|shp||plume|solid|#1F1E1E||28|n|groenendael",
+    "malinois|Belgisk vallhund, malinois|shp||long|saddle|#B98146|#4A3626|28|n|malinois,malle",
+    "tervueren|Belgisk vallhund, tervueren|shp||plume|saddle|#A9622F|#2B2622|28|n|tervueren",
+    "berner|Berner sennenhund|gnt|flop|plume|bib|#1F1E1E|#F4F1EA|45|n|berner,bernern",
+    "bichon|Bichon frisé|toyL|flop|curl|curly|#F8F5EE||6|n|bichon",
+    "havanais|Bichon havanais|toyL|flop|plume|solid|#D9B98C||5|n|havanais,havanese",
+    "blodhund|Blodhund|gnt|flop|long|saddle|#8A4B2A|#4A2C1C|45|n|",
+    "bostont|Bostonterrier|bul|bat|stub|bib|#1F1E1E|#F4F1EA|9|m|boston terrier,boston",
+    "boxer|Boxer|box|flop|stub|bib|#B9682F|#F4F1EA|30|n|",
+    "briard|Briard|shp|flop|plume|solid|#B08A5C||32|n|",
+    "bretagne|Breton|bea|flop|stub|spot|#F4F1EA|#B9682F|16|n|breton spaniel",
+    "bullt|Bullterrier|bulL|point|long|solid|#F4F1EA||28|m|bull terrier",
+    "bullmastiff|Bullmastiff|gnt|flop|long|solid|#B98146||55|m|",
+    "cairn|Cairnterrier|terS|point|stub|solid|#B7935F||7|n|cairn terrier,cairn",
+    "cane|Cane corso|gnt|fold|long|solid|#3A3B3E||45|m|corso",
+    "cavalier|Cavalier king charles spaniel|cav|flop|plume|spot|#F4F1EA|#A9552B|7|n|cavalier,king charles",
+    "collie|Collie, långhårig|shp|fold|plume|bib|#B9793F|#F4F1EA|24|n|lassie,rough collie",
+    "kcollie|Collie, korthårig|shp|fold|long|bib|#8B9298|#F4F1EA|24|n|smooth collie",
+    "corgi|Welsh corgi pembroke|low|point|stub|bib|#CC8A45|#F4F1EA|12|n|corgi,pembroke",
+    "cardigan|Welsh corgi cardigan|low|point|plume|bib|#8B9298|#F4F1EA|15|n|cardigan",
+    "cotonde|Coton de tuléar|toyL|flop|plume|solid|#F8F5EE||5|n|coton",
+    "dalmatin|Dalmatiner|ret|flop|long|prick|#F6F3EC|#26262A|27|n|dalmatin",
+    "dandie|Dandie dinmont terrier|low|flop|long|solid|#C9A27A||10|k|dandie",
+    "drever|Drever|low|flop|long|bib|#A9622F|#F4F1EA|15|n|",
+    "dvschnauzer|Dvärgschnauzer|terS|fold|stub|solid|#7E8388||7|n|miniature schnauzer",
+    "schnauzer|Schnauzer, mellan|terM|fold|stub|solid|#6E747B||17|n|mellanschnauzer,schnauzer",
+    "rschnauzer|Riesenschnauzer|terL|fold|stub|solid|#1F1E1E||40|n|riesen",
+    "dvpinscher|Dvärgpinscher|toy|point|stub|solid|#8A4B2A||5|n|pinscher",
+    "dvpudel|Pudel, dvärg|toyL|flop|stub|curly|#B5713A||6|n|dvärgpudel",
+    "toypudel|Pudel, toy|toy|flop|stub|curly|#D9A56E||3|n|toypudel",
+    "spudel|Pudel, stor|ret|flop|stub|curly|#2E2B2A||25|n|storpudel,kungspudel",
+    "dvtax|Tax, dvärg|lowS|flop|long|solid|#8A4B2A||4.5|k|dvärgtax,kanintax",
+    "dobermann|Dobermann|box|point|stub|saddle|#8A4B2A|#1F1E1E|38|n|doberman",
+    "engbull|Engelsk bulldogg|bul|fold|stub|bib|#C99A62|#F4F1EA|24|m|english bulldog,bulldogg",
+    "engcocker|Engelsk springer spaniel|cav2|flop|stub|spot|#F4F1EA|#6B3A22|21|n|springer,springer spaniel",
+    "esetter|Engelsk setter|ret|flop|plume|spot|#F4F1EA|#5A5E63|28|n|setter",
+    "eurasier|Eurasier|spz||curl|solid|#B9793F||25|n|",
+    "fintax|Finsk spets|spzM||curl|solid|#C4702F||12|n|",
+    "lapphund|Finsk lapphund|spz||curl|bib|#2B2622|#C9A27A|20|n|",
+    "flat|Flatcoated retriever|ret|flop|plume|solid|#1F1E1E||32|n|flat,flattar,flatte",
+    "fox|Foxterrier|terM|fold|stub|spot|#F4F1EA|#7A4A2C|8|n|",
+    "galgo|Galgo español|sig|fold|long|solid|#B08A5C||26|v|galgo",
+    "goldendoodle|Goldendoodle|ret|flop|plume|curly|#DDBB86||28|n|doodle",
+    "labradoodle|Labradoodle|ret|flop|plume|curly|#B98A5A||27|n|",
+    "cockapoo|Cockapoo|cav|flop|plume|curly|#C99A62||10|n|cocker pudel",
+    "cavapoo|Cavapoo|toyL|flop|plume|curly|#C27B45||6.5|n|cavoodle",
+    "maltipoo|Maltipoo|toy|flop|plume|curly|#F1E3CB||4|n|",
+    "pomsky|Pomsky|spzM||curl|bib|#8B9298|#F4F1EA|10|n|",
+    "gordon|Gordonsetter|ret|flop|plume|saddle|#A9552B|#1F1E1E|30|n|",
+    "gdanois|Grand danois|gntH|flop|long|solid|#8D949B||62|n|great dane,danois",
+    "greyhound|Greyhound|sig|fold|long|solid|#5F6266||31|v|",
+    "hovawart|Hovawart|ret|flop|plume|saddle|#C9A27A|#1F1E1E|36|n|",
+    "hamilton|Hamiltonstövare|ret|flop|long|saddle|#B9682F|#1F1E1E|25|n|stövare",
+    "isetter|Irländsk röd setter|ret|flop|plume|solid|#8F3E1D||30|n|irländsk setter",
+    "iwolf|Irländsk varghund|gntH|fold|long|solid|#8B8A84||60|v|varghund",
+    "wheaten|Irish softcoated wheaten terrier|terL|fold|stub|curly|#D9B277||17|n|wheaten",
+    "ital|Italiensk vinthund|sigS|fold|long|solid|#9AA0A6||4.5|v|italian greyhound,vinthund",
+    "jspets|Jämthund|spz||curl|solid|#8B9298||30|n|",
+    "kelpie|Australian kelpie|shpM||long|solid|#8F4A24||16|n|kelpie",
+    "aussie|Australian shepherd|shpM|fold|stub|spot|#8B9298|#2B2622|24|n|aussie",
+    "cattle|Australian cattledog|shpM||long|solid|#7C8894||19|n|cattledog",
+    "kerry|Kerry blue terrier|terL|fold|stub|curly|#5F6A75||17|n|",
+    "kleinert|Kleiner münsterländer|ret|flop|plume|spot|#F4F1EA|#5A3320|24|n|münsterländer",
+    "lagotto|Lagotto romagnolo|cav2|flop|long|curly|#A9794A||14|n|lagotto",
+    "lhasa|Lhasa apso|toyL|flop|curl|solid|#D9B98C||7|n|lhasa",
+    "leonberger|Leonberger|gnt|flop|plume|solid|#B9793F||58|n|leonberg",
+    "malteser|Malteser|toy|flop|plume|solid|#FBF8F2||3.5|n|maltese",
+    "mops|Mops|bul|fold|curl|solid|#DCC29A||8|m|pug",
+    "newf|Newfoundlandshund|gnt|flop|plume|solid|#1F1E1E||60|m|newfoundland,newfis",
+    "nbuhund|Norsk buhund|spz||curl|solid|#DDBB86||15|n|buhund",
+    "nlund|Norsk älghund, grå|spz||curl|solid|#8B9298||22|n|gråhund,älghund",
+    "norfolk|Norfolkterrier|terS|fold|stub|solid|#B9682F||5.5|n|norfolk,norwich",
+    "nova|Nova scotia duck tolling retriever|ret|flop|plume|bib|#B9552B|#F4F1EA|20|n|tollare,toller",
+    "papillon|Papillon|toy|point|plume|spot|#F8F5EE|#8A4B2A|4|n|phalène",
+    "parson|Parson russell terrier|terM|fold|stub|spot|#F4F1EA|#B5713A|7.5|n|parson",
+    "peking|Pekingese|toyL|flop|curl|solid|#C99A62||5|m|pekingeser",
+    "perro|Perro de agua español|cav2|flop|stub|curly|#2E2B2A||18|n|spansk vattenhund,perro",
+    "pwd|Portugisisk vattenhund|ret|flop|curl|curly|#26262A||21|n|",
+    "pointer|Pointer|ret|flop|long|spot|#F4F1EA|#8A4B2A|27|n|",
+    "pom|Pomeranian|toy|point|curl|solid|#D98A45||2.5|n|pom",
+    "rhode|Rhodesian ridgeback|ret|flop|long|solid|#B9793F||38|n|ridgeback",
+    "rottis|Rottweiler|gnt|flop|stub|saddle|#8A4B2A|#1F1E1E|48|m|rottis",
+    "saluki|Saluki|sig|flop|plume|solid|#E3CDA4||22|v|",
+    "samojed|Samojed|spz||curl|solid|#F8F5EE||22|n|",
+    "bernhard|Sankt bernhardshund|gnt|flop|plume|spot|#F6F3EC|#A9552B|70|m|sankt bernhard,bernhardiner",
+    "schipperke|Schipperke|spzS||curl|solid|#1F1E1E||6|n|",
+    "scott|Skotsk terrier|low|point|stub|solid|#26262A||9.5|n|skotte,scottish terrier",
+    "sheltie|Shetland sheepdog|spzM|fold|plume|bib|#B9793F|#F4F1EA|9|n|sheltie",
+    "shiba|Shiba|spzM||curl|bib|#CC8246|#F8F5EE|9.5|n|shiba inu",
+    "akita|Akita|spz||curl|bib|#B9682F|#F8F5EE|38|n|akita inu",
+    "shihtzu|Shih tzu|toyL|flop|curl|bib|#C9A27A|#F8F5EE|6|n|shih-tzu",
+    "staffe|Staffordshire bullterrier|bulL|fold|long|solid|#3E4147||15|m|staffe,staffordshire",
+    "strav|Strävhårig vorsteh|ret|flop|stub|solid|#6B5646||30|n|",
+    "vorsteh|Vorsteh, korthårig|ret|flop|stub|solid|#5A3320||28|n|vorsteh",
+    "svlapp|Svensk lapphund|spz||curl|solid|#26221F||19|n|lapphund",
+    "gardshund|Dansk-svensk gårdshund|terS|fold|long|spot|#F6F3EC|#A9622F|8.5|n|gårdshund,råtthund",
+    "vallhund|Västgötaspets|low|point|stub|solid|#8B8A78||13|n|västgöte",
+    "vita|Vit herdehund|shp||plume|solid|#F8F5EE||33|n|vit schäfer",
+    "vizsla|Ungersk vizsla|ret|flop|long|solid|#B9632F||25|n|vizsla,viszla",
+    "weimar|Weimaraner|ret|flop|long|solid|#A39A92||33|n|",
+    "west|West highland white terrier|terS|point|stub|solid|#FBF8F2||8|n|westie",
+    "whippet|Whippet|sigM|fold|long|bib|#A6A29C|#F4F1EA|13|v|",
+    "york|Yorkshireterrier|toy|point|stub|solid|#A9794A||3|n|yorkie,yorkshire terrier",
+    "kines|Kinesisk nakenhund|toy|point|plume|solid|#B79A8A||5|v|nakenhund",
+    "griffon|Griffon bruxellois|toy|fold|stub|solid|#A9552B||4.5|n|griffon",
+    "tibets|Tibetansk spaniel|toyL|flop|plume|solid|#CC9A5C||5.5|n|tibbe",
+    "tibett|Tibetansk terrier|cav2|flop|curl|solid|#E3D9C5||10.5|n|",
+    "korthleon|Kooikerhondje|cav|flop|plume|spot|#F6F3EC|#C4702F|11|n|kooiker",
+    "grandbas|Petit basset griffon vendéen|low|flop|long|spot|#F4F1EA|#C99A62|16|n|pbgv",
+    "finstov|Finsk stövare|ret|flop|long|saddle|#B9682F|#1F1E1E|23|n|",
+    "smalst|Smålandsstövare|bea|flop|stub|saddle|#A9622F|#1F1E1E|17|n|",
+    "norrbotten|Norrbottenspets|spzM||curl|spot|#F6F3EC|#C4702F|12|n|",
+    "karelsk|Karelsk björnhund|spz||curl|bib|#1F1E1E|#F4F1EA|23|n|björnhund"
+  ];
+  var KATTER = [
+    "abess|Abessinier|#B9793F||solid|0|4|",
+    "bengal|Bengal|#C99A5A||tabby|0|5|bengalkatt",
+    "birma|Birma|#F1E8DA||points|1|5|helig birma",
+    "burma|Burma|#7A5240||solid|0|4.5|",
+    "rex|Cornish rex|#D9CFC3||solid|0|3.5|",
+    "devon|Devon rex|#C9B8A8||solid|0|3.5|",
+    "exotic|Exotic|#D9A56E||solid|0|4.8|exotisk korthår",
+    "europe|Europé|#8B8A84||tabby|0|5|",
+    "perser|Perser|#EFE7DA||solid|1|5|perserkatt",
+    "sibirisk|Sibirisk katt|#8E7B66||tabby|1|6|neva masquerade,sibirier",
+    "ryskbla|Russian blue|#7F8A94||solid|0|4.5|rysk blå",
+    "sphynx|Sphynx|#E3BFA9||solid|0|4.5|nakenkatt,sfinx",
+    "orient|Orientaliskt korthår|#3A3230||solid|0|4|oriental,orientaler",
+    "ocicat|Ocicat|#B7935F||tabby|0|5|",
+    "scottish|Scottish fold|#9AA0A6||solid|0|4.5|",
+    "somali|Somali|#B9682F||solid|1|4|",
+    "turkisk|Turkisk angora|#FBF8F2||solid|1|4|angora",
+    "turkvan|Turkisk van|#F8F5EE||solid|1|5.5|",
+    "balines|Balines|#EADFCB||points|1|4|",
+    "langhar|Huskatt, långhårig|#A9764A||tabby|1|4.8|långhårig katt,bondkatt",
+    "svart|Huskatt, svart|#26262A||solid|0|4.5|svart katt",
+    "gra|Huskatt, grå|#8B8A84||tabby|0|4.5|grå katt",
+    "kattblandstor|Skogkattsblandning|#7A6652||tabby|1|5.5|skogkattsmix"
+  ];
+  /* Fler raser, kompakt: nyckel|namn|kroppstyp|öron|svans|mönster|päls|päls 2|vikt|byggnad|andra namn.
+     Vikten är ett ungefärligt riktvärde för en vuxen hund. Måtten räknas fram ur vikt och byggnad. */
+  var KROPP = { ret: [1.05, 72, 42, 35, 34, "flop"], shp: [1.08, 72, 42, 34, 37, "point"], shpM: [1, 64, 38, 33, 33, "point"], spz: [0.95, 66, 42, 35, 30, "point"], spzM: [0.86, 52, 36, 32, 25, "point"], spzS: [0.8, 46, 33, 30, 22, "point"],
+    sig: [1.04, 80, 33, 29, 40, "fold"], sigM: [0.96, 68, 30, 28, 36, "fold"], sigS: [0.84, 56, 27, 26, 30, "fold"], gnt: [1.12, 76, 50, 41, 30, "flop"], gntH: [1.1, 86, 45, 38, 36, "flop"], box: [1, 76, 42, 36, 24, "flop"], bul: [0.84, 42, 42, 37, 10, "bat"], bulL: [0.95, 56, 43, 38, 20, "fold"],
+    terS: [0.82, 42, 32, 30, 24, "fold"], terM: [0.88, 56, 34, 31, 30, "fold"], terL: [0.98, 68, 39, 34, 32, "fold"], toy: [0.72, 36, 27, 28, 14, "bat"], toyL: [0.82, 38, 32, 31, 14, "flop"], cav: [0.88, 46, 34, 32, 20, "flop"], cav2: [0.95, 58, 38, 33, 28, "flop"], bea: [0.98, 56, 38, 33, 30, "flop"], low: [1.2, 32, 35, 32, 30, "flop"], lowS: [1.14, 26, 28, 28, 32, "flop"] };
+  var BYGGE = { n: [25.5, 15.2, 19.3], v: [25, 13.4, 21], m: [26.8, 17.4, 17], k: [22.5, 15.2, 18.6], katt: [21.8, 13.4, 24.4] };
+  function matt(b, t) { var r = Math.pow(b.w, 1 / 3), f = BYGGE[t] || BYGGE.n; b.ch = Math.round(r * f[0]); b.nk = Math.round(r * f[1]); b.bk = Math.round(r * f[2]); return b; }
+  (function () {
+    var H = HUNDAR, K = KATTER;
+    H.forEach(function (l) { var x = l.split("|"), k = KROPP[x[2]], b = { n: x[1], L: k[0], H: k[1], B: k[2], R: k[3], S: k[4], ear: x[3] || k[5], tail: x[4] || "long", pat: x[5], coat: x[6], w: +x[8], a: x[10] ? x[10].split(",") : [] }; if (x[7]) b.coat2 = x[7]; BREEDS[x[0]] = matt(b, x[9]); });
+    K.forEach(function (l) { var x = l.split("|"), b = { n: x[1], coat: x[2], pat: x[4], w: +x[6], a: x[7] ? x[7].split(",") : [] }; if (x[3]) b.coat2 = x[3]; if (+x[5]) b.fluff = 1; CATS[x[0]] = matt(b, "katt"); });
+    var smek = { blandras: ["blandras", "blandning", "mix"], labrador: ["labrador", "labbe", "lab"], golden: ["golden"], schafer: ["schäferhund", "tysk schäfer"], border: ["border", "bordercollie"], cocker: ["cocker"], pudel: ["pudel", "mellanpudel"], fransk: ["fransk", "fralla", "french bulldog", "fransos"], jack: ["jack russell terrier", "russell"], tax: ["dachshund"], chihuahua: ["chihu"] };
+    Object.keys(smek).forEach(function (k) { BREEDS[k].a = smek[k]; });
+    var s2 = { huskatt: ["bondkatt", "vanlig katt", "blandras", "röd katt"], skogkatt: ["skogkatt", "norsk skogskatt", "skogskatt"], mainecoon: ["coon", "mainecoon"], siames: ["siameskatt"], brittisk: ["brittisk", "british shorthair"], ragdoll: [], svartvit: ["svartvit katt"] };
+    Object.keys(s2).forEach(function (k) { CATS[k].a = s2[k]; });
+  })();
+  function lista(sp) { return sp === "katt" ? CATS : BREEDS; }
+  /* rasen, eller en blandras om nyckeln är okänd */
+  function ras(sp, k) { return lista(sp)[k] || (sp === "katt" ? CATS.huskatt : BREEDS.blandras); }
+  function platt(t) { return String(t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, " ").trim(); }
+  var BLAND = { hund: ["blandras", "blandliten", "blandstor"], katt: ["huskatt", "svartvit", "svart", "gra", "langhar"] };
+  /* sök i rasregistret: början av ett ord går före träffar mitt i. Utan sökord: blandningar först, sedan bokstavsordning. */
+  function sokRas(sp, q) {
+    var l = lista(sp), f = platt(q), b = BLAND[sp === "katt" ? "katt" : "hund"];
+    var namn = function (x, y) { return l[x].n.localeCompare(l[y].n, "sv"); };
+    if (!f) return b.concat(Object.keys(l).filter(function (k) { return b.indexOf(k) < 0; }).sort(namn));
+    return Object.keys(l).map(function (k) {
+      var n = platt(l[k].n), s = 0; [n].concat((l[k].a || []).map(platt)).forEach(function (t, i) { var v = t === f ? 5 : t.indexOf(f) === 0 ? 4 : (" " + t).indexOf(" " + f) >= 0 ? 3 : f.length > 2 && t.indexOf(f) >= 0 ? 1 : 0; if (v) s = Math.max(s, v - (i ? 0.5 : 0)); });
+      return [k, s];
+    }).filter(function (x) { return x[1]; }).sort(function (x, y) { return y[1] - x[1] || namn(x[0], y[0]); }).map(function (x) { return x[0]; });
+  }
+  /* hittar en ras i löpande text ("vilken sele till min whippet?"). Det längsta namnet vinner. */
+  function rasIText(t) {
+    var f = " " + platt(t) + " ", hit = null, len = 0, stop = { mix: 1, blandras: 1, blandning: 1, "vanlig katt": 1, lab: 0, border: 0, boston: 0 };
+    [["hund", BREEDS], ["katt", CATS]].forEach(function (g) { Object.keys(g[1]).forEach(function (k) {
+      if (BLAND[g[0]].indexOf(k) >= 0) return;
+      [g[1][k].n].concat(g[1][k].a || []).forEach(function (w) { w = platt(w); if (stop[w] || w.length < 3 || w.length <= len) return; if (new RegExp(" " + w + "(en|n|s|ens|ar|er|arna|valp|valpen|hund|hunden|katt|katten|tik|hane)? ").test(f)) { hit = { sp: g[0], k: k, b: g[1][k] }; len = w.length; } });
+    }); });
+    return hit;
+  }
   var COATS = [["Gul", "#E3C27A"], ["Gyllene", "#D9A54E"], ["Röd", "#C9814A"], ["Brun", "#8A4B2A"], ["Svart", "#2A2A2E"], ["Grå", "#8D949B"], ["Vit", "#F4F1EA"], ["Creme", "#EADFCB"]];
 
   function wrap(inner, o) {
@@ -68,11 +262,12 @@ window.TA = (function () {
     if (w && w.kind === "cape") body += '<path d="M' + (nx0 + 4) + " " + (ny0 - 14) + " Q" + cx + " " + (top - 34) + " " + (hx - 52) + " " + (cy - 4) + " L" + (hx - 18) + " " + (cy + B * 0.55) + " Q" + cx + " " + (cy - 4) + " " + (nx0 + 8) + " " + (ny0 + 10) + 'Z" fill="' + wc + '"/>';
     body += leg(fx + 6, dk) + leg(hx + 8, dk);
     body += '<path d="' + tail + '" fill="none" stroke="' + (pat === "bib" ? coat : coat) + '" stroke-width="' + tw + '" stroke-linecap="round"/>';
-    if (pat === "bib" || pat === "curly") body += '<circle cx="' + (ox - (b.tail === "stub" ? 14 : 44)) + '" cy="' + (oy - (b.tail === "stub" ? 14 : 40)) + '" r="' + (pat === "curly" ? 11 : 8) + '" fill="' + (pat === "curly" ? lt : c2) + '"/>';
+    if ((pat === "bib" || pat === "curly") && b.tail !== "curl") body += '<circle cx="' + (ox - (b.tail === "stub" ? 14 : 44)) + '" cy="' + (oy - (b.tail === "stub" ? 14 : 40)) + '" r="' + (pat === "curly" ? 11 : 8) + '" fill="' + (pat === "curly" ? lt : c2) + '"/>';
     body += '<clipPath id="' + id + '"><rect x="' + (cx - rx) + '" y="' + top + '" width="' + 2 * rx + '" height="' + 2 * B + '" rx="' + B + '"/></clipPath>';
     body += '<rect x="' + (cx - rx) + '" y="' + top + '" width="' + 2 * rx + '" height="' + 2 * B + '" rx="' + B + '" fill="' + coat + '"/>';
     body += '<g clip-path="url(#' + id + ')">';
     if (pat === "saddle") body += '<rect x="' + (cx - rx) + '" y="' + (top - 4) + '" width="' + rx * 1.7 + '" height="' + B * 1.15 + '" rx="' + B * 0.6 + '" fill="' + c2 + '"/>';
+    if (pat === "prick") body += [[-0.7, -0.3, 6], [-0.35, -0.55, 8], [-0.45, 0.25, 5], [-0.05, -0.1, 7], [0.2, -0.6, 6], [0.35, 0.2, 6], [0.62, -0.25, 7], [0.05, 0.5, 5]].map(function (q) { return '<circle cx="' + (cx + rx * q[0]) + '" cy="' + (cy + B * q[1]) + '" r="' + q[2] + '" fill="' + c2 + '"/>'; }).join("");
     if (pat === "spot") body += '<circle cx="' + (cx - rx * 0.35) + '" cy="' + (cy - B * 0.4) + '" r="' + B * 0.75 + '" fill="' + c2 + '"/>';
     if (pat === "bib") body += '<ellipse cx="' + (fx + 14) + '" cy="' + (cy + 6) + '" rx="24" ry="' + B * 0.95 + '" fill="' + c2 + '"/>';
     body += '<ellipse cx="' + cx + '" cy="' + (cy + B * 1.05) + '" rx="' + rx * 0.8 + '" ry="' + B * 0.4 + '" fill="#000" opacity=".06"/></g>';
@@ -139,7 +334,7 @@ window.TA = (function () {
     }
     /* --- huvud --- */
     var head = "", sx = hcx + R * 0.25, sy = hcy - R * 0.12, sw = S + R * 0.55, shh = R * 0.72;
-    var earC = pat === "spot" ? c2 : dk;
+    var earC = pat === "spot" || pat === "prick" ? c2 : dk;
     if (b.ear === "point") head += '<path d="M' + (hcx - R * 0.75) + " " + (hcy - R * 0.4) + " L" + (hcx - R * 0.5) + " " + (hcy - R * 1.6) + " L" + (hcx - R * 0.02) + " " + (hcy - R * 0.8) + 'Z" fill="' + earC + '"/>';
     if (b.ear === "bat") head += '<path d="M' + (hcx - R * 0.8) + " " + (hcy - R * 0.4) + " Q" + (hcx - R * 0.75) + " " + (hcy - R * 1.75) + " " + (hcx - R * 0.2) + " " + (hcy - R * 1.65) + " Q" + (hcx + R * 0.1) + " " + (hcy - R * 1.2) + " " + (hcx + R * 0.05) + " " + (hcy - R * 0.8) + 'Z" fill="' + earC + '"/>';
     head += '<circle cx="' + hcx + '" cy="' + hcy + '" r="' + R + '" fill="' + coat + '"/>';
@@ -312,5 +507,5 @@ window.TA = (function () {
   }
   function object(kind, c, x, o) { o = o || {}; o.shw = o.shw || 120; if (kind === "hylla" || kind === "poster" || kind === "canvas") o.noShadow = true; return wrap(obj(kind, c, x), o); }
 
-  return { dog: dog, cat: cat, pet: pet, anchors: anchors, obj: obj, object: object, BREEDS: BREEDS, CATS: CATS, COATS: COATS, sh: sh, lum: lum, esc: esc };
+  return { ras: ras, sokRas: sokRas, rasIText: rasIText, platt: platt, dog: dog, cat: cat, pet: pet, anchors: anchors, obj: obj, object: object, BREEDS: BREEDS, CATS: CATS, COATS: COATS, sh: sh, lum: lum, esc: esc };
 })();

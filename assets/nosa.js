@@ -17,7 +17,8 @@
     ["provrummet/rummet", "Provrummet, i rummet", "Ta en bild av rummet, visa ett mått och placera bäddar, klösträd och skålar i rätt skala efter produkternas verkliga mått."],
     ["personligt", "Gör det personligt", "Graverade ID-brickor, namnskålar, porträtt och födelsedagspaket. Resultatet syns direkt."],
     ["storleksguiden", "Storleksguiden", "Så mäter du bröst, hals och rygg med måttband. Uppskattar måtten från ras och vikt."],
-    ["omsorg", "Omsorg", "Vaktkort till hund- eller kattvakten, påminnelser i kalendern om klor, fästingar, vaccin och födelsedag, och en färdig efterlysning om husdjuret försvinner."],
+    ["omsorg/vikt", "Vikt och mat", "Viktdagbok med kurva, och en räknare för hur många gram foder husdjuret behöver per dag och hur länge påsen räcker."],
+    ["omsorg", "Omsorg", "Vaktkort till hund- eller kattvakten som bild eller länk, påminnelser i kalendern om klor, fästingar, vaccin och födelsedag, och en färdig efterlysning om husdjuret försvinner."],
     ["start", "Valpstart", "Paket för första månaden med valp eller kattunge, efter storlek och boende."],
     ["pafyllning", "Påfyllning", "Godis, tuggben, bajspåsar och kattsand var 2:a, 4:e, 6:e eller 8:e vecka. Ingen bindningstid."],
     ["sasong", "Säsongskalendern", "Vad som är klokt att tänka på varje månad i Sverige: fästingar, värme, mörker och nyårsraketer."],
@@ -176,19 +177,12 @@
     return "Frakten kostar " + T.SHIP + " kr och är fri när varorna kostar " + T.FREE + " kr eller mer. Du väljer leveranssätt i kassan: " + T.DEL.map(function (d) { return d[1].toLowerCase() + " (" + (d[2] ? "+" + d[2] + " kr" : "inget tillägg") + ", " + (d[3] === d[4] ? d[3] + " vardag" : d[3] + "–" + d[4] + " vardagar") + ")"; }).join(", ") + ". Personliga produkter tillverkas efter beställning och tar 5–8 vardagar." + (t > 0 ? (left > 0 ? " Du har " + kr(t) + " i varukorgen, så det fattas " + kr(left) + " till fri frakt." : " Din varukorg har redan fri frakt.") : "");
   }
   function breedAnswer(q) {
-    var hit = null, sp = "hund";
-    Object.keys(A.BREEDS).forEach(function (k) { var n = norm(A.BREEDS[k].n).split(" ")[0]; if (k !== "blandras" && hasW(q, n)) hit = k; });
-    Object.keys(A.CATS).forEach(function (k) { var n = norm(A.CATS[k].n); if (k !== "huskatt" && k !== "svartvit" && hasW(q, n.split(" ").pop())) { hit = k; sp = "katt"; } });
+    var bh = A.rasIText(q), hit = bh && bh.k, sp = bh && bh.sp;
     if (!hit || !/storlek|väg|mått|stor|sele/.test(q)) return "";
-    var b = (sp === "katt" ? A.CATS : A.BREEDS)[hit], key = sp === "katt" ? "catchest" : "chest", s = T.sizeOf(key, b.ch);
+    var b = bh.b, key = sp === "katt" ? "catchest" : "chest", s = T.sizeOf(key, b.ch);
     return "En vuxen " + b.n.toLowerCase() + " väger ofta runt " + String(b.w).replace(".", ",") + " kg och har ett bröstomfång kring " + b.ch + " cm" + (s ? ", vilket brukar bli storlek " + s + " i selar" : "") + ". Individer skiljer sig, så mät gärna med måttband. Lägg in husdjuret i Djurpasset, så väljs rätt storlek automatiskt. {{storleksguiden}} {{djurpasset}}";
   }
-  function breedHit(q) {
-    var hit = null, sp = "hund";
-    Object.keys(A.BREEDS).forEach(function (k) { var n = norm(A.BREEDS[k].n).split(" ")[0]; if (k !== "blandras" && n.length > 2 && hasW(q, n)) hit = k; });
-    Object.keys(A.CATS).forEach(function (k) { var n = norm(A.CATS[k].n).split(" ").pop(); if (k !== "huskatt" && k !== "svartvit" && n.length > 3 && hasW(q, n)) { hit = k; sp = "katt"; } });
-    return hit ? { k: hit, sp: sp, b: (sp === "katt" ? A.CATS : A.BREEDS)[hit] } : null;
-  }
+  function breedHit(q) { return A.rasIText(q); }
   function catAnswer(q) {
     var c = cur(), cat = null, sp = spOf(q), bh = breedHit(q), who = c, intro;
     Object.keys(CATW).forEach(function (k) { if (!cat && CATW[k].test(q)) cat = k; });
@@ -221,6 +215,7 @@
     if (p && !/retur|byt|frakt/.test(ql)) return { t: prodAnswer(p, ql) };
     if (/^(hej|hejsan|hallå|tjena|tja|god (morgon|dag|kväll)|hello|hi)\b[\s!.,]*$/.test(ql)) return { t: "Hej! Vad kan jag hjälpa dig med? Fråga om produkter, storlekar, frakt och retur, eller om kost, skötsel och träning för " + cur().name + " eller något annat husdjur." };
     if (/^(tack|tusen tack|tackar|bra,? tack|toppen|perfekt)\b/.test(ql) && ql.length < 40) return { t: "Varsågod! Fråga gärna igen om det är något mer." };
+    if (T.matSvar && /hur mycket.*(mat\b|foder|torrfoder|våtfoder|äta|mata|gram)|fodermängd|kalori|kcal|hur många gram/.test(ql)) { var mh = breedHit(ql), msp = spOf(ql), mc = cur(); return { t: T.matSvar(mh ? { species: mh.sp, breed: mh.k, weight: mh.b.w, activity: "medel", namn: "En vuxen " + mh.b.n.toLowerCase() } : msp && msp !== mc.species ? T.petFor(msp) : mc) }; }
     if (/har ni|finns det|säljer ni|vilk(en|et|a)|tips på|rekommend|bäst|förslag|letar efter|söker|behöver/.test(ql)) { var pc = catAnswer(ql); if (pc) return { t: pc }; }
     var b = breedAnswer(ql); if (b) return { t: b };
     var best = null, bs = 0;
