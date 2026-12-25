@@ -19,6 +19,8 @@ window.T = (function () {
       if (p.vikt !== undefined) p.vikt = (Array.isArray(p.vikt) ? p.vikt : []).filter(function (x) { return ob(x) && /^\d{4}-\d\d-\d\d$/.test(x.d) && +x.kg > 0 && +x.kg < 150; }).map(function (x) { return { d: x.d, kg: +x.kg }; }).sort(function (a, b) { return a.d < b.d ? -1 : 1; });
       if (p.mat !== undefined) { if (!ob(p.mat)) delete p.mat; else p.mat = { ks: p.mat.ks ? 1 : 0, typ: p.mat.typ === "vat" ? "vat" : "torr", kc: num(p.mat.kc, 370), pase: num(p.mat.pase, 0) }; }
       if (p.mv !== undefined) p.mv = num(p.mv, 0);
+      if (p.lek !== undefined) p.lek = (Array.isArray(p.lek) ? p.lek : []).filter(function (x) { return ob(x) && st(x.id) && /^\d{4}-\d\d-\d\d$/.test(x.d); }).map(function (x) { return { id: x.id, d: x.d }; }).slice(-300);
+      if (p.lekFav !== undefined) p.lekFav = (Array.isArray(p.lekFav) ? p.lekFav : []).filter(st);
       if (p.care !== undefined && !ob(p.care)) delete p.care; if (p.rem !== undefined && !ob(p.rem)) delete p.rem;
       return p;
   }
@@ -334,16 +336,17 @@ window.T = (function () {
     if (AFTER[view.name] && !$(".nere", main)) AFTER[view.name](view.arg); chrome(); reveal(); arc(); document.documentElement.setAttribute("data-klar", "");
   }
   /* Sidhuvudet på varje undersida: ett färgat kort med en stor sol och en produkt som svävar. */
-  var HX = { saknas: [3, "studs-boll"], omsorg: [2, "id-bricka"], modell:[1,"nord-sele"], butik: [0, "stig-sele"], djurpasset: [2, "pet-hund"], nosa: [3, "studs-boll"], kassa: [1], tack: [0, "sten-skal"], kundservice: [2, "knut-rep"], presentkort: [0, "fodelsedagspaket"], villkor: [4, "tassvax"], ordrar: [2], storleksguiden: [1], personligt: [4], pafyllning: [3], sasong: [3], matkollen: [2], start: [0], journal: [0], om: [1] };
+  var HX = { saknas: [3, "studs-boll"], omsorg: [2, "id-bricka"], modell:[1,"nord-sele"], butik: [0, "stig-sele"], djurpasset: [2, "pet-hund"], nosa: [3, "studs-boll"], kassa: [1], tack: [0, "sten-skal"], kundservice: [2, "knut-rep"], presentkort: [0, "fodelsedagspaket"], villkor: [4, "tassvax"], ordrar: [2], storleksguiden: [1], personligt: [4], pafyllning: [3], sasong: [3], matkollen: [2], lek: [0], start: [0], journal: [0], om: [1] };
   var STK = '<svg class="stk" viewBox="0 0 120 120" aria-hidden="true"><defs><path id="stkP" d="M60 60m-43 0a43 43 0 1 1 86 0a43 43 0 1 1-86 0"/></defs><circle cx="60" cy="60" r="58"/><text><textPath href="#stkP" textLength="262" lengthAdjust="spacing">se det på ditt eget husdjur · tufsa · </textPath></text><g transform="translate(43 42) scale(.85)">' + '<ellipse cx="9" cy="17" rx="3.6" ry="4.8" transform="rotate(-24 9 17)"/><ellipse cx="16" cy="9" rx="3.8" ry="5.2" transform="rotate(-8 16 9)"/><ellipse cx="25" cy="9" rx="3.8" ry="5.2" transform="rotate(8 25 9)"/><ellipse cx="32" cy="17" rx="3.6" ry="4.8" transform="rotate(24 32 17)"/><path d="M20.5 18c5.5 0 10 5.6 10 10.2 0 3.6-2.8 5.3-5.6 5.3-2 0-3-1-4.4-1s-2.4 1-4.4 1c-2.8 0-5.6-1.7-5.6-5.3C10.5 23.6 15 18 20.5 18z"/></g></svg>';
   function pet0(p) { return Object.assign({}, p, { photo: null }); }
   function phx(hd, name) {
     var x = HX[name]; if (!hd || !x || hd.classList.contains("phx")) return;
     hd.classList.add("phx", "t" + x[0]);
+    if (/^(storleksguiden|personligt|pafyllning|sasong|start)$/.test(name)) hd.classList.add("phx-v"); /* verktyg: lågt sidhuvud på mobilen */
     if (hd.classList.contains("has-ph")) { hd.insertAdjacentHTML("beforeend", STK); return; }
-    if (/^(djurpasset|omsorg|matkollen|nosa|kundservice|presentkort)$/.test(name)) hd.classList.add("phx-k");
+    if (/^(djurpasset|omsorg|matkollen|lek|nosa|kundservice|presentkort)$/.test(name)) hd.classList.add("phx-k");
     /* på husdjurets egna sidor är det kundens eget husdjur som syns i solen */
-    if (name === "djurpasset" || name === "omsorg" || name === "matkollen") {
+    if (name === "djurpasset" || name === "omsorg" || name === "matkollen" || name === "lek") {
       var pt = cur(), ck = pt.ex ? "pet-" + pt.species : ""; hd.classList.add("has-art");
       hd.insertAdjacentHTML("beforeend", '<div class="phx-art" data-tilt="10" aria-hidden="true"><i class="phx-disc"></i><i class="phx-ring"></i>' + (ck && D.CUT[ck] ? '<img class="phx-cut" src="' + IMG + "c-" + ck + '.webp" alt="" draggable="false">' : pt.photo || pt.av ? '<img class="phx-foto" src="' + esc(pt.photo || pt.av) + '" alt="">' : '<span class="phx-pet">' + A.pet(pet0(pt), { noShadow: 1 }) + "</span>") + STK + "</div>"); return;
     }
@@ -605,6 +608,7 @@ window.T = (function () {
       b && b.days <= 45 ? { k: "Födelsedag", h: "Fyller " + b.age + " år " + dayTxt(b.days), p: inShop("fodelsedagspaket") ? "Se födelsedagspaketet." : "Hitta något att fira med.", href: inShop("fodelsedagspaket") ? "#p-fodelsedagspaket" : "#butik/leksaker", t: 2 } : seen ? { k: "Provrummet", h: "Prova nästa plagg", p: "Fotot av " + c.name + " är inlagt.", href: "#provrummet", t: 2 } : { k: "Provrummet", h: "Lägg in ett foto", p: "Se plaggen på " + c.name + " innan du köper.", href: "#provrummet", t: 2 },
       { k: "Nästa påminnelse", h: o ? o.h : "Ingen påslagen", p: o ? o.when.charAt(0).toUpperCase() + o.when.slice(1) + "." : "Klor, vaccin och ID-registret i din kalender.", href: "#omsorg", act: 'data-act="omGo" data-t="pamin"', t: 3 }
     ];
+    var lek = T.lekDagens && T.lekDagens(c); if (lek) cards.splice(1, 0, { k: "Dagens lek", h: lek.n, p: lek.p, href: "#lek", t: 4 });
     return '<section class="block tight ph"><div class="wrap"><div class="ph-h rv"><a class="ph-av" href="#djurpasset" aria-label="Öppna ' + esc(gen(c.name)) + ' Djurpass">' + avatar(c) + "</a><div><h2>" + esc(gen(c.name)) + ' butik.</h2><p class="note">' + esc(breedName(c)) + ", " + String(c.weight).replace(".", ",") + " kg" + (age(c) ? ", " + esc(age(c)) : "") + (c.allergy && c.allergy.length ? ". Vi varnar för " + esc(c.allergy.join(" och ")) : "") + '.</p></div><a class="btn ghost sm" href="#butik/' + c.species + '" data-act="petShop">Allt som passar</a></div><div class="ph-g rv">' +
       cards.map(function (x) { var tag = x.href ? "a" : "button"; return "<" + tag + ' class="ph-c t' + x.t + '" ' + (x.href ? 'href="' + x.href + '" ' : "") + (x.act || "") + "><small>" + esc(x.k) + "</small><b>" + esc(x.h) + "</b><span>" + esc(x.p) + '</span><i aria-hidden="true">' + ARROW + "</i></" + tag + ">"; }).join("") + "</div></div>";
   }

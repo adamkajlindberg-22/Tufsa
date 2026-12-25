@@ -129,7 +129,7 @@
   };
   ACT.matKal = function () { var pet = T.cur(), r = rakna(pet), d = new Date(om.today()); d.setDate(d.getDate() + r.dagar - 5); T.kalender("tufsa-foder-" + pet.id, "Fodret till " + pet.name + " tar snart slut", "Räknat på " + r.g + " g per dag. Ungefär fem dagar kvar.", om.iso(d), "FREQ=DAILY;INTERVAL=" + Math.max(1, r.dagar)); };
 
-  T.halsa = function (pet) { return '<div class="om-grid hl-grid">' + viktPanel(pet) + matPanel(pet) + "</div>" + (T.matkollKort ? T.matkollKort() : ""); };
+  T.halsa = function (pet) { return '<div class="om-grid hl-grid">' + viktPanel(pet) + matPanel(pet) + "</div>" + (T.lekKort ? T.lekKort() : "") + (T.matkollKort ? T.matkollKort() : ""); };
 
   /* ---------- vaktkortet som länk ---------- */
   function enc(o) { return btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); }
