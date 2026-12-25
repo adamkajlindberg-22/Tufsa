@@ -395,6 +395,12 @@ window.TA = (function () {
     o.shw = o.shw || 95;
     return wrap(all, o);
   }
+  /* utsnittet runt huvudet, till profilbilden */
+  function mitt(p) {
+    if (p && p.species === "katt") return "146 50 152 152";
+    var b = BREEDS[(p || {}).breed] || BREEDS.blandras, top = 280 - b.H + 8 - 2 * b.B, x = 182 - (b.L - 1) * 34 + 85 * b.L + 16, y = top - 18 - (b.H > 60 ? 8 : 0), upp = /point|bat/.test(b.ear) ? 1 : 0, d = (2 * b.R + b.S) * (upp ? 1.56 : 1.42);
+    return [x + b.S * 0.34 - d / 2, y + b.R * (upp ? 0.06 : 0.34) - d / 2, d, d].map(Math.round).join(" ");
+  }
   function pet(p, o) { return (p && p.species === "katt") ? cat(p, o) : dog(p, o); }
   /* Tre fästpunkter i ritningens koordinater (400 x 320). Hund i profil: hals, manke, bröstets nederkant fram, svansrot.
      Katt framifrån: halsens mitt, vänster och höger axel i bilden. Kunden pekar ut samma tre punkter på sitt foto. */
@@ -507,5 +513,5 @@ window.TA = (function () {
   }
   function object(kind, c, x, o) { o = o || {}; o.shw = o.shw || 120; if (kind === "hylla" || kind === "poster" || kind === "canvas") o.noShadow = true; return wrap(obj(kind, c, x), o); }
 
-  return { ras: ras, sokRas: sokRas, rasIText: rasIText, platt: platt, dog: dog, cat: cat, pet: pet, anchors: anchors, obj: obj, object: object, BREEDS: BREEDS, CATS: CATS, COATS: COATS, sh: sh, lum: lum, esc: esc };
+  return { ras: ras, sokRas: sokRas, rasIText: rasIText, platt: platt, dog: dog, cat: cat, pet: pet, mitt: mitt, anchors: anchors, obj: obj, object: object, BREEDS: BREEDS, CATS: CATS, COATS: COATS, sh: sh, lum: lum, esc: esc };
 })();

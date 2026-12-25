@@ -129,7 +129,7 @@
       '<div class="mk-s"><label class="mk-q" for="mkQ"><span class="sr">Mat, växt eller annat</span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg><input id="mkQ" type="search" autocomplete="off" enterkeyhint="search" maxlength="60" placeholder="Till exempel banan, ost eller lilja" data-on="mkQ" value="' + esc(mk.q) + '"></label>' +
       '<div class="seg mk-sp" role="group" aria-label="Djurslag">' + ["hund", "katt"].map(function (s) { return '<button type="button" data-act="mkSp" data-v="' + s + '" aria-pressed="' + (s === sp) + '">' + (s === "hund" ? "Hund" : "Katt") + "</button>"; }).join("") + "</div></div>" +
       '<div class="chips mk-pop">' + POP.map(function (p) { return '<button type="button" class="chip" data-act="mkPop" data-v="' + p + '">' + p + "</button>"; }).join("") + "</div>" +
-      '<div id="mkSvar" aria-live="polite">' + svar() + '</div><div class="mk-lista" id="mkLista">' + listor(sp) + "</div>" +
+      '<div id="mkSvar" aria-live="polite">' + svar() + '</div><h2 class="sr">Livsmedel och växter</h2><div class="mk-lista" id="mkLista">' + listor(sp) + "</div>" +
       '<p class="note mk-k">Matkollen är en vägledning och ersätter inte veterinären. Ditt husdjur kan vara känsligare än andra. Fakta från ' + KALLOR.map(function (k) { return '<a href="' + k[1] + '" target="_blank" rel="noopener">' + k[0] + "</a>"; }).join(", ") + ".</p></div>";
   };
   function rita(ner) { var b = $("#mkSvar"); if (!b) return; b.innerHTML = svar(); if (ner && b.firstChild) { var y = b.getBoundingClientRect().top; if (y < 90 || y > innerHeight * .55) scrollTo({ top: scrollY + y - 110, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); } }

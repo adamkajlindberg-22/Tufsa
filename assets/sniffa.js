@@ -172,7 +172,7 @@
     var line = sn.mode === "van" ? "Sparad av " + esc(whoName(sn.match)) : size ? "Passar " + esc(c.name) + " · " + size : "Passar " + esc(c.name);
     return '<article class="sn-card' + (i ? " back b" + i : " top") + '" data-id="' + p.id + '" data-ci="' + ci + '" style="--tint:' + TINT[hash(p.id) % 5] + '"' +
       (i ? " inert" : ' tabindex="0" aria-label="' + esc(p.n + ", " + kr(p.pr) + (size ? ", " + size + " för " + c.name : "")) + '. Höger sparar, vänster hoppar över, uppåt lägger i varukorgen, nedåt betyder älskar. Enter visar mer."') + ">" +
-      '<div class="sn-img"><img src="' + T.psrc(p, ci, true) + '" alt="" draggable="false" decoding="async"' + (i > 1 ? ' loading="lazy"' : "") + "></div>" +
+      '<div class="sn-img"><img src="' + T.psrc(p, ci, true) + '"' + T.pset(p, ci, "390px") + ' alt="" draggable="false" decoding="async"' + (i > 1 ? ' loading="lazy"' : "") + "></div>" +
       '<span class="sn-stamp s-yes" aria-hidden="true">Spara</span><span class="sn-stamp s-no" aria-hidden="true">Nej tack</span><span class="sn-stamp s-cart" aria-hidden="true">I varukorgen</span><span class="sn-stamp s-love" aria-hidden="true">Älskar</span>' +
       (i ? "" : '<button class="sn-ib" data-act="snInfo" aria-expanded="false" aria-label="Mer om ' + esc(p.n) + '">' + I.info + "</button>") +
       '<div class="sn-b"><span class="sn-cat">' + esc(catName(p.cat)) + "</span><h2>" + esc(p.n) + "</h2>" +
