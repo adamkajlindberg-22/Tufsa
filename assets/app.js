@@ -21,6 +21,7 @@ window.T = (function () {
       if (p.mv !== undefined) p.mv = num(p.mv, 0);
       if (p.lek !== undefined) p.lek = (Array.isArray(p.lek) ? p.lek : []).filter(function (x) { return ob(x) && st(x.id) && /^\d{4}-\d\d-\d\d$/.test(x.d); }).map(function (x) { return { id: x.id, d: x.d }; }).slice(-300);
       if (p.lekFav !== undefined) p.lekFav = (Array.isArray(p.lekFav) ? p.lekFav : []).filter(st);
+      if (p.farg !== undefined && !/^(sol|persika|hallon|lavendel|himmel|mynta)$/.test(p.farg)) delete p.farg;
       if (p.care !== undefined && !ob(p.care)) delete p.care; if (p.rem !== undefined && !ob(p.rem)) delete p.rem;
       return p;
   }
@@ -416,8 +417,11 @@ window.T = (function () {
   document.addEventListener("click", function (ev) { var b = ev.target.closest && ev.target.closest("button,input[type=submit]"); if (b && b.form) $$("[data-fel]", b.form).forEach(fieldOk); }, true);
   document.addEventListener("keydown", function (ev) { if (ev.key === "Enter" && ev.target.form) $$("[data-fel]", ev.target.form).forEach(fieldOk); }, true);
   var ALIAS = ADR.ALIAS;
+  /* Husdjurets egen färg: namn, färg, ljus ton, ljusaste ton. Mörk text ska gå att läsa på alla. */
+  var FARG = [["sol", "Solgul", "#F7BE38", "#F9D47B", "#FFF4D6"], ["persika", "Persika", "#FFA776", "#FFCFB2", "#FFEEE3"], ["hallon", "Hallon", "#F59AA8", "#F9C6CE", "#FDECEE"], ["lavendel", "Lavendel", "#C0AEEB", "#DCD1F5", "#F2EEFC"], ["himmel", "Himmel", "#8FC9E8", "#BFE0F1", "#E6F4FA"], ["mynta", "Mynta", "#8FD3AC", "#BFE5CE", "#E6F6EC"]];
   function chrome() {
-    var c = cur();
+    var c = cur(), fg = FARG.filter(function (f) { return f[0] === c.farg; })[0] || FARG[0], rs = document.documentElement.style;
+    if (fg[0] === "sol") ["--sun", "--sun-l", "--sun-xl"].forEach(function (k) { rs.removeProperty(k); }); else { rs.setProperty("--sun", fg[2]); rs.setProperty("--sun-l", fg[3]); rs.setProperty("--sun-xl", fg[4]); }
     var ini = S.acct ? esc((S.acct.name || "K").trim().charAt(0).toUpperCase() || "K") : "";
     $("#passPill").innerHTML = avatar(c) + '<span class="nm">' + esc(c.name) + "</span>" + (ini ? '<span class="pp-i" aria-hidden="true">' + ini + "</span>" : "");
     $("#passPill").setAttribute("aria-label", S.acct ? "Mitt konto, " + S.acct.name + ", med " + gen(c.name) + " Djurpass" : "Mitt konto och " + gen(c.name) + " Djurpass");
@@ -500,7 +504,12 @@ window.T = (function () {
   function closeAll() { if (shop.sheet && view.name === "butik") { ACT.fsClose(); return; } scrim.hidden = drawer.hidden = modalEl.hidden = true; modalEl.innerHTML = ""; $("#menuBtn").setAttribute("aria-expanded", "false"); if (lastFocus && document.contains(lastFocus)) { lastFocus.focus(); } lastFocus = null; }
   function modal(html, cls) { lastFocus = document.activeElement; drawer.hidden = true; modalEl.innerHTML = '<div class="box ' + (cls || "") + '"><button class="ib x" data-act="close" aria-label="Stäng"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>' + html + "</div>"; scrim.hidden = modalEl.hidden = false; var f = $("input,button:not(.x),a", modalEl); if (f) f.focus(); }
   function toastOff() { clearTimeout(toastT); toastEl.classList.remove("on"); toastAct = false; }
-  function toast(msg, undo, label) { clearTimeout(toastT); toastAct = !!undo; toastEl.textContent = msg; if (undo) { var b = document.createElement("button"); b.textContent = label || "Ångra"; b.onclick = function () { undo(); toastEl.classList.remove("on"); }; toastEl.appendChild(b); } toastEl.classList.add("on"); toastT = setTimeout(function () { toastEl.classList.remove("on"); }, undo ? 4500 : 2800); }
+  function toast(msg, undo, label) { clearTimeout(toastT); toastAct = !!undo; toastEl.classList.remove("kop"); toastEl.textContent = msg; if (undo) { var b = document.createElement("button"); b.textContent = label || "Ångra"; b.onclick = function () { undo(); toastEl.classList.remove("on"); }; toastEl.appendChild(b); } toastEl.classList.add("on"); toastT = setTimeout(function () { toastEl.classList.remove("on"); }, undo ? 4500 : 2800); }
+  /* vid ett köp visar bekräftelsen varan, och på datorn hänger den under varukorgen */
+  function toastKop(id, ci, size) {
+    var p = prod(id), i = document.createElement("span"); if (!p) return; i.className = "toast-i"; i.setAttribute("aria-hidden", "true"); i.innerHTML = thumb(p, 0, ci || 0);
+    toastEl.insertBefore(i, toastEl.firstChild); toastEl.classList.add("kop");
+  }
   scrim.addEventListener("click", closeAll);
   modalEl.addEventListener("click", function (e) { if (e.target === modalEl) closeAll(); });
   ACT.close = closeAll;
@@ -509,7 +518,7 @@ window.T = (function () {
     if (!inShop(id)) { toast("Det här är en exempelprodukt som inte finns i butiken"); return; }
     var k = S.cart.filter(function (i) { return i.id === id && i.ci === (ci || 0) && i.size === (size || null) && i.note === (note || null) && (i.amt || 0) === (amt || 0); })[0];
     if (k) k.qty++; else { var it = { id: id, ci: ci || 0, size: size || null, note: note || null, qty: 1 }; if (amt) it.amt = amt; S.cart.push(it); }
-    save(); chrome(); if (!quiet) { fly(id, ci); toast(prod(id).n + " ligger i varukorgen", function () { ACT.cart(); }, "Visa varukorgen"); }
+    save(); chrome(); if (!quiet) { fly(id, ci); toast(prod(id).n + " ligger i varukorgen", function () { ACT.cart(); }, "Visa varukorgen"); toastKop(id, ci, size); }
   }
   /* Passar bra ihop: saker som inte ligger i varukorgen, passar djuret och gärna tar ordern över gränsen för fri frakt */
   function cartAdds() {
@@ -544,10 +553,10 @@ window.T = (function () {
   function exNote() { return isEx() ? '<div class="ex-note"><span><b>' + esc(cur().name) + " är ett exempeldjur.</b> Skapa ett Djurpass, så anpassas storlekar, tips och bilder efter ditt eget husdjur.</span><a class=\"btn sm pri\" href=\"#djurpasset\">Skapa Djurpass</a></div>" : ""; }
   function seasonPanel(m, full) {
     var s = D.SEASON[m];
-    return '<div class="two even"><div class="stack"><span class="eyebrow">' + D.MONTHS[m] + (m === new Date().getMonth() ? ", just nu" : "") + "</span><h2>" + esc(s.h) + '</h2><p class="lead">' + esc(s.p) + '</p><ul class="ticks">' + s.tips.map(function (t) { return "<li>" + esc(t) + "</li>"; }).join("") + "</ul>" + (full ? "" : '<div><a class="btn ghost" href="#sasong">Hela säsongskalendern</a></div>') + '</div><div class="grid" style="grid-template-columns:repeat(2,minmax(0,1fr))">' + s.pr.map(lik).filter(function (p, i, l) { return p && l.indexOf(p) === i; }).slice(0, 4).map(card).join("") + "</div></div>";
+    return '<div class="two even"><div class="stack"><span class="eyebrow">' + D.MONTHS[m] + (m === new Date().getMonth() ? ", just nu" : "") + "</span><h2>" + esc(s.h) + '</h2><p class="lead">' + esc(s.p) + '</p><ul class="ticks">' + s.tips.map(function (t) { return "<li>" + esc(t) + "</li>"; }).join("") + "</ul>" + (full ? (T.arshjul ? T.arshjul(m) : "") : '<div><a class="btn ghost" href="#sasong">Hela säsongskalendern</a></div>') + '</div><div class="grid" style="grid-template-columns:repeat(2,minmax(0,1fr))">' + s.pr.map(lik).filter(function (p, i, l) { return p && l.indexOf(p) === i; }).slice(0, 4).map(card).join("") + "</div></div>";
   }
   function faq(list) { return '<div class="faq">' + list.map(function (q) { return "<details><summary>" + esc(q[0]) + "</summary><p>" + esc(q[1]) + "</p></details>"; }).join("") + "</div>"; }
-  function journalCards(n, list) { return '<div class="jr">' + (list || D.JOURNAL.slice(0, n || 99)).map(function (j) { return '<a class="jc" href="#journal/' + j.id + '"><span class="eyebrow">' + j.k + "</span><h3>" + esc(j.h) + "</h3><p>" + esc(j.p) + '</p><span class="linkbtn">Läs guiden</span></a>'; }).join("") + "</div>"; }
+  function journalCards(n, list) { return '<div class="jr">' + (list || D.JOURNAL.slice(0, n || 99)).map(function (j) { return '<a class="jc" href="#journal/' + j.id + '"><span class="jc-i">' + (T.rita ? T.rita(j.id) : "") + '</span><span class="eyebrow">' + j.k + "</span><h3>" + esc(j.h) + "</h3><p>" + esc(j.p) + '</p><span class="linkbtn">Läs guiden</span></a>'; }).join("") + "</div>"; }
   var TRUST = '<ul class="trust"><li><svg viewBox="0 0 24 24"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7"/><circle cx="7" cy="17.5" r="1.6"/><circle cx="17" cy="17.5" r="1.6"/></svg>Fri frakt över ' + FREE + ' kr</li><li><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4h4"/></svg>Fritt storleksbyte första gången</li><li><svg viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.4-3 8.3-7 10-4-1.7-7-5.6-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg>30 dagars öppet köp</li><li><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M3 10h18"/></svg>Swish, Klarna och kort</li></ul>';
   var ARROW = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
   /* senast tittat: produkterna kunden har öppnat, nyast först */
@@ -717,7 +726,9 @@ window.T = (function () {
   }
   function nProd(n) { return n + (n === 1 ? " produkt" : " produkter"); }
   function shopGrid(list) {
-    if (list.length) return '<div class="grid">' + list.map(card).join("") + "</div>";
+    /* i en lång lista bryter ett verktyg av rutnätet då och då */
+    var paus = list.length > 11 && !shop.q && !nFilters() && T.butikKort ? { 4: 0, 15: 1, 26: 2 } : {};
+    if (list.length) return '<div class="grid">' + list.map(function (p, i) { return (paus[i + 1] != null && i + 3 < list.length ? card(p) + T.butikKort(paus[i + 1]) : card(p)); }).join("") + "</div>";
     var c = cur(), any = shop.q || nFilters(), q = esc(shop.q.trim()), ids = q && T.sokIds ? T.sokIds(shop.q) || {} : {}, alla = D.P.filter(function (p) { return ids[p.id] != null; }).length;
     if (alla) return '<div class="panel acct-empty"><div><h3>Inte här, men i resten av butiken.</h3><p>”' + q + "” ger " + (alla === 1 ? "en träff" : alla + " träffar") + ' om du söker i hela sortimentet.</p></div><button class="btn pri sm" data-act="shopAlla">Visa ' + (alla === 1 ? "träffen" : "alla " + alla) + "</button></div>";
     if (q) return '<div class="panel acct-empty"><div><h3>Inga träffar på ”' + q + '”.</h3><p>Prova ett annat ord, eller fråga Nosa om du är osäker på vad det heter.</p></div><div class="acts"><button class="btn pri sm" data-act="shopClear">Rensa sökningen</button><a class="btn ghost sm" href="#nosa">Fråga Nosa</a></div></div>';
@@ -1005,5 +1016,5 @@ window.T = (function () {
   ACT.swapSize = function (el) { sw.size = el.dataset.s; swapModal(); };
   ACT.swapDo = function () { orders()[sw.o].items[sw.i].swap = sw.size; save(); closeAll(); render(); toast("Storleksbytet till " + sw.size + " är registrerat"); };
 
-  return { shopSok: shopSok, tidy: tidy, tidyPet: tidyPet, live: live, lik: lik, exProd: exProd, has: has, mailOn: mailOn, mejla: mejla, pris: pris, buyable: buyable, toolList: toolList, inShop: inShop, shopOn: shopOn, model: model, setModel: setModel, onModel: onModel, mmStamp: mmStamp, wearable: wearable, aff: aff, EXM: EXM, STK: STK, eta: eta, cutoff: cutoff, price: price, FREE: FREE, SHIP: SHIP, DEL: DEL, cartTotal: cartTotal, chrome: chrome, reveal: reveal, HEART: HEART, onSave: function (f) { saveHooks.push(f); }, onLeave: function (f) { cleanups.push(f); }, passCard: passCard, PAW: PAW, A: A, D: D, S: S, $: $, $$: $$, esc: esc, kr: kr, V: V, AFTER: AFTER, ACT: ACT, ON: ON, save: save, render: render, go: go, route: route, modal: modal, toast: toast, closeAll: closeAll, pets: pets, cur: cur, isEx: isEx, petFor: petFor, prod: prod, gen: gen, sizeOf: sizeOf, fit: fit, fitLine: fitLine, art: art, card: card, avatar: avatar, who: who, bday: bday, age: age, breedName: breedName, addCart: addCart, thumb: thumb, cut: cut, cutDim: cutDim, hasCP: hasCP, psrc: psrc, limg: limg, IMG: IMG, exNote: exNote, seasonPanel: seasonPanel, faq: faq, journalCards: journalCards, EX: EX, view: function () { return view; }, orders: function () { return orders(); }, ARROW: ARROW };
+  return { FARG: FARG, shopSok: shopSok, tidy: tidy, tidyPet: tidyPet, live: live, lik: lik, exProd: exProd, has: has, mailOn: mailOn, mejla: mejla, pris: pris, buyable: buyable, toolList: toolList, inShop: inShop, shopOn: shopOn, model: model, setModel: setModel, onModel: onModel, mmStamp: mmStamp, wearable: wearable, aff: aff, EXM: EXM, STK: STK, eta: eta, cutoff: cutoff, price: price, FREE: FREE, SHIP: SHIP, DEL: DEL, cartTotal: cartTotal, chrome: chrome, reveal: reveal, HEART: HEART, onSave: function (f) { saveHooks.push(f); }, onLeave: function (f) { cleanups.push(f); }, passCard: passCard, PAW: PAW, A: A, D: D, S: S, $: $, $$: $$, esc: esc, kr: kr, V: V, AFTER: AFTER, ACT: ACT, ON: ON, save: save, render: render, go: go, route: route, modal: modal, toast: toast, closeAll: closeAll, pets: pets, cur: cur, isEx: isEx, petFor: petFor, prod: prod, gen: gen, sizeOf: sizeOf, fit: fit, fitLine: fitLine, art: art, card: card, avatar: avatar, who: who, bday: bday, age: age, breedName: breedName, addCart: addCart, thumb: thumb, cut: cut, cutDim: cutDim, hasCP: hasCP, psrc: psrc, limg: limg, IMG: IMG, exNote: exNote, seasonPanel: seasonPanel, faq: faq, journalCards: journalCards, EX: EX, view: function () { return view; }, orders: function () { return orders(); }, ARROW: ARROW };
 })();

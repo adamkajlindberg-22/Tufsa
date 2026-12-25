@@ -342,7 +342,7 @@
     var c = cur(), h = HEAD[sn.mode] || HEAD.fri;
     return '<div class="wrap sniffa"><div class="sn-grid' + (sn.mode === "fri" ? " has-f" : "") + '"><div class="sn-intro"><header class="page-head sn-head"><span class="eyebrow">Sniffa</span><h1>' + h[0] + '</h1><p class="lead">' + h[1](c) + "</p></header>" +
       petsHtml(c) + modesHtml() + "</div>" + (sn.mode === "fri" ? '<div class="sn-filt">' + chips(c) + "</div>" : "") +
-      '<section class="sn-play" aria-label="Sniffa bland produkter"><div class="sn-deck" id="snDeck"></div><p class="sn-count" id="snCount" aria-live="polite"></p>' +
+      '<section class="sn-play" aria-label="Sniffa bland produkter"><div class="sn-keys" aria-hidden="true"><span><kbd>←</kbd>Nej tack</span><span><kbd>→</kbd>Spara</span></div><div class="sn-deck" id="snDeck"></div><p class="sn-count" id="snCount" aria-live="polite"></p>' +
       '<div class="sn-btns" id="snBtns"></div><p class="sr" id="snLive" aria-live="polite"></p></section><aside class="sn-side" id="snSide" aria-label="Smak, stil och märken"></aside></div></div>';
   };
   AFTER.sniffa = function () {

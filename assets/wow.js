@@ -61,7 +61,7 @@
     if (reduce) return;
     for (var i = 0; i < 7; i++) {
       var p = document.createElement("i");
-      p.className = "pawpop"; p.innerHTML = PAW; p.style.color = ["#B4372B", "#F7BE38", "#1A4A36"][i % 3];
+      p.className = "pawpop"; p.innerHTML = PAW; p.style.color = ["#B4372B", "var(--sun)", "#1A4A36"][i % 3];
       var a = (-90 + (i - 3) * 26 + (Math.random() * 14 - 7)) * Math.PI / 180, d = 46 + Math.random() * 34;
       p.style.left = x + "px"; p.style.top = y + "px";
       p.style.setProperty("--dx", (Math.cos(a) * d).toFixed(1) + "px");

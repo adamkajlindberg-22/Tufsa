@@ -18,6 +18,7 @@
     ["sniffa", "Sniffa", "svep swipe gilla spara favoriter tinder"], ["djurpasset", "Djurpasset", "mått vikt allergi pass storlek mitt husdjur lägga in profil"],
     ["provrummet", "Provrummet: på husdjuret", "studion prova kläder foto bild ai före efter montage"], ["provrummet/rummet", "Provrummet: i rummet", "prova hemma rum bild plats mått kamera inredning"],
     ["storleksguiden", "Storleksguiden", "storlek storlekar mäta måttband bröst hals rygg storlekstabell"], ["matkollen", "Matkollen: får husdjuret äta det?", "matkollen giftigt farligt får äta växter förgiftning mat"],
+    ["djurpasset", "Husdjurets färg", "färgtema temafärg byta färg på sidan egen färg tema utseende"],
     ["lek", "Leklådan: lekar och aktivering", "lek leka lekar leklåda aktivera aktivering aktivitet hitta på uttråkad tricks träna nosarbete regnig dag inomhus roligt"],
     ["omsorg/vikt", "Vikt och mat", "vikt viktkurva våg väga foder fodermängd kalori kcal gram påse övervikt banta"], ["omsorg", "Omsorg: vaktkort och påminnelser", "vaktkort hundvakt kattvakt djurvakt påminnelse kalender vaccin vaccination avmaskning hundpassning"],
     ["omsorg/borta", "Om husdjuret försvinner", "efterlysning borta försvunnen försvunnit borttappad rymt sprungit"], ["personligt", "Gör det personligt", "gravyr id-bricka namnskål porträtt födelsedag present"], ["nosa", "Nosa, AI-assistenten", "fråga råd tips chatt ai hjälp veterinär"],

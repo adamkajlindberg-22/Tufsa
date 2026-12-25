@@ -374,13 +374,15 @@
       '<h3 style="margin-top:12px">Integritet</h3><p class="note">Bara du kan läsa det som sparas på kontot. Foton du laddar upp raderas efter 30 dagar. <a href="#villkor/integritet">Så hanterar vi dina uppgifter</a>.</p><div class="acts"><button class="btn ghost sm" data-act="rgExport">Ladda ner mina uppgifter</button><button class="btn ghost sm" data-act="rgFotoAsk">Radera mina foton</button></div><div class="acts"><button class="btn ghost sm" data-act="acctOut">Logga ut</button><button class="linkbtn" data-act="acctDelAsk">Radera konto och allt innehåll</button></div></section></div>';
   }
   ACT.addrDel = function () { S.addr = null; T.save(); T.render(); toast("Adressen är borttagen"); };
-  V.konto = function () {
+  V.konto = function (lista) {
     var a = S.acct, own = S.pets, c = T.cur();
     if (!a) ensureCloud(); else if (cloud.state === "vantar") ensureCloud().then(sync);
     if (!a && kt === "uppg") kt = "djur";
     var st = !a ? "" : cloud.state === "moln" ? (cloud.err ? "Kontot nås inte just nu. Ändringar sparas här och skickas när det går." : cloud.sure ? "Kontot är synkat. Logga in på en annan enhet, så finns allt där." : "Hämtar kontot …") : cloud.state === "vantar" ? "Kontrollerar inloggningen …" : T.live() ? "Kontot finns i den här webbläsaren." : "Visningsversion: kontot finns i den här webbläsaren.";
     var head = a ? '<header class="page-head"><span class="eyebrow">Mitt konto</span><h1>Hej, ' + esc(a.name) + '.</h1><p class="lead">' + st + "</p></header>"
       : '<div class="acct-hero"><header class="page-head"><span class="eyebrow">Mitt konto</span><h1>Allt om ' + esc(c.name) + ' på ett ställe.</h1><p class="lead">' + (T.live() && cloud.state !== "moln" ? "Djurpasset, bilderna från Provrummet och önskelistan, samlade i den här webbläsaren. Det tar en halv minut att skapa ett konto." : "Djurpasset, bilderna från Provrummet, önskelistan och ordrarna. Skapa ett konto, så finns allt kvar på mobilen och datorn. Det tar en halv minut.") + '</p><div class="acts"><button class="btn sun" data-act="acctOpen">Skapa konto</button><button class="btn ghost" data-act="acctLogin">Logga in</button></div><p class="note">' + where() + '</p></header><div class="acct-card">' + T.passCard(c, 12) + "</div></div>";
+    /* den som öppnar önskelistan ska se önskelistan, inte kontots presentation */
+    if (lista === 1) head = '<header class="page-head kt-l"><span class="eyebrow">Mitt konto</span><h1>Önskelistan.</h1></header>';
     var nb = shots.length + S.looks.filter(function (x) { return prod(x.pid); }).length + (T.aiCount ? T.aiCount() : 0);
     var tiles = '<div class="acct-tiles">' + [["ordrar", S.orders.length, "Ordrar och byten"], ["fav", S.fav.length, "I önskelistan"], ["bilder", nb, "Sparade bilder"], ["", S.points, "Tufspoäng"]].filter(function (x) { return !(T.live() && x[0] === "ordrar") && (x[0] || T.has("poang")); }).map(function (x) { return x[0] ? '<button data-act="kTab" data-t="' + x[0] + '"><b>' + x[1] + "</b><span>" + x[2] + "</span></button>" : "<div><b>" + x[1] + "</b><span>" + x[2] + "</span></div>"; }).join("") + "</div>";
     var tabs = '<div class="ktabs" role="tablist" aria-label="Mitt konto">' + KT.filter(function (t) { return a || t[0] !== "uppg"; }).map(function (t) { return '<button role="tab" id="kt-' + t[0] + '" aria-controls="kpane" aria-selected="' + (kt === t[0]) + '" tabindex="' + (kt === t[0] ? 0 : -1) + '" data-act="kTab" data-t="' + t[0] + '">' + t[1] + (t[0] === "fav" && S.fav.length ? " <small>" + S.fav.length + "</small>" : "") + "</button>"; }).join("") + "</div>";
@@ -393,9 +395,9 @@
     else if (kt === "fav") pane = favPane();
     else if (kt === "ordrar") pane = ordPane();
     else pane = uppgPane();
-    return '<div class="wrap">' + head + tiles + tabs + '<div class="kpane" id="kpane" role="tabpanel" aria-labelledby="kt-' + kt + '">' + pane + '</div><div class="block tight"></div></div>';
+    return '<div class="wrap">' + head + (lista === 1 ? "" : tiles) + tabs + '<div class="kpane" id="kpane" role="tabpanel" aria-labelledby="kt-' + kt + '">' + pane + '</div><div class="block tight"></div></div>';
   };
-  V.onskelista = function () { kt = "fav"; return V.konto(); };
+  V.onskelista = function () { kt = "fav"; return V.konto(1); };
   ACT.petAdd = function () { ACT.petNew(); T.go("djurpasset"); };
   /* piltangenter mellan flikarna */
   document.addEventListener("keydown", function (e) {
