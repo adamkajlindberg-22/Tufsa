@@ -292,7 +292,7 @@
   /* Bara det som är till kundens egna djurslag visas först. */
   var pfAlla = false;
   function pfSp() { return S.pets.length ? S.pets.map(function (p) { return p.species; }) : [cur().species]; }
-  T.pfList = function (l) { var sp = pfSp(); return pfAlla ? l : l.filter(function (p) { return p.a === "alla" || sp.indexOf(p.a) >= 0; }); };
+  T.pfList = function (l) { var sp = pfSp(), ut = pfAlla ? l : l.filter(function (p) { return p.a === "alla" || sp.indexOf(p.a) >= 0; }), varn = function (p) { return T.fit(p, T.who(p)).warn ? 1 : 0; }; return ut.map(function (p, i) { return [varn(p), i, p]; }).sort(function (a, b) { return a[0] - b[0] || a[1] - b[1]; }).map(function (x) { return x[2]; }); };
   T.pfMer = function (l) { return !pfAlla && T.pfList(l).length < l.length ? '<div class="acts pf-mer"><button type="button" class="btn ghost sm" data-act="pfAlla">Visa även till ' + (pfSp()[0] === "katt" ? "hund" : "katt") + "</button></div>" : ""; };
   ACT.pfAlla = function () { pfAlla = true; var y = scrollY; render(); scrollTo(0, y); };
   V.pafyllning = function () {

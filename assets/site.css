@@ -3070,6 +3070,43 @@ h2.h3{font-size:21px;line-height:1.2;letter-spacing:0}
 .ai-grid .mer,.plist .mer{padding:14px 8px}.ai-grid .mer{align-content:center}
 @media (max-width:900px){.ai-grid .mer{grid-column:auto}}
 
+/* ---------- Runda 65 ---------- */
+/* surfplatta: text och bild bredvid varandra, så att verktyget syns direkt */
+@media (min-width:621px) and (max-width:860px){
+  .page-head.phx{padding:26px 28px}
+  .phx.has-art{grid-template-columns:minmax(0,1fr) 190px;column-gap:24px}
+  .phx.has-art>.phx-art{grid-column:2;grid-row:1/span 6;order:0;min-height:170px;margin:0}
+  .phx-disc{width:168px} .phx-ring{width:196px} .phx-cut{width:150px;max-height:150px} .phx-pet{width:178px} .phx-foto{width:158px}
+  .phx-art>.stk{width:58px;place-self:end end;margin:0}
+  .page-head.phx.has-ph{grid-template-columns:minmax(0,1fr) 220px;column-gap:26px}
+  .page-head.phx.has-ph>.ph-img{grid-column:2;grid-row:1/span 6;order:0;aspect-ratio:4/3;width:220px;rotate:2deg}
+  .phx.has-ph>.stk{width:56px;top:14px;right:14px}
+  .phx h1{font-size:clamp(34px,5vw,44px)}
+  .lk .lk-kort,.lk-deck{max-width:520px;margin-inline:auto}
+}
+/* I rummet på mobilen: knapparna ryms ovanför menyn */
+@media (max-width:620px){
+  .hm-drop{padding:16px 16px 20px;gap:12px} .hm-demo{aspect-ratio:900/470;border-radius:16px}
+  .hm-drop h2{font-size:26px} .hm-txt{gap:10px} .hm-txt>p:not(.note){font-size:15px;line-height:1.45}
+  .hm-drop .acts{gap:8px} .hm-drop .acts .btn{padding-inline:16px}
+}
+.om-form textarea{field-sizing:content;max-height:260px}
+@media (prefers-reduced-motion:reduce){.kin{padding-inline:max(18px,calc((100vw - 1184px)/2))}}
+@media (min-width:621px) and (max-width:860px){
+  .shop-page .phx.has-art{display:flex;flex-wrap:wrap;align-items:center;gap:12px 14px;padding:22px 24px}
+  .shop-page .phx.has-art>.eyebrow{flex:1 1 100%;margin-bottom:-8px}
+  .shop-page .phx.has-art>h1{flex:1 1 calc(100% - 140px);order:0}
+  .shop-page .phx.has-art>.phx-art{order:0;flex:none;width:104px;min-height:0;margin:-28px 0 -6px}
+  .shop-page .phx.has-art>.lead,.shop-page .phx.has-art>.ex-note{flex:1 1 100%}
+  .shop-page .phx.has-art>.ex-note{display:flex;align-items:center;justify-content:space-between;flex-wrap:nowrap;gap:14px;max-width:none} .shop-page .phx .ex-note .btn{flex:none}
+  .shop-page .phx.has-art>.mm-tog{flex:1 1 0;min-width:0;width:auto;margin:0}
+}
+@media (max-width:860px){.st-two>#stPrev .tag3d{width:min(78%,30svh,430px)}.st-two>#stPrev .tag-hint{bottom:10px}}
+@media (min-width:621px) and (max-width:860px){
+  .shop-page .phx.has-art>.phx-art{order:1} .shop-page .phx.has-art>.lead,.shop-page .phx.has-art>.ex-note{order:2} .shop-page .phx.has-art>.mm-tog{order:3}
+}
+@media (min-width:621px) and (max-width:720px){.shop-page .phx .mm-tog small{display:none}}
+
 /* Webbversionen: installationskort */
 #installCard{position:fixed;z-index:80;left:50%;transform:translateX(-50%);bottom:24px;width:min(440px,calc(100% - 24px));display:flex;align-items:center;gap:12px;padding:12px 12px 12px 14px;background:var(--panel);border:1px solid var(--line);border-radius:18px;box-shadow:0 18px 40px -18px rgba(14,42,30,.45);animation:icIn .4s ease both}
 #installCard img{border-radius:11px;flex:none}

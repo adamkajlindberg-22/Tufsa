@@ -306,12 +306,13 @@ window.TA = (function () {
         wear += band(0.55, 10, wc) + '<path d="M' + (c[0] - 16) + " " + (c[1] - 12) + " L" + (c[0] + 20) + " " + (c[1] - 6) + " L" + (c[0] + 8) + " " + (c[1] + 30) + 'Z" fill="' + wc + '"/><circle cx="' + (c[0] + 4) + '" cy="' + (c[1] + 4) + '" r="2.4" fill="' + wc2 + '"/><circle cx="' + (c[0] + 9) + '" cy="' + (c[1] + 15) + '" r="2.4" fill="' + wc2 + '"/><circle cx="' + (c[0] - 4) + '" cy="' + (c[1] - 3) + '" r="2.4" fill="' + wc2 + '"/>';
       }
       if (k === "sele") {
-        var gx = fx - 34, t0 = neckPt(0.2, -nw / 2), t1 = neckPt(0.2, nw / 2);
-        wear += '<rect x="' + gx + '" y="' + (top - 1) + '" width="13" height="' + (2 * B + 2) + '" rx="5" fill="' + wc + '"/>';
-        wear += band(0.2, 12, wc);
-        wear += '<path d="M' + t0[0] + " " + t0[1] + " L" + (gx + 6) + " " + (top + 5) + " M" + t1[0] + " " + t1[1] + " L" + (gx + 6) + " " + (bb - 4) + '" fill="none" stroke="' + wc + '" stroke-width="11" stroke-linecap="round"/>';
-        wear += '<path d="M' + t0[0] + " " + t0[1] + " L" + (gx + 6) + " " + (top + 5) + '" fill="none" stroke="' + wc2 + '" stroke-width="1.6" stroke-dasharray="4 4"/>';
-        wear += '<circle cx="' + (gx + 6) + '" cy="' + (top - 2) + '" r="5.5" fill="none" stroke="#9AA1A6" stroke-width="3"/>';
+        /* en vadderad väst med magrem och spänne */
+        var gx = fx - 36, t0 = neckPt(0.24, -nw / 2 - 1), t1 = neckPt(0.24, nw / 2 + 1), sLow = cy + B * .3, sDk = sh(wc, -0.24);
+        var sPan = "M" + gx + " " + (top - 2) + " Q" + (gx + 12) + " " + (top - 5) + " " + t0[0] + " " + t0[1] + " Q" + ((t0[0] + t1[0]) / 2 + 1) + " " + ((t0[1] + t1[1]) / 2 + 8) + " " + t1[0] + " " + t1[1] + " Q" + (t1[0] + 3) + " " + (t1[1] + B * .5) + " " + (gx + 24) + " " + sLow + " Q" + (gx + 14) + " " + (sLow + 5) + " " + gx + " " + (sLow + 1) + "Z";
+        wear += '<rect x="' + gx + '" y="' + (top - 1) + '" width="10" height="' + (2 * B + 2) + '" rx="4" fill="' + sDk + '"/><path d="' + sPan + '" fill="' + wc + '" stroke="' + wc + '" stroke-width="5" stroke-linejoin="round"/>';
+        wear += '<path d="' + sPan + '" fill="none" stroke="' + wc2 + '" stroke-width="1.5" stroke-dasharray="4 4" opacity=".75"/>';
+        wear += '<rect x="' + (gx - 2) + '" y="' + (sLow + 7) + '" width="14" height="9" rx="2.5" fill="#C9CED3" stroke="#8F979C" stroke-width="1.2"/>';
+        wear += '<circle cx="' + (gx + 7) + '" cy="' + (top - 5) + '" r="5" fill="none" stroke="#9AA1A6" stroke-width="3"/>';
       }
       if (k === "tacke" || k === "kyl") {
         wear += coatShape(hx - 12, fx + 18, B * 1.5, wc, wc2) + band(0.16, 15, wc, 2);

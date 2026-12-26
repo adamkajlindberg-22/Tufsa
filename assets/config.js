@@ -28,7 +28,7 @@ window.TUFSA_SOK = { adress: "https://adamkajlindberg-22.github.io/Tufsa/", visa
    exempel: true visar att adressen är ett exempel. Sätt false när de riktiga uppgifterna är ifyllda.
    kundsida: adressen till Shopifys kundkonton om den skiljer sig från <butik>.myshopify.com/account. Tomt = den.
    granskad: true när en jurist har läst villkoren. Då försvinner raden om utkast. */
-window.TUFSA_FIRMA = { namn: "Tufsa AB", orgnr: "", adress: "Exempelgatan 1, 111 11 Stockholm", epost: "support@tufs.se", exempel: true, granskad: false };
+window.TUFSA_FIRMA = { namn: "Tufsa AB", orgnr: "", adress: "Exempelgatan 1, 111 11 Stockholm", epost: "support@tufs.se", exempel: true, granskad: false };
 
 /* Statistik eller annonsmätning. Står on på false visas ingen samtyckesruta och inget mäts.
    Slås det på visas rutan, och mätskript får bara starta när T.consent() är sant (händelsen "tufsa-samtycke"). */
