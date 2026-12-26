@@ -160,7 +160,7 @@
     var c = care(pet), al = pet.allergy && pet.allergy.length ? "Tål inte " + pet.allergy.join(", ") + "." : "";
     function row(k, h) { var v = c[k]; return v ? '<div class="vk-row"><dt>' + h + "</dt><dd>" + esc(v) + "</dd></div>" : ""; }
     function tel(k, n) { var v = c[k]; return v ? '<a href="tel:' + esc(v.replace(/[^0-9+]/g, "")) + '">' + esc(v) + "</a>" : ""; }
-    return '<article class="vk" id="vkCard" aria-label="Vaktkort för ' + esc(pet.name) + '"><header class="vk-h"><span class="vk-av">' + (photo(pet) ? '<img src="' + esc(photo(pet)) + '" alt="">' : T.avatar(pet)) + '</span><div><span class="vk-eb">Vaktkort</span><h3>' + esc(pet.name) + "</h3><p>" + esc(T.breedName(pet)) + " · " + esc(T.age(pet)) + " · " + String(pet.weight).replace(".", ",") + " kg</p></div></header>" +
+    return '<article class="vk" id="vkCard" aria-label="Vaktkort för ' + esc(pet.name) + '"><header class="vk-h"><span class="vk-av">' + (photo(pet) ? '<img src="' + esc(photo(pet)) + '" alt="">' : T.avatar(pet)) + '</span><div><span class="vk-eb">Vaktkort</span><h3>' + esc(pet.name) + "</h3><p>" + [T.breedName(pet), T.age(pet)].filter(Boolean).map(esc).join(" · ") + " · " + String(pet.weight).replace(".", ",") + " kg</p></div></header>" +
       (al ? '<p class="vk-al">' + esc(al) + "</p>" : "") +
       '<dl class="vk-dl">' + row("mat", "Mat") + row("rutin", "Rutiner") + row("med", "Mediciner") + row("mer", "Bra att veta") + "</dl>" +
       (c.vet || c.vetTel || c.nod || c.nodTel ? '<div class="vk-call">' + (c.vet || c.vetTel ? "<div><small>Veterinär</small><b>" + esc(c.vet || "Kliniken") + "</b>" + tel("vetTel") + "</div>" : "") + (c.nod || c.nodTel ? '<div class="nk"><small>Nödkontakt</small><b>' + esc(c.nod || "Ring") + "</b>" + tel("nodTel") + "</div>" : "") + "</div>" : '<p class="vk-tom">' + (fyllt(c, FIELDS) ? "Lägg till ett telefonnummer, så kan vakten ringa om något händer." : "Fyll i mat, rutiner och telefonnummer, så växer kortet fram här.") + "</p>") +
@@ -183,7 +183,7 @@
   ON.omVk = function (el) { var pet = T.cur(); care(pet)[el.dataset.k] = el.value; persist(); var c = care(pet), w = $("#vkWrap"), p = $("#vkPg"); if (w) w.innerHTML = vaktCard(pet);
     if (p) { p.textContent = pgText(c); $("#vkPb").style.width = fyllt(c, FIELDS) * 10 + "%"; GRUPP.forEach(function (g) { var fl = FIELDS.filter(function (f) { return g[2].indexOf(f[0]) >= 0; }); $("#vkG-" + g[0]).textContent = fyllt(c, fl) + " av " + fl.length; }); } };
   function vaktText(pet) {
-    var c = care(pet), L = ["Vaktkort för " + pet.name, T.breedName(pet) + ", " + T.age(pet) + ", " + String(pet.weight).replace(".", ",") + " kg"];
+    var c = care(pet), L = ["Vaktkort för " + pet.name, [T.breedName(pet), T.age(pet)].filter(Boolean).join(", ") + ", " + String(pet.weight).replace(".", ",") + " kg"];
     if (pet.allergy && pet.allergy.length) L.push("Tål inte: " + pet.allergy.join(", "));
     [["mat", "Mat"], ["rutin", "Rutiner"], ["med", "Mediciner"], ["mer", "Bra att veta"]].forEach(function (k) { if (c[k[0]]) L.push(k[1] + ": " + c[k[0]]); });
     if (c.vet || c.vetTel) L.push("Veterinär: " + [c.vet, c.vetTel].filter(Boolean).join(", "));
@@ -229,7 +229,7 @@
     else { g.save(); g.beginPath(); g.arc(150, 150, 86, 0, 7); g.fillStyle = "#F7BE38"; g.fill(); g.clip(); if (img) g.drawImage(img, 38, 62, 232, 186); g.restore(); };
     g.fillStyle = "#F7BE38"; g.font = "600 26px " + SANS; g.fillText("VAKTKORT", 270, 108);
     g.fillStyle = "#FBF6EC"; g.font = "72px " + SERIF; g.fillText(pet.name, 268, 180);
-    g.font = "28px " + SANS; g.fillStyle = "#B9C9BD"; g.fillText(T.breedName(pet) + " · " + T.age(pet) + " · " + String(pet.weight).replace(".", ",") + " kg", 270, 228);
+    g.font = "28px " + SANS; g.fillStyle = "#B9C9BD"; g.fillText([T.breedName(pet), T.age(pet)].filter(Boolean).join(" · ") + " · " + String(pet.weight).replace(".", ",") + " kg", 270, 228);
     var y = 360;
     if (pet.allergy && pet.allergy.length) { g.fillStyle = "#F7DCD1"; g.beginPath(); if (g.roundRect) g.roundRect(64, y - 44, W - 128, 70, 18); else g.rect(64, y - 44, W - 128, 70); g.fill(); g.fillStyle = "#B4372B"; g.font = "600 30px " + SANS; g.fillText("Tål inte " + pet.allergy.join(", "), 92, y); y += 80; }
     [["mat", "Mat"], ["rutin", "Rutiner"], ["med", "Mediciner"], ["mer", "Bra att veta"]].forEach(function (k) {
@@ -258,7 +258,7 @@
     var c = care(pet), hund = pet.species === "hund";
     return '<article class="lp" id="lpCard" aria-label="Efterlysning för ' + esc(pet.name) + '"><header><span>Borta' + (c.plats ? " från " + esc(c.plats) : "") + '</span><h3>Har du sett ' + esc(pet.name) + "?</h3></header>" +
       '<div class="lp-img">' + (photo(pet) ? '<img src="' + esc(photo(pet)) + '" alt="">' : "") + "</div>" +
-      '<div class="lp-b"><p class="lp-k">' + esc(c.kann || T.breedName(pet)) + "</p><p>" + esc([T.breedName(pet), T.age(pet), String(pet.weight).replace(".", ",") + " kg"].join(" · ")) + "</p>" + (c.nar ? "<p>Försvann " + esc(c.nar) + "</p>" : "") +
+      '<div class="lp-b"><p class="lp-k">' + esc(c.kann || T.breedName(pet)) + "</p><p>" + esc([T.breedName(pet), T.age(pet), String(pet.weight).replace(".", ",") + " kg"].filter(Boolean).join(" · ")) + "</p>" + (c.nar ? "<p>Försvann " + esc(c.nar) + "</p>" : "") +
       "<p>" + (hund ? "Jaga inte. Ring mig och stanna i närheten om du kan." : "Försök inte fånga " + esc(pet.name) + ". Ring mig och berätta var du såg hen.") + '</p><p class="lp-tel">' + esc(c.tel || c.nodTel || "Ditt telefonnummer") + "</p>" + (c.chip ? '<p class="lp-id">ID-märkt ' + esc(c.chip) + "</p>" : "") + "</div></article>";
   }
   function borta(pet) {
@@ -292,7 +292,7 @@
     g.font = "104px " + SERIF; wrap(g, "Har du sett " + pet.name + "?", 80, 230, W - 160, 110, 1);
     var img = await loadImg(photo(pet)); cover(g, img, 80, 360, W - 160, 760, 40);
     var y = 1210; g.fillStyle = "#14241C"; g.font = "600 46px " + SANS; y = wrap(g, c.kann || T.breedName(pet), 80, y, W - 160, 58, 2) + 6;
-    g.fillStyle = "#56605A"; g.font = "36px " + SANS; g.fillText([T.breedName(pet), T.age(pet), String(pet.weight).replace(".", ",") + " kg"].join(" · ") + (c.nar ? " · försvann " + c.nar : ""), 80, y); y += 58;
+    g.fillStyle = "#56605A"; g.font = "36px " + SANS; g.fillText([T.breedName(pet), T.age(pet), String(pet.weight).replace(".", ",") + " kg"].filter(Boolean).join(" · ") + (c.nar ? " · försvann " + c.nar : ""), 80, y); y += 58;
     g.fillStyle = "#14241C"; g.font = "34px " + SANS; wrap(g, hund ? "Jaga inte. Ring mig och stanna i närheten om du kan." : "Försök inte fånga " + pet.name + ". Ring mig och berätta var du såg hen.", 80, y, W - 160, 46, 2);
     g.fillStyle = "#F7BE38"; g.beginPath(); if (g.roundRect) g.roundRect(80, H - 250, W - 160, 170, 34); else g.rect(80, H - 250, W - 160, 170); g.fill();
     g.fillStyle = "#14241C"; g.font = "600 30px " + SANS; g.fillText("RING", 130, H - 185); g.font = "84px " + SERIF; g.fillText(c.tel || c.nodTel || "", 130, H - 108);

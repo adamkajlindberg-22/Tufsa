@@ -58,7 +58,7 @@
   }
   function petLine() {
     var c = cur();
-    return c.name + (T.isEx() ? " (exempeldjur)" : "") + ", " + c.species + ", " + T.breedName(c) + ", " + T.age(c) + ", " + c.weight + " kg, bröst " + c.chest + " cm, hals " + c.neck + " cm, rygg " + c.back + " cm, allergier: " + ((c.allergy || []).join(", ") || "inga") + ", aktivitet " + c.activity + ", bor i " + c.home;
+    return c.name + (T.isEx() ? " (exempeldjur)" : "") + ", " + c.species + ", " + [T.breedName(c), T.age(c)].filter(Boolean).join(", ") + ", " + c.weight + " kg, bröst " + c.chest + " cm, hals " + c.neck + " cm, rygg " + c.back + " cm, allergier: " + ((c.allergy || []).join(", ") || "inga") + ", aktivitet " + c.activity + ", bor i " + c.home;
   }
   function catalogLines() {
     return D.P.map(function (p) { return p.id + " | " + p.n + " | " + p.a + " | " + kr(p.pr); }).join("\n");
