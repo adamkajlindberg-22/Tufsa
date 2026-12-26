@@ -61,7 +61,14 @@
     return c.name + (T.isEx() ? " (exempeldjur)" : "") + ", " + c.species + ", " + [T.breedName(c), T.age(c)].filter(Boolean).join(", ") + ", " + c.weight + " kg, bröst " + c.chest + " cm, hals " + c.neck + " cm, rygg " + c.back + " cm, allergier: " + ((c.allergy || []).join(", ") || "inga") + ", aktivitet " + c.activity + ", bor i " + c.home;
   }
   function catalogLines() {
-    return D.P.map(function (p) { return p.id + " | " + p.n + " | " + p.a + " | " + kr(p.pr); }).join("\n");
+    /* ett stort sortiment kortas till det som hör till frågan; resten hittar Nosa med sökverktyget */
+    var l = D.P, tak = 120, extra = "";
+    if (l.length > tak) {
+      var me = S.chat.filter(function (m) { return m.r === "me"; }).slice(-2).map(function (m) { return m.t; }).join(" "), traff = T.sokIds ? T.sokIds(me) || {} : {}, w = norm(me).split(/\s+/).filter(function (x) { return x.length > 3; }), c = cur();
+      l = l.map(function (p, i) { var h = norm(p.n + " " + p.cat + " " + (p.t || []).join(" ")), s = traff[p.id] != null ? 6 : 0; w.forEach(function (x) { if (h.indexOf(x) >= 0) s += 3; }); if (p.a === c.species || p.a === "alla") s += 2; if (p.best) s++; return [s, i, p]; }).sort(function (a, b) { return b[0] - a[0] || a[1] - b[1]; }).slice(0, tak).map(function (x) { return x[2]; });
+      extra = "\n(Urval: " + tak + " av " + D.P.length + " produkter. Finns inte svaret här, sök med search_products.)";
+    }
+    return l.map(function (p) { return p.id + " | " + p.n + " | " + p.a + " | " + kr(p.pr); }).join("\n") + extra;
   }
   function prodInfo(p) {
     var c = cur(), f = T.fit(p, c);

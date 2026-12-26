@@ -151,7 +151,8 @@
     if (t.ras) { var b = t.ras.b, h = t.ras.sp === "hund", s = [T.sizeOf(h ? "chest" : "catchest", b.ch), T.sizeOf(h ? "neck" : "catneck", b.nk)]; return { k: b.n, x: "En vuxen " + b.n.toLowerCase() + " väger ofta runt " + String(b.w).replace(".", ",") + " kg." + (s[0] ? " Det brukar bli storlek " + s[0] + " i selar och täcken" + (s[1] && s[1] !== "En storlek" ? " och " + s[1] + " i halsband" : "") + "." : "") + " Mät gärna innan du köper.", h: "storleksguiden", l: "Så mäter du" }; }
     return null;
   }
-  ON.searchQ = function (el) {
+  ON.searchQ = function (el) { T.snart("sok", function () { if (el.isConnected) sokSkriv(el); }); };
+  function sokSkriv(el) {
     var q = el.value.trim(); if (platt(q).length < 2) { $("#sres").innerHTML = forslag(); $("#sqN").textContent = ""; return; }
     var r = produkter(q), t = r.t, sv = kortSvar(q, t), lang = /\?\s*$/.test(q) || (sv && sv.nosa), pg = sidor(t), tot, visa, ut = "", sak = null;
     if (r.topp < 10 && pg.length) r.p = []; /* ordet nämns bara i en beskrivning, sidan är det rätta svaret */
@@ -168,6 +169,6 @@
     if (!sv && !tot && !pg.length && !sak) ut = '<p class="s-tom">Inga träffar på ”' + esc(q) + "”.</p>";
     if (!sv && !tot && !pg.length || sak) ut += '<div class="s-nosa"><button type="button" class="btn pri sm" data-act="nosaAskQ" data-q="' + esc(q) + '">Fråga Nosa om det</button></div>' + (pg.length ? "" : forslag());
     $("#sres").innerHTML = ut; $("#sqN").textContent = tot ? tot + (tot === 1 ? " produkt" : " produkter") : pg.length || sv ? "Svar och sidor hittades" : "Inga träffar";
-  };
+  }
   ACT.sokAlla = function () { var q = $("#sq").value.trim(); minns(q); T.shopSok(q); };
 })();

@@ -6,12 +6,16 @@
   /* mitt x, mitt y, versalhöjd, största bredd: som andel av bildens bredd och höjd */
   var PLATS = { "p-id-bricka": [.4843, .496, .034, .158, .1], "c-id-bricka": [.499, .582, .058, .64, .1], "p-namnskal": [.501, .5675, .0165, .2, .3], "c-namnskal": [.505, .534, .064, .4, .3] };
   function namn(typ) { var c = typ === "id-bricka" ? T.petFor("hund") : T.cur(); return c && !c.ex ? String(c.name).trim().toUpperCase().slice(0, 12) : ""; }
-  function bild(src) { return new Promise(function (ok, nej) { var i = new Image(); i.onload = function () { ok(i); }; i.onerror = nej; i.src = src; }); }
+  /* bilden packas upp utanför sidans egen tråd när webbläsaren kan det */
+  function bild(src) { return window.createImageBitmap && window.fetch ? fetch(src).then(function (r) { if (!r.ok) throw 0; return r.blob(); }).then(function (b) { return createImageBitmap(b); }).catch(function () { return bildEl(src); }) : bildEl(src); }
+  function bildEl(src) { return new Promise(function (ok, nej) { var i = new Image(); i.onload = function () { (i.decode ? i.decode() : Promise.resolve()).then(function () { ok(i); }, function () { ok(i); }); }; i.onerror = nej; i.src = src; }); }
+  /* packas i bakgrunden, så att sidan aldrig stannar medan namnet graveras */
+  function url(k) { return new Promise(function (ok, nej) { k.toBlob(function (b) { if (!b) { nej(); return; } var f = new FileReader(); f.onload = function () { ok(f.result); }; f.onerror = nej; f.readAsDataURL(b); }, "image/webp", .92); }); }
   async function rita(m, n) {
     var nyc = m[1] + "-" + m[2], P = PLATS[nyc], c = m[3] || "", i = await bild(T.IMG + nyc + c + "-tom.webp"), mork = c === "-c3";
     var fam = (getComputedStyle(document.body).fontFamily || "sans-serif"); try { await document.fonts.load("600 40px " + fam, n); } catch (e) { }
-    var W = m[1] === "p" ? 1100 : i.naturalWidth, H = Math.round(W * i.naturalHeight / i.naturalWidth), k = document.createElement("canvas"); k.width = W; k.height = H;
-    var g = k.getContext("2d"), fs = P[2] * H / .7, x = P[0] * W; g.drawImage(i, 0, 0, W, H); g.textBaseline = "alphabetic"; g.textAlign = "left";
+    var liten = m[4] === "-480" || m[4] === "-320", W = m[1] === "p" ? (liten ? 560 : 1400) : liten ? 360 : i.naturalWidth || i.width, H = Math.round(W * (i.naturalHeight || i.height) / (i.naturalWidth || i.width)), k = document.createElement("canvas"); k.width = W; k.height = H;
+    var g = k.getContext("2d"), fs = P[2] * H / .7, x = P[0] * W; g.imageSmoothingQuality = "high"; g.drawImage(i, 0, 0, W, H); if (i.close) i.close(); g.textBaseline = "alphabetic"; g.textAlign = "left";
     function matt() { g.font = "600 " + fs + "px " + fam; var w = 0; for (var j = 0; j < n.length; j++) w += g.measureText(n[j]).width + (j ? fs * P[4] : 0); return w; }
     var b = matt(), mx = P[3] * W; if (b > mx) { fs *= mx / b; b = matt(); }
     var y = P[1] * H + fs * .35, d = Math.max(.7, fs * .035);
@@ -19,17 +23,24 @@
     if (m[2] === "id-bricka" && mork) { skriv(-d, -d, "rgba(0,0,0,.6)"); skriv(0, 0, "#C9CED3"); }
     else if (m[2] === "namnskal" && c) { skriv(-d, -d, "rgba(0,0,0,.4)"); skriv(0, 0, "rgba(255,249,236,.82)"); }
     else { skriv(d, d, "rgba(255,255,255,.62)"); skriv(0, 0, m[2] === "id-bricka" ? "rgba(46,38,28,.9)" : "rgba(60,48,36,.82)"); }
-    return k.toDataURL("image/webp", .9);
+    return url(k);
   }
   function byt(im) {
     var src = im.getAttribute("src") || "", m = src.match(RE), n, nyckel; if (!m || im.closest("[data-exempel]") || !(n = im.dataset.text ? im.dataset.text.toUpperCase() : namn(m[2]))) return;
-    nyckel = m[1] + m[2] + (m[3] || "") + n; im.removeAttribute("srcset"); if (im.alt && /DORIS/i.test(im.alt)) im.alt = im.alt.replace(/DORIS/i, n);
+    nyckel = m[1] + m[2] + (m[3] || "") + (m[4] === "-480" || m[4] === "-320" ? "s" : "") + n; im.removeAttribute("srcset"); if (im.alt && /DORIS/i.test(im.alt)) im.alt = im.alt.replace(/DORIS/i, n);
     if (minne[nyckel]) { im.src = minne[nyckel]; return; }
     im.setAttribute("data-gv", nyckel); im.src = T.IMG + m[1] + "-" + m[2] + (m[3] || "") + "-tom.webp";
+    im._gv = [m, n, nyckel]; if (nara) nara.observe(im); else gravera(m, n, nyckel);
+  }
+  /* bilder långt ner på sidan graveras först när man närmar sig dem */
+  var nara = window.IntersectionObserver ? new IntersectionObserver(function (l) { l.forEach(function (x) { if (!x.isIntersecting) return; nara.unobserve(x.target); var g = x.target._gv; if (g) gravera(g[0], g[1], g[2]); }); }, { rootMargin: "500px" }) : null;
+  function gravera(m, n, nyckel) {
+    if (minne[nyckel]) { klar(nyckel); return; }
     if (!vantar[nyckel]) vantar[nyckel] = rita(m, n).then(function (u) {
-      minne[nyckel] = u; T.$$('img[data-gv="' + nyckel + '"]').forEach(function (e) { e.removeAttribute("data-gv"); e.src = u; });
+      minne[nyckel] = u; klar(nyckel);
     }).catch(function () { }).then(function () { delete vantar[nyckel]; });
   }
+  function klar(nyckel) { document.querySelectorAll('img[data-gv="' + nyckel + '"]').forEach(function (e) { e.removeAttribute("data-gv"); e.src = minne[nyckel]; }); }
   function sok(e) { if (e.nodeType !== 1) return; if (e.tagName === "IMG") byt(e); else e.querySelectorAll('img[src*="id-bricka"],img[src*="namnskal"]').forEach(byt); }
   new MutationObserver(function (l) { l.forEach(function (r) { if (r.type === "attributes") { if (!r.target.hasAttribute("data-gv")) byt(r.target); } else r.addedNodes.forEach(sok); }); })
     .observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["src"] });

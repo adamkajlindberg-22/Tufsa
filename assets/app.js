@@ -339,7 +339,7 @@ window.T = (function () {
     var ph = PH[view.name], hd = $(".page-head", main);
     if (ph && hd) { hd.classList.add("has-ph"); hd.insertAdjacentHTML("beforeend", '<div class="ph-img">' + limg(ph[0], ph[1]) + "</div>"); }
     phx(hd, view.name);
-    if (AFTER[view.name] && !$(".nere", main)) AFTER[view.name](view.arg); chrome(); reveal(); arc(); document.documentElement.setAttribute("data-klar", "");
+    if (AFTER[view.name] && !$(".nere", main)) AFTER[view.name](view.arg); chrome(); reveal(); merSe(); arc(); document.documentElement.setAttribute("data-klar", "");
   }
   /* Sidhuvudet på varje undersida: ett färgat kort med en stor sol och en produkt som svävar. */
   var HX = { saknas: [3, "studs-boll"], omsorg: [2, "id-bricka"], modell:[1,"nord-sele"], butik: [0, "stig-sele"], djurpasset: [2, "pet-hund"], nosa: [3, "", "nosa"], kassa: [1], tack: [0, "sten-skal"], kundservice: [2, "knut-rep"], presentkort: [0, "fodelsedagspaket"], villkor: [4, "tassvax"], ordrar: [2], storleksguiden: [1], personligt: [4], pafyllning: [3], sasong: [3], matkollen: [2, "", "matkoll"], lek: [0, "", "kort"], start: [0], journal: [0], om: [1], konto: [1], onskelista: [2, "fjader-vippa"], angra: [0, "knut-rep"] };
@@ -399,6 +399,7 @@ window.T = (function () {
     if (!V[name]) { name = "saknas"; arg = null; }
     if (shop.hit && name !== "butik" && name !== "produkt") { shop.hit = false; shop.q = ""; }
     var trav = !viaLink && !first, back = trav ? pos[h] || 0 : 0, prev = view, was = first; viaLink = false; first = false;
+    if (!trav && name === "butik") delete MER.butik;
     var swap = function () {
       view = { name: name, arg: arg }; closeAll(); toastBort(); render(); here = ADR.key(); window.scrollTo(0, back);
       if (VT && trav && prev.name === "produkt" && name !== "produkt") { var im = $('.pc-img[href="#p-' + prev.arg + '"],.pc-img[href="' + ADR.url("p-" + prev.arg) + '"]', main), r = im && im.getBoundingClientRect(); if (r && r.bottom > 0 && r.top < innerHeight) vtName(im, "pimg"); }
@@ -674,22 +675,28 @@ window.T = (function () {
       /* Filmen pausar när den inte syns, så att den inte drar batteri längre ner på sidan. */
       if (window.IntersectionObserver) { io = new IntersectionObserver(function (e) { if (dead) return; if (e[0].isIntersecting) play(); else vid.pause(); }); io.observe(sf); }
     }
+    /* läget mäts en gång och efter storleksändringar; när filmen är passerad görs inget alls förrän den syns igen */
+    var topp = 0, hojd = 1, slut = false, finSyns = false, finIo = null;
+    function mat() { topp = sf.getBoundingClientRect().top + scrollY; hojd = sf.offsetHeight; slut = false; read(); }
+    if (fin && !reduce && window.IntersectionObserver) { finIo = new IntersectionObserver(function (e) { finSyns = e[0].isIntersecting; read(); }); finIo.observe(finBox); }
     function paint() {
       raf = 0; if (dead) return;
-      var r = sf.getBoundingClientRect(), p = Math.max(0, Math.min(1, -r.top / Math.max(1, sf.offsetHeight - innerHeight)));
-      document.body.classList.toggle("over", r.bottom > 80);
-      document.body.classList.toggle("over-glass", r.bottom > 80 && r.bottom < innerHeight - 4);
+      var y = scrollY, bot = topp + hojd - y, p = Math.max(0, Math.min(1, (y - topp) / Math.max(1, hojd - innerHeight)));
+      if (finSyns) { var fr = finBox.getBoundingClientRect(); fin.style.transform = "translateY(" + (-(fr.top / innerHeight) * 6 - 6) + "%)"; }
+      if (bot < 0 && slut) return; slut = bot < 0;
+      document.body.classList.toggle("over", bot > 80);
+      document.body.classList.toggle("over-glass", bot > 80 && bot < innerHeight - 4);
       bands.forEach(function (b) {
         var a = +b.dataset.in, z = +b.dataset.out, o = Math.max(0, Math.min(1, (p - a) / .05, (z - p) / .05));
+        if (b._o === o && (!o || o === 1)) return; b._o = o;
         b.style.opacity = o; b.style.visibility = o ? "visible" : "hidden"; b.style.transform = reduce ? "" : "translateY(" + (1 - o) * (p < a + .05 ? 26 : -26) + "px)";
       });
       prog.style.transform = "scaleX(" + p + ")"; cue.style.opacity = p > .02 ? 0 : 1;
       if (!reduce) media.style.transform = "scale(" + (1 + p * .07).toFixed(4) + ")";
-      if (fin && !reduce) { var fr = finBox.getBoundingClientRect(); if (fr.top < innerHeight && fr.bottom > 0) fin.style.transform = "translateY(" + (-(fr.top / innerHeight) * 6 - 6) + "%)"; }
     }
     function read() { if (!raf && !dead) raf = requestAnimationFrame(paint); }
-    addEventListener("scroll", read, { passive: true }); addEventListener("resize", read);
-    cleanups.push(function () { dead = true; cancelAnimationFrame(raf); if (io) io.disconnect(); removeEventListener("scroll", read); removeEventListener("resize", read); document.body.classList.remove("over", "over-glass"); try { vid.pause(); } catch (e) { } });
+    addEventListener("scroll", read, { passive: true }); addEventListener("resize", mat); topp = sf.getBoundingClientRect().top + scrollY; hojd = sf.offsetHeight;
+    cleanups.push(function () { dead = true; cancelAnimationFrame(raf); if (io) io.disconnect(); if (finIo) finIo.disconnect(); removeEventListener("scroll", read); removeEventListener("resize", mat); document.body.classList.remove("over", "over-glass"); try { vid.pause(); } catch (e) { } });
     if (document.documentElement.hasAttribute("data-klar")) paint(); else read(); /* första gången: låt sidan läggas ut en gång, inte två */
   };
 
@@ -752,17 +759,41 @@ window.T = (function () {
   function shopGrid(list) {
     /* i en lång lista bryter ett verktyg av rutnätet då och då */
     var paus = list.length > 11 && !shop.q && !nFilters() && T.butikKort ? { 4: 0, 15: 1, 26: 2 } : {};
-    if (list.length) return '<div class="grid">' + list.map(function (p, i) { return (paus[i + 1] != null && i + 3 < list.length ? card(p) + T.butikKort(paus[i + 1]) : card(p)); }).join("") + "</div>";
+    if (list.length) return '<div class="grid">' + merLista("butik", [shop.a, shop.cat, shop.fit, shop.sort, shop.q, shop.sz, shop.fam, shop.mv && shop.mt, shop.mv, shop.pmin, shop.pmax, cur().id].join("|"), list.length, { html: function (a, z) { return list.slice(a, z).map(function (p, k) { var i = a + k; return (paus[i + 1] != null && i + 3 < list.length ? card(p) + T.butikKort(paus[i + 1]) : card(p)); }).join(""); } }) + "</div>";
     var c = cur(), any = shop.q || nFilters(), q = esc(shop.q.trim()), ids = q && T.sokIds ? T.sokIds(shop.q) || {} : {}, alla = D.P.filter(function (p) { return ids[p.id] != null; }).length;
     if (alla) return '<div class="panel acct-empty"><div><h3>Inte här, men i resten av butiken.</h3><p>”' + q + "” ger " + (alla === 1 ? "en träff" : alla + " träffar") + ' om du söker i hela sortimentet.</p></div><button class="btn pri sm" data-act="shopAlla">Visa ' + (alla === 1 ? "träffen" : "alla " + alla) + "</button></div>";
     if (q) return '<div class="panel acct-empty"><div><h3>Inga träffar på ”' + q + '”.</h3><p>Prova ett annat ord, eller fråga Nosa om du är osäker på vad det heter.</p></div><div class="acts"><button class="btn pri sm" data-act="shopClear">Rensa sökningen</button><a class="btn ghost sm" href="#nosa">Fråga Nosa</a></div></div>';
     return '<div class="panel acct-empty"><div><h3>Inget matchar just nu.</h3><p>' + (any ? "Ta bort ett filter, så visas fler produkter." : "Inget i den här kategorin passar " + esc(c.name) + " just nu.") + "</p></div>" + (any ? '<button class="btn ghost sm" data-act="shopClear">Rensa filtren</button>' : "") + "</div>";
   }
+  /* Långa listor fylls på i omgångar, så att ett stort sortiment öppnas lika snabbt som ett litet.
+     Nästa omgång hämtas innan man når den; efter några omgångar tar en knapp över, så att sidfoten går att nå. */
+  var MER = {}, merIo = null;
+  function merLista(id, key, tot, o) {
+    var m = MER[id]; if (!m || m.key !== key) m = MER[id] = { key: key, n: o.steg || 24 };
+    m.tot = tot; m.html = o.html; m.steg = o.steg || 24; m.auto = o.auto || 96; if (o.minst > m.n) m.n = o.minst;
+    return o.html(0, Math.min(m.n, tot)) + merRad(id);
+  }
+  function merRad(id) { var m = MER[id]; return m.n >= m.tot ? "" : '<div class="mer" data-mer="' + id + '"><p class="note">' + m.n + " av " + m.tot + ' visas</p><button type="button" class="btn ghost" data-act="mer" data-id="' + id + '">Visa fler</button></div>'; }
+  function merFyll(id, hand) {
+    var row = $('.mer[data-mer="' + id + '"]', main), m = MER[id], a = m && m.n, first; if (!row || !m) return;
+    m.n = Math.min(m.tot, a + m.steg); row.insertAdjacentHTML("beforebegin", m.html(a, m.n)); if (hand) { first = row.parentNode.children[[].indexOf.call(row.parentNode.children, row) - (m.n - a)]; }
+    row.outerHTML = merRad(id); if (first) { var f = first.matches("button,a") ? first : $("h3 a, button, a", first); if (f) f.focus({ preventScroll: true }); } merSe();
+  }
+  function merSe() {
+    if (merIo) merIo.disconnect(); if (!window.IntersectionObserver) return;
+    merIo = new IntersectionObserver(function (l) { l.forEach(function (x) { var id = x.target.dataset.mer, m = MER[id]; if (x.isIntersecting && m && m.n < m.auto) merFyll(id); }); }, { rootMargin: "900px 0px" });
+    $$(".mer", main).forEach(function (e) { merIo.observe(e); });
+  }
+  ACT.mer = function (el) { merFyll(el.dataset.id, true); };
   ACT.shopAlla = function () { shopSok(shop.q); };
   function liveCount(l) { var t = nProd(l.length); $("#shopN").textContent = t; var sb = $("#fsShow"); if (sb) sb.textContent = "Visa " + t; }
   /* "Visa alla" i sökrutan: butiken med sökordet ifyllt och inga andra filter */
   function shopSok(q) { shop.a = shop.cat = shop.sz = shop.fam = ""; shop.fit = false; shop.mv = 0; shop.pmin = shop.pmax = null; shop.sort = "rek"; shop.q = String(q || "").slice(0, 60); shop.hit = true; closeAll(); if (view.name === "butik" && !view.arg) { render(); scrollTo(0, 0); } else go("butik"); }
-  ON.shopQ = function (el) { shop.q = el.value; var hh = $(".shop-hit h1"); if (hh && shop.q.trim()) hh.textContent = "”" + shop.q.trim() + "”"; var l = shopList(); $("#shopRes").innerHTML = shopGrid(l); liveCount(l); reveal(); };
+  /* den skrivna bokstaven ritas först, träffarna strax efter; skriver man vidare hoppas mellanlägena över */
+  var snartT = {};
+  function snart(k, f) { clearTimeout(snartT[k]); snartT[k] = setTimeout(function () { requestAnimationFrame(function () { snartT[k] = setTimeout(f, 0); }); }, 0); }
+  ON.shopQ = function (el) { shop.q = el.value; snart("butik", function () { if (view.name === "butik" && $("#shopRes")) shopSkriv(); }); };
+  function shopSkriv() { var hh = $(".shop-hit h1"); if (hh && shop.q.trim()) hh.textContent = "”" + shop.q.trim() + "”"; var l = shopList(); $("#shopRes").innerHTML = shopGrid(l); liveCount(l); reveal(); merSe(); }
   ACT.shopClear = function () { shop.hit = false; shop.q = ""; shop.sz = ""; shop.fam = ""; shop.fit = false; shop.mv = 0; shop.pmin = shop.pmax = null; render(); };
   ACT.shopSet = function (el) { var k = el.dataset.k; shop[k] = shop[k] === el.dataset.v && /sz|fam/.test(k) ? "" : el.dataset.v; if (k === "a" || k === "cat") shop.sz = ""; render(); };
   ACT.shopOff = function (el) { var k = el.dataset.k; if (k === "pris") shop.pmin = shop.pmax = null; else if (k === "mt") shop.mv = 0; else if (k === "fit") shop.fit = false; else shop[k] = ""; render(); };
@@ -1053,5 +1084,5 @@ window.T = (function () {
   ACT.swapSize = function (el) { sw.size = el.dataset.s; sw.fok = "swapSize"; swapModal(); };
   ACT.swapDo = function () { orders()[sw.o].items[sw.i].swap = sw.size; save(); closeAll(); render(); toast("Storleksbytet till " + sw.size + " är registrerat"); };
 
-  return { FARG: FARG, shopSok: shopSok, tidy: tidy, tidyPet: tidyPet, live: live, lik: lik, exProd: exProd, thumbI: thumbI, has: has, mailOn: mailOn, mejla: mejla, pris: pris, buyable: buyable, toolList: toolList, inShop: inShop, shopOn: shopOn, model: model, setModel: setModel, onModel: onModel, mmStamp: mmStamp, wearable: wearable, aff: aff, EXM: EXM, STK: STK, eta: eta, cutoff: cutoff, price: price, FREE: FREE, SHIP: SHIP, DEL: DEL, cartTotal: cartTotal, chrome: chrome, reveal: reveal, HEART: HEART, onSave: function (f) { saveHooks.push(f); }, onLeave: function (f) { cleanups.push(f); }, passCard: passCard, PAW: PAW, A: A, D: D, S: S, $: $, $$: $$, esc: esc, kr: kr, V: V, AFTER: AFTER, ACT: ACT, ON: ON, save: save, render: render, go: go, route: route, modal: modal, toast: toast, closeAll: closeAll, pets: pets, cur: cur, isEx: isEx, petFor: petFor, prod: prod, gen: gen, sizeOf: sizeOf, fit: fit, fitLine: fitLine, art: art, card: card, avatar: avatar, who: who, bday: bday, age: age, breedName: breedName, addCart: addCart, thumb: thumb, cut: cut, cutDim: cutDim, hasCP: hasCP, psrc: psrc, pset: pset, limg: limg, IMG: IMG, exNote: exNote, seasonPanel: seasonPanel, faq: faq, journalCards: journalCards, EX: EX, view: function () { return view; }, orders: function () { return orders(); }, ARROW: ARROW };
+  return { FARG: FARG, shopSok: shopSok, tidy: tidy, tidyPet: tidyPet, live: live, lik: lik, exProd: exProd, snart: snart, merLista: merLista, merSe: merSe, thumbI: thumbI, has: has, mailOn: mailOn, mejla: mejla, pris: pris, buyable: buyable, toolList: toolList, inShop: inShop, shopOn: shopOn, model: model, setModel: setModel, onModel: onModel, mmStamp: mmStamp, wearable: wearable, aff: aff, EXM: EXM, STK: STK, eta: eta, cutoff: cutoff, price: price, FREE: FREE, SHIP: SHIP, DEL: DEL, cartTotal: cartTotal, chrome: chrome, reveal: reveal, HEART: HEART, onSave: function (f) { saveHooks.push(f); }, onLeave: function (f) { cleanups.push(f); }, passCard: passCard, PAW: PAW, A: A, D: D, S: S, $: $, $$: $$, esc: esc, kr: kr, V: V, AFTER: AFTER, ACT: ACT, ON: ON, save: save, render: render, go: go, route: route, modal: modal, toast: toast, closeAll: closeAll, pets: pets, cur: cur, isEx: isEx, petFor: petFor, prod: prod, gen: gen, sizeOf: sizeOf, fit: fit, fitLine: fitLine, art: art, card: card, avatar: avatar, who: who, bday: bday, age: age, breedName: breedName, addCart: addCart, thumb: thumb, cut: cut, cutDim: cutDim, hasCP: hasCP, psrc: psrc, pset: pset, limg: limg, IMG: IMG, exNote: exNote, seasonPanel: seasonPanel, faq: faq, journalCards: journalCards, EX: EX, view: function () { return view; }, orders: function () { return orders(); }, ARROW: ARROW };
 })();

@@ -104,7 +104,8 @@
     if (all) return l;
     l = l.filter(function (p) { return !ai.cat || p.cat === ai.cat; });
     if (q) { var so = T.sokIds(ai.q); l = l.filter(function (p) { return so[p.id]; }); }
-    var key = { bast: function (p) { return (exFor(ph, p.id).length ? 0 : 1000) + list().indexOf(p); }, billig: function (p) { return p.pr; }, dyr: function (p) { return -p.pr; }, namn: null }[ai.sort];
+    var plats = {}; list().forEach(function (p, i) { plats[p.id] = i + (exFor(ph, p.id).length ? 0 : 1e5); });
+    var key = { bast: function (p) { return plats[p.id]; }, billig: function (p) { return p.pr; }, dyr: function (p) { return -p.pr; }, namn: null }[ai.sort];
     return l.slice().sort(function (a, b) { return key ? key(a) - key(b) : a.n.localeCompare(b.n, "sv"); });
   }
   function cats() { var seen = {}; catalogue(true).forEach(function (p) { seen[p.cat] = 1; }); return D.CATS.filter(function (c) { return seen[c.id]; }); }
@@ -163,10 +164,10 @@
     return '<div class="ai-cat panel stack"><div class="ai-cat-h"><h2>Välj plagg</h2><span class="note">' + (tot ? tot + " till " + (spOf(ph) === "katt" ? "katt" : "hund") : "") + "</span></div>" +
       (tot > 8 ? '<div class="ai-cat-f"><input class="field" type="search" placeholder="Sök plagg" value="' + esc(ai.q) + '" data-on="aiQ" aria-label="Sök bland plaggen"><select class="field" data-ch="aiSort" aria-label="Sortera">' + [["bast", "Passar bäst"], ["billig", "Lägsta pris"], ["dyr", "Högsta pris"], ["namn", "Namn"]].map(function (o) { return '<option value="' + o[0] + '"' + (ai.sort === o[0] ? " selected" : "") + ">" + o[1] + "</option>"; }).join("") + "</select></div>" : "") +
       (cs.length > 1 && tot > 8 ? '<div class="chips ai-cats"><button type="button" class="chip" data-act="aiCat" data-v="" aria-pressed="' + !ai.cat + '">Alla</button>' + cs.map(function (c) { return '<button type="button" class="chip" data-act="aiCat" data-v="' + c.id + '" aria-pressed="' + (ai.cat === c.id) + '">' + esc(c.n) + "</button>"; }).join("") + "</div>" : "") +
-      (l.length ? '<div class="ai-grid" id="aiGrid">' + l.map(function (p) {
+      (l.length ? '<div class="ai-grid" id="aiGrid">' + T.merLista("plagg", [ph && ph.id, ai.q, ai.cat, ai.sort].join("|"), l.length, { auto: 1e4, minst: l.map(function (p) { return p.id; }).indexOf(ai.items[0] && ai.items[0].pid) + 1, html: function (a, z) { return l.slice(a, z).map(function (p) {
         var inn = ai.items.some(function (it) { return it.pid === p.id; }), f = sizeFor(p, ph);
         return '<button type="button" class="ai-pc' + (inn ? " in" : "") + '" data-act="aiPick" data-id="' + p.id + '" aria-pressed="' + inn + '"><span class="ai-pc-i"><img src="' + pim(p, 0) + '" alt="" loading="lazy"></span><b>' + esc(p.n) + "</b><small>" + kr(p.pr) + (f && f !== "En storlek" ? " · storlek " + esc(f) : "") + "</small></button>";
-      }).join("") + "</div>" : (tot ? '<p class="note">Inget plagg matchar sökningen.</p>' : '<p class="note">Just nu finns inga plagg att prova här. Rätt storlek står på varje produkt i butiken.</p><div class="acts"><a class="btn ghost" href="#butik/' + spOf(ph) + '">Till butiken</a></div>')) +
+      }).join(""); } }) + "</div>" : (tot ? '<p class="note">Inget plagg matchar sökningen.</p>' : '<p class="note">Just nu finns inga plagg att prova här. Rätt storlek står på varje produkt i butiken.</p><div class="acts"><a class="btn ghost" href="#butik/' + spOf(ph) + '">Till butiken</a></div>')) +
       (demoEx(ph) ? '<p class="note">På ett eget foto provar du alla plagg i butiken.</p>' : "") + "</div>";
   }
   function whoPanel() {
@@ -222,7 +223,8 @@
   ACT.aiCmp = function () { ai.cmp = !ai.cmp; keepY(); toStage(); };
   ACT.aiCat = function (el) { ai.cat = el.dataset.v; keepY(); };
   ON.aiSort = function (el) { ai.sort = el.value; keepY(); };
-  ON.aiQ = function (el) { ai.q = el.value; var g = $(".ai-cat"); if (!g) return; var tmp = document.createElement("div"); tmp.innerHTML = grid(); var ng = tmp.querySelector(".ai-grid, .ai-cat > p.note"), old = g.querySelector(".ai-grid, .ai-cat > p.note"); if (old && ng) old.replaceWith(ng); };
+  ON.aiQ = function (el) { ai.q = el.value; T.snart("plagg", aiSkriv); };
+  function aiSkriv() { var g = $(".ai-cat"); if (!g) return; var tmp = document.createElement("div"); tmp.innerHTML = grid(); var ng = tmp.querySelector(".ai-grid, .ai-cat > p.note"), old = g.querySelector(".ai-grid, .ai-cat > p.note"); if (old && ng) old.replaceWith(ng); T.merSe(); }
   ON.aiScale = function (el) { var it = ai.items[+el.dataset.n]; it.s = +el.value / 100; var b = $('.ai-it[data-n="' + el.dataset.n + '"]'); if (b) b.style.width = it.s * 100 + "%"; };
   ON.aiRot = function (el) { var it = ai.items[+el.dataset.n]; it.r = +el.value; var b = $('.ai-it[data-n="' + el.dataset.n + '"]'); if (b) b.style.setProperty("--rot", it.r + "deg"); };
   ACT.aiFlip = function (el) { var it = ai.items[+el.dataset.n]; it.f = !it.f; keepY(); var b = $("[data-act=aiFlip]"); if (b) b.focus({ preventScroll: true }); };
