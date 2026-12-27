@@ -37,10 +37,10 @@ window.T = (function () {
     d.looks = d.looks.filter(function (x) { return ob(x) && st(x.pid); }); d.sniff = d.sniff.filter(function (x) { return ob(x) && st(x.id); }); d.chat = d.chat.filter(ob);
     d.subs = d.subs.filter(function (x) { return ob(x) && st(x.id) && !isNaN(new Date(x.next)); }); d.subs.forEach(function (x) { x.w = num(x.w, 4); });
     if (!ob(d.acct) || !st(d.acct.mail)) d.acct = null; else if (!st(d.acct.name)) d.acct.name = "Kund";
-    if (!ob(d.addr)) d.addr = null; d.points = Math.max(0, +d.points || 0); if (typeof d.mail !== "string") d.mail = "";
+    if (!ob(d.addr)) d.addr = null; d.points = Math.max(0, +d.points || 0); if (typeof d.mail !== "string") d.mail = ""; if (typeof d.notifyMail !== "string") d.notifyMail = ""; if (!ob(d.watchSize)) d.watchSize = {};
   }
   function load() {
-    var d = { pets: [], act: null, cart: [], fav: [], seen: [], looks: [], subs: [], tries: 0, mail: "", chat: [], chatSave: false, points: 0, wait: false, orders: [], acct: null, watch: [], addr: null, sniff: [] };
+    var d = { pets: [], act: null, cart: [], fav: [], seen: [], looks: [], subs: [], tries: 0, mail: "", chat: [], chatSave: false, points: 0, wait: false, orders: [], acct: null, watch: [], addr: null, sniff: [], watchSize: {}, notifyMail: "" };
     try { var j = JSON.parse(localStorage.getItem(LS) || "null"); if (j) for (var k in d) if (j[k] !== undefined) d[k] = j[k]; } catch (e) { }
     tidy(d);
     var now = Date.now();
@@ -568,6 +568,34 @@ window.T = (function () {
   scrim.addEventListener("click", closeAll);
   modalEl.addEventListener("click", function (e) { if (e.target === modalEl) closeAll(); });
   ACT.close = closeAll;
+  /* Bakåt stänger det som ligger överst (varukorg, sökning, meny, Nosa, filter, stor bild) i stället för att lämna sidan.
+     En öppen ruta får en egen plats i webbläsarens historik, och den platsen tas bort när rutan stängs på annat sätt. */
+  if (ADR.path) (function () {
+    var rot = document.documentElement, egen = false, vantar = 0;
+    function oppen() { return !drawer.hidden || !modalEl.hidden || document.body.classList.contains("nosa-open") || rot.classList.contains("fs-on") || rot.classList.contains("zm-on"); }
+    function lager() { return !!(history.state && history.state.lager); }
+    function kolla() {
+      vantar = 0; if (egen) return;
+      try { if (oppen() && !lager()) history.pushState({ lager: 1 }, "", location.href); else if (!oppen() && lager()) { egen = true; history.back(); } } catch (e) { }
+    }
+    if (lager()) try { history.replaceState(null, "", location.href); } catch (e) { }
+    var mo = new MutationObserver(function () { if (!vantar) vantar = setTimeout(kolla, 0); });
+    [drawer, modalEl].forEach(function (e) { mo.observe(e, { attributes: true, attributeFilter: ["hidden"] }); });
+    [document.body, rot].forEach(function (e) { mo.observe(e, { attributes: true, attributeFilter: ["class"] }); });
+    window.addEventListener("popstate", function () {
+      if (egen) { egen = false; kolla(); return; }
+      if (!oppen() || lager() || ADR.key() !== here) return;
+      if (document.body.classList.contains("nosa-open")) ACT.nosaClose(); else closeAll();
+    });
+  })();
+  /* Två flikar: det som ändras i den ena syns i den andra. Annars skrev den senaste fliken över varukorgen från den första. */
+  window.addEventListener("storage", function (e) {
+    if (e.key !== LS && e.key !== null) return;
+    var d = load(), spara = S.chatSave && d.chatSave, k; for (k in d) if (k !== "chat" || spara) S[k] = d[k];
+    chrome(); if (!drawer.hidden) drawCart();
+    var skriver = $$("input,textarea", main).some(function (i) { return i.type !== "checkbox" && i.type !== "radio" && i.type !== "range" && i.value !== i.defaultValue; });
+    if (igang && !skriver && modalEl.hidden && /^(hem|butik|produkt|onskelista|konto|djurpasset|ordrar|pafyllning|kassa)$/.test(view.name)) render();
+  });
   function cartTotal() { return S.cart.reduce(function (a, i) { return a + (buyable(i) ? price(i) * i.qty : 0); }, 0); }
   function addCart(id, ci, size, note, quiet, amt) {
     if (!inShop(id)) { toast("Det här är en exempelprodukt som inte finns i butiken"); return; }

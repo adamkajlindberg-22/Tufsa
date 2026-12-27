@@ -10,6 +10,8 @@
   var shots = [], after = null, timer = null, pushing = false, again = false, lastSig = "";
   try { shots = (JSON.parse(localStorage.getItem(SK) || "[]") || []).filter(function (x) { return x && IMGRE.test(x.img || ""); }); } catch (e) { shots = []; }
 
+  /* bilder som sparas i en annan flik */
+  addEventListener("storage", function (e) { if (e.key !== SK) return; try { shots = (JSON.parse(e.newValue || "[]") || []).filter(function (x) { return x && IMGRE.test(x.img || ""); }); } catch (x) { return; } if (T.view().name === "konto") paint(); });
   T.shotsWipe = function () { shots = []; keepShots(); if (cloud.state === "moln" && cloud.sure) setTimeout(sync, 300); };
   function keepShots() {
     try { localStorage.setItem(SK, JSON.stringify(shots)); }
@@ -274,7 +276,7 @@
     S.mail = mail; enter(null);
   };
   function wipe() {
-    S.acct = null; S.mail = ""; S.pets = []; S.act = null; S.fav = []; S.looks = []; S.subs = []; S.orders = []; S.points = 0; S.watch = []; S.addr = null; S.sniff = []; S.seen = []; S.chat = []; S.notifyMail = ""; lastSig = "";
+    S.acct = null; S.mail = ""; S.notifyMail = ""; S.pets = []; S.act = null; S.fav = []; S.looks = []; S.subs = []; S.orders = []; S.points = 0; S.watch = []; S.addr = null; S.sniff = []; S.seen = []; S.chat = []; S.notifyMail = ""; lastSig = "";
     T.save(); paint(); if (T.studioLas) T.studioLas(1);
   }
   ACT.acctOut = async function () {

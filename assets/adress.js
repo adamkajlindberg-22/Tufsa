@@ -33,7 +33,7 @@ window.TUFSA_ADR = (function () {
     if (u.hash.length > 1) return u.hash === "#main" ? null : u.hash.slice(1);
     return /\.\w+$/.test(u.pathname) && !/index\.html$/.test(u.pathname) || /^(mejl|shopify|server|verktyg)\b/.test(u.pathname.slice(base.length)) ? null : parse(u.pathname);
   }
-  function set(k, replace) { last = k; try { history[replace ? "replaceState" : "pushState"](null, "", path ? url(k) : location.href.split("#")[0] + "#" + k); } catch (e) { } }
+  function set(k, replace) { last = k; try { var lager = path && history.state && history.state.lager; /* en öppen ruta lämnar sin plats till nästa sida, se app.js */ history[replace || lager ? "replaceState" : "pushState"](replace && lager ? { lager: 1 } : null, "", path ? url(k) : location.href.split("#")[0] + "#" + k); } catch (e) { } }
   function asset(u) { return path ? String(u || "").replace(/^(?:\/[^:]*?)?(assets\/img\/)/, base + "$1") : u; }
 
   /* ---------- rubrik, beskrivning, bild och uppgifter för sökmotorer ---------- */

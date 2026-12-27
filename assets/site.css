@@ -3164,6 +3164,9 @@ h2.h3{font-size:21px;line-height:1.2;letter-spacing:0}
 .fav.pd-dela svg{fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 @media (max-width:360px){#pdMain{padding-inline:10px;font-size:14.5px;white-space:nowrap}}
 
+/* Runda 70: valda knappar syns i Windows högkontrastläge */
+@media (forced-colors:active){[aria-pressed="true"],[aria-current]:not(.logo),[aria-selected="true"]{outline:3px solid Highlight;outline-offset:-3px}}
+
 /* Webbversionen: installationskort */
 #installCard{position:fixed;z-index:80;left:50%;transform:translateX(-50%);bottom:24px;width:min(440px,calc(100% - 24px));display:flex;align-items:center;gap:12px;padding:12px 12px 12px 14px;background:var(--panel);border:1px solid var(--line);border-radius:18px;box-shadow:0 18px 40px -18px rgba(14,42,30,.45);animation:icIn .4s ease both}
 #installCard img{border-radius:11px;flex:none}
