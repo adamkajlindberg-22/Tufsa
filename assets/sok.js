@@ -17,7 +17,7 @@
   var SIDOR = [
     ["sniffa", "Sniffa", "svep swipe gilla spara favoriter tinder"], ["djurpasset", "Djurpasset", "mått vikt allergi pass storlek mitt husdjur lägga in profil"],
     ["provrummet", "Provrummet: på husdjuret", "studion prova kläder foto bild ai före efter montage"], ["provrummet/rummet", "Provrummet: i rummet", "prova hemma rum bild plats mått kamera inredning"],
-    ["storleksguiden", "Storleksguiden", "storlek storlekar mäta måttband bröst hals rygg storlekstabell"], ["matkollen", "Matkollen: får husdjuret äta det?", "matkollen giftigt farligt får äta växter förgiftning mat"],
+    ["storleksguiden", "Storleksguiden", "storlek storlekar mäta måttband bröst hals rygg storlekstabell"], ["matkollen", "Matkollen: får husdjuret äta det?", "matkollen giftigt farligt får äta växter förgiftning mat"], ["promenadkollen", "Promenadkollen: dagens väder", "promenadkollen promenad väder vädret temperatur grader kallt varmt kyla asfalt regn snö mörkt fryser behöver täcke idag"], ["omsorg/dagbok", "Hälsodagboken", "hälsodagbok dagbok hälsa journal symtom klåda kräkning kräks hälta medicin veterinärbesök anteckningar sjuk"],
     ["djurpasset", "Husdjurets färg", "färgtema temafärg byta färg på sidan egen färg tema utseende"],
     ["lek", "Leklådan: lekar och aktivering", "lek leka lekar leklåda aktivera aktivering aktivitet hitta på uttråkad tricks träna nosarbete regnig dag inomhus roligt ensam ensamhet separationsångest"],
     ["omsorg/vikt", "Vikt och mat", "vikt viktkurva våg väga foder fodermängd kalori kcal gram påse övervikt banta"], ["omsorg", "Omsorg: vaktkort och påminnelser", "vaktkort hundvakt kattvakt djurvakt påminnelse kalender vaccin vaccination avmaskning hundpassning"],

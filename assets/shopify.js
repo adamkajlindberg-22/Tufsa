@@ -30,7 +30,7 @@ window.TS = (function () {
   }
 
   /* ---------- fält som läses från varje produkt ---------- */
-  var KEYS = ["djur", "typ", "kategori", "matt", "storlekstabell", "verkliga_matt", "frilagda_bilder", "allergener", "material", "ursprung", "manader", "basta", "prenumeration", "lagsta_pris_30", "tillverkare", "varningar"];
+  var KEYS = ["djur", "typ", "kategori", "matt", "storlekstabell", "verkliga_matt", "frilagda_bilder", "sitter_pa", "allergener", "material", "ursprung", "manader", "basta", "prenumeration", "lagsta_pris_30", "tillverkare", "varningar"];
   /* Betyg från en omdömesapp (till exempel Judge.me eller Okendo) i Shopifys standardfält reviews.rating och reviews.rating_count.
      Utan dem visas inga omdömen alls: exempelomdömena hör bara till exempelsortimentet. */
   var REVIEWS = [{ namespace: "reviews", key: "rating" }, { namespace: "reviews", key: "rating_count" }];
@@ -129,6 +129,9 @@ window.TS = (function () {
       D.CUT[id] = [cuts[0].width, cuts[0].height];
       cuts.forEach(function (c, i) { if (c && i) D.CUT[id + "-c" + i] = [c.width, c.height]; });
     }
+    /* plagget som det sitter på mallfotot, en bild per färg: formas efter kundens eget husdjur i Provrummet */
+    var pa = mf.sitter_pa && mf.sitter_pa.references ? mf.sitter_pa.references.nodes.map(function (n) { return n && n.image ? n.image.url : null; }) : [];
+    if (pa[0]) p.pa = pa;
     /* storlekar och storlekstabell */
     if (sizeOpt) {
       p.sizes = sizeOpt.optionValues.map(function (v) { return v.name; });

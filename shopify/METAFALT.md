@@ -35,6 +35,7 @@ Alla fält ägs av produkten (PRODUCT) och ska vara läsbara för Storefront API
 | `tufsa.matt` | Enradstext, val | Måttet storleken gäller: `chest` (bröst), `neck` (hals), `back` (rygg), `weight` (vikt) | `chest` |
 | `tufsa.storlekstabell` | JSON | Min och max per storlek i cm, eller kg för vikt. Nycklarna är storlekarnas namn i Shopify. | `{"S":[40,52],"M":[52,66],"L":[66,82]}` |
 | `tufsa.verkliga_matt` | JSON | Bredd, höjd, djup i cm per storlek. `"*"` gäller alla storlekar. Krävs för att produkten ska kunna ställas in i ett rum. | `{"M":[85,22,65],"L":[110,24,80]}` |
+| `tufsa.sitter_pa` | Lista med filer (bilder) | Bara plagget, med genomskinlig bakgrund, så som det sitter på mallhunden eller mallkatten. En bild per färg. Se "Plagg som formas efter husdjuret" nedan. | Tre bilder för tre färger |
 | `tufsa.frilagda_bilder` | Lista med filer (bilder) | Produkten utan bakgrund, PNG eller WebP med genomskinlighet. En bild per färg, i samma ordning som färgerna. | Tre bilder för tre färger |
 | `tufsa.allergener` | Lista med enradstext | Råvaror med små bokstäver. Jämförs med allergierna i Djurpasset. | `kyckling`, `vete` |
 | `tufsa.material` | Enradstext | Material, kort | `Återvunnen polyester, aluminiumspännen` |
@@ -57,6 +58,17 @@ Kategorierna i butiken är i dag `selar`, `halsband`, `koppel`, `tacken`, `refle
 ### Frilagda bilder
 
 Provrummet lägger produkten i kundens eget foto, på husdjuret eller i rummet. Därför behöver varje färg en bild av produkten utan bakgrund, ungefär 1000–1600 pixlar på längsta sidan, rakt framifrån eller snett ovanifrån. Produkter utan frilagd bild visas i butiken men inte i verktygen. Har ingen produkt i butiken en frilagd bild visar verktygen exempelprodukterna.
+
+### Plagg som formas efter husdjuret
+
+På kundens eget foto kan ett plagg formas efter kroppen: kunden drar några prickar på plats och plagget följer med, med veck, spännen och skuggor. Det kräver en bild av plagget så som det sitter på mallen.
+
+1. Utgå från mallfotot: `assets/img/ai-doris-fore.webp` för hund (1600 × 1067 pixlar) eller `assets/img/ai-sixten-fore.webp` för katt (1197 × 1600 pixlar).
+2. Gör en bild där mallen bär plagget, i samma ställning och samma storlek. Det är samma sorts bild som exemplen `ai-doris-….webp`.
+3. Klipp ut plagget så att allt annat är genomskinligt. `verktyg/plagg-pa.py` gör det genom att jämföra bilden med och utan plagg.
+4. Ladda upp en WebP eller PNG per färg i `tufsa.sitter_pa`, i samma ordning som färgerna. Beskär inte bilden, för läget i mallfotot talar om var plagget ska sitta.
+
+Plagg utan den bilden går fortfarande att prova på eget foto, men då läggs den frilagda produktbilden på och kunden flyttar den själv.
 
 Undantag: när bildservern för AI-bilder är påkopplad (`TUFSA_AI` i `assets/config.js`) går alla butikens produkter att prova i Provrummet även utan frilagd bild. Då används det vanliga produktfotot som förlaga och AI:n ritar in produkten i kundens bild. Frilagda bilder ger ändå bäst resultat, och utan bildservern behövs de alltid.
 

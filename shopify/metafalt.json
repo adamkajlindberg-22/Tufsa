@@ -98,6 +98,15 @@
     ]
   },
   {
+    "key": "sitter_pa",
+    "name": "Tufsa: plagget på mallfotot",
+    "type": "list.file_reference",
+    "description": "Bara plagget, med genomskinlig bakgrund, så som det sitter på mallhunden eller mallkatten. Samma storlek som mallfotot, en bild per färg i samma ordning som färgerna. Då formas plagget efter kundens eget husdjur.",
+    "fileTypes": [
+      "Image"
+    ]
+  },
+  {
     "key": "allergener",
     "name": "Tufsa: innehåller",
     "type": "list.single_line_text_field",

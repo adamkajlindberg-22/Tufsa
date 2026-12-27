@@ -1,4 +1,5 @@
-/* Tufsa – Matkollen: får husdjuret äta det här?
+/* Tufsa – Matkollen och Promenadkollen (längre ner).
+   Matkollen: får husdjuret äta det här?
    Fakta: SLU Universitetsdjursjukhuset, AniCura, Agria, ASPCA och AKC (länkar längst ner på sidan).
    Nivåer: a = ring veterinären, n = ge inte, l = lite går bra, j = går bra. Vid tvekan väljs alltid den strängare nivån. */
 (function () {
@@ -147,4 +148,192 @@
   };
   T.matkollKort = function () { return '<a class="mk-kn" href="#matkollen"><span class="mk-kn-i" aria-hidden="true">' + ico("j") + ico("a") + "</span><span><b>Får " + esc(T.cur().name) + " äta det?</b><small>Sök bland " + L.length + " livsmedel och växter i Matkollen.</small></span></a>"; };
   T.matkollL = L;
+})();
+
+/* ---------- Promenadkollen: dagens väder möter Djurpasset ----------
+   Väder: SMHI:s öppna prognos (CC BY 4.0), hämtas bara för en ort som kunden själv har valt. Utan nät går vädret att ställa in för hand.
+   Gränserna: känsliga hundar kan frysa från 7 grader, små, unga, gamla och tunnpälsade är i riskzonen vid noll och alla hundar vid 7 minus
+   (PetMD, Chewy). Värme: 27 grader för trubbnosar, 29 och 32 för övriga (AKC). Se KALLA. Råden är vägledande, vid tvekan väljs det försiktigare. */
+(function () {
+  "use strict";
+  var S = T.S, $ = T.$, esc = T.esc, ACT = T.ACT, ON = T.ON, V = T.V, AFTER = T.AFTER, A = T.A, TZ = "Europe/Stockholm", SK = "tufsa-vader";
+  var ORT = "Stockholm 59.33 18.07|Göteborg 57.71 11.97|Malmö 55.60 13.00|Uppsala 59.86 17.64|Linköping 58.41 15.62|Örebro 59.27 15.21|Västerås 59.61 16.54|Helsingborg 56.05 12.69|Norrköping 58.59 16.19|Jönköping 57.78 14.16|Umeå 63.83 20.26|Lund 55.70 13.19|Borås 57.72 12.94|Eskilstuna 59.37 16.51|Gävle 60.67 17.14|Södertälje 59.20 17.63|Halmstad 56.67 12.86|Sundsvall 62.39 17.31|Växjö 56.88 14.81|Karlstad 59.38 13.50|Kristianstad 56.03 14.16|Trollhättan 58.28 12.29|Luleå 65.58 22.15|Östersund 63.18 14.64|Kalmar 56.66 16.36|Falun 60.61 15.63|Borlänge 60.48 15.44|Skövde 58.39 13.85|Karlskrona 56.16 15.59|Nyköping 58.75 17.01|Visby 57.64 18.30|Kiruna 67.86 20.23|Skellefteå 64.75 20.95|Varberg 57.11 12.25|Uddevalla 58.35 11.94|Örnsköldsvik 63.29 18.72|Norrtälje 59.76 18.70|Mora 61.01 14.54|Hudiksvall 61.73 17.11|Ystad 55.43 13.82|Västervik 57.76 16.64|Motala 58.54 15.04|Piteå 65.32 21.48|Åre 63.40 13.08|Härnösand 62.63 17.94|Lidköping 58.50 13.16|Enköping 59.64 17.08|Katrineholm 59.00 16.21|Karlskoga 59.33 14.52|Haparanda 65.84 24.14".split("|").map(function (r) { var x = r.split(" "); return { n: x[0], la: +x[1], lo: +x[2] }; }).sort(function (a, b) { return a.n.localeCompare(b.n, "sv"); });
+  var KORT = " amstaff bully basenji bostont boxer bullt bullmastiff cane chihuahua dalmatin dvtax tax dobermann dvpinscher engbull fransk galgo gardshund gdanois greyhound ital jack mops pointer rhode saluki staffe vorsteh vizsla weimar whippet kines siames orient rex devon sphynx burma abess ocicat ";
+  var TJOCK = " malamute husky berner newf samojed bernhard leonberger collie schafer groen tervueren eurasier fintax lapphund svlapp jspets nlund nbuhund karelsk norrbotten akita shiba hovawart vita pom bearded briard pomsky vallhund skogkatt mainecoon sibirisk ragdoll birma perser langhar kattblandstor ";
+  var TRUBB = " fransk mops engbull bostont peking shihtzu griffon boxer bullmastiff perser exotic ";
+  var KALLA = [["Studiefrämjandet", "https://www.studieframjandet.se/globalassets/ovrigt-qbank/2025/08/faktablad-8-om-varme--kyla-27684c51ce410c124a10e0db5e4b97fc2af39.pdf"], ["PetMD", "https://www.petmd.com/dog/care/how-cold-too-cold-dog"], ["Cornell University", "https://www.vet.cornell.edu/departments-centers-and-institutes/riney-canine-health-center/canine-health-topics/winter-safety-tips"], ["American Kennel Club", "https://www.akc.org/expert-advice/health/dog-paws-hot-pavement/"], ["Vier Pfoten", "https://www.four-paws.org/our-stories/publications-guides/hot-asphalt-a-danger-to-your-dogs-paws"]];
+  var PALS = [["kort", "Kort och tunn"], ["vanlig", "Vanlig"], ["tjock", "Tjock"]], EXP = {};
+  var pk = { h: 0, egen: false, t: null, v: 3, n: "", m: null, d: null, ort: "", fel: 0, tar: 0, rort: 0 };
+
+  /* ---------- husdjuret ---------- */
+  function ar(l, k) { return l.indexOf(" " + k + " ") >= 0; }
+  function pals(c) { return (c.ex ? EXP[c.id] : c.pals) || (ar(KORT, c.breed) ? "kort" : ar(TJOCK, c.breed) ? "tjock" : "vanlig"); }
+  function manader(c) { var b = c.born && new Date(c.born); return b && !isNaN(b) ? (Date.now() - b) / 2.63e9 : null; }
+  function drag(c) { /* det som gör just det här husdjuret känsligt */
+    var m = manader(c), hund = c.species !== "katt", f = { pals: pals(c), liten: hund && c.weight < 10, ung: m != null && m < 12, gammal: m != null && m >= (hund && c.weight >= 25 ? 84 : hund ? 108 : 132), trubb: ar(TRUBB, c.breed) };
+    f.kall = (f.pals === "kort" ? 1 : 0) + (f.liten ? 1 : 0) + (f.ung || f.gammal ? 1 : 0); f.varm = f.trubb || f.pals === "tjock" || f.ung || f.gammal; return f;
+  }
+  function kansla(t, v) { return t <= 10 && v >= 2 ? 13.12 + .6215 * t - 13.956 * Math.pow(v, .16) + .48669 * t * Math.pow(v, .16) : t; } /* SMHI:s vindkyleformel, m/s */
+
+  /* ---------- bedömningen: 0 bra, 1 tänk på, 2 korta ner, 3 bara en rast ---------- */
+  function dom(c, w) {
+    /* pälsen stoppar en del av vinden: formeln är gjord för bar hud */
+    var f = drag(c), t = w.t, te = t + (kansla(t, w.v) - t) * { kort: .8, vanlig: .5, tjock: .3 }[f.pals], regn = w.n === "r" || w.n === "b", nk = te - (regn && t <= 10 && f.pals !== "tjock" ? 3 : 0);
+    var g = f.pals === "tjock" ? (f.kall ? [-7, -12, -18] : [-15, -20, -25]) : f.kall > 1 ? [7, 0, -7] : f.kall ? [3, -5, -12] : [-7, -12, -20];
+    var k = nk <= g[2] ? 3 : nk <= g[1] ? 2 : nk <= g[0] ? 1 : 0, v = t >= 32 || (f.trubb && t >= 27) ? 3 : t >= 29 || (f.varm && t >= 25) ? 2 : t >= 25 || (f.varm && t >= 22) ? 1 : 0;
+    var hard = w.a ? 2 : (w.by || w.v * 1.5) >= 18 ? 2 : 0, n = Math.max(k, v, hard);
+    return { n: n, typ: v && v >= k ? "varm" : k ? "kall" : hard ? "hard" : "", k: k, v: v, te: te, f: f, regn: regn, sno: w.n === "s", w: w, hard: hard };
+  }
+  function rubrik(c, d) {
+    var n = c.name, katt = c.species === "katt";
+    if (d.w.a) return "Vänta ut åskan.";
+    if (d.typ === "varm") return ["", "Ta det lugnt i värmen.", katt ? "Håll " + n + " i skuggan." : "Kort runda i skuggan.", katt ? "Stanna inne i svalkan." : "För varmt för en promenad."][d.v];
+    if (d.typ === "kall") return katt ? ["", "En kort tur räcker.", "Håll " + n + " inne mest.", "Stanna inne i värmen."][d.k] : ["", d.regn && d.w.t > -1 ? "Regnjacka på." : "Täcke på.", "Täcke på och kort runda.", "Bara en snabb rast."][d.k];
+    if (d.typ === "hard") return "Hårda vindar ute.";
+    if (d.regn) return katt ? "Blött ute i dag." : d.f.kall ? "Ta på regnjackan." : "Blött, men inget hinder.";
+    return d.sno ? "Fint väder för snölek." : d.w.m ? "Gå ut, men ta med reflexen." : "Skönt att gå ut.";
+  }
+  function gr(x) { x = Math.round(x); return (x < 0 ? "−" : "") + Math.abs(x) + (Math.abs(x) === 1 ? " grad" : " grader"); }
+  function lista(l) { return l.length > 1 ? l.slice(0, -1).join(", ") + " och " + l[l.length - 1] : l[0]; }
+  function varfor(c, d) {
+    var f = d.f, l = [], s = "Det är " + gr(d.w.t); if (Math.round(d.te) <= Math.round(d.w.t) - 2) s += ", men känns mer som " + gr(d.te) + " i vinden"; s += ".";
+    if (d.typ === "varm") { if (f.trubb) l.push("har kort nos"); if (f.pals === "tjock") l.push("har tjock päls"); if (f.ung) l.push("är ung"); if (f.gammal) l.push("är till åren"); return s + " " + esc(c.name) + (l.length ? " " + lista(l) + ", så värmen tar fortare." : c.species === "katt" ? " behöver skugga och friskt vatten." : " svalkar sig mest genom att hässja, så värmen tar fortare än hos dig."); }
+    if (d.typ === "kall" || (d.regn && f.kall)) { if (f.pals === "kort") l.push("har kort päls"); if (f.liten) l.push("är liten"); if (f.ung) l.push("är ung"); if (f.gammal) l.push("är till åren"); return s + " " + esc(c.name) + (l.length ? " " + lista(l) + ", så " + (d.regn ? "väta och kyla" : "kylan") + " tar fortare." : d.k ? " klarar kyla bra, men det här är kallt för alla." : ""); }
+    if (f.pals === "tjock" && d.w.t < 5) return s + " " + esc(c.name) + " har päls som klarar det här utan täcke.";
+    return s + (d.w.t < 8 ? " " + esc(c.name) + " håller värmen så länge ni rör på er." : "");
+  }
+  function rad(c, d, sol) {
+    var w = d.w, n = esc(c.name), l = [], ute = c.species === "katt" ? "turen" : "promenaden";
+    if (d.v >= 2) l.push("<b>Hässjar " + n + " häftigt, vinglar eller kräks?</b> Svalka med ljummet vatten och ring veterinären direkt.");
+    if (w.t >= 24 && !w.m && !d.regn && c.species !== "katt") l.push("<b>Känn på asfalten.</b> Håll handryggen mot den i sju sekunder. Vid 25 grader i luften kan asfalt i sol bli runt 50.");
+    if (d.v) l.push("<b>Ta med vatten</b> och vila i skuggan. Lämna aldrig " + n + " i bilen, inte ens en kort stund.");
+    if (d.k) l.push("<b>Vänd hem</b> om " + n + " darrar, lyfter på tassarna eller kryper ihop.");
+    if (w.m) l.push("<b>Det är mörkt.</b> " + (sol ? sol + " " : "") + "Reflex och lampa gör att andra ser er i tid.");
+    if (w.t <= 2 && w.t >= -12 && c.species !== "katt") l.push("<b>Vägsalt och is:</b> smörj tassarna före och skölj dem efter " + ute + ".");
+    if (d.regn || d.sno) l.push("<b>Torka torrt</b> när ni kommer hem, särskilt under magen och mellan tårna.");
+    if (d.hard && !w.a) l.push("<b>Undvik skog och höga träd</b> så länge det blåser som värst.");
+    if (w.a) l.push("<b>Håll er inne tills åskan har passerat.</b> Dra för gardinerna och låt " + n + " välja en trygg plats.");
+    if (!l.length) l.push("<b>Ingen extra utrustning behövs.</b> Låt " + n + " nosa i sin egen takt.");
+    return l.slice(0, 4);
+  }
+  function plagg(c, d) {
+    var w = d.w, l = []; if (c.species === "katt") { if (!d.n) l.push("tur-kattsele"); if (d.k) l.push("bulle-badd"); }
+    else {
+      if (d.regn && (d.k || d.f.kall)) { l.push("skur-regnjacka"); if (d.k > 1) l.push("mys-fleece"); } else if (d.k) l.push("rimfrost-tacke");
+      if (d.v && !d.regn) l.push("sval-kylvast"); if (w.m) l.push("syns-vast", "blink-lampa"); if (w.t <= 2 && w.t >= -12) l.push("tassvax");
+    }
+    var har = {}; (S.orders || []).forEach(function (o) { (o.items || []).forEach(function (i) { har[i.id] = 1; }); });
+    return l.map(function (id) { return T.lik(id); }).filter(function (p, i, a) { if (!p || a.indexOf(p) !== i) return false; var x = T.fit(p, c); return !x.no && !x.none; }).slice(0, 3).map(function (p) { return { p: p, s: T.fit(p, c).size, har: !!har[p.id] }; });
+  }
+
+  /* ---------- vädret ---------- */
+  function solhojd(la, lo, ts) { var d = new Date(ts), n = (ts - Date.UTC(d.getUTCFullYear(), 0, 0)) / 864e5, r = Math.PI / 180, b = 2 * Math.PI * (n - 81) / 364, eq = 9.87 * Math.sin(2 * b) - 7.53 * Math.cos(b) - 1.5 * Math.sin(b), dek = 23.44 * Math.sin(b) * r, st = (d.getUTCHours() * 60 + d.getUTCMinutes() + eq + 4 * lo) / 4 - 180; return Math.asin(Math.sin(la * r) * Math.sin(dek) + Math.cos(la * r) * Math.cos(dek) * Math.cos(st * r)) / r; }
+  function kl(ts) { return new Date(ts).toLocaleTimeString("sv-SE", { timeZone: TZ, hour: "2-digit", minute: "2-digit" }).replace(":", "."); }
+  function tim(ts) { return +new Date(ts).toLocaleString("sv-SE", { timeZone: TZ, hour: "numeric", hour12: false }).replace(/\D/g, ""); }
+  function dag(ts) { return new Date(ts).toLocaleDateString("sv-SE", { timeZone: TZ }); }
+  function solTxt(o, ts) {
+    var s = Date.parse(dag(ts) + "T00:00:00Z"), upp = 0, ner = 0, f = solhojd(o.la, o.lo, s - 36e5) > -.83, i, h, t;
+    for (i = -60; i <= 1440; i += 2) { t = s + i * 6e4; h = solhojd(o.la, o.lo, t) > -.83; if (h && !f && !upp) upp = t; if (!h && f && upp) ner = t; f = h; }
+    return upp && ner ? "Solen går upp " + kl(upp) + " och ner " + kl(ner) + "." : "";
+  }
+  var ORD = { 1: "Klart", 2: "Mest klart", 3: "Växlande moln", 4: "Halvklart", 5: "Molnigt", 6: "Mulet", 7: "Dimma", 8: "Lätta skurar", 9: "Regnskurar", 10: "Kraftiga skurar", 11: "Åskskurar", 12: "Snöblandat", 13: "Snöblandat", 14: "Snöblandat", 15: "Lätta snöbyar", 16: "Snöbyar", 17: "Kraftiga snöbyar", 18: "Lätt regn", 19: "Regn", 20: "Kraftigt regn", 21: "Åska", 22: "Snöblandat", 23: "Snöblandat", 24: "Snöblandat", 25: "Lätt snöfall", 26: "Snöfall", 27: "Kraftigt snöfall" };
+  function typ(k) { return k === 11 || k === 21 ? "a" : (k >= 8 && k <= 10) || (k >= 18 && k <= 20) ? "r" : (k >= 12 && k <= 14) || (k >= 22 && k <= 24) ? "b" : (k >= 15 && k <= 17) || k >= 25 ? "s" : ""; }
+  function tolka(j, o) {
+    var nu = Date.now() - 36e5;
+    return (j.timeSeries || []).map(function (x) { var d = x.data || {}, ts = Date.parse(x.time), y = typ(d.symbol_code); return { ts: ts, t: +d.air_temperature, v: +d.wind_speed || 0, by: +d.wind_speed_of_gust || 0, n: y === "a" ? "r" : y, a: y === "a" ? 1 : 0, k: +d.symbol_code || 0, m: solhojd(o.la, o.lo, ts) < -3 }; })
+      .filter(function (x) { return x.ts > nu && isFinite(x.t); }).slice(0, 30);
+  }
+  function sparat(o) { try { var x = JSON.parse(sessionStorage.getItem(SK) || "null"); if (x && x.n === o.n && x.la === o.la && Date.now() - x.at < 27e5) { var l = x.d.filter(function (h) { return h.ts > Date.now() - 36e5; }); return l.length > 6 ? l : null; } } catch (e) { } return null; }
+  function hamta(f) {
+    var o = S.ort; if (!o) return; var id = o.n + o.la, l = sparat(o); if (l) { pk.d = l; pk.ort = id; pk.fel = 0; if (f) f(); return; }
+    if (pk.tar === id) return; pk.tar = id; pk.fel = 0;
+    var ab = window.AbortController ? new AbortController() : null, tid = setTimeout(function () { if (ab) ab.abort(); }, 9000);
+    fetch("https://opendata-download-metfcst.smhi.se/api/category/snow1g/version/1/geotype/point/lon/" + o.lo + "/lat/" + o.la + "/data.json", { signal: ab ? ab.signal : undefined, credentials: "omit", referrerPolicy: "no-referrer" })
+      .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+      .then(function (j) { var d = tolka(j, o); if (d.length < 3) throw new Error("tom"); if (!S.ort || S.ort.n + S.ort.la !== id) return; pk.d = d; pk.ort = id; pk.h = 0; try { sessionStorage.setItem(SK, JSON.stringify({ n: o.n, la: o.la, at: Date.now(), d: d })); } catch (e) { } })
+      .catch(function () { if (S.ort && S.ort.n + S.ort.la === id) { pk.d = null; pk.fel = 1; } }).then(function () { clearTimeout(tid); if (pk.tar === id) pk.tar = 0; if (f) f(); });
+  }
+  var NORM = [-2, -2, 1, 6, 11, 16, 18, 17, 12, 7, 3, 0];
+  function egetVader() { var o = S.ort || { la: 59.33, lo: 18.07 }; if (pk.t == null) pk.t = NORM[new Date().getMonth()]; return { ts: Date.now(), t: pk.t, v: pk.v, by: pk.v * 1.5, n: pk.n, a: 0, k: pk.n === "r" ? 19 : pk.n === "s" ? 26 : 4, m: pk.m == null ? solhojd(o.la, o.lo, Date.now()) < -3 : pk.m }; }
+  function harData() { return !pk.egen && S.ort && pk.d && pk.ort === S.ort.n + S.ort.la; }
+  function nuVader() { return harData() ? pk.d[Math.min(pk.h, pk.d.length - 1)] : egetVader(); }
+  function bast(c) { /* skönaste timmen mellan sex och tio det närmaste dygnet */
+    if (!harData()) return -1; var b = -1, bp = 1e9;
+    pk.d.slice(0, 24).forEach(function (w, i) { var h = tim(w.ts); if (h < 6 || h > 21) return; var d = dom(c, w), p = d.n * 100 + (w.n ? 25 : 0) + (w.m ? 12 : 0) + Math.abs(d.te - 14) + i * .15; if (p < bp - .01) { bp = p; b = i; } });
+    return b;
+  }
+
+  /* ---------- bilderna ---------- */
+  function ico(w) {
+    var k = w.k, y = w.n, sol = w.m ? '<path d="M20 5.5a7.6 7.6 0 1 0 7.2 10.2A6.2 6.2 0 0 1 20 5.5z" class="pk-ma"/>' : '<circle cx="16" cy="13" r="5.6" class="pk-so"/>', moln = '<path d="M10.5 22.5a4.6 4.6 0 0 1 .5-9.1 6.2 6.2 0 0 1 11.8 1.2 4 4 0 0 1-.6 7.9z" class="pk-mo"/>';
+    var ner = w.a ? '<path d="M17 21l-3.4 5h3.2L15 30" class="pk-bl"/>' : y === "r" ? '<path d="M12 25l-1.2 3M17 25l-1.2 3M22 25l-1.2 3" class="pk-re"/>' : y ? '<path d="M12 26h.01M16.5 28.6h.01M21 26h.01" class="pk-sn"/>' : "";
+    return '<svg viewBox="0 0 32 32" aria-hidden="true">' + (k <= 2 ? sol : k <= 4 && !y ? '<g transform="translate(3 -3) scale(.9)">' + sol + "</g>" + moln : moln + ner) + "</svg>";
+  }
+  function scen(c, d, pl) {
+    var w = d.w, kl2 = "pk-scen " + (w.m ? "natt " : "") + (w.n === "s" ? "sno" : w.n ? "regn" : w.k <= 2 ? "sol" : "moln"), x = pl.map(function (q) { return q.p; }).filter(function (p) { return p.wear; })[0], bit = "", i;
+    if (w.n) for (i = 0; i < 16; i++) bit += '<i style="--x:' + (i * 61 % 100) + "%;--d:" + (-(i * 37 % 40) / 10) + "s;--z:" + (.6 + (i * 29 % 50) / 100) + '"></i>';
+    var foto = x && T.egenOK && T.egenOK(x) ? T.egenBild(x, 0, 1200, function () { if (T.view().name === "promenadkollen") rita(); }) : "";
+    return '<div class="' + kl2 + (foto ? " foto" : "") + '" aria-hidden="true">' + (foto ? '<img src="' + foto + '" alt="" style="object-position:' + T.egenMitt(x) + '">' : '<b class="pk-disk"></b><b class="pk-mln a"></b><b class="pk-mln b"></b><b class="pk-mark"></b><span class="pk-djur">' + (x ? T.art(x, 0, c, { noShadow: 1 }) : A.pet(Object.assign({}, c, { photo: null }), { noShadow: 1 })) + "</span>") + '<span class="pk-ner">' + bit + "</span></div>";
+  }
+
+  /* ---------- sidan ---------- */
+  function svar(c) {
+    var w = nuVader(), d = dom(c, w), pl = plagg(c, d), o = S.ort, hd = harData(), n = esc(c.name);
+    return '<article class="pk-kort n' + d.n + (d.typ === "varm" ? " varm" : "") + '"><div class="pk-txt"><p class="pk-vad"><span class="pk-ic">' + ico(w) + "</span><b>" + gr(w.t) + "</b><span>" + (hd ? esc(ORD[w.k] || "") + " i " + esc(o.n) + ", " + (pk.h ? (dag(w.ts) === dag(Date.now()) ? "i dag kl. " : "i morgon kl. ") + kl(w.ts) : "just nu") : pk.rort || pk.egen ? "Inställt av dig" : "Vanligt i " + T.D.MONTHS[new Date().getMonth()].toLowerCase() + ". Välj ort för dagens väder.") + "</span></p><h2>" + esc(rubrik(c, d)) + "</h2><p>" + varfor(c, d) + "</p>" +
+      '<ul class="pk-rad">' + rad(c, d, hd ? solTxt(o, w.ts) : "").map(function (x) { return "<li><span>" + x + "</span></li>"; }).join("") + "</ul></div>" + scen(c, d, pl) + "</article>" +
+      (pl.length ? '<section class="pk-pl" aria-label="Till promenaden"><h3>' + (c.species === "katt" ? "Till " + n : "Ta med i dag") + '</h3><div class="pk-pg">' + pl.map(function (q) { return '<a class="pk-p" href="#p-' + q.p.id + '"><span class="pk-pi">' + (T.cut(q.p, 0) ? '<img src="' + T.cut(q.p, 0) + '" alt="" loading="lazy">' : T.thumb(q.p)) + "</span><span><b>" + esc(q.p.n) + "</b><small>" + (q.har ? "Du har den redan" : T.pris(q.p) + (q.s && q.p.sizes ? " · storlek " + esc(q.s) : "")) + "</small></span></a>"; }).join("") + "</div></section>" : "");
+  }
+  function timmar(c) {
+    if (!harData()) return ""; var b = bast(c), l = pk.d.slice(0, 24), bw = l[b];
+    return '<section class="pk-tim" aria-label="Närmaste dygnet"><div class="pk-th"><h3>Närmaste dygnet</h3>' + (b > 0 ? '<button type="button" class="linkbtn" data-act="pkTim" data-i="' + b + '">Bästa stunden: ' + (dag(bw.ts) === dag(Date.now()) ? "i dag" : "i morgon") + " kl. " + kl(bw.ts) + "</button>" : b === 0 ? '<span class="note">Bästa stunden är nu.</span>' : "") + '</div><div class="pk-tl" role="group" aria-label="Välj timme">' +
+      l.map(function (w, i) { var d = dom(c, w); return '<button type="button" class="pk-t n' + d.n + (w.m ? " m" : "") + '" data-act="pkTim" data-i="' + i + '" aria-pressed="' + (i === pk.h) + '"><small>' + (i ? '<span class="sr">Klockan </span>' + kl(w.ts).slice(0, 2) : "Nu") + "</small>" + ico(w) + "<b>" + (Math.round(w.t) < 0 ? "−" : "") + Math.abs(Math.round(w.t)) + '°</b><i></i><span class="sr">, ' + (ORD[w.k] || "").toLowerCase() + ": " + ["bra", "tänk på", "kort runda", "bara en rast"][d.n] + "</span>" + (i === b ? "<em>Bäst</em>" : "") + "</button>"; }).join("") +
+      '</div><p class="pk-farg note"><span class="n0"><i></i>Bra</span><span class="n1"><i></i>Tänk på</span><span class="n2"><i></i>Kort runda</span><span class="n3"><i></i>Bara en rast</span></p></section>';
+  }
+  function eget() {
+    var w = egetVader(), seg = function (a, l, v) { return '<div class="seg" role="group" aria-label="' + a[1] + '">' + l.map(function (x) { return '<button type="button" data-act="pkVal" data-k="' + a[0] + '" data-v="' + x[0] + '" aria-pressed="' + (String(x[0]) === String(v)) + '">' + x[1] + "</button>"; }).join("") + "</div>"; };
+    return '<div class="panel pk-eget"><label class="pk-g" for="pkT"><span>Temperatur <output id="pkTo">' + gr(w.t) + '</output></span><input id="pkT" type="range" min="-30" max="35" step="1" value="' + w.t + '" data-on="pkT" aria-valuetext="' + gr(w.t) + '"></label>' + seg(["v", "Vind"], [[1, "Stilla"], [4, "Lite vind"], [9, "Blåsigt"]], w.v <= 2 ? 1 : w.v <= 5 ? 4 : 9) + seg(["n", "Nederbörd"], [["", "Uppehåll"], ["r", "Regn"], ["s", "Snö"]], w.n) + seg(["m", "Ljus"], [["", "Dagsljus"], [1, "Mörkt"]], w.m ? 1 : "") + "</div>";
+  }
+  function plats() {
+    var o = S.ort, i = o ? ORT.map(function (x) { return x.n; }).indexOf(o.n) : -1;
+    return '<div class="pk-ort"><label class="f" for="pkOrt"><span>Var går ni ut?</span><select class="field" id="pkOrt" data-ch="pkOrt"><option value="">Välj ort</option>' + (o && i < 0 ? '<option value="har" selected>' + esc(o.n) + "</option>" : "") + ORT.map(function (x, k) { return '<option value="' + k + '"' + (k === i ? " selected" : "") + ">" + x.n + "</option>"; }).join("") + "</select></label>" +
+      (window.isSecureContext && navigator.geolocation && !window.claude ? '<button type="button" class="btn ghost sm" data-act="pkHar">Där jag är</button>' : "") + (!pk.fel || pk.egen ? '<button type="button" class="linkbtn" data-act="pkEget" aria-pressed="' + pk.egen + '">' + (pk.egen ? o ? "Använd prognosen" : "Dölj reglagen" : "Ställ in vädret själv") + "</button>" : "") + "</div>";
+  }
+  function kropp(c) {
+    var visaEget = pk.egen || pk.fel, laddar = S.ort && !pk.egen && !harData() && !pk.fel;
+    return (laddar ? '<div class="pk-kort pk-lad" role="status"><p>Hämtar vädret i ' + esc(S.ort.n) + "…</p></div>" : (pk.fel && !pk.egen ? '<p class="pk-fel" role="status">Prognosen gick inte att hämta just nu. Ställ in vädret själv, så får du samma råd. <button type="button" class="linkbtn" data-act="pkIgen">Försök igen</button></p>' : "") + (visaEget ? eget() : "") + '<div id="pkSvar" aria-live="polite">' + svar(c) + "</div>" + timmar(c));
+  }
+  V.promenadkollen = function () {
+    var c = T.cur(), n = esc(c.name), katt = c.species === "katt", p0 = pals(c), fl = S.pets.length > 1 ? S.pets : [];
+    if (S.ort && !pk.egen && !harData()) { var l = sparat(S.ort); if (l) { pk.d = l; pk.ort = S.ort.n + S.ort.la; } }
+    return '<div class="wrap pk"><header class="page-head"><span class="eyebrow">Promenadkollen</span><h1>' + (katt ? "Ska " + n + " ut i dag?" : "Behöver " + n + " täcke i dag?") + '</h1><p class="lead">Dagens väder möter Djurpasset. Du ser vad ' + n + " behöver, vad ni ska tänka på och när det är skönast att gå ut.</p></header>" +
+      (fl.length ? '<div class="chips lk-pets" role="group" aria-label="Husdjur">' + fl.map(function (p) { return '<button type="button" class="chip" data-act="pkPet" data-id="' + esc(p.id) + '" aria-pressed="' + (p.id === c.id) + '">' + esc(p.name) + "</button>"; }).join("") + "</div>" : "") +
+      '<div class="pk-topp">' + plats() + '</div><div id="pkKropp">' + kropp(c) + "</div>" +
+      '<div class="pk-pals"><p id="pkPl"><b>Stämmer ' + esc(T.gen(c.name)) + ' päls?</b> Vi utgår från rasen. Är ' + n + ' nyklippt eller har extra underull ändrar du här.</p><div class="seg" role="group" aria-labelledby="pkPl">' + PALS.map(function (x) { return '<button type="button" data-act="pkPals" data-v="' + x[0] + '" aria-pressed="' + (x[0] === p0) + '">' + x[1] + "</button>"; }).join("") + "</div></div>" +
+      '<p class="note mk-k">Råden är vägledande. Du känner ' + n + ' bäst, och är du osäker frågar du veterinären. Väder: <a href="https://www.smhi.se/data" target="_blank" rel="noopener">SMHI</a>, <a href="https://creativecommons.org/licenses/by/4.0/deed.sv" target="_blank" rel="noopener">CC BY 4.0</a>. Råd om kyla och värme från ' + KALLA.map(function (k) { return '<a href="' + k[1] + '" target="_blank" rel="noopener">' + k[0] + "</a>"; }).join(", ") + ".</p></div>";
+  };
+  AFTER.promenadkollen = function () { if (S.ort && !pk.egen && !harData() && !pk.fel) hamta(function () { if (T.view().name === "promenadkollen") rita(); }); visaVald(); };
+  function visaVald() { var t = $(".pk-t[aria-pressed=true]"), l = $(".pk-tl"); if (t && l) l.scrollLeft = Math.max(0, t.offsetLeft - l.clientWidth / 2 + t.offsetWidth / 2); }
+  function rita() { var b = $("#pkKropp"), a = document.activeElement, sel = a && b && b.contains(a) ? a.id ? "#" + a.id : a.dataset.act ? '[data-act="' + a.dataset.act + '"]' + (a.dataset.i ? '[data-i="' + a.dataset.i + '"]' : "") + (a.dataset.k ? '[data-k="' + a.dataset.k + '"][data-v="' + a.dataset.v + '"]' : "") : "" : "", l = $(".pk-tl"), sl = l ? l.scrollLeft : 0; if (!b) return; b.innerHTML = kropp(T.cur()); l = $(".pk-tl"); if (l) l.scrollLeft = sl; var x = sel && $(sel, b); if (x) x.focus({ preventScroll: true }); }
+  function satt(o) { S.ort = o; pk.egen = false; pk.fel = 0; pk.h = 0; pk.d = null; T.save(); T.render(); }
+  ON.pkOrt = function (el) { var o = ORT[el.value]; if (el.value === "") { S.ort = null; pk.d = null; T.save(); T.render(); } else if (o) satt({ n: o.n, la: o.la, lo: o.lo }); var s = $("#pkOrt"); if (s) s.focus({ preventScroll: true }); };
+  ACT.pkHar = function (el) {
+    el.disabled = true; navigator.geolocation.getCurrentPosition(function (p) { var la = Math.round(p.coords.latitude * 10) / 10, lo = Math.round(p.coords.longitude * 10) / 10; /* en tiondels grad räcker för vädret och säger inte var du bor */
+      if (la < 54.5 || la > 69.5 || lo < 9.5 || lo > 25) { el.disabled = false; T.toast("Prognosen gäller bara i Sverige. Ställ in vädret själv."); return; } satt({ n: "Där du är", la: la, lo: lo }); },
+      function () { el.disabled = false; T.toast("Platsen gick inte att läsa av. Välj ort i listan i stället."); }, { maximumAge: 6e5, timeout: 9000 });
+  };
+  ACT.pkEget = function () { if (!pk.egen && harData()) { var w = nuVader(); pk.t = Math.round(w.t); pk.v = w.v <= 2 ? 1 : w.v <= 5 ? 4 : 9; pk.n = w.n === "b" ? "r" : w.n; pk.m = w.m; } pk.egen = !pk.egen; T.render(); var b = $("[data-act=pkEget]"); if (b) b.focus({ preventScroll: true }); };
+  ACT.pkIgen = function () { pk.fel = 0; T.render(); };
+  ACT.pkTim = function (el) { pk.h = +el.dataset.i; rita(); if (el.classList.contains("linkbtn")) visaVald(); };
+  ACT.pkVal = function (el) { pk.rort = 1; var v = el.dataset.v; if (el.dataset.k === "v") pk.v = +v; else if (el.dataset.k === "n") { pk.n = v; if (v === "s" && pk.t > 2) pk.t = 0; if (v === "r" && pk.t < 0) pk.t = 2; } else pk.m = !!v; rita(); };
+  ON.pkT = function (el) { pk.rort = 1; pk.t = +el.value; if (pk.n === "s" && pk.t > 3) { pk.n = "r"; rita(); return; } if (pk.n === "r" && pk.t < -2) { pk.n = "s"; rita(); return; } $("#pkTo").textContent = gr(pk.t); el.setAttribute("aria-valuetext", gr(pk.t)); $("#pkSvar").innerHTML = svar(T.cur()); };
+  ACT.pkPals = function (el) { var c = T.cur(); if (c.ex) EXP[c.id] = el.dataset.v; else { c.pals = el.dataset.v; T.save(); } T.render(); var b = $('[data-act=pkPals][data-v="' + el.dataset.v + '"]'); if (b) b.focus({ preventScroll: true }); };
+  ACT.pkPet = function (el) { S.act = el.dataset.id; T.save(); T.render(); };
+
+  /* ---------- ingångar på andra sidor ---------- */
+  function kortrad(c) { if (!harData()) return null; var w = pk.d[0], d = dom(c, w); var h = rubrik(c, d).replace(/\.$/, ""); return { h: c.name + " i dag: " + h.charAt(0).toLowerCase() + h.slice(1), p: gr(w.t) + " och " + (ORD[w.k] || "").toLowerCase() + " i " + S.ort.n + ".", n: d.n, w: w }; }
+  function radHtml(c) { var r = kortrad(c), n = esc(c.name); return '<span class="pk-ki" aria-hidden="true">' + ico(r ? r.w : { k: 3, n: "", m: 0 }) + "</span><span><b>" + (r ? esc(r.h) : c.species === "katt" ? "Ska " + n + " ut i dag?" : "Behöver " + n + " täcke i dag?") + "</b><small>" + (r ? esc(r.p) + " Se hela dygnet i Promenadkollen." : "Promenadkollen väger vädret mot " + esc(T.gen(c.name)) + " päls, storlek och ålder.") + "</small></span>"; }
+  T.promenadKort = function () { var c = T.cur(); setTimeout(function () { if (S.ort && !harData() && !pk.fel) hamta(function () { var k = $(".pk-kn"); if (k) { k.innerHTML = radHtml(T.cur()); var r = kortrad(T.cur()); if (r) k.classList.add("n" + r.n); } }); }, 0); var r = kortrad(c); return '<a class="mk-kn pk-kn' + (r ? " n" + r.n : "") + '" href="#promenadkollen">' + radHtml(c) + "</a>"; };
+  /* till Nosa: råd för en temperatur som nämns i frågan */
+  T.promenadSvar = function (t, c) { var d = dom(c, { t: t, v: 1, n: "", a: 0, k: 3, m: 0 }); return c.name + " vid " + gr(t) + ": " + rubrik(c, d) + " " + varfor(c, d).replace(/^Det är [^.]*\. ?/, "").replace(/&amp;/g, "&"); };
+  T.promenad = { dom: dom, pals: pals, solTxt: solTxt, tolka: tolka, bast: bast, st: pk };
 })();

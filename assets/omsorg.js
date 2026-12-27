@@ -7,9 +7,9 @@
   var om = { tab: "vakt" }, TMP = {}, dl = null, saveT = 0;
   try { if (window.claude && claude.use) claude.use("downloads").then(function (d) { dl = d; }, function () { }); } catch (e) { }
 
-  var TABS = [["vakt", "Vaktkortet"], ["vikt", "Vikt och mat"], ["pamin", "Påminnelser"], ["borta", "Om husdjuret försvinner"]];
-  /* flikarna har egna adresser: omsorg, omsorg/vikt, omsorg/paminnelser, omsorg/borta */
-  var ADRT = { vakt: "", vikt: "vikt", pamin: "paminnelser", borta: "borta" };
+  var TABS = [["vakt", "Vaktkortet"], ["vikt", "Vikt och mat"], ["dagbok", "Hälsodagbok"], ["pamin", "Påminnelser"], ["borta", "Om husdjuret försvinner"]];
+  /* flikarna har egna adresser: omsorg, omsorg/vikt, omsorg/dagbok, omsorg/paminnelser, omsorg/borta */
+  var ADRT = { vakt: "", vikt: "vikt", dagbok: "dagbok", pamin: "paminnelser", borta: "borta" };
   var GRUPP = [["vardag", "Mat och vardag", ["mat", "rutin", "med", "mer"]], ["tel", "Telefonnummer", ["vet", "vetTel", "nod", "nodTel"]], ["pap", "Försäkring och ID", ["fors", "chip"]]];
   function fyllt(c, l) { return l.filter(function (f) { return String(c[f[0]] || "").trim(); }).length; }
   function pgText(c) { var n = fyllt(c, FIELDS); return n === FIELDS.length ? "Kortet är komplett" : n + " av " + FIELDS.length + " ifyllt. Hoppa över det som inte behövs."; }
@@ -193,9 +193,12 @@
   }
   ACT.omVkCopy = async function () { try { await navigator.clipboard.writeText(vaktText(T.cur())); toast("Vaktkortet är kopierat som text"); } catch (e) { toast("Det gick inte att kopiera här"); } };
   ACT.omPrint = function () {
-    var id = om.tab === "borta" ? "#lpCard" : "#vkCard", n = $(id); if (!n) return;
-    document.body.classList.add("om-printing"); n.classList.add("om-print");
-    var done = function () { document.body.classList.remove("om-printing"); n.classList.remove("om-print"); window.removeEventListener("afterprint", done); };
+    if (om.tab === "dagbok" && $("[data-act=dbAlla]")) ACT.dbAlla($("[data-act=dbAlla]"));
+    var id = om.tab === "borta" ? "#lpCard" : om.tab === "dagbok" ? "#dbRap" : "#vkCard", n = $(id); if (!n) return;
+    /* bara kortet ligger kvar i flödet, så att en lång dagbok kan gå över flera sidor */
+    var vag = [], x = n.parentElement; while (x && x !== document.body) { vag.push(x); x = x.parentElement; }
+    document.body.classList.add("om-printing"); n.classList.add("om-print"); vag.forEach(function (e) { e.classList.add("om-vag"); });
+    var done = function () { document.body.classList.remove("om-printing"); n.classList.remove("om-print"); vag.forEach(function (e) { e.classList.remove("om-vag"); }); window.removeEventListener("afterprint", done); };
     window.addEventListener("afterprint", done); setTimeout(done, 60000);
     try { window.print(); } catch (e) { done(); toast("Utskrift fungerar inte här. Spara som bild i stället."); }
   };
@@ -306,15 +309,15 @@
   };
 
   /* ---------- Sidan ---------- */
-  function body(pet) { return om.tab === "vikt" ? T.halsa(pet) : om.tab === "pamin" ? reminders(pet) : om.tab === "borta" ? borta(pet) : vakt(pet); }
+  function body(pet) { return om.tab === "vikt" ? T.halsa(pet) : om.tab === "dagbok" ? T.dagbok(pet) : om.tab === "pamin" ? reminders(pet) : om.tab === "borta" ? borta(pet) : vakt(pet); }
   function put(b) { b.innerHTML = body(T.cur()); if (T.halsaMount) T.halsaMount(); }
   T.AFTER.omsorg = function () { if (T.halsaMount) T.halsaMount(); };
   T.V.omsorg = function (arg) {
     om.tab = Object.keys(ADRT).filter(function (k) { return ADRT[k] === (arg || ""); })[0] || "vakt";
     var pet = T.cur(), ex = T.isEx();
-    return '<div class="wrap"><header class="page-head"><span class="eyebrow">Omsorg</span><h1>Allt runt omkring ' + esc(pet.name) + '.</h1><p class="lead">Ett kort till den som passar ' + esc(pet.name) + ", koll på vikt och mat, påminnelser i din egen kalender och en efterlysning om det värsta händer.</p></header>" +
+    return '<div class="wrap"><header class="page-head"><span class="eyebrow">Omsorg</span><h1>Allt runt omkring ' + esc(pet.name) + '.</h1><p class="lead">Ett kort till den som passar ' + esc(pet.name) + ", koll på vikt och mat, en hälsodagbok, påminnelser i din egen kalender och en efterlysning om det värsta händer.</p></header>" +
       '<div class="tabs">' + T.pets().map(function (p) { return '<button class="chip" data-act="petSel" data-v="' + p.id + '" aria-pressed="' + (p.id === pet.id) + '">' + esc(p.name) + (p.ex ? " <small>exempel</small>" : "") + "</button>"; }).join("") + (ex ? '<a class="chip" href="#djurpasset" data-act="petAdd">+ Lägg till husdjur</a>' : "") + "</div>" +
-      '<div class="om-tabs" role="tablist" aria-label="Omsorg">' + TABS.map(function (t, i) { return '<button role="tab" id="omt-' + t[0] + '" class="om-tab t' + i + '" data-act="omTab" data-t="' + t[0] + '" aria-selected="' + (om.tab === t[0]) + '" aria-controls="omBody"><b>' + (t[0] === "borta" ? "Om " + esc(pet.name) + " försvinner" : t[1]) + "</b><small>" + ["Till den som passar " + esc(pet.name), "Kurva och dagsmängd", "Klor, mått, vaccin och mer", "Efterlysning och vad du gör"][i] + "</small></button>"; }).join("") + "</div>" +
+      '<div class="om-tabs" role="tablist" aria-label="Omsorg">' + TABS.map(function (t, i) { return '<button role="tab" id="omt-' + t[0] + '" class="om-tab t' + i + '" data-act="omTab" data-t="' + t[0] + '" aria-selected="' + (om.tab === t[0]) + '" aria-controls="omBody"><b>' + (t[0] === "borta" ? "Om " + esc(pet.name) + " försvinner" : t[1]) + "</b><small>" + ["Till den som passar " + esc(pet.name), "Kurva och dagsmängd", "Skriv upp, visa veterinären", "Klor, mått, vaccin och mer", "Efterlysning och vad du gör"][i] + "</small></button>"; }).join("") + "</div>" +
       '<div id="omBody" role="tabpanel" aria-labelledby="omt-' + om.tab + '">' + body(pet) + '</div><div class="block tight"></div></div>';
   };
   ACT.omTab = function (el) { om.tab = el.dataset.t; $$(".om-tab").forEach(function (b) { b.setAttribute("aria-selected", b.dataset.t === om.tab); }); var b = $("#omBody"); if (b) { b.setAttribute("aria-labelledby", "omt-" + om.tab); put(b); } var k = nyck(om.tab); T.view().arg = ADRT[om.tab] || null; window.TUFSA_ADR.set(k, true); window.TUFSA_ADR.head(k, T.D); };
@@ -327,7 +330,7 @@
   /* Små ingångar på andra sidor */
   T.omsorgPanel = function (pet) {
     var a = active(pet), n = a[0];
-    return '<div class="panel stack om-mini"><span class="eyebrow">Omsorg</span><h3>' + (n ? esc(n.d.h) + " " + when(n, pet) : "Påminnelser för " + esc(pet.name)) + '</h3><p class="note">' + (n ? (a.length > 1 ? "Och " + (a.length - 1) + " påminnelse" + (a.length > 2 ? "r" : "") + " till. " : "") + "Lägg dem i din egen kalender med ett klick." : "Klor, mått, vaccin och ID-registret. Lägg dem i din egen kalender.") + '</p><div class="acts"><a class="btn sm ghost" href="#omsorg/vikt">Vikt och mat</a><a class="btn sm ghost" href="#omsorg/paminnelser">Påminnelser</a><a class="btn sm ghost" href="#omsorg">Vaktkortet</a><a class="btn sm ghost" href="#omsorg/borta">Om ' + esc(pet.name) + " försvinner</a></div></div>";
+    return '<div class="panel stack om-mini"><span class="eyebrow">Omsorg</span><h3>' + (n ? esc(n.d.h) + " " + when(n, pet) : "Påminnelser för " + esc(pet.name)) + '</h3><p class="note">' + (n ? (a.length > 1 ? "Och " + (a.length - 1) + " påminnelse" + (a.length > 2 ? "r" : "") + " till. " : "") + "Lägg dem i din egen kalender med ett klick." : "Klor, mått, vaccin och ID-registret. Lägg dem i din egen kalender.") + '</p><div class="acts"><a class="btn sm ghost" href="#omsorg/vikt">Vikt och mat</a><a class="btn sm ghost" href="#omsorg/dagbok">Hälsodagbok</a><a class="btn sm ghost" href="#omsorg/paminnelser">Påminnelser</a><a class="btn sm ghost" href="#omsorg">Vaktkortet</a><a class="btn sm ghost" href="#omsorg/borta">Om ' + esc(pet.name) + " försvinner</a></div></div>";
   };
   T.omsorgNext = function (pet, noBday) { var n = active(pet).filter(function (x) { return !(noBday && x.d.bday); })[0]; return n ? { h: n.d.h, when: when(n, pet) } : null; };
 })();

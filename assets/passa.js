@@ -1,0 +1,174 @@
+/* Tufsa – passformen i Provrummet: plagget som det ser ut när det sitter på, format efter husdjuret på kundens eget foto.
+   Varje plagg ligger på arket plagg-pa.webp med sina veck, spännen och skuggor. Kunden drar några prickar till
+   skuldror, bröst, mage och svansrot, och plagget böjs så att det följer dem. Prickarna sparas med fotot, så nästa
+   plagg sitter rätt direkt. Allt räknas i webbläsaren: fotot skickas ingenstans.
+   Ett nytt plagg läggs till med verktyg/plagg-pa.py och en rad i ARK. */
+(function () {
+  "use strict";
+  var IMG = T.IMG, D = T.D, prod = T.prod;
+  /* ARK: x, y, bredd, höjd på arket, sedan läge och storlek på mallfotot, sist plaggets grundfärg (linjär rgb) */
+  var ARK = {
+    "skur-regnjacka": [0, 0, 771, 525, 363, 207, 897, 610, 0.7029, 0.433, 0.0378],
+    "mys-fleece": [775, 0, 712, 458, 454, 244, 828, 533, 0.4779, 0.3332, 0.2339],
+    "rimfrost-tacke": [0, 529, 765, 419, 397, 231, 890, 487, 0.0443, 0.0605, 0.0373],
+    "tur-kattsele": [769, 529, 343, 390, 386, 551, 399, 454, 0.1172, 0.0125, 0.0122],
+    "sval-kylvast": [0, 952, 625, 344, 505, 306, 727, 400, 0.3936, 0.4773, 0.5501],
+    "nord-sele": [629, 952, 319, 341, 855, 306, 371, 396, 0.0267, 0.0374, 0.0166],
+    "stig-sele": [952, 952, 308, 332, 870, 312, 358, 386, 0.4293, 0.1907, 0.0261],
+    "syns-vast": [0, 1300, 577, 330, 552, 304, 671, 384, 0.7416, 0.8107, 0.1106],
+    "glad-bandana": [581, 1300, 243, 278, 988, 270, 282, 323, 0.1155, 0.0073, 0.0089],
+    "fjall-halsband": [828, 1300, 187, 190, 1060, 256, 217, 221, 0.0192, 0.0358, 0.0148],
+    "pling-halsband": [1019, 1300, 254, 156, 451, 527, 295, 181, 0.12, 0.0144, 0.0124]
+  };
+  /* varje färg så som den ser ut på produktbilden (linjär rgb) */
+  var FARG = {
+    "nord-sele": [[0.0122, 0.0249, 0.012], [0.2666, 0.0181, 0.0099], [0.0256, 0.0617, 0.0858], [0.4712, 0.2039, 0.0166]],
+    "stig-sele": [[0.5375, 0.2483, 0.0271], [0.2344, 0.0948, 0.2291], [0.0141, 0.0169, 0.0203]],
+    "fjall-halsband": [[0.0121, 0.0278, 0.0146], [0.2805, 0.0414, 0.024], [0.028, 0.1083, 0.1872], [0.331, 0.2359, 0.0289], [0.0099, 0.0114, 0.0138]],
+    "rimfrost-tacke": [[0.0133, 0.0217, 0.013], [0.3022, 0.0646, 0.0175], [0.012, 0.0135, 0.0162]],
+    "mys-fleece": [[0.401, 0.319, 0.2395], [0.1961, 0.0796, 0.1975], [0.0218, 0.1146, 0.2101]],
+    "skur-regnjacka": [[0.6216, 0.3741, 0.0214], [0.0321, 0.1546, 0.274], [0.1596, 0.2038, 0.0493]],
+    "sval-kylvast": [[0.2678, 0.3919, 0.5319]],
+    "glad-bandana": [[0.1707, 0.0129, 0.0188], [0.5224, 0.302, 0.0217], [0.0244, 0.1224, 0.2196], [0.5653, 0.2788, 0.3074], [0.0122, 0.0884, 0.0568]],
+    "syns-vast": [[0.5545, 0.6987, 0.0453], [0.7421, 0.2142, 0.0211]],
+    "tur-kattsele": [[0.1264, 0.0126, 0.0169], [0.0296, 0.1239, 0.2212], [0.0118, 0.0135, 0.0165]],
+    "pling-halsband": [[0.1175, 0.0119, 0.0169], [0.0163, 0.093, 0.0637], [0.4633, 0.3063, 0.0288], [0.4744, 0.2699, 0.2855]]
+  };
+  /* mallfotona som plaggen är hämtade från, och var prickarna sitter på dem */
+  var MALL = {
+    hund: { w: 1600, h: 1067, ram: [170, 135, 1480, 960], ljus: [0.549, 0.361, 0.223], pkt: { nackT: [1078, 272], nackB: [1250, 452], manke: [962, 328], svans: [405, 385], bringa: [1213, 488], mage: [945, 676] } },
+    katt: { w: 1197, h: 1600, ram: [310, 240, 890, 1490], ljus: [0.5, 0.36, 0.23], pkt: { halsV: [442, 592], halsH: [752, 592], brost: [602, 966] } }
+  };
+  var NAMN = { nackT: "Nacke", nackB: "Strupe", manke: "Skuldror", svans: "Svansrot", bringa: "Bröst", mage: "Mage", halsV: "Hals", halsH: "Hals", brost: "Bröst" };
+  var ORD = { nackT: "nacken", nackB: "strupen", manke: "skuldrorna", svans: "svansroten", bringa: "bröstet", mage: "magen bakom frambenet", halsV: "halsens ena sida", halsH: "halsens andra sida", brost: "bröstet" };
+  var KIND = { halsband: ["nackT", "nackB"], bandana: ["nackT", "nackB"], sele: ["manke", "bringa", "mage"] }, KATT = { halsband: ["halsV", "halsH"], sele: ["halsV", "halsH", "brost"] };
+
+  /* ---------- vilka plagg, vilka prickar ---------- */
+  /* p.pa: butikens egna varor, en genomskinlig bild per färg i mallfotots storlek (metafältet tufsa.sitter_pa) */
+  function har(p, sp) { return !!(p && (ARK[p.id] || (p.pa && p.pa.length)) && (sp === "katt") === (p.a === "katt")); }
+  function prickar(ids, sp) {
+    var ut = []; ids.forEach(function (id) { var p = prod(id); (sp === "katt" ? KATT[p.kind] || KATT.sele : KIND[p.kind] || (/tacke|regn/.test(p.kind) ? ["nackT", "manke", "svans", "bringa", "mage"] : ["manke", "svans", "bringa", "mage"])).forEach(function (k) { if (ut.indexOf(k) < 0) ut.push(k); }); });
+    var o = Object.keys(MALL[sp].pkt); return ut.sort(function (a, b) { return o.indexOf(a) - o.indexOf(b); });
+  }
+
+  /* ---------- böjningen: följ prickarna, håll formen däremellan (moving least squares, likformig) ---------- */
+  function mls(fr, to, x, y) {
+    var n = fr.length, i, w, W = 0, px = 0, py = 0, qx = 0, qy = 0, ws = [];
+    if (n === 1) return [x + to[0][0] - fr[0][0], y + to[0][1] - fr[0][1]];
+    for (i = 0; i < n; i++) { var dx = fr[i][0] - x, dy = fr[i][1] - y, d = dx * dx + dy * dy; if (d < 1e-9) return [to[i][0], to[i][1]]; w = 1 / Math.pow(d, 1.15); ws.push(w); W += w; px += w * fr[i][0]; py += w * fr[i][1]; qx += w * to[i][0]; qy += w * to[i][1]; }
+    px /= W; py /= W; qx /= W; qy /= W;
+    var a = 0, b = 0, m = 0;
+    for (i = 0; i < n; i++) { var ax = fr[i][0] - px, ay = fr[i][1] - py, bx = to[i][0] - qx, by = to[i][1] - qy; w = ws[i]; m += w * (ax * ax + ay * ay); a += w * (ax * bx + ay * by); b += w * (ax * by - ay * bx); }
+    a /= m; b /= m; var vx = x - px, vy = y - py;
+    return [a * vx - b * vy + qx, b * vx + a * vy + qy];
+  }
+  /* mallens punkt i fotots bildpunkter, innan kunden rört något: husdjuret fyller det mesta av bilden */
+  function grund(sp, W, H, f) {
+    var M = MALL[sp], r = M.ram, k = Math.min(W * .86 / (r[2] - r[0]), H * .9 / (r[3] - r[1])), cx = (r[0] + r[2]) / 2, cy = (r[1] + r[3]) / 2;
+    return function (q) { return [W / 2 + (f ? -1 : 1) * (q[0] - cx) * k, H * .52 + (q[1] - cy) * k]; };
+  }
+  /* alla prickar i fotot (0–1). De kunden inte har dragit i följer med de andra. */
+  function lagen(sp, W, H, pk) {
+    var M = MALL[sp], g = grund(sp, W, H, pk && pk.f), ut = {}, rort = Object.keys(pk && pk.p || {}).filter(function (k) { return M.pkt[k]; });
+    var fr = rort.map(function (k) { return g(M.pkt[k]); }), to = rort.map(function (k) { return [pk.p[k][0] * W, pk.p[k][1] * H]; });
+    Object.keys(M.pkt).forEach(function (k) { var i = rort.indexOf(k), q = i >= 0 ? to[i] : rort.length ? mls(fr, to, g(M.pkt[k])[0], g(M.pkt[k])[1]) : g(M.pkt[k]); ut[k] = [q[0] / W, q[1] / H]; });
+    return ut;
+  }
+
+  /* ---------- plaggets bild i rätt färg, med förmultiplicerad alfa ---------- */
+  var ark = null, LAG = {}, LIN = new Float32Array(256), SR = new Uint8ClampedArray(4096);
+  for (var i0 = 0; i0 < 256; i0++) { var v0 = i0 / 255; LIN[i0] = v0 <= .04045 ? v0 / 12.92 : Math.pow((v0 + .055) / 1.055, 2.4); }
+  for (i0 = 0; i0 < 4096; i0++) { v0 = i0 / 4095; SR[i0] = 255 * (v0 <= .0031308 ? v0 * 12.92 : 1.055 * Math.pow(v0, 1 / 2.4) - .055); }
+  function hexlin(h) { return [1, 3, 5].map(function (i) { return LIN[parseInt(h.slice(i, i + 2), 16)]; }); }
+  function lum(c) { return .2126 * c[0] + .7152 * c[1] + .0722 * c[2]; }
+  function ladda() {
+    return ark || (ark = new Promise(function (res, rej) { var im = new Image(); im.onload = function () { res(im); }; im.onerror = function () { ark = null; rej(new Error("arket")); }; im.src = IMG + "plagg-pa.webp"; }));
+  }
+  /* Färgbytet behåller tygets ljus och skugga och rör inte spännen, foder och reflexer, som har en annan kulör. */
+  function farga(d, bas, t, allt) {
+    var bl = lum(bas), nb = Math.hypot(bas[0], bas[1], bas[2]), tl = Math.max(.006, lum(t)), g = tl > bl * 2.5 ? .72 : 1, i, n = d.length;
+    for (i = 0; i < n; i += 4) {
+      if (d[i + 3] < 6) continue;
+      var r = LIN[d[i]], q = LIN[d[i + 1]], b = LIN[d[i + 2]], l = .2126 * r + .7152 * q + .0722 * b, m = Math.sqrt(r * r + q * q + b * b), w = 1;
+      if (!allt) { var c = m ? (r * bas[0] + q * bas[1] + b * bas[2]) / (m * nb) : 1; w = c > .975 ? 1 : c < .93 ? 0 : (c - .93) / .045; if (l < bl * .12) w = 1; else if (l > bl * 4) w *= Math.max(0, 1 - (l / bl - 4) / 2.5); }
+      if (!w) continue;
+      var s = Math.pow(l / bl, g), R = t[0] * s, G = t[1] * s, B = t[2] * s;
+      d[i] = SR[Math.min(4095, (r + (R - r) * w) * 4095) | 0]; d[i + 1] = SR[Math.min(4095, (q + (G - q) * w) * 4095) | 0]; d[i + 2] = SR[Math.min(4095, (b + (B - b) * w) * 4095) | 0];
+    }
+  }
+  function lager(pid, ci) {
+    var key = pid + "|" + ci, egna = prod(pid).pa; if (LAG[key]) return Promise.resolve(LAG[key]);
+    if (egna && egna.length) return egenLager(key, egna[ci] || egna[0], prod(pid).a === "katt" ? "katt" : "hund");
+    return ladda().then(function (im) {
+      if (LAG[key]) return LAG[key];
+      var a = ARK[pid], c = document.createElement("canvas"), x = c.getContext("2d", { willReadFrequently: true }); c.width = a[2]; c.height = a[3]; x.drawImage(im, -a[0], -a[1]);
+      var d = x.getImageData(0, 0, a[2], a[3]), p = prod(pid); if (ci && p.col[ci]) { farga(d.data, a.slice(8), (FARG[pid] || [])[ci] || hexlin(p.col[ci].hex), /^(mys-fleece|glad-bandana)$/.test(pid)); x.putImageData(d, 0, 0); }
+      return (LAG[key] = steg(c, d, { x: a[4], y: a[5], w: a[6], h: a[7] }));
+    });
+  }
+  function steg(c, d, o1) {
+      var niv = [platt(d)]; /* mindre kopior, så att plagget blir jämnt även i små bilder */
+      for (var k = 2; k <= 8; k *= 2) { var o = document.createElement("canvas"), y = o.getContext("2d"); o.width = Math.max(1, Math.round(c.width / k)); o.height = Math.max(1, Math.round(c.height / k)); y.imageSmoothingQuality = "high"; y.drawImage(c, 0, 0, o.width, o.height); niv.push(platt(y.getImageData(0, 0, o.width, o.height))); }
+      o1.niv = niv; return o1;
+  }
+  /* bilden beskärs till plagget, så att det går lika fort som med arket */
+  function egenLager(key, src, sp) {
+    return new Promise(function (res, rej) {
+      var im = new Image(), M = MALL[sp]; if (/^https?:/.test(src) && src.indexOf(location.origin) !== 0) im.crossOrigin = "anonymous"; im.onerror = function () { rej(new Error("plagget")); };
+      im.onload = function () {
+        var W = Math.min(1400, im.naturalWidth), H = Math.round(W * im.naturalHeight / im.naturalWidth), c = document.createElement("canvas"), x = c.getContext("2d", { willReadFrequently: true }), i, j; c.width = W; c.height = H; x.drawImage(im, 0, 0, W, H);
+        try { var d = x.getImageData(0, 0, W, H).data; } catch (e) { rej(e); return; }
+        var x0 = W, y0 = H, x1 = 0, y1 = 0; for (j = 0; j < H; j += 2) for (i = 0; i < W; i += 2) if (d[(j * W + i) * 4 + 3] > 8) { if (i < x0) x0 = i; if (i > x1) x1 = i; if (j < y0) y0 = j; if (j > y1) y1 = j; }
+        if (x1 <= x0 || y1 <= y0) { rej(new Error("tom")); return; }
+        x0 = Math.max(0, x0 - 3); y0 = Math.max(0, y0 - 3); x1 = Math.min(W, x1 + 4); y1 = Math.min(H, y1 + 4);
+        var o = document.createElement("canvas"), y = o.getContext("2d", { willReadFrequently: true }), k = M.w / W; o.width = x1 - x0; o.height = y1 - y0; y.drawImage(c, -x0, -y0); res(LAG[key] = steg(o, y.getImageData(0, 0, o.width, o.height), { x: x0 * k, y: y0 * k, w: (x1 - x0) * k, h: (y1 - y0) * k }));
+      };
+      im.src = src;
+    });
+  }
+  function platt(d) { var a = d.data, i; for (i = 0; i < a.length; i += 4) { var k = a[i + 3] / 255; a[i] *= k; a[i + 1] *= k; a[i + 2] *= k; } return { w: d.width, h: d.height, d: a }; }
+
+  /* ---------- fotots ljus: samma ljushet och färgton på plagget ---------- */
+  function ljus(foto, sp) {
+    var q = document.createElement("canvas"), z = q.getContext("2d"), s = [0, 0, 0], m = MALL[sp].ljus, d, i; q.width = q.height = 24; z.drawImage(foto, 0, 0, 24, 24);
+    try { d = z.getImageData(0, 0, 24, 24).data; } catch (e) { return [1, 1, 1]; }
+    for (i = 0; i < d.length; i += 4) { s[0] += LIN[d[i]]; s[1] += LIN[d[i + 1]]; s[2] += LIN[d[i + 2]]; } s = s.map(function (v) { return v / 576; });
+    var l = Math.min(1.25, Math.max(.5, Math.pow(lum(s) / lum(m), .4)));
+    return s.map(function (v, j) { return l * Math.min(1.07, Math.max(.93, Math.pow(v / lum(s) / (m[j] / lum(m)), .14))); });
+  }
+
+  /* ---------- rita: plaggen i lager, som en genomskinlig bild i fotots storlek ---------- */
+  function rita(ut, ls, sp, pk, gain) {
+    var W = ut.width, H = ut.height, x = ut.getContext("2d"), M = MALL[sp], L = lagen(sp, W, H, pk), f = pk && pk.f, nam = Object.keys(M.pkt), g = grund(sp, W, H, f); x.clearRect(0, 0, W, H);
+    /* baklänges: för varje punkt i fotot, var på mallen sitter den? */
+    var till = nam.map(function (k) { return f ? [M.w - M.pkt[k][0], M.pkt[k][1]] : M.pkt[k]; }), fran = nam.map(function (k) { return [L[k][0] * W, L[k][1] * H]; });
+    ls.forEach(function (l) {
+      /* rutan i fotot som plagget kan nå */
+      var x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9, i, j, bx = f ? M.w - l.x - l.w : l.x;
+      for (i = 0; i <= 8; i++) for (j = 0; j <= 8; j++) { var q = mls(till, fran, bx + l.w * i / 8, l.y + l.h * j / 8); x0 = Math.min(x0, q[0]); y0 = Math.min(y0, q[1]); x1 = Math.max(x1, q[0]); y1 = Math.max(y1, q[1]); }
+      var mx = (x1 - x0) * .06, my = (y1 - y0) * .06; x0 = Math.max(0, Math.floor(x0 - mx)); y0 = Math.max(0, Math.floor(y0 - my)); x1 = Math.min(W, Math.ceil(x1 + mx)); y1 = Math.min(H, Math.ceil(y1 + my)); var w = x1 - x0, h = y1 - y0; if (w < 2 || h < 2) return;
+      var k = l.w / Math.max(1, (x1 - x0)) * (l.niv[0].w / l.w), n = l.niv[k > 5.5 ? 3 : k > 2.8 ? 2 : k > 1.45 ? 1 : 0], S = n.d, sw = n.w, sh = n.h, sx = sw / l.w, sy = sh / l.h;
+      var o = x.createImageData(w, h), O = o.data, st = 12, cw = Math.ceil(w / st) + 1, ch = Math.ceil(h / st) + 1, G = new Float32Array(cw * ch * 2);
+      for (j = 0; j < ch; j++) for (i = 0; i < cw; i++) { var t = mls(fran, till, x0 + i * st + .5, y0 + j * st + .5), tx = f ? M.w - t[0] : t[0]; G[(j * cw + i) * 2] = (tx - l.x) * sx - .5; G[(j * cw + i) * 2 + 1] = (t[1] - l.y) * sy - .5; }
+      for (j = 0; j < h; j++) {
+        var gj = j / st | 0, v = j / st - gj;
+        for (i = 0; i < w; i++) {
+          var gi = i / st | 0, u = i / st - gi, a = (gj * cw + gi) * 2, b = a + 2, c = a + cw * 2, d = c + 2, e1 = (1 - u) * (1 - v), e2 = u * (1 - v), e3 = (1 - u) * v, e4 = u * v;
+          var X = G[a] * e1 + G[b] * e2 + G[c] * e3 + G[d] * e4, Y = G[a + 1] * e1 + G[b + 1] * e2 + G[c + 1] * e3 + G[d + 1] * e4; if (X < 0 || Y < 0 || X >= sw - 1 || Y >= sh - 1) continue;
+          var xi = X | 0, yi = Y | 0, fx = X - xi, fy = Y - yi, s = (yi * sw + xi) * 4, s2 = s + sw * 4, w1 = (1 - fx) * (1 - fy), w2 = fx * (1 - fy), w3 = (1 - fx) * fy, w4 = fx * fy;
+          var A = S[s + 3] * w1 + S[s + 7] * w2 + S[s2 + 3] * w3 + S[s2 + 7] * w4; if (A < 1) continue;
+          var z = (j * w + i) * 4, inv = 255 / A;
+          O[z] = (S[s] * w1 + S[s + 4] * w2 + S[s2] * w3 + S[s2 + 4] * w4) * inv * gain[0]; O[z + 1] = (S[s + 1] * w1 + S[s + 5] * w2 + S[s2 + 1] * w3 + S[s2 + 5] * w4) * inv * gain[1]; O[z + 2] = (S[s + 2] * w1 + S[s + 6] * w2 + S[s2 + 2] * w3 + S[s2 + 6] * w4) * inv * gain[2]; O[z + 3] = A;
+        }
+      }
+      var tmp = rita.t || (rita.t = document.createElement("canvas")); tmp.width = w; tmp.height = h; tmp.getContext("2d").putImageData(o, 0, 0); x.drawImage(tmp, x0, y0);
+    });
+  }
+
+  /* färdig bild: fotot med plaggen på */
+  function bild(foto, its, sp, pk, max) {
+    var W = foto.naturalWidth || foto.width, H = foto.naturalHeight || foto.height, k = Math.min(1, max / Math.max(W, H)), c = document.createElement("canvas"); c.width = Math.round(W * k); c.height = Math.round(H * k);
+    return Promise.all(its.map(function (it) { return lager(it.pid, it.ci); })).then(function (ls) { var x = c.getContext("2d"), o = document.createElement("canvas"); o.width = c.width; o.height = c.height; x.imageSmoothingQuality = "high"; x.drawImage(foto, 0, 0, c.width, c.height); rita(o, ls, sp, pk, ljus(foto, sp)); x.drawImage(o, 0, 0); return c; });
+  }
+  T.passa = { har: har, prickar: prickar, lagen: lagen, lager: lager, rita: rita, ljus: ljus, bild: bild, NAMN: NAMN, ORD: ORD, MALL: MALL };
+})();
