@@ -192,17 +192,23 @@
     if ((tre.krak || 0) + (tre.mage || 0) >= 3) return ["r", "Ring veterinären i dag.", "Kräkningar eller lös mage flera gånger på kort tid kan torka ut " + n + "."];
     return l.length ? ["g", l.join(" och ").replace(/^./, function (m) { return m.toUpperCase(); }) + " på två veckor.", "Det är värt att fråga veterinären om. Ta med dagboken."] : null;
   }
-  function vikt(pet) { var l = (pet.vikt || []).slice(-6); if (l.length < 2) return ""; var a = l[0], b = l[l.length - 1], d = Math.round((b.kg - a.kg) * 10) / 10; return "Vikt: " + String(a.kg).replace(".", ",") + " kg den " + datum(a.d).toLowerCase() + ", " + String(b.kg).replace(".", ",") + " kg den " + datum(b.d).toLowerCase() + (d ? " (" + (d > 0 ? "+" : "−") + String(Math.abs(d)).replace(".", ",") + " kg)" : "") + "."; }
-  function fakta(pet) { return [T.breedName(pet), String(pet.weight).replace(".", ",") + " kg", T.age(pet)].filter(Boolean).join(", ") + (pet.allergy && pet.allergy.length ? ". Tål inte " + pet.allergy.join(" och ") : "") + "."; }
-  function text(pet) { return gen(pet.name) + " hälsodagbok\n" + fakta(pet) + "\n" + (vikt(pet) ? vikt(pet) + "\n" : "") + "\n" + sorterad(pet).map(function (x) { return x.d + "  " + typ(x.t)[1] + (x.n ? ": " + x.n : ""); }).join("\n"); }
+  function grund(pet) { return [T.breedName(pet), String(pet.weight).replace(".", ",") + " kg", T.age(pet)].filter(Boolean).join(", ") + "."; }
+  function text(pet) { return gen(pet.name) + " hälsodagbok\n" + grund(pet) + "\n" + vetrad(pet).map(function (x) { return x[0] + ": " + x[1] + "\n"; }).join("") + "\n" + sorterad(pet).map(function (x) { return x.d + "  " + typ(x.t)[1] + (x.n ? ": " + x.n : ""); }).join("\n"); }
 
+  /* det veterinären frågar efter: allergier, mediciner, vikten över tid och chipnumret */
+  function vetrad(pet) {
+    var c = om.care(pet), v = (pet.vikt || []).slice(-8), ut = [];
+    if (pet.allergy && pet.allergy.length) ut.push(["Tål inte", pet.allergy.join(", ")]); if (c.med) ut.push(["Mediciner", c.med]); if (c.chip) ut.push(["Chipnummer", c.chip]);
+    if (v.length > 1) ut.push(["Vikt", v.map(function (x) { return String(x.kg).replace(".", ",") + " kg (" + datum(x.d).toLowerCase() + ")"; }).join(", ")]);
+    return ut;
+  }
   T.dagbok = function (pet) {
-    var l = sorterad(pet), n = esc(pet.name), m = monster(pet), r = rakna(pet, 90), vis = st.alla ? l : l.slice(0, 8), man = "";
+    var l = sorterad(pet), vr = vetrad(pet), n = esc(pet.name), m = monster(pet), r = rakna(pet, 90), vis = st.alla ? l : l.slice(0, 8), man = "";
     return '<div class="om-grid db"><form class="panel stack db-form" data-act="dbSpar" novalidate><h2>Vad har hänt?</h2><p class="note">Skriv upp det när det händer. Nästa gång veterinären frågar hur länge och hur ofta har du svaret.</p>' +
       '<div class="chips db-typ" role="group" aria-label="Vad det gäller">' + TYP.map(function (x) { return '<button type="button" class="chip" data-act="dbTyp" data-v="' + x[0] + '" aria-pressed="' + (st.t === x[0]) + '">' + x[1] + "</button>"; }).join("") + "</div>" +
       '<label class="f" for="dbD">Datum<input class="field" type="date" id="dbD" max="' + idag() + '" value="' + idag() + '"></label><label class="f" for="dbN">Anteckning, om du vill<textarea class="field" id="dbN" rows="3" maxlength="300" placeholder="Till exempel när på dygnet, hur länge och vad ' + n + ' åt innan"></textarea></label>' +
       '<button type="submit" class="btn pri">Spara i dagboken</button>' + (pet.ex ? '<p class="note">' + n + " är ett exempeldjur. Ändringar sparas bara tills sidan laddas om.</p>" : "") + "</form>" +
-      '<div class="stack"><section class="panel stack db-rap" id="dbRap" aria-labelledby="dbH"><div><h2 id="dbH">' + esc(gen(pet.name)) + ' hälsodagbok</h2><p class="note">' + esc(fakta(pet)) + (vikt(pet) ? " " + esc(vikt(pet)) : "") + "</p></div>" +
+      '<div class="stack"><section class="panel stack db-rap" id="dbRap" aria-labelledby="dbH"><div><h2 id="dbH">' + esc(gen(pet.name)) + ' hälsodagbok</h2><p class="note">' + esc(grund(pet)) + "</p></div>" + (vr.length ? '<dl class="db-vet">' + vr.map(function (x) { return "<div><dt>" + x[0] + "</dt><dd>" + esc(x[1]) + "</dd></div>"; }).join("") + "</dl>" : "") +
       (m ? '<div class="db-m ' + m[0] + '" role="status"><b>' + esc(m[1]) + "</b><p>" + esc(m[2]) + "</p></div>" : "") +
       (l.length ? '<div class="db-ax" aria-hidden="true"><p><span>90 dagar sedan</span><span>i dag</span></p>' + TYP.filter(function (x) { return r[x[0]]; }).map(function (x) { return "<div><b>" + x[1] + '</b><span class="db-l' + (x[2] ? "" : " h") + '">' + l.filter(function (y) { return y.t === x[0] && sedan(y.d) <= 90; }).map(function (y) { return '<i style="left:' + (100 - sedan(y.d) / 90 * 100).toFixed(1) + '%"></i>'; }).join("") + "</span><small>" + r[x[0]] + "</small></div>"; }).join("") + "</div>" +
         '<ol class="db-lista">' + vis.map(function (x) { return '<li><span class="db-p' + (typ(x.t)[2] ? "" : " h") + '"></span><div><b>' + typ(x.t)[1] + "</b><time datetime=\"" + x.d + '">' + datum(x.d) + "</time>" + (x.n ? "<p>" + esc(x.n) + "</p>" : "") + '</div><button type="button" class="linkbtn" data-act="dbBort" data-id="' + esc(x.id) + '" aria-label="Ta bort ' + typ(x.t)[1].toLowerCase() + " " + datum(x.d).toLowerCase() + '">Ta bort</button></li>'; }).join("") + "</ol>" + (l.length > vis.length ? '<button type="button" class="btn ghost sm" data-act="dbAlla">Visa alla ' + l.length + "</button>" : "") : '<p class="db-tom">Dagboken är tom. Välj vad som har hänt, så hamnar det här.</p>') + "</section>" +

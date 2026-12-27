@@ -1,0 +1,24 @@
+Tufsa hittar rätt: vad som ligger i den här mappen
+
+modell.bin   RTMPose-m tränad på AP-10K (OpenMMLab, MMPose), Apache License 2.0.
+             https://github.com/open-mmlab/mmpose
+             Ändrad av Tufsa: vikterna är sparade som 8-bitars heltal och filen är gzip-packad.
+             Träningsdata: AP-10K, Creative Commons Attribution 4.0 (CC BY 4.0).
+             Yu m.fl., "AP-10K: A Benchmark for Animal Pose Estimation in the Wild", NeurIPS 2021.
+             https://github.com/AlexTheBad/AP-10K
+
+motor.bin    ONNX Runtime Web 1.31.1 (Microsoft), MIT-licens. Gzip-packad.
+ort.js       https://github.com/microsoft/onnxruntime
+
+Apache License 2.0: https://www.apache.org/licenses/LICENSE-2.0
+MIT License: Copyright (c) Microsoft Corporation. Permission is hereby granted, free of charge, to any
+person obtaining a copy of this software and associated documentation files (the "Software"), to deal in
+the Software without restriction, including without limitation the rights to use, copy, modify, merge,
+publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the
+Software is furnished to do so, subject to the following conditions: The above copyright notice and this
+permission notice shall be included in all copies or substantial portions of the Software. THE SOFTWARE
+IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE
+WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL
+THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN
+ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE
+USE OR OTHER DEALINGS IN THE SOFTWARE.

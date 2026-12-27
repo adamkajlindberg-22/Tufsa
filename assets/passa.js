@@ -170,5 +170,76 @@
     var W = foto.naturalWidth || foto.width, H = foto.naturalHeight || foto.height, k = Math.min(1, max / Math.max(W, H)), c = document.createElement("canvas"); c.width = Math.round(W * k); c.height = Math.round(H * k);
     return Promise.all(its.map(function (it) { return lager(it.pid, it.ci); })).then(function (ls) { var x = c.getContext("2d"), o = document.createElement("canvas"); o.width = c.width; o.height = c.height; x.imageSmoothingQuality = "high"; x.drawImage(foto, 0, 0, c.width, c.height); rita(o, ls, sp, pk, ljus(foto, sp)); x.drawImage(o, 0, 0); return c; });
   }
-  T.passa = { har: har, prickar: prickar, lagen: lagen, lager: lager, rita: rita, ljus: ljus, bild: bild, NAMN: NAMN, ORD: ORD, MALL: MALL };
+
+  /* ---------- Tufsa hittar rätt: prickarna sätts av sig själva ----------
+     En liten modell (assets/pose) letar upp ansikte, nacke, skuldror och svansrot i webbläsaren. Mallfotots prickar
+     följer med dit, och läggs sedan ut mot kroppens kant. Fotot skickas ingenstans; bara modellen hämtas, en gång. */
+  var FASTE = { hund: { ansikte: [1405, 221], nacke: [1129, 389], svans: [456, 389], skuldra: [1022, 653] }, katt: { ansikte: [609, 438], nacke: [625, 658], skuldra: [598, 958] } };
+  /* en punkt inne i kroppen för varje prick: kanten söks från den och utåt */
+  var INNE = { hund: { nackT: [1130, 350], nackB: [1150, 400], manke: [980, 440], svans: [480, 470], bringa: [1090, 500], mage: [930, 540] }, katt: { halsV: [600, 592], halsH: [600, 592] } };
+  var arb = null, vantar = {}, nr = 0, lage = null;
+  function kan() { return document.documentElement.hasAttribute("data-rot") && !!(window.Worker && window.WebAssembly && window.DecompressionStream && window.TUFSA_ADR); }
+  function hamtad() { try { return caches.open("tufsa-pose-1").then(function (c) { return c.keys(); }).then(function (l) { return l.length >= 2; }).catch(function () { return false; }); } catch (e) { return Promise.resolve(false); } }
+  function arbetare() {
+    if (arb) return arb;
+    arb = new Worker(window.TUFSA_ADR.base + "assets/pose/jobb.js", { type: "module" });
+    arb.onmessage = function (e) { var m = e.data, v = vantar[m.id]; if (m.typ === "hamtar" || m.typ === "letar") { if (lage) lage(m); return; } if (!v) return; delete vantar[m.id]; if (m.typ === "svar") v[0](m.k); else v[1](new Error(m.fel || "fel")); };
+    arb.onerror = function () { Object.keys(vantar).forEach(function (i) { vantar[i][1](new Error("arbetaren")); }); vantar = {}; arb = null; };
+    return arb;
+  }
+  function mitt(l) { var x = 0, y = 0, c = 9; l.forEach(function (p) { x += p[0] / l.length; y += p[1] / l.length; c = Math.min(c, p[2]); }); return [x, y, c]; }
+  function avst(a, b) { return Math.hypot(a[0] - b[0], a[1] - b[1]); }
+  /* hur troligt varje punkt på en liten kopia av fotot hör till husdjuret, efter färgerna innanför och utanför kroppen */
+  function kropp(px, W, H, ben, r) {
+    var N = 12, inn = new Float32Array(N * N * N), ut = new Float32Array(N * N * N), i, x, y, d, hi = 1e-6, hu = 1e-6;
+    function tillben(x, y) { var b = 1e9; ben.forEach(function (s) { var dx = s[1][0] - s[0][0], dy = s[1][1] - s[0][1], t = Math.max(0, Math.min(1, ((x - s[0][0]) * dx + (y - s[0][1]) * dy) / (dx * dx + dy * dy + 1e-6))), q = Math.hypot(x - s[0][0] - t * dx, y - s[0][1] - t * dy) / s[2]; if (q < b) b = q; }); return b; }
+    var kor = new Uint16Array(W * H), av = new Float32Array(W * H);
+    for (y = 0, i = 0; y < H; y++) for (x = 0; x < W; x++, i++) { var p = i * 4; kor[i] = (px[p] * N >> 8) * N * N + (px[p + 1] * N >> 8) * N + (px[p + 2] * N >> 8); d = av[i] = tillben(x, y) / r; if (d < .16) { inn[kor[i]]++; hi++; } else if (d > 1.05) { ut[kor[i]]++; hu++; } }
+    function mjuk(h) { var u = new Float32Array(h.length), a, b, c, da, db, dc; for (a = 0; a < N; a++) for (b = 0; b < N; b++) for (c = 0; c < N; c++) { var v = h[(a * N + b) * N + c]; if (!v) continue; for (da = -1; da < 2; da++) for (db = -1; db < 2; db++) for (dc = -1; dc < 2; dc++) { var A = a + da, B = b + db, C = c + dc; if (A < 0 || B < 0 || C < 0 || A >= N || B >= N || C >= N) continue; u[(A * N + B) * N + C] += v * [1, .45, .2, .1][Math.abs(da) + Math.abs(db) + Math.abs(dc)]; } } return u; }
+    inn = mjuk(inn); ut = mjuk(ut); var s = new Float32Array(W * H), t = new Float32Array(W * H);
+    for (i = 0; i < s.length; i++) { var f = inn[kor[i]] / hi, g = ut[kor[i]] / hu; s[i] = (f + 2e-4) / (f + g + 4e-4); }
+    for (y = 1; y < H - 1; y++) for (x = 1; x < W - 1; x++) { i = y * W + x; t[i] = (s[i] * 2 + s[i - 1] + s[i + 1] + s[i - W] + s[i + W]) / 6; }
+    return function (x, y) { x = Math.round(x); y = Math.round(y); return x < 1 || y < 1 || x >= W - 1 || y >= H - 1 ? 0 : t[y * W + x]; };
+  }
+  function tolka(k, sp, W, H, px) {
+    var ans = mitt([k[0], k[1], k[2]]), N = k[3], T4 = k[4], S = mitt([k[5], k[8]]), dj = avst(S, N), bredd = avst(k[5], k[8]), ogon = avst(k[0], k[1]), langd = avst(T4, N), kS = Math.min(N[2], Math.max(k[5][2], k[8][2]));
+    var sett = k.filter(function (p) { return p[2] > .4; }).length;
+    if (kS < .35 || sett < 7) return { ok: false };
+    /* framifrån: skuldrorna syns bredvid varandra, eller så täcker huvudet kroppen */
+    var fram = sp === "katt" ? bredd > dj * .3 : bredd > dj * 1.12 || langd < dj * 1.1 || T4[2] < .35 || dj < ogon * .8, f = sp === "katt" ? 0 : N[0] < T4[0] ? 1 : 0;
+    var skal = Math.max(bredd * 1.05, ogon * 1.9, fram ? 0 : dj * .8), lut = Math.atan2(k[0][1] - k[1][1], Math.abs(k[0][0] - k[1][0]) + 1e-6) * (k[0][0] > k[1][0] ? 1 : -1);
+    /* halsen sitter alltid under nosen när husdjuret tittar in i kameran */
+    var hy = fram && ans[2] > .4 && Math.abs(lut) < .7 ? Math.max(N[1], k[2][1] + ogon * .55) : N[1];
+    if (fram && sp !== "katt" && hy > H * .97) return { ok: false };
+    var ut = { ok: true, fram: fram, f: f, n: { x: N[0] / W, y: hy / H, w: skal / W, r: Math.max(-25, Math.min(25, Math.round(lut * 57.3 * .5))) }, p: {} };
+    if (sp === "katt" ? !fram : fram) return ut;
+    var M = MALL[sp], F = FASTE[sp], b = f ? -1 : 1, nm = Object.keys(F), till = { ansikte: ans, nacke: N, svans: T4, skuldra: S }, fr = nm.map(function (x) { return [F[x][0] * b, F[x][1]]; }), to = nm.map(function (x) { return till[x]; });
+    var flytt = function (q) { return mls(fr, to, q[0] * b, q[1]); }, I = INNE[sp];
+    var hoft = mitt([k[11], k[14]]), ben = [[N, S, 1], [[N[0] * .8 + S[0] * .2, N[1] * .8 + S[1] * .2], sp === "katt" ? S : [T4[0] * .78 + hoft[0] * .22, T4[1] * .78 + hoft[1] * .22], 1], [N, ans, .8]].concat([[S, k[6], .5], [S, k[9], .5], [hoft, T4, .8]]);
+    var ar = kropp(px, W, H, ben, dj);
+    Object.keys(M.pkt).forEach(function (q) {
+      var P = flytt(M.pkt[q]), best = null;
+      if (I[q]) {
+        var O = flytt(I[q]), n = 60, l = [], i, j;
+        for (i = 0; i <= n; i++) { var t = .35 + i / n * 1.35; l.push([t, ar(O[0] + (P[0] - O[0]) * t, O[1] + (P[1] - O[1]) * t)]); }
+        for (i = 4; i <= n - 4; i++) { var fo = 0, ef = 0; for (j = 1; j <= 4; j++) { fo += l[i - j][1] / 4; ef += l[i + j - 1][1] / 4; } if (fo > .58 && ef < .42) { var v = (fo - ef) - Math.abs(l[i][0] - 1) * .9; if (!best || v > best[1]) best = [l[i][0], v]; } }
+        if (best && best[1] > .05) P = [O[0] + (P[0] - O[0]) * best[0], O[1] + (P[1] - O[1]) * best[0]];
+      }
+      ut.p[q] = [Math.min(.995, Math.max(.005, +(P[0] / W).toFixed(4))), Math.min(.995, Math.max(.005, +(P[1] / H).toFixed(4)))];
+    });
+    /* bara ansiktet i bild: selen skulle hamna på nosen */
+    if (sp === "katt" && Math.hypot((ut.p.halsV[0] - ut.p.halsH[0]) * W, (ut.p.halsV[1] - ut.p.halsH[1]) * H) < ogon * .9) return { ok: false };
+    return ut;
+  }
+  function hitta(im, sp, f) {
+    if (!kan()) return Promise.reject(new Error("stöds inte"));
+    var w0 = im.naturalWidth || im.width, h0 = im.naturalHeight || im.height, s = Math.min(1, 720 / Math.max(w0, h0)), W = Math.max(2, Math.round(w0 * s)), H = Math.max(2, Math.round(h0 * s)), c = document.createElement("canvas"), x = c.getContext("2d", { willReadFrequently: true }); c.width = W; c.height = H; x.drawImage(im, 0, 0, W, H);
+    var d = x.getImageData(0, 0, W, H).data, id = ++nr; lage = f || null;
+    return new Promise(function (res, rej) { vantar[id] = [res, rej]; arbetare().postMessage({ typ: "leta", id: id, px: d, w: W, h: H }); }).then(function (k) {
+      var z = Math.min(1, 220 / Math.max(W, H)), w = Math.round(W * z), h = Math.round(H * z); c.width = w; c.height = h; x.drawImage(im, 0, 0, w, h);
+      return tolka(k.map(function (p) { return [p[0] * z, p[1] * z, p[2]]; }), sp, w, h, x.getImageData(0, 0, w, h).data);
+    });
+  }
+
+  T.passa = { hitta: hitta, kan: kan, hamtad: hamtad, har: har, prickar: prickar, lagen: lagen, lager: lager, rita: rita, ljus: ljus, bild: bild, NAMN: NAMN, ORD: ORD, MALL: MALL };
 })();

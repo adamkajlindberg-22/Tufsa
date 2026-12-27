@@ -51,6 +51,7 @@ window.TUFSA_ADR = (function () {
     "omsorg/paminnelser": ["Påminnelser för hund och katt", "Klor, mått, fästingar, vaccin och ID-registret. Lägg allt i din egen kalender med ett klick."],
     "omsorg/borta": ["Om hunden eller katten försvinner", "Fem steg att göra direkt, och en efterlysning med foto som är klar på en minut."],
     matkollen: ["Får hunden eller katten äta det?", "Sök på mat, växter och annat och se direkt om det är farligt, i lagom mängd eller ofarligt för hund och katt."],
+    "matkollen/innehall": ["Innehållskollen: kolla foder och godis", "Klistra in innehållsförteckningen och se direkt om maten innehåller något farligt eller något som ditt husdjur inte tål."],
     promenadkollen: ["Behöver hunden täcke i dag?", "Promenadkollen väger dagens väder mot husdjurets päls, storlek och ålder. Se vad ni behöver ta med och när det är skönast att gå ut."],
     lek: ["Leklådan: lekar för hund och katt", "Dra ett kort och hitta på något roligt med hunden eller katten. Över 40 lekar för inne och ute, valda efter ålder och tid."],
     nosa: ["Nosa, AI-assistenten", "Fråga om produkter, storlekar, frakt, kost och skötsel. Nosa svarar dygnet runt."],
@@ -68,7 +69,7 @@ window.TUFSA_ADR = (function () {
     konto: ["Mitt konto", "Djurpass, bilder, önskelista och ordrar på ett ställe.", 1], onskelista: ["Önskelista", "Det du har sparat och bevakar.", 1], ordrar: ["Ordrar och byten", "Följ paket och byt storlek.", 1],
     kassa: ["Kassa", "Din varukorg och betalning.", 1], tack: ["Tack", "Din order är mottagen.", 1], vakt: ["Vaktkort", "Allt du behöver veta när du passar ett husdjur.", 1], lista: ["Delad önskelista", "En önskelista som någon har delat med dig.", 1], rosta: ["Hjälp till att välja", "Tryck på din favorit och skicka svaret.", 1], saknas: ["Sidan finns inte", "Den sidan finns inte.", 1]
   };
-  var ALIAS = { studion: "provrummet", "provrummet/djuret": "provrummet", "provrummet/husdjuret": "provrummet", modell: "provrummet", provahemma: "provrummet/rummet", rumsprovning: "provrummet/rummet", "p-presentkort": "presentkort", kontakt: "kundservice", djurguiden: "nosa", hjalp: "nosa", promenad: "promenadkollen", vader: "promenadkollen", dagbok: "omsorg/dagbok", halsodagbok: "omsorg/dagbok", leklada: "lek", lekladan: "lek" };
+  var ALIAS = { studion: "provrummet", "provrummet/djuret": "provrummet", "provrummet/husdjuret": "provrummet", modell: "provrummet", provahemma: "provrummet/rummet", rumsprovning: "provrummet/rummet", "p-presentkort": "presentkort", kontakt: "kundservice", djurguiden: "nosa", hjalp: "nosa", promenad: "promenadkollen", vader: "promenadkollen", dagbok: "omsorg/dagbok", halsodagbok: "omsorg/dagbok", innehallskollen: "matkollen/innehall", leklada: "lek", lekladan: "lek" };
   function cut(s, n) { s = String(s || "").replace(/\s+/g, " ").trim(); return s.length <= n ? s : s.slice(0, n).replace(/\s\S*$/, "") + " …"; }
   function cat(D, id) { return D.CATS.filter(function (c) { return c.id === id; })[0]; }
   /* butik/hund/selar -> { a, cat } eller null om någon del är okänd */

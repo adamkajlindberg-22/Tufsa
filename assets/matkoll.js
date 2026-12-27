@@ -124,11 +124,12 @@
     }).join("");
   }
   var KALLOR = [["SLU Universitetsdjursjukhuset", "https://www.slu.se/universitetsdjursjukhuset/om-oss/faror-runt-jul-och-andra-hogtider/"], ["AniCura, hund", "https://www.anicura.se/for-djuragare/hund/fakta-och-rad/farligt-for-hunden-att-ata/"], ["AniCura, katt", "https://www.anicura.se/for-djuragare/katt/fakta-och-rad/farligt-for-katter-att-ata/"], ["ASPCA", "https://www.aspca.org/pet-care/aspca-poison-control/people-foods-avoid-feeding-your-pets"], ["American Kennel Club", "https://www.akc.org/expert-advice/nutrition/fruits-vegetables-dogs-can-and-cant-eat/"]];
-  V.matkollen = function () {
-    var c = djur(), sp = c.species;
+  V.matkollen = function (arg) {
+    var c = djur(), sp = c.species, inn = arg === "innehall", seg = '<div class="seg mk-sp" role="group" aria-label="Djurslag">' + ["hund", "katt"].map(function (s) { return '<button type="button" data-act="mkSp" data-v="' + s + '" aria-pressed="' + (s === sp) + '">' + (s === "hund" ? "Hund" : "Katt") + "</button>"; }).join("") + "</div>",
+      flik = '<nav class="mk-flik" aria-label="Matkollen">' + [["matkollen", "En sak"], ["matkollen/innehall", "Hela innehållet"]].map(function (x, i) { return '<a href="#' + x[0] + '"' + (!!i === inn ? ' aria-current="page"' : "") + ">" + x[1] + "</a>"; }).join("") + "</nav>";
+    if (inn) return '<div class="wrap mk"><header class="page-head"><span class="eyebrow">Matkollen</span><h1>Passar maten ' + esc(c.name) + '?</h1><p class="lead">Klistra in innehållet från påsen eller burken. Vi letar efter det som ' + esc(c.name) + " inte tål och efter det som är farligt.</p></header>" + '<div class="mk-rad">' + flik + seg + "</div>" + inVy(c) + '<p class="note mk-k">Innehållskollen läser bara det som står i listan. Den är en vägledning och ersätter inte veterinären.</p></div>';
     return '<div class="wrap mk"><header class="page-head"><span class="eyebrow">Matkollen</span><h1>Får ' + esc(c.name) + " äta det?</h1><p class=\"lead\">Skriv vad det gäller, så får du svar direkt. Fungerar även utan internet i appen.</p></header>" +
-      '<div class="mk-s"><label class="mk-q" for="mkQ"><span class="sr">Mat, växt eller annat</span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg><input id="mkQ" type="search" autocomplete="off" enterkeyhint="search" maxlength="60" placeholder="Till exempel banan, ost eller lilja" data-on="mkQ" value="' + esc(mk.q) + '"></label>' +
-      '<div class="seg mk-sp" role="group" aria-label="Djurslag">' + ["hund", "katt"].map(function (s) { return '<button type="button" data-act="mkSp" data-v="' + s + '" aria-pressed="' + (s === sp) + '">' + (s === "hund" ? "Hund" : "Katt") + "</button>"; }).join("") + "</div></div>" +
+      '<div class="mk-rad">' + flik + seg + '</div><div class="mk-s"><label class="mk-q" for="mkQ"><span class="sr">Mat, växt eller annat</span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg><input id="mkQ" type="search" autocomplete="off" enterkeyhint="search" maxlength="60" placeholder="Till exempel banan eller lilja" data-on="mkQ" value="' + esc(mk.q) + '"></label></div>' +
       '<div class="chips mk-pop">' + POP.map(function (p) { return '<button type="button" class="chip" data-act="mkPop" data-v="' + p + '">' + p + "</button>"; }).join("") + "</div>" +
       '<div id="mkSvar" aria-live="polite">' + svar() + '</div><h2 class="sr">Livsmedel och växter</h2><div class="mk-lista" id="mkLista">' + listor(sp) + "</div>" +
       '<p class="note mk-k">Matkollen är en vägledning och ersätter inte veterinären. Ditt husdjur kan vara känsligare än andra. Fakta från ' + KALLOR.map(function (k) { return '<a href="' + k[1] + '" target="_blank" rel="noopener">' + k[0] + "</a>"; }).join(", ") + ".</p></div>";
@@ -146,8 +147,97 @@
     var x = l[0], n = art(x, sp), c = T.petFor(sp), vem = sp === "katt" ? "katter" : "hundar", al = allergi(x, c);
     return { a: n === "a", t: x[1] + " till " + vem + ": " + { a: "Nej, det är farligt.", n: "Nej, ge inte det.", l: "Ja, lite går bra.", j: "Ja, det går bra." }[n] + " " + txt(x, sp) + (al ? " " + c.name + " tål inte " + x[7] + " enligt Djurpasset." : "") + (n === "a" ? " Har det redan hänt: ring veterinären eller djursjukhuset direkt, vänta inte på symtom." : "") };
   };
-  T.matkollKort = function () { return '<a class="mk-kn" href="#matkollen"><span class="mk-kn-i" aria-hidden="true">' + ico("j") + ico("a") + "</span><span><b>Får " + esc(T.cur().name) + " äta det?</b><small>Sök bland " + L.length + " livsmedel och växter i Matkollen.</small></span></a>"; };
+  T.matkollKort = function () { return '<a class="mk-kn" href="#matkollen"><span class="mk-kn-i" aria-hidden="true">' + ico("j") + ico("a") + "</span><span><b>Får " + esc(T.cur().name) + " äta det?</b><small>Sök bland " + L.length + ' livsmedel och växter i Matkollen.</small></span></a><a class="mk-kn mk-kn2" href="#matkollen/innehall"><span class="mk-kn-i" aria-hidden="true"><svg class="mk-i" viewBox="0 0 24 24"><path d="M7 4h10v16H7zM10 8.5h4M10 12h4M10 15.5h2.5"/></svg></span><span><b>Passar maten ' + esc(T.cur().name) + "?</b><small>Klistra in innehållet från foderpåsen, så markeras det som inte passar.</small></span></a>"; };
   T.matkollL = L;
+
+  /* ---------- Innehållskollen: en hel innehållsförteckning mot Djurpasset ----------
+     [id, sort, nivå, hund, katt, uttryck, text]. sort: fara = ge inte, tal = det husdjuret inte tål, dolt = kan innehålla det, obs = bra att veta.
+     Uttrycken prövas på en ingrediens i taget, så att "jordnöt" inte blir nöt och "spannmålsfri" inte blir spannmål. */
+  var FARA = [
+    ["xylitol", /xylitol|björksocker|birkesukker|\be ?967\b/, "sänker blodsockret snabbt och är livsfarligt för hundar även i små mängder."],
+    ["lok", /lök(?!s?fri)|\blök|løk|\bløg|hvidløg|onion|garlic|\bleek\b|chives/, "skadar de röda blodkropparna. Pulver är starkare än färsk lök."],
+    ["druvor", /russin|vindruv|druvextrakt|druvkärn|korint|raisin|\bgrape|rosin/, "kan ge njurskador, och ingen säker mängd är känd."],
+    ["choklad", /choklad|kakao|cocoa|chocolate|sjokolade/, "innehåller teobromin, som påverkar hjärtat."],
+    ["koffein", /koffein|kaffe|guarana|caffeine|coffee/, "verkar på hjärtat på samma sätt som choklad."],
+    ["macadamia", /macadamia|bittermandel/, "är giftigt redan i små mängder."],
+    ["alkohol", /\balkohol|\betanol|\bethanol|\bjäsdeg/, "ska inte finnas i mat till husdjur."]
+  ];
+  var KATTFARA = [["propylenglykol", /propylenglykol|propylene ?glycol|\be ?1520\b/, "skadar kattens röda blodkroppar."]];
+  var OBS = [
+    [/\bsocker|\bsirap|karamell|glukos|\bsukker|\bsugar|syrup|sackaros|dextros/, "Socker gör ingen nytta och sliter på tänderna."],
+    [/(?:hassel|val|pecan|cashew|pistage)nöt|\bnötter|peanut|jordnöt|mandel/, "Nötter är feta. Kontrollera att de är osaltade och aldrig macadamia."],
+    [/avokado|avocado/, "Avokado är omdiskuterat. Fråga veterinären om husdjuret har känslig mage."]
+  ];
+  /* vad varje allergi heter på påsen, och samlingsnamn som kan dölja den */
+  var TAL = {
+    "kyckling": [/kyckling|\bhöns|\bhöna|\btupp|fjäderfä|fjærkre|kylling|chicken|poultry|broiler/, /kalkon|\banka|\bfågel|animalisk|\bkött och|köttmjöl|\bbuljong|turkey|\bduck\b|meat and animal|hydrolyserat (?:animal|protein|lever)/],
+    "nöt": [/\bnöt(?:kött|kreatur|talg|lever|lung|hjärt|fett|protein|buljong|mage|våm|skinn|hud|ben|färs|njur|köttmjöl|)(?![a-zåäö]*ter)|\box(?:e|en|kött|filé|hud|svans|lever|märg)?(?![a-zåäöé])|\bkalv|\bbiff|\btalg|\bbeef|bovin|\bveal|\bokse|storfe|\brind/, /animalisk|\bkött och|köttmjöl|gelatin|\bbuljong|\bmjölk|vassle|\bost\b|ostpulver|kasein|meat and animal|\bmilk|\bwhey/],
+    "fisk": [/fisk|\blax|torsk|\bsej\b|sill\b|\bsill|strömming|makrill|ansjovis|öring|sardin|vitling|\bfish|salmon|\btuna|herring|\blaks|\bcod\b/, /animalisk|omega.?3|marin|\bkrill|räk|skaldjur|\balgolja/],
+    "spannmål": [/spannmål|\bvete|vete(?:mjöl|kli|gluten|stärkelse|)\b|\bkorn(?!blom)|(?:hel|full)korn|\bråg|\bhavre|\bmajs|\bris(?:gryn|mjöl|protein|kli|stärkelse|)\b|(?:bryggeri?|bruten|bryggar)ris\b|\bspelt|\bdinkel|\bhirs|\bdurra|sorghum|\bmalt|\bwheat|\bbarley|\boats?\b|\brye\b|\bcorn\b|\bmaize|\brice\b|\bcereal|\bhvede|\bhvete|\bbyg\b|\bbygg/, /\bstärkelse|\bmjöl\b|vegetabilisk|\bbageri|\bgluten|växtprotein/]
+  };
+  function delar(s) { return String(s || "").replace(/\s+/g, " ").split(/([,;•·\n()[\]]|\.(?=\s|$)|:\s)/); }
+  function utan(d) { return /fri(?:tt|a)?\s*$|\bfri(?:tt)? från|\butan\b|\bno\b|\bfree\b|\binga?\b/.test(d); }
+  function innehall(s, c) {
+    var ut = { d: [], fara: [], tal: [], dolt: [], obs: [], n: 0, forst: "" }, al = (c.allergy || []).filter(function (a) { return TAL[a]; }), sett = {};
+    function lagg(l, o) { var k = l + o.t + (o.a || o.id || ""); if (!sett[k]) { sett[k] = 1; ut[l].push(o); } }
+    delar(s).forEach(function (d) {
+      if (!d) return; var t = d.toLowerCase().normalize("NFC"), ren = d.trim().replace(/\s*\d+([.,]\d+)?\s*%/, "").replace(/^[-–*\s]+|[-–*\s]+$/g, ""), k = "";
+      if (!/[a-zåäöéæø]{2}/.test(t)) { ut.d.push([d, ""]); return; }
+      if (!/^(innehåll|ingredienser|ingredients|sammansättning|composition|innehållsförteckning)\s*$/.test(t.trim())) { ut.n++; if (!ut.forst && !utan(t)) ut.forst = ren; }
+      if (!utan(t)) {
+        FARA.concat(c.species === "katt" ? KATTFARA : []).forEach(function (f) { if (f[1].test(t)) { k = "a"; lagg("fara", { t: ren, id: f[0], x: f[2] }); } });
+        al.forEach(function (a) { if (TAL[a][0].test(t)) { k = k || "t"; lagg("tal", { t: ren, a: a }); } });
+        if (!k) al.forEach(function (a) { if (TAL[a][1].test(t)) { k = "d"; lagg("dolt", { t: ren, a: a }); } });
+        if (!k) OBS.forEach(function (o) { if (o[0].test(t)) { k = "o"; lagg("obs", { t: ren, x: o[1] }); } });
+      }
+      ut.d.push([d, k]);
+    });
+    ut.niva = ut.fara.length ? "a" : ut.tal.length ? "n" : ut.dolt.length ? "l" : ut.n > 1 ? "j" : ""; return ut;
+  }
+  T.innehall = innehall;
+  var EXEMPEL = { hund: "Färsk kyckling 26 %, ris, majs, kycklingfett, kött och animaliska biprodukter, betmassa, laxolja 1 %, mineraler, vitlökspulver", katt: "Lax 30 %, animaliskt protein, majsgluten, kycklingfett, ärtor, betmassa, jäst, mineraler, taurin" };
+  function stor(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
+  function uppr(l) { return l.length < 2 ? l.join("") : l.slice(0, -1).join(", ") + " och " + l[l.length - 1]; }
+  function rubrik(r, c) {
+    var n = c.name; if (r.niva === "a") return "Ge inte det här till " + n + ".";
+    if (r.niva === "n") return n + " tål inte det här.";
+    if (r.niva === "l") return "Fråga tillverkaren först.";
+    return "Inget att varna för.";
+  }
+  function inSvar() {
+    var c = djur(), s = (mk.inn || "").trim(), al = (c.allergy || []).filter(function (a) { return TAL[a]; }); if (s.length < 3) return "";
+    var r = innehall(s, c), rad2 = [], unik = function (l) { return l.map(function (o) { return "<b>" + esc(o.t) + "</b>"; }).map(function (x, i) { return i ? x : "<b>" + stor(x.slice(3)); }); };
+    if (!r.niva) return '<p class="note">Fyll på med fler ingredienser, åtskilda med komma.</p>';
+    r.fara.forEach(function (o) { rad2.push(["a", "<b>" + esc(stor(o.t)) + "</b> " + esc(o.x)]); });
+    al.forEach(function (a) {
+      var t = r.tal.filter(function (o) { return o.a === a; }), d = r.dolt.filter(function (o) { return o.a === a; });
+      if (t.length) rad2.push(["n", uppr(unik(t)) + " innehåller " + esc(a) + ", som " + esc(c.name) + " inte tål enligt Djurpasset."]);
+      if (d.length) rad2.push(["l", uppr(unik(d)) + " kan innehålla " + esc(a) + (t.length ? " också." : ". Det är ett samlingsnamn, så tillverkaren måste svara.")]);
+    });
+    r.obs.forEach(function (o) { rad2.push(["l", "<b>" + esc(stor(o.t)) + "</b>: " + esc(o.x)]); });
+    if (r.niva === "j") rad2.push(["j", al.length ? "Inget i listan innehåller " + esc(al.join(" eller ")) + ", och vi hittar inget giftigt." : "Vi hittar inget giftigt i listan."]);
+    return '<article class="mk-kort mk-' + r.niva + '"><header>' + ico(r.niva) + "<div><small>" + r.n + (r.n === 1 ? " ingrediens" : " ingredienser") + " kontrollerade</small><h2>" + esc(rubrik(r, c)) + '</h2></div></header><ul class="in-rad">' + rad2.map(function (x) { return '<li class="mk-' + x[0] + '">' + ico(x[0]) + "<span>" + x[1] + "</span></li>"; }).join("") + "</ul>" +
+      '<p class="in-text">' + r.d.map(function (d) { var m = /^(\s*)([\s\S]*?)(\s*)$/.exec(d[0]); return d[1] ? m[1] + '<mark class="in-' + d[1] + '">' + esc(m[2]) + "</mark>" + m[3] : esc(d[0]); }).join("") + "</p>" +
+      (r.niva === "a" ? '<p>Har ' + esc(c.name) + " redan ätit det? Ring veterinären och ha påsen framme.</p>" : "") +
+      (r.forst && r.n > 2 ? '<p class="note">Ingredienserna står i viktordning. Här finns det mest av <b>' + esc(r.forst.toLowerCase()) + "</b>. Vid konstaterad foderallergi följer du veterinärens råd.</p>" : "") + "</article>";
+  }
+  function inVy(c) {
+    var al = (c.allergy || []).filter(function (a) { return TAL[a]; });
+    return '<div class="in-vy"><section class="panel stack in-form"><label class="f" for="inT">Innehållsförteckningen<textarea class="field" id="inT" rows="6" maxlength="3000" spellcheck="false" data-on="inT" placeholder="Till exempel: ' + esc(EXEMPEL[c.species]) + '">' + esc(mk.inn || "") + '</textarea></label><div class="acts"><button type="button" class="btn ghost sm" data-act="inEx">Visa ett exempel</button>' + (mk.inn ? '<button type="button" class="linkbtn" data-act="inTom">Töm rutan</button>' : "") + "</div>" +
+      '<p class="note">Skriv av påsen eller kopiera texten från butikens sida. Med kamerans textläsning på telefonen kan du kopiera den direkt från påsen.</p>' +
+      '<p class="in-al">' + (al.length ? "Vi letar efter <b>" + esc(uppr(al)) + "</b>, som " + esc(c.name) + " inte tål, och efter det som är giftigt." : esc(c.name) + " har inga allergier i Djurpasset, så vi letar efter det som är giftigt.") + ' <a href="#djurpasset">' + (c.ex ? "Skapa ett Djurpass" : "Ändra i Djurpasset") + "</a></p></section>" + '<div id="inSvar" aria-live="polite">' + inSvar() + "</div></div>";
+  }
+  ON.inT = function (el) { mk.inn = el.value; clearTimeout(mk.ti); mk.ti = setTimeout(function () { var b = $("#inSvar"); if (b) b.innerHTML = inSvar(); }, 250); };
+  function inNy(s) { mk.inn = s; T.render(); var b = $("#inSvar"); if (s && b && b.getBoundingClientRect().top > innerHeight * .6) scrollTo({ top: scrollY + b.getBoundingClientRect().top - 110, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); }
+  ACT.inEx = function () { inNy(EXEMPEL[djur().species]); };
+  ACT.inTom = function () { var g = mk.inn; inNy(""); $("#inT").focus(); T.toast("Rutan är tömd", function () { inNy(g); }); };
+  /* Till Nosa: en inklistrad innehållsförteckning */
+  T.innehallNosa = function (q, sp) {
+    if ((q.match(/[,;]/g) || []).length < 4) return null; var c = T.petFor(sp), r = innehall(q, c); if (r.n < 5) return null;
+    mk.inn = q; var l = r.fara.map(function (o) { return o.t + " " + o.x; });
+    (c.allergy || []).forEach(function (a) { var t = r.tal.filter(function (o) { return o.a === a; }).map(function (o) { return o.t.toLowerCase(); }), d = r.dolt.filter(function (o) { return o.a === a; }).map(function (o) { return o.t.toLowerCase(); }); if (t.length) l.push(uppr(t) + " innehåller " + a + ", som " + c.name + " inte tål."); if (d.length) l.push(uppr(d) + " kan innehålla " + a + "."); });
+    return { a: r.niva === "a", t: rubrik(r, c) + " " + (l.length ? l.map(function (x) { return x.charAt(0).toUpperCase() + x.slice(1); }).join(" ") : "Jag hittar inget giftigt" + ((c.allergy || []).length ? " och inget som " + c.name + " inte tål" : "") + " i listan.") };
+  };
 })();
 
 /* ---------- Promenadkollen: dagens väder möter Djurpasset ----------

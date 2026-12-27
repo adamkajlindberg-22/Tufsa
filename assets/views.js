@@ -87,7 +87,7 @@
     var e = est(d.species, d.breed, num(d.weight)), b = A.ras(d.species, d.breed);
     d.name = d.name.trim().slice(0, 20); d.weight = num(d.weight) || b.w; d.chest = num(d.chest) || e.chest; d.neck = num(d.neck) || e.neck; d.back = num(d.back) || e.back; if (!d.typ) d.mv = d.weight; if (T.viktSpar && !d.wtyp) T.viktSpar(d, d.weight); d.ex = undefined; d.typ = undefined; d.wtyp = undefined;
     var i = S.pets.map(function (p) { return p.id; }).indexOf(d.id); if (i >= 0) S.pets[i] = d; else { S.pets.push(d); dp.fresh = d.id; }
-    S.act = d.id; dp.d = null; save(); render(); if (dp.fresh !== d.id) toast(gen(d.name) + " Djurpass är sparat");
+    S.act = d.id; dp.d = null; save(); render(); if (dp.fresh !== d.id) toast(gen(d.name) + " Djurpass är sparat"); if (d.photo && T.hittaSjalv) T.hittaSjalv();
   };
   ON.petPhoto = function (el) { if (!$("#petOk").checked) { el.value = ""; toast("Kryssa i samtycket först"); return; } grab(); readPhoto(el.files[0], function (u) { dp.d.photo = u; dp.d.photoAt = Date.now(); delete dp.d.pk; render(); }); };
   ACT.petPhotoDel = function () { grab(); delete dp.d.photo; delete dp.d.photoAt; render(); };

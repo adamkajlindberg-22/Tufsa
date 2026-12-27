@@ -175,18 +175,18 @@
     }
     /* exempeldjuret har ingen bild av plagget: visa produkten i stället för ett klistrat montage */
     if (demoEx(ph) && p) return '<div class="ai-stage pv-prod" id="aiStage" style="' + box(ph) + '"><img src="' + T.psrc(p, it.ci, 1) + '" alt="' + esc(p.n + " i " + p.col[it.ci].n.toLowerCase()) + '"><span class="pv-on">Produktbild</span></div>';
-    return '<div class="ai-stage" id="aiStage" style="' + box(ph) + '"><img class="ai-photo" src="' + ph.src + '" alt="' + esc(who) + '" draggable="false">' + itemsHtml() + (ai.busy ? "" : paIts(ph).length ? (paKvar(ph).length ? '<span class="ai-tip pa-tip">' + esc(paTip(ph)) + "</span>" : '<span class="ai-tip pa-tip" hidden></span>') : ai.items.length && !ai.moved ? '<span class="ai-tip">Dra på plats. Hörnet ändrar storlek.</span>' : "") +
+    return '<div class="ai-stage" id="aiStage" style="' + box(ph) + '"><img class="ai-photo" src="' + ph.src + '" alt="' + esc(who) + '" draggable="false">' + itemsHtml() + (ai.busy ? "" : ai.hit && ai.hit.id === ph.id ? hitHtml() : hitVisa(ph) ? '<button type="button" class="btn sun pa-auto" data-act="paHitta">' + STJ + "Låt Tufsa hitta rätt</button>" : paIts(ph).length ? (paKvar(ph).length ? '<span class="ai-tip pa-tip">' + esc(paTip(ph)) + "</span>" : '<span class="ai-tip pa-tip' + (ai.inn ? ' klar">' + esc(paTip(ph)) : '" hidden>') + "</span>") : ai.items.length && !ai.moved ? '<span class="ai-tip">Dra på plats. Hörnet ändrar storlek.</span>' : "") +
       (ai.items.length ? "" : '<div class="ai-hint"><b>Välj något ' + esc(who) + " ska prova.</b><span>Det hamnar i bilden, och du drar det på plats.</span></div>").replace(/^<div class="ai-hint">.*$/, function (m) { return catalogue(true).length ? m : ""; }) +
       (ai.busy ? '<div class="ai-busy" role="status"><i class="ai-scan" aria-hidden="true"></i><b>' + (live() ? STEPS[ai.step % STEPS.length] : "Sätter ihop bilden") + "…</b>" + (live() ? "<span>Det tar oftast 10–30 sekunder.</span>" : "") + "</div>" : "") + "</div>";
   }
   /* en sak i taget: nästa prick som ska på plats */
-  function paTip(ph) { var k = paKvar(ph), alla = Object.keys(pk(ph).p).length; return !k.length ? alla ? "Klart! Byt plagg, så sitter det rätt direkt." : "" : (alla ? "Dra nästa prick till " : "Dra pricken till ") + T.passa.ORD[k[0]] + "."; }
+  function paTip(ph) { var k = paKvar(ph), alla = Object.keys(pk(ph).p).length; return !k.length ? alla ? ai.nyHit === ph.id ? "Klart! Dra i en prick om den ligger fel." : "Klart! Byt plagg, så sitter det rätt direkt." : "" : (alla ? "Dra nästa prick till " : "Dra pricken till ") + T.passa.ORD[k[0]] + "."; }
   function paTune(ph) {
     var l = paIts(ph), katt = spOf(ph) === "katt", v = !!pk(ph).v, vinkel = ai.items.some(function (it) { return !ph.ex && T.passa && T.passa.har(prod(it.pid), spOf(ph)); });
     if (!vinkel) return "";
     var M = T.passa.MALL[katt ? "katt" : "hund"], vis = T.passa.prickar(l.map(function (it) { return it.pid; }), katt ? "katt" : "hund");
-    return '<div class="pa-tune"><div class="seg pa-seg" role="group" aria-label="Hur är fotot taget?"><button type="button" data-act="paVinkel" data-v="" aria-pressed="' + !v + '">' + (katt ? "Framifrån" : "Från sidan") + '</button><button type="button" data-act="paVinkel" data-v="1" aria-pressed="' + v + '">' + (katt ? "Från sidan" : "Framifrån") + "</button></div>" +
-      (l.length ? '<div class="pa-hur"><span class="pa-mall ' + (katt ? "katt" : "hund") + '" aria-hidden="true"><img src="' + IMG + (katt ? "ai-sixten-fore" : "ai-doris-fore") + '.webp" alt="" loading="lazy">' + vis.map(function (k) { return '<i style="left:' + M.pkt[k][0] / M.w * 100 + "%;top:" + M.pkt[k][1] / M.h * 100 + '%"></i>'; }).join("") + '</span><p class="note">Så ska prickarna sitta. De sparas med fotot, så nästa plagg sitter rätt direkt.</p></div><div class="chips"><button type="button" class="chip" data-act="paVand">Vänd åt andra hållet</button>' + (Object.keys(pk(ph).p).length ? '<button type="button" class="chip" data-act="paOm">Börja om med prickarna</button>' : "") + "</div>" : "") + "</div>";
+    return '<div class="pa-tune">' + (hitVisa(ph) ? '<div class="pa-ej">' + STJ + '<p class="note">' + (ai.lager ? "Tryck på <b>Låt Tufsa hitta rätt</b>, så hamnar prickarna på plats. Fotot stannar i din webbläsare." : "Tryck på <b>Låt Tufsa hitta rätt</b>, så hamnar prickarna på plats. Första gången hämtas 16 MB. Fotot stannar i din webbläsare.") + "</p></div>" : "") + '<div class="seg pa-seg" role="group" aria-label="Hur är fotot taget?"><button type="button" data-act="paVinkel" data-v="" aria-pressed="' + !v + '">' + (katt ? "Framifrån" : "Från sidan") + '</button><button type="button" data-act="paVinkel" data-v="1" aria-pressed="' + v + '">' + (katt ? "Från sidan" : "Framifrån") + "</button></div>" +
+      (l.length ? '<div class="pa-hur"><span class="pa-mall ' + (katt ? "katt" : "hund") + '" aria-hidden="true"><img src="' + IMG + (katt ? "ai-sixten-fore" : "ai-doris-fore") + '.webp" alt="" loading="lazy">' + vis.map(function (k) { return '<i style="left:' + M.pkt[k][0] / M.w * 100 + "%;top:" + M.pkt[k][1] / M.h * 100 + '%"></i>'; }).join("") + '</span><p class="note">Så ska prickarna sitta. De sparas med fotot, så nästa plagg sitter rätt direkt.</p></div><div class="chips"><button type="button" class="chip" data-act="paVand">Vänd åt andra hållet</button>' + (hitKan(ph) && !hitVisa(ph) && pk(ph).a ? '<button type="button" class="chip" data-act="paHitta">Låt Tufsa hitta rätt' + (Object.keys(pk(ph).p).length ? " igen" : "") + "</button>" : "") + (Object.keys(pk(ph).p).length ? '<button type="button" class="chip" data-act="paOm">Börja om med prickarna</button>' : "") + "</div>" : "") + "</div>";
   }
   function addName() { return T.isEx() ? "ditt husdjur" : T.cur().name; }
   function strip(ph) {
@@ -246,7 +246,7 @@
     var rum = arg === "rummet", c = T.cur(), ph = rum ? null : photo(), h, lead;
     if (rum) { h = "Se den hemma hos dig."; lead = "Fota platsen, visa ett mått och se bädden eller klösträdet stå där i rätt storlek."; }
     else if (noPass(ph)) { h = "Prova på ditt husdjur."; lead = "Välj plagg och färg, och dra det på plats."; }
-    else if (!ph.ex) { h = "Prova på " + petOf(ph).name + "."; lead = "Välj plagg och dra prickarna på plats, så formar det sig efter " + petOf(ph).name + ". Storleken räknas från måtten i Djurpasset."; }
+    else if (!ph.ex) { h = "Prova på " + petOf(ph).name + "."; lead = T.passa.kan() ? "Välj ett plagg, så formas det efter " + petOf(ph).name + ". Storleken räknas från måtten i Djurpasset." : "Välj plagg och dra prickarna på plats, så formar det sig efter " + petOf(ph).name + ". Storleken räknas från måtten i Djurpasset."; }
     else { h = T.isEx() ? "Prova på ditt husdjur." : "Prova på " + c.name + "."; lead = !catalogue(true).length ? "Lägg in ett foto, så är det klart när plaggen finns här." : T.isEx() ? "Byt plagg och färg på " + ph.name + ", eller lägg in ett foto av ditt eget husdjur." : "Lägg in ett foto av " + c.name + ". Så länge visar " + ph.name + " hur plaggen sitter, och storleken gäller " + (sizePet(ph).id === c.id ? c.name : ph.name) + "."; }
     var tab = function (k, t, on) { return '<a href="#' + k + '"' + (on ? ' aria-current="page"' : "") + ">" + t + "</a>"; };
     return '<div class="wrap pv"><header class="page-head pv-head"><span class="eyebrow">Provrummet</span><h1>' + esc(h) + '</h1><p class="lead">' + esc(lead) + '</p><nav class="seg" aria-label="Vad vill du prova?">' + tab("provrummet", "På husdjuret", !rum) + tab("provrummet/rummet", "I rummet", rum) + "</nav></header>" + (rum ? T.hemma.view() : djur()) + '<div class="block tight"></div></div>';
@@ -262,8 +262,8 @@
     var hals = function (x) { return /halsband|bandana/.test(prod(x).kind) ? 1 : 0; };
     if (pa(ph, { pid: pid })) ai.items = ai.items.filter(function (it) { return !pa(ph, it) || hals(it.pid) !== hals(pid); });
     if (ai.items.length >= MAXI) { toast("Högst tre plagg i samma bild. Ta bort ett först."); return; }
-    var n = ai.items.length;
-    ai.items.push({ pid: pid, ci: ci || 0, x: Math.min(0.85, 0.5 + (n ? (n % 2 ? -0.26 : 0.2) : 0)), y: 0.62, s: 0.3 }); ai.sel = n;
+    var n = ai.items.length, ny = { pid: pid, ci: ci || 0, x: Math.min(0.85, 0.5 + (n ? (n % 2 ? -0.26 : 0.2) : 0)), y: 0.62, s: 0.3 }; framPlats(ny, ph);
+    ai.items.push(ny); ai.sel = n;
   }
   function changed() { ai.err = ""; ready(photo()); }
   function keepY() {
@@ -329,7 +329,7 @@
     /* övriga färger hämtas i förväg, så att färgbytet sker direkt */
     if (pw.ex && p0) setTimeout(function () { exFor(pw, p0.pid).forEach(function (i) { warm(IMG + DONE[pw.id + "|" + p0.pid + "|" + i] + ".webp"); }); }, 500);
     if (!s || ai.res || ai.cmp) return;
-    paStart(s, pw);
+    paStart(s, pw); if (ai.inn) s.classList.add("pa-in"); hitSjalv(pw);
     s.addEventListener("pointerdown", function (e) {
       var t = e.target.closest("[data-drag]"); if (!t) return;
       e.preventDefault(); t.setPointerCapture(e.pointerId);
@@ -397,6 +397,46 @@
     });
     if (!paStart.r) { paStart.r = 1; var to; addEventListener("resize", function () { clearTimeout(to); to = setTimeout(function () { var q = $("#aiStage"); if (q && T.view().name === "provrummet" && $(".pa-duk", q)) paRita(q, photo()); }, 200); }); }
   }
+  /* ---------- Tufsa hittar rätt: prickarna sätts av sig själva (passa.js) ---------- */
+  var STJ = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M10 3l1.9 5.1L17 10l-5.1 1.9L10 17l-1.9-5.1L3 10l5.1-1.9zM18 14l.9 2.6 2.6.9-2.6.9L18 21l-.9-2.6-2.6-.9 2.6-.9z" fill="currentColor"/></svg>';
+  function hitKan(ph) { return !!(ph && !ph.ex && T.passa && T.passa.kan() && !ai.hit); }
+  function hitVisa(ph) { return hitKan(ph) && !pk(ph).a && !Object.keys(pk(ph).p).length && !ai.hitFel; }
+  function hitTxt() { var h = ai.hit; return !h ? "" : h.st === "hamtar" ? "Hämtar hjälpen " + Math.round(h.del * 100) + " %" : h.st === "letar" ? "Letar upp nacke och bröst" : "Förbereder"; }
+  function hitHtml() { return '<div class="ai-busy pa-letar" role="status"><i class="ai-scan" aria-hidden="true"></i><b>' + hitTxt() + '…</b><progress class="pa-del" max="1" value="' + (ai.hit.del || 0) + '" aria-hidden="true"></progress><button type="button" class="linkbtn pa-sj" data-act="paSjalv">Jag drar prickarna själv</button></div>'; }
+  /* framifrån: produktbilden läggs på bröstet eller runt halsen, lika bred som husdjuret */
+  function framPlats(it, ph) {
+    var m = pk(ph), n = m.n, p = prod(it.pid); if (ph.ex || !m.v || !n || !p) return;
+    var K = { sele: [1.3, .95], halsband: [.82, .62], bandana: [1, .86], lampa: [.22, 1.15], koppel: [1, 1] }[p.kind] || [1.6, .9], d = T.cutDim(p, it.ci), ar = d ? d[1] / d[0] : 1;
+    it.s = Math.max(.06, Math.min(.95, n.w * K[0])); it.x = Math.max(.02, Math.min(.98, n.x)); it.y = Math.max(.05, Math.min(1.2, n.y + it.s * ph.w * ar / ph.h * K[1])); it.r = n.r; ai.moved = true;
+  }
+  function hittaRatt(ph, text) {
+    if (!hitKan(ph)) return Promise.resolve(false);
+    var gam = pk(ph), namn = petOf(ph).name || "husdjuret", sp = spOf(ph), vis = function () { var b = $(".pa-letar b"), q = $(".pa-del"); if (b) b.textContent = hitTxt() + "…"; if (q) q.value = ai.hit ? ai.hit.del || 0 : 1; if (text) text(hitTxt()); };
+    var nu = ai.hit = { id: ph.id, st: "", del: 0 }; ai.res = null; if (T.view().name === "provrummet") keepY(); vis();
+    return fotoFor(ph).then(function (im) { return T.passa.hitta(im, sp, function (m) { if (ai.hit !== nu) return; if (m.typ === "hamtar") { if (m.del >= 1 || m.del - ai.hit.del > .01 || !ai.hit.st) { ai.hit.st = "hamtar"; ai.hit.del = m.del; vis(); } } else { ai.hit.st = "letar"; vis(); } }); }).then(function (r) {
+      if (ai.hit !== nu) return false; ai.hit = null; ai.lager = true; var v = T.view().name, sida = Object.keys(r.p || {}).length > 0;
+      if (!r.ok) { setPk(ph, Object.assign({}, gam, { a: 1 })); keepY(); toast("Det gick inte att se hela " + namn + ". Dra prickarna själv, eller prova ett annat foto."); return false; }
+      setPk(ph, { f: r.f, v: sida ? 0 : 1, p: r.p, n: r.n, a: 1 }); if (photo().id === ph.id) ai.items.forEach(function (it) { framPlats(it, ph); }); ai.nyHit = ph.id; ai.inn = true;
+      if (sida) S.egenAv = false; T.save(); keepY(); ai.inn = false;
+      if (v !== "provrummet") toast(sida ? "Nu visas plaggen på " + namn : sp === "katt" ? "Fotot är taget från sidan. Lägg in ett framifrån, så visas selar på " + namn + " här." : "Fotot är taget framifrån. Lägg in ett från sidan, så visas plaggen på " + namn + " här.");
+      else if (!sida) toast(sp === "katt" ? "Fotot är taget från sidan. Framifrån formar sig selen efter kroppen." : "Fotot är taget framifrån. Från sidan formar sig plaggen efter kroppen.");
+      return sida;
+    }).catch(function () { if (ai.hit !== nu) return false; ai.hit = null; ai.hitFel = 1; keepY(); toast("Hjälpen gick inte att hämta. Dra prickarna själv, det går lika bra."); return false; });
+  }
+  ACT.paSjalv = function () { var ph = photo(); ai.hit = null; setPk(ph, Object.assign({}, pk(ph), { a: 1 })); keepY(); };
+  ACT.paHitta = function () { ai.hitFel = 0; hittaRatt(photo()); };
+  T.hittaRatt = hittaRatt;
+  /* av sig själv på dator, och överallt när modellen redan är hämtad. På mobilnät frågar vi först. */
+  function hitSjalv(ph) {
+    if (!hitVisa(ph) || pk(ph).v) return; var spar = navigator.connection && navigator.connection.saveData;
+    var stor = innerWidth >= 900 && matchMedia("(pointer:fine)").matches && !spar;
+    if (stor) { hittaRatt(ph); return; }
+    if (ai.lagerKoll) return; ai.lagerKoll = 1; T.passa.hamtad().then(function (j) { ai.lagerKoll = 0; ai.lager = j; if (j && T.view().name === "provrummet" && photo().id === ph.id && hitVisa(ph)) hittaRatt(ph); });
+  }
+  T.hittaSjalv = function () { var ph = mine(T.cur()); if (T.isEx() || !hitVisa(ph) || pk(ph).v) return; T.passa.hamtad().then(function (j) { if (j && hitVisa(ph)) hittaRatt(ph); }); };
+  /* fotot finns men ingen har satt prickarna: strömbrytaren i butiken gör det */
+  T.egenKan = function () { if (T.isEx()) return false; var ph = mine(T.cur()); return !!ph && hitVisa(ph) && !pk(ph).v && D.P.some(function (p) { return T.passa.har(p, T.cur().species); }); };
+
   /* ---------- kundens eget husdjur i butiken: varorna visas på fotot som prickarna är satta på ---------- */
   var EG = {}, EGL = [], egKo = Promise.resolve();
   function egenFoto(p) {
@@ -422,11 +462,12 @@
   var egIO = "IntersectionObserver" in window ? new IntersectionObserver(function (l) { l.forEach(function (x) { if (!x.isIntersecting) return; egIO.unobserve(x.target); var a = x.target, p = prod(a.dataset.egen); if (!p || !egenFoto(p)) return; var satt = function (u) { if (!a.isConnected) return; var i = $("img", a); i.removeAttribute("srcset"); i.src = u; i.style.objectPosition = T.egenMitt(p); a.classList.add("egen"); var on = $(".pc-on", a); if (on) on.textContent = "På " + T.cur().name; }, u = T.egenBild(p, 0, 760, satt); if (u) satt(u); }); }, { rootMargin: "300px" }) : null;
   T.egenKort = function () { if (egIO) $$("[data-egen]").forEach(function (a) { if (!a.dataset.egSett) { a.dataset.egSett = 1; egIO.observe(a); } }); };
   if (egIO) new MutationObserver(function () { if (T.egenKort.t) return; T.egenKort.t = setTimeout(function () { T.egenKort.t = 0; T.egenKort(); }, 60); }).observe($("#main") || document.body, { childList: true, subtree: true });
-  ACT.shopEgen = function () { S.egenAv = !S.egenAv; T.save(); render(); var b = $("[data-act=shopEgen]"); if (b) b.focus({ preventScroll: true }); };
+  ACT.shopEgen = function (el) {
+    if (!T.egenNagon() && T.egenKan()) { S.egenAv = false; el.setAttribute("aria-busy", "true"); hittaRatt(mine(T.cur()), function (m) { var b = $("[data-act=shopEgen]"); if (b) b.textContent = m; }); return; } S.egenAv = !S.egenAv; T.save(); render(); var b = $("[data-act=shopEgen]"); if (b) b.focus({ preventScroll: true }); };
 
-  ACT.paVinkel = function (el) { var ph = photo(), m = Object.assign({}, pk(ph)); m.v = el.dataset.v ? 1 : 0; ai.items.forEach(function (it) { it.x = .5; it.y = .62; }); setPk(ph, m); keepY(); };
+  ACT.paVinkel = function (el) { var ph = photo(), m = Object.assign({}, pk(ph)); m.v = el.dataset.v ? 1 : 0; setPk(ph, m); ai.items.forEach(function (it) { it.x = .5; it.y = .62; framPlats(it, ph); }); keepY(); };
   ACT.paVand = function () { var ph = photo(); setPk(ph, { f: pk(ph).f ? 0 : 1, p: {} }); keepY(); };
-  ACT.paOm = function () { var ph = photo(), f = pk(ph), n = { f: f.f, p: {} }; setPk(ph, n); keepY(); toast("Prickarna är tillbaka på start", function () { setPk(ph, f); keepY(); }); };
+  ACT.paOm = function () { var ph = photo(), f = pk(ph), n = { f: f.f, p: {}, a: 1 }; setPk(ph, n); keepY(); toast("Prickarna är tillbaka på start", function () { setPk(ph, f); keepY(); }); };
 
   /* ---------- skapa bilden ---------- */
   function loadImg(src) { return new Promise(function (res, rej) { var i = new Image(); if (/^https?:/.test(src) && src.indexOf(location.origin) !== 0) i.crossOrigin = "anonymous"; i.onload = function () { res(i); }; i.onerror = rej; i.src = src; }); }

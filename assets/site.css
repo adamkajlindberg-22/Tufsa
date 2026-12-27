@@ -3282,6 +3282,51 @@ h2.h3{font-size:21px;line-height:1.2;letter-spacing:0}
 @media (max-width:900px){.shop-page .bar-egen{flex-wrap:wrap}.shop-page .bar-egen .egen-v{order:9}}
 @media (forced-colors:active){.egen-v:before{forced-color-adjust:none;outline:1px solid ButtonText}}
 
+/* Runda 72: Tufsa hittar rätt */
+.ai-stage>.pa-auto{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);z-index:4;white-space:nowrap;box-shadow:0 10px 30px rgba(10,20,14,.35)}
+.pa-auto svg,.pa-ej svg{flex:none}
+.pa-ej{display:flex;align-items:center;gap:12px;padding:14px 16px;border-radius:20px;background:var(--sun-l)}
+.pa-ej .note{margin:0;flex:1 1 220px;color:color-mix(in srgb,var(--ink) 82%,transparent)}
+.pa-del{width:min(220px,60%);height:6px;justify-self:center;margin-top:8px;border:0;border-radius:99px;overflow:hidden;background:rgba(255,255,255,.3);-webkit-appearance:none;appearance:none}
+.pa-del::-webkit-progress-bar{background:transparent}.pa-del::-webkit-progress-value{background:var(--sun);border-radius:99px;transition:width .2s}.pa-del::-moz-progress-bar{background:var(--sun)}
+.pa-in .pa-duk{animation:paDuk .7s .45s both}
+.pa-in .pa-p{animation:paHopp .5s cubic-bezier(.3,1.6,.5,1) both}
+.pa-in .pa-p:nth-of-type(2){animation-delay:.09s}.pa-in .pa-p:nth-of-type(3){animation-delay:.18s}.pa-in .pa-p:nth-of-type(4){animation-delay:.27s}.pa-in .pa-p:nth-of-type(5){animation-delay:.36s}
+@keyframes paDuk{from{opacity:0;transform:scale(1.03)}to{opacity:1;transform:none}}
+@keyframes paHopp{from{opacity:0;transform:translateY(-34px) scale(1.7)}to{opacity:1;transform:none}}
+.egen-v[aria-busy="true"]:before{animation:paVanta 1s linear infinite alternate}
+@keyframes paVanta{to{background-position:8px 0}}
+@media (prefers-reduced-motion:reduce){.pa-in .pa-duk,.pa-in .pa-p,.egen-v[aria-busy="true"]:before{animation:none}}
+@media (max-width:560px){.shop-page .bar.bar-egen>label{flex:1 0 128px;min-width:128px}.shop-page .bar.bar-egen select{width:100%}}
+/* Innehållskollen */
+.mk-rad{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-top:18px}
+.mk-rad+.mk-s{margin-top:12px}
+.mk-flik{display:flex;gap:4px;padding:5px;border-radius:99px;background:var(--soft)}
+.mk-flik a{display:flex;align-items:center;min-height:44px;padding:0 22px;border-radius:99px;font-weight:600;font-size:15.5px;color:var(--ink);text-decoration:none;white-space:nowrap}
+.mk-flik a[aria-current]{background:var(--pine);color:#FBF6EC}
+@media (hover:hover){.mk-flik a:not([aria-current]):hover{background:var(--panel)}}
+.in-vy{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(16px,2vw,28px);align-items:start;margin-top:18px}
+.in-form.panel{border-radius:clamp(24px,3vw,32px)}
+.in-form textarea{min-height:168px;font-size:16.5px;line-height:1.5;resize:vertical;border-radius:20px;padding:16px 18px}
+.in-al{margin:0;padding:12px 16px;border-radius:18px;background:var(--sun-l);line-height:1.5}
+.in-rad{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.in-rad li{display:flex;gap:12px;align-items:flex-start;font-size:clamp(16px,1.3vw,18px);line-height:1.5}
+.in-rad .mk-i{width:26px;height:26px;padding:5px;border-radius:50%;color:#fff;margin-top:1px;stroke-width:3}
+.in-rad .mk-a .mk-i{background:var(--r)}.in-rad .mk-n .mk-i{background:#8F4A1C}.in-rad .mk-l .mk-i{background:var(--o)}.in-rad .mk-j .mk-i{background:var(--g)}
+.mk-kort .in-text{padding:16px 18px;border-radius:20px;background:rgba(255,253,248,.82);font-size:16px;line-height:1.9;max-width:none;overflow-wrap:anywhere}
+.in-text mark{color:inherit;border-radius:7px;padding:2px 5px;margin:0 -2px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.in-text .in-a{background:#F3B9AF;font-weight:700}.in-text .in-t{background:#EFC39B;font-weight:700}.in-text .in-d{background:#F9DF97}.in-text .in-o{background:#F3EBD6;text-decoration:underline dotted}
+@media (max-width:900px){.in-vy{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:480px){.mk-rad{gap:10px}.mk-flik{flex:1}.mk-flik a{flex:1;justify-content:center;padding:0 12px}.mk-rad .mk-sp{flex:1 1 100%}.mk-rad .mk-sp button{flex:1}}
+/* dagboken: uppgifterna veterinären frågar efter */
+.db-vet{display:grid;gap:8px;margin:0;padding:14px 16px;border-radius:18px;background:var(--soft)}
+.db-vet div{display:grid;grid-template-columns:110px minmax(0,1fr);gap:10px}.db-vet dt{font-weight:600}.db-vet dd{margin:0;line-height:1.45}
+@media (max-width:400px){.db-vet div{grid-template-columns:1fr;gap:0}}
+.mk .mk-q svg circle{fill:none;stroke:var(--ink);stroke-width:2px}
+.pa-letar .ai-scan{pointer-events:none}
+.pa-sj{position:relative;color:#fff;margin-top:6px;min-height:44px;justify-self:center}
+.mk-kn2{background:var(--sun-l);margin-top:0}.mk-kn2 .mk-kn-i .mk-i{background:var(--pine)}
+
 /* Webbversionen: installationskort */
 #installCard{position:fixed;z-index:80;left:50%;transform:translateX(-50%);bottom:24px;width:min(440px,calc(100% - 24px));display:flex;align-items:center;gap:12px;padding:12px 12px 12px 14px;background:var(--panel);border:1px solid var(--line);border-radius:18px;box-shadow:0 18px 40px -18px rgba(14,42,30,.45);animation:icIn .4s ease both}
 #installCard img{border-radius:11px;flex:none}
