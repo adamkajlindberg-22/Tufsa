@@ -70,6 +70,8 @@ På kundens eget foto kan ett plagg formas efter kroppen: kunden drar några pri
 
 Plagg utan den bilden går fortfarande att prova på eget foto, men då läggs den frilagda produktbilden på och kunden flyttar den själv.
 
+Bilden gäller foton från sidan. På foton framifrån läggs den frilagda bilden av selar, halsband och bandana vid halsen, och täcken och jackor ber om ett foto från sidan. Lampor och graverade brickor hängs i halsbandet av sig själva, från båda hållen.
+
 Undantag: när bildservern för AI-bilder är påkopplad (`TUFSA_AI` i `assets/config.js`) går alla butikens produkter att prova i Provrummet även utan frilagd bild. Då används det vanliga produktfotot som förlaga och AI:n ritar in produkten i kundens bild. Frilagda bilder ger ändå bäst resultat, och utan bildservern behövs de alltid.
 
 ## Koppla in butiken

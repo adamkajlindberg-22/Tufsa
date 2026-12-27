@@ -18,12 +18,24 @@
     "syns-vast": [0, 1300, 577, 330, 552, 304, 671, 384, 0.7416, 0.8107, 0.1106],
     "glad-bandana": [581, 1300, 243, 278, 988, 270, 282, 323, 0.1155, 0.0073, 0.0089],
     "fjall-halsband": [828, 1300, 187, 190, 1060, 256, 217, 221, 0.0192, 0.0358, 0.0148],
-    "pling-halsband": [1019, 1300, 254, 156, 451, 527, 295, 181, 0.12, 0.0144, 0.0124]
+    "pling-halsband": [1019, 1300, 254, 156, 451, 527, 295, 181, 0.12, 0.0144, 0.0124],
+    "bjork-halsband": [820, 1634, 224, 236, 1040, 225, 260, 275, 0.1985, 0.0657, 0.0243]
   };
+  /* samma plagg framifrån, gjorda av produktbilderna och utlagda på mallen "fram" */
+  var ARKF = {
+    "stig-sele": [1116, 529, 428, 386, 232, 321, 535, 482],
+    "bjork-halsband": [1277, 1300, 357, 159, 279, 322, 442, 197],
+    "fjall-halsband": [1277, 1460, 356, 126, 280, 338, 441, 156, 0.0046, 0.0134, 0.005],
+    "nord-sele": [0, 1634, 395, 443, 254, 371, 494, 554],
+    "glad-bandana": [400, 1634, 420, 419, 242, 340, 525, 524]
+  };
+  /* småsaker som hänger i halsbandet ritas med produktbilden själv: vänster kant, överkant och bredd på mallen */
+  var KLIPP = { lampa: { hund: [1190, 432, 88], fram: [452, 398, 96] }, bricka: { hund: [1207, 446, 66], fram: [456, 446, 88] } };
   /* varje färg så som den ser ut på produktbilden (linjär rgb) */
   var FARG = {
     "nord-sele": [[0.0122, 0.0249, 0.012], [0.2666, 0.0181, 0.0099], [0.0256, 0.0617, 0.0858], [0.4712, 0.2039, 0.0166]],
     "stig-sele": [[0.5375, 0.2483, 0.0271], [0.2344, 0.0948, 0.2291], [0.0141, 0.0169, 0.0203]],
+    "bjork-halsband": [[0.1985, 0.0657, 0.0243], [0.3395, 0.1312, 0.0348], [0.014, 0.0159, 0.0197]],
     "fjall-halsband": [[0.0121, 0.0278, 0.0146], [0.2805, 0.0414, 0.024], [0.028, 0.1083, 0.1872], [0.331, 0.2359, 0.0289], [0.0099, 0.0114, 0.0138]],
     "rimfrost-tacke": [[0.0133, 0.0217, 0.013], [0.3022, 0.0646, 0.0175], [0.012, 0.0135, 0.0162]],
     "mys-fleece": [[0.401, 0.319, 0.2395], [0.1961, 0.0796, 0.1975], [0.0218, 0.1146, 0.2101]],
@@ -37,18 +49,31 @@
   /* mallfotona som plaggen är hämtade från, och var prickarna sitter på dem */
   var MALL = {
     hund: { w: 1600, h: 1067, ram: [170, 135, 1480, 960], ljus: [0.549, 0.361, 0.223], pkt: { nackT: [1078, 272], nackB: [1250, 452], manke: [962, 328], svans: [405, 385], bringa: [1213, 488], mage: [945, 676] } },
-    katt: { w: 1197, h: 1600, ram: [310, 240, 890, 1490], ljus: [0.5, 0.36, 0.23], pkt: { halsV: [442, 592], halsH: [752, 592], brost: [602, 966] } }
+    katt: { w: 1197, h: 1600, ram: [310, 240, 890, 1490], ljus: [0.5, 0.36, 0.23], pkt: { halsV: [442, 592], halsH: [752, 592], brost: [602, 966] } },
+    /* hunden framifrån, och katten från sidan (bara halsband) */
+    fram: { w: 1000, h: 1300, ram: [-60, -220, 1060, 1300], ljus: [0.4, 0.36, 0.31], pkt: { halsV: [300, 400], halsH: [700, 400], brost: [500, 900] } },
+    kattsida: { w: 1197, h: 1600, ram: [310, 240, 890, 1490], ljus: [0.5, 0.36, 0.23], pkt: { halsV: [442, 592], halsH: [752, 592] } }
   };
   var NAMN = { nackT: "Nacke", nackB: "Strupe", manke: "Skuldror", svans: "Svansrot", bringa: "Bröst", mage: "Mage", halsV: "Hals", halsH: "Hals", brost: "Bröst" };
   var ORD = { nackT: "nacken", nackB: "strupen", manke: "skuldrorna", svans: "svansroten", bringa: "bröstet", mage: "magen bakom frambenet", halsV: "halsens ena sida", halsH: "halsens andra sida", brost: "bröstet" };
-  var KIND = { halsband: ["nackT", "nackB"], bandana: ["nackT", "nackB"], sele: ["manke", "bringa", "mage"] }, KATT = { halsband: ["halsV", "halsH"], sele: ["halsV", "halsH", "brost"] };
+  var KIND = { halsband: ["nackT", "nackB"], bandana: ["nackT", "nackB"], lampa: ["nackT", "nackB"], bricka: ["nackT", "nackB"], sele: ["manke", "bringa", "mage"] }, KATT = { halsband: ["halsV", "halsH"], bandana: ["halsV", "halsH"], lampa: ["halsV", "halsH"], bricka: ["halsV", "halsH"], sele: ["halsV", "halsH", "brost"] };
 
   /* ---------- vilka plagg, vilka prickar ---------- */
-  /* p.pa: butikens egna varor, en genomskinlig bild per färg i mallfotots storlek (metafältet tufsa.sitter_pa) */
-  function har(p, sp) { return !!(p && (ARK[p.id] || (p.pa && p.pa.length)) && (sp === "katt") === (p.a === "katt")); }
+  /* vyn är "hund" (från sidan), "fram" (hunden framifrån), "katt" (framifrån) eller "kattsida".
+     p.pa: butikens egna varor, en genomskinlig bild per färg i mallfotots storlek (metafältet tufsa.sitter_pa) */
+  function vy(art, v) { return art === "katt" ? v ? "kattsida" : "katt" : v ? "fram" : "hund"; }
+  function kalla(p, sp) {
+    if (!p) return null; var katt = /^katt/.test(sp), k = KLIPP[p.kind], egen = p.pa && p.pa.length;
+    if (p.a !== "alla" && (p.a === "katt") !== katt) return null;
+    if (sp === "kattsida") return p.a === "katt" && p.kind === "halsband" && (ARK[p.id] || egen) ? { typ: egen ? "egen" : "ark", mall: "katt" } : null;
+    if (sp === "hund" || p.a === "katt") { if (egen) return { typ: "egen", mall: sp }; if (ARK[p.id]) return { typ: "ark", mall: sp }; }
+    else if (ARKF[p.id]) return { typ: "fram", mall: "fram" };
+    return k && T.cut(p, 0) ? { typ: "klipp", mall: sp === "hund" ? "hund" : "fram", r: k[sp === "hund" ? "hund" : "fram"] } : null;
+  }
+  function har(p, sp) { return !!kalla(p, sp); }
   function prickar(ids, sp) {
-    var ut = []; ids.forEach(function (id) { var p = prod(id); (sp === "katt" ? KATT[p.kind] || KATT.sele : KIND[p.kind] || (/tacke|regn/.test(p.kind) ? ["nackT", "manke", "svans", "bringa", "mage"] : ["manke", "svans", "bringa", "mage"])).forEach(function (k) { if (ut.indexOf(k) < 0) ut.push(k); }); });
-    var o = Object.keys(MALL[sp].pkt); return ut.sort(function (a, b) { return o.indexOf(a) - o.indexOf(b); });
+    var ut = []; ids.forEach(function (id) { var p = prod(id); (sp !== "hund" ? KATT[p.kind] || KATT.sele : KIND[p.kind] || (/tacke|regn/.test(p.kind) ? ["nackT", "manke", "svans", "bringa", "mage"] : ["manke", "svans", "bringa", "mage"])).forEach(function (k) { if (ut.indexOf(k) < 0) ut.push(k); }); });
+    var o = Object.keys(MALL[sp].pkt); return ut.filter(function (k) { return MALL[sp].pkt[k]; }).sort(function (a, b) { return o.indexOf(a) - o.indexOf(b); });
   }
 
   /* ---------- böjningen: följ prickarna, håll formen däremellan (moving least squares, likformig) ---------- */
@@ -69,7 +94,7 @@
   }
   /* alla prickar i fotot (0–1). De kunden inte har dragit i följer med de andra. */
   function lagen(sp, W, H, pk) {
-    var M = MALL[sp], g = grund(sp, W, H, pk && pk.f), ut = {}, rort = Object.keys(pk && pk.p || {}).filter(function (k) { return M.pkt[k]; });
+    var M = MALL[sp], g = grund(sp, W, H, sp !== "fram" && pk && pk.f), ut = {}, rort = Object.keys(pk && pk.p || {}).filter(function (k) { return M.pkt[k]; });
     var fr = rort.map(function (k) { return g(M.pkt[k]); }), to = rort.map(function (k) { return [pk.p[k][0] * W, pk.p[k][1] * H]; });
     Object.keys(M.pkt).forEach(function (k) { var i = rort.indexOf(k), q = i >= 0 ? to[i] : rort.length ? mls(fr, to, g(M.pkt[k])[0], g(M.pkt[k])[1]) : g(M.pkt[k]); ut[k] = [q[0] / W, q[1] / H]; });
     return ut;
@@ -82,28 +107,48 @@
   function hexlin(h) { return [1, 3, 5].map(function (i) { return LIN[parseInt(h.slice(i, i + 2), 16)]; }); }
   function lum(c) { return .2126 * c[0] + .7152 * c[1] + .0722 * c[2]; }
   function ladda() {
-    return ark || (ark = new Promise(function (res, rej) { var im = new Image(); im.onload = function () { res(im); }; im.onerror = function () { ark = null; rej(new Error("arket")); }; im.src = IMG + "plagg-pa.webp"; }));
+    return ark || (ark = new Promise(function (res, rej) { var im = new Image(); im.onload = function () { res(im); }; im.onerror = function () { ark = null; rej(new Error("arket")); }; im.src = IMG + "plagg-pa.webp" + (document.documentElement.hasAttribute("data-rot") ? "?v=73" : ""); /* nya mått i ARK och ARKF kräver nytt nummer, annars kan en gammal bild ligga kvar i appen */ }));
   }
   /* Färgbytet behåller tygets ljus och skugga och rör inte spännen, foder och reflexer, som har en annan kulör. */
-  function farga(d, bas, t, allt) {
+  function farga(d, bas, t, allt, hi) {
+    var lader = hi === 1; hi = .975;
     var bl = lum(bas), nb = Math.hypot(bas[0], bas[1], bas[2]), tl = Math.max(.006, lum(t)), g = tl > bl * 2.5 ? .72 : 1, i, n = d.length;
     for (i = 0; i < n; i += 4) {
       if (d[i + 3] < 6) continue;
       var r = LIN[d[i]], q = LIN[d[i + 1]], b = LIN[d[i + 2]], l = .2126 * r + .7152 * q + .0722 * b, m = Math.sqrt(r * r + q * q + b * b), w = 1;
-      if (!allt) { var c = m ? (r * bas[0] + q * bas[1] + b * bas[2]) / (m * nb) : 1; w = c > .975 ? 1 : c < .93 ? 0 : (c - .93) / .045; if (l < bl * .12) w = 1; else if (l > bl * 4) w *= Math.max(0, 1 - (l / bl - 4) / 2.5); }
+      if (!allt) { var c = m ? (r * bas[0] + q * bas[1] + b * bas[2]) / (m * nb) : 1; w = c > hi ? 1 : c < hi - .045 ? 0 : (c - hi) / .045 + 1; if (l < bl * .12) w = 1; else if (l > bl * 4) w *= Math.max(0, 1 - (l / bl - 4) / 2.5); }
+      if (lader) w = Math.max(0, Math.min(1, (.66 - q / (r + 1e-4)) / .16)); /* mässing och söm är gulare än lädret */
+      if (allt === 2 && l > bl * 3) { var hg = Math.max(r, q, b), lg = Math.min(r, q, b); if (hg - lg < hg * .3) w = 0; }
       if (!w) continue;
       var s = Math.pow(l / bl, g), R = t[0] * s, G = t[1] * s, B = t[2] * s;
       d[i] = SR[Math.min(4095, (r + (R - r) * w) * 4095) | 0]; d[i + 1] = SR[Math.min(4095, (q + (G - q) * w) * 4095) | 0]; d[i + 2] = SR[Math.min(4095, (b + (B - b) * w) * 4095) | 0];
     }
   }
-  function lager(pid, ci) {
-    var key = pid + "|" + ci, egna = prod(pid).pa; if (LAG[key]) return Promise.resolve(LAG[key]);
-    if (egna && egna.length) return egenLager(key, egna[ci] || egna[0], prod(pid).a === "katt" ? "katt" : "hund");
+  function lager(pid, ci, sp) {
+    var p = prod(pid), q = kalla(p, sp), key = pid + "|" + ci + "|" + (q && q.typ); if (!q) return Promise.reject(new Error("vyn")); if (LAG[key]) return Promise.resolve(LAG[key]);
+    if (q.typ === "egen") return egenLager(key, p.pa[ci] || p.pa[0], q.mall);
+    if (q.typ === "klipp") {
+      if (p.kind !== "bricka" || !T.brickBild) return klippLager(key + "|" + q.mall, T.cut(p, ci) || T.cut(p, 0), q);
+      var nm = T.brickNamn ? T.brickNamn() : ""; return T.brickBild(ci, nm).then(function (u) { return klippLager(key + "|" + q.mall + "|" + nm, u, q); });
+    }
     return ladda().then(function (im) {
       if (LAG[key]) return LAG[key];
-      var a = ARK[pid], c = document.createElement("canvas"), x = c.getContext("2d", { willReadFrequently: true }); c.width = a[2]; c.height = a[3]; x.drawImage(im, -a[0], -a[1]);
-      var d = x.getImageData(0, 0, a[2], a[3]), p = prod(pid); if (ci && p.col[ci]) { farga(d.data, a.slice(8), (FARG[pid] || [])[ci] || hexlin(p.col[ci].hex), /^(mys-fleece|glad-bandana)$/.test(pid)); x.putImageData(d, 0, 0); }
-      return (LAG[key] = steg(c, d, { x: a[4], y: a[5], w: a[6], h: a[7] }));
+      var a = (q.typ === "fram" ? ARKF : ARK)[pid], c = document.createElement("canvas"), x = c.getContext("2d", { willReadFrequently: true }); c.width = a[2]; c.height = a[3]; x.drawImage(im, -a[0], -a[1]);
+      var d = x.getImageData(0, 0, a[2], a[3]); if (ci && p.col[ci]) { farga(d.data, a.length > 8 ? a.slice(8) : FARG[pid][0], (FARG[pid] || [])[ci] || hexlin(p.col[ci].hex), pid === "fjall-halsband" && q.typ === "fram" ? 2 : /^(mys-fleece|glad-bandana)$/.test(pid), pid === "bjork-halsband" ? 1 : 0); x.putImageData(d, 0, 0); }
+      return (LAG[key] = steg(c, d, { mall: q.mall, x: a[4], y: a[5], w: a[6], h: a[7] }));
+    });
+  }
+  /* produktbilden rakt av, med en mjuk skugga mot pälsen */
+  function klippLager(key, src, q) {
+    if (LAG[key]) return Promise.resolve(LAG[key]);
+    return new Promise(function (res, rej) {
+      var im = new Image(); if (/^https?:/.test(src) && src.indexOf(location.origin) !== 0) im.crossOrigin = "anonymous"; im.onerror = function () { rej(new Error("plagget")); };
+      im.onload = function () {
+        var W = Math.min(420, im.naturalWidth), H = Math.round(W * im.naturalHeight / im.naturalWidth), m = Math.round(W * .12), c = document.createElement("canvas"), x = c.getContext("2d", { willReadFrequently: true }), k = q.r[2] / W; c.width = W + 2 * m; c.height = H + 2 * m;
+        x.shadowColor = "rgba(20,14,8,.5)"; x.shadowBlur = m * .7; x.shadowOffsetY = m * .3; x.drawImage(im, m, m, W, H);
+        try { res(LAG[key] = steg(c, x.getImageData(0, 0, c.width, c.height), { mall: q.mall, x: q.r[0] - m * k, y: q.r[1] - m * k, w: c.width * k, h: c.height * k })); } catch (e) { rej(e); }
+      };
+      im.src = src;
     });
   }
   function steg(c, d, o1) {
@@ -121,7 +166,7 @@
         var x0 = W, y0 = H, x1 = 0, y1 = 0; for (j = 0; j < H; j += 2) for (i = 0; i < W; i += 2) if (d[(j * W + i) * 4 + 3] > 8) { if (i < x0) x0 = i; if (i > x1) x1 = i; if (j < y0) y0 = j; if (j > y1) y1 = j; }
         if (x1 <= x0 || y1 <= y0) { rej(new Error("tom")); return; }
         x0 = Math.max(0, x0 - 3); y0 = Math.max(0, y0 - 3); x1 = Math.min(W, x1 + 4); y1 = Math.min(H, y1 + 4);
-        var o = document.createElement("canvas"), y = o.getContext("2d", { willReadFrequently: true }), k = M.w / W; o.width = x1 - x0; o.height = y1 - y0; y.drawImage(c, -x0, -y0); res(LAG[key] = steg(o, y.getImageData(0, 0, o.width, o.height), { x: x0 * k, y: y0 * k, w: (x1 - x0) * k, h: (y1 - y0) * k }));
+        var o = document.createElement("canvas"), y = o.getContext("2d", { willReadFrequently: true }), k = M.w / W; o.width = x1 - x0; o.height = y1 - y0; y.drawImage(c, -x0, -y0); res(LAG[key] = steg(o, y.getImageData(0, 0, o.width, o.height), { mall: sp, x: x0 * k, y: y0 * k, w: (x1 - x0) * k, h: (y1 - y0) * k }));
       };
       im.src = src;
     });
@@ -139,10 +184,10 @@
 
   /* ---------- rita: plaggen i lager, som en genomskinlig bild i fotots storlek ---------- */
   function rita(ut, ls, sp, pk, gain) {
-    var W = ut.width, H = ut.height, x = ut.getContext("2d"), M = MALL[sp], L = lagen(sp, W, H, pk), f = pk && pk.f, nam = Object.keys(M.pkt), g = grund(sp, W, H, f); x.clearRect(0, 0, W, H);
-    /* baklänges: för varje punkt i fotot, var på mallen sitter den? */
-    var till = nam.map(function (k) { return f ? [M.w - M.pkt[k][0], M.pkt[k][1]] : M.pkt[k]; }), fran = nam.map(function (k) { return [L[k][0] * W, L[k][1] * H]; });
+    var W = ut.width, H = ut.height, x = ut.getContext("2d"), L = lagen(sp, W, H, pk), f = sp !== "fram" && pk && pk.f; x.clearRect(0, 0, W, H);
     ls.forEach(function (l) {
+      /* baklänges: för varje punkt i fotot, var på mallen sitter den? */
+      var M = MALL[l.mall], nam = Object.keys(M.pkt).filter(function (k) { return L[k]; }), till = nam.map(function (k) { return f ? [M.w - M.pkt[k][0], M.pkt[k][1]] : M.pkt[k]; }), fran = nam.map(function (k) { return [L[k][0] * W, L[k][1] * H]; });
       /* rutan i fotot som plagget kan nå */
       var x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9, i, j, bx = f ? M.w - l.x - l.w : l.x;
       for (i = 0; i <= 8; i++) for (j = 0; j <= 8; j++) { var q = mls(till, fran, bx + l.w * i / 8, l.y + l.h * j / 8); x0 = Math.min(x0, q[0]); y0 = Math.min(y0, q[1]); x1 = Math.max(x1, q[0]); y1 = Math.max(y1, q[1]); }
@@ -168,7 +213,7 @@
   /* färdig bild: fotot med plaggen på */
   function bild(foto, its, sp, pk, max) {
     var W = foto.naturalWidth || foto.width, H = foto.naturalHeight || foto.height, k = Math.min(1, max / Math.max(W, H)), c = document.createElement("canvas"); c.width = Math.round(W * k); c.height = Math.round(H * k);
-    return Promise.all(its.map(function (it) { return lager(it.pid, it.ci); })).then(function (ls) { var x = c.getContext("2d"), o = document.createElement("canvas"); o.width = c.width; o.height = c.height; x.imageSmoothingQuality = "high"; x.drawImage(foto, 0, 0, c.width, c.height); rita(o, ls, sp, pk, ljus(foto, sp)); x.drawImage(o, 0, 0); return c; });
+    return Promise.all(its.map(function (it) { return lager(it.pid, it.ci, sp); })).then(function (ls) { var x = c.getContext("2d"), o = document.createElement("canvas"); o.width = c.width; o.height = c.height; x.imageSmoothingQuality = "high"; x.drawImage(foto, 0, 0, c.width, c.height); rita(o, ls, sp, pk, ljus(foto, sp)); x.drawImage(o, 0, 0); return c; });
   }
 
   /* ---------- Tufsa hittar rätt: prickarna sätts av sig själva ----------
@@ -201,6 +246,24 @@
     for (y = 1; y < H - 1; y++) for (x = 1; x < W - 1; x++) { i = y * W + x; t[i] = (s[i] * 2 + s[i - 1] + s[i + 1] + s[i - W] + s[i + W]) / 6; }
     return function (x, y) { x = Math.round(x); y = Math.round(y); return x < 1 || y < 1 || x >= W - 1 || y >= H - 1 ? 0 : t[y * W + x]; };
   }
+  /* halsens båda sidor och bröstet, när husdjuret inte står som på mallfotot */
+  function halsen(k, art, n, S, ax, W, H, px) {
+    var C = [n.x * W, n.y * H], h = n.w * W / 2, r = n.r / 57.3, d = [S[0] - C[0], S[1] - C[1]], i;
+    if (art === "katt") { /* från sidan: tvärs över halsen, från nacken till strupen */
+      var u = [ax[0][0] - ax[1][0], ax[0][1] - ax[1][1]], q = Math.hypot(u[0], u[1]) || 1; u = [u[0] / q, u[1] / q]; r = Math.atan2(-u[0], u[1]); if (Math.abs(r) > 1.2) r = r < 0 ? -1.2 : 1.2; C = [ax[0][0] - u[0] * q * .12, ax[0][1] - u[1] * q * .12]; h = q * .42;
+    }
+    var ux = Math.cos(r), uy = Math.sin(r), ben = [[C, ax[1], .8], [C, S, 1]]; [[5, 6], [8, 9]].forEach(function (b) { if (k[b[0]][2] > .3) { ben.push([C, k[b[0]], .8]); if (k[b[1]][2] > .3) ben.push([k[b[0]], k[b[1]], .5]); } });
+    var ar = kropp(px, W, H, ben, h * 1.5), kant = [-1, 1].map(function (s) {
+      var l = [], m = 48, best = null, j; for (i = 0; i <= m; i++) { var t = .4 + i / m * 1.25; l.push([t, ar(C[0] + ux * s * t * h, C[1] + uy * s * t * h)]); }
+      for (i = 4; i <= m - 4; i++) { var fo = 0, ef = 0; for (j = 1; j <= 4; j++) { fo += l[i - j][1] / 4; ef += l[i + j - 1][1] / 4; } if (fo > .55 && ef < .42) { var v = (fo - ef) - Math.abs(l[i][0] - 1) * .8; if (!best || v > best[1]) best = [l[i][0], v]; } }
+      return best && best[1] > .05 ? best[0] : 1;
+    });
+    var V = [C[0] - ux * kant[0] * h, C[1] - uy * kant[0] * h], R = [C[0] + ux * kant[1] * h, C[1] + uy * kant[1] * h], w = avst(V, R), ut = {}, f = function (p) { return [Math.min(.995, Math.max(.005, +(p[0] / W).toFixed(4))), Math.min(.995, Math.max(.005, +(p[1] / H).toFixed(4)))]; };
+    ut.halsV = f(V); ut.halsH = f(R); if (art === "katt") return ut;
+    /* bröstet: rakt ned från halsen, en aning åt det håll kroppen lutar */
+    var a = Math.atan2(-d[0], Math.max(d[1], h * .4)), b = r + Math.max(-.45, Math.min(.45, (a - r) * .6)), M = [(V[0] + R[0]) / 2, (V[1] + R[1]) / 2]; ut.brost = [+((M[0] - Math.sin(b) * w * 1.25) / W).toFixed(4), +((M[1] + Math.cos(b) * w * 1.25) / H).toFixed(4)];
+    return ut;
+  }
   function tolka(k, sp, W, H, px) {
     var ans = mitt([k[0], k[1], k[2]]), N = k[3], T4 = k[4], S = mitt([k[5], k[8]]), dj = avst(S, N), bredd = avst(k[5], k[8]), ogon = avst(k[0], k[1]), langd = avst(T4, N), kS = Math.min(N[2], Math.max(k[5][2], k[8][2]));
     var sett = k.filter(function (p) { return p[2] > .4; }).length;
@@ -212,7 +275,7 @@
     var hy = fram && ans[2] > .4 && Math.abs(lut) < .7 ? Math.max(N[1], k[2][1] + ogon * .55) : N[1];
     if (fram && sp !== "katt" && hy > H * .97) return { ok: false };
     var ut = { ok: true, fram: fram, f: f, n: { x: N[0] / W, y: hy / H, w: skal / W, r: Math.max(-25, Math.min(25, Math.round(lut * 57.3 * .5))) }, p: {} };
-    if (sp === "katt" ? !fram : fram) return ut;
+    if (sp === "katt" ? !fram : fram) { ut.v = 1; ut.p = halsen(k, sp, ut.n, S, [N, ans], W, H, px); return ut; }
     var M = MALL[sp], F = FASTE[sp], b = f ? -1 : 1, nm = Object.keys(F), till = { ansikte: ans, nacke: N, svans: T4, skuldra: S }, fr = nm.map(function (x) { return [F[x][0] * b, F[x][1]]; }), to = nm.map(function (x) { return till[x]; });
     var flytt = function (q) { return mls(fr, to, q[0] * b, q[1]); }, I = INNE[sp];
     var hoft = mitt([k[11], k[14]]), ben = [[N, S, 1], [[N[0] * .8 + S[0] * .2, N[1] * .8 + S[1] * .2], sp === "katt" ? S : [T4[0] * .78 + hoft[0] * .22, T4[1] * .78 + hoft[1] * .22], 1], [N, ans, .8]].concat([[S, k[6], .5], [S, k[9], .5], [hoft, T4, .8]]);
@@ -241,5 +304,5 @@
     });
   }
 
-  T.passa = { hitta: hitta, kan: kan, hamtad: hamtad, har: har, prickar: prickar, lagen: lagen, lager: lager, rita: rita, ljus: ljus, bild: bild, NAMN: NAMN, ORD: ORD, MALL: MALL };
+  T.passa = { vy: vy, hitta: hitta, kan: kan, hamtad: hamtad, har: har, prickar: prickar, lagen: lagen, lager: lager, rita: rita, ljus: ljus, bild: bild, NAMN: NAMN, ORD: ORD, MALL: MALL };
 })();

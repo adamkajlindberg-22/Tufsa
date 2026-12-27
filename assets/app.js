@@ -1052,7 +1052,8 @@ window.T = (function () {
     var simH = sim.filter(function (q) { return q.cat === p.cat; }).length > 2 ? "Liknande produkter." : "Det här passar också.";
     var revs = D.REV.filter(function (r) { return !pd.like || Math.abs(A.BREEDS[r[2]].w - w.weight) < 9; });
     var can = window.T.hemma && window.T.hemma.can(id);
-    var tool = onPet && wearable(p) && (!live() || cut(p, 0) || (T.aiLive && T.aiLive())) ? '<a class="btn sun wide ai-cta" href="#provrummet" data-act="aiTry" data-id="' + id + '" data-ci="' + pd.ci + '"><span class="ai-spark" aria-hidden="true"></span>' + (isEx() ? "Prova på ditt husdjur" : f.annan ? "Prova i Provrummet" : "Prova på " + esc(w.name)) + "</a>"
+    var brk = p.kind === "bricka" && !isEx() && !live() && T.egetFoto && T.egetFoto();
+    var tool = brk ? '<a class="btn sun wide ai-cta" href="#provrummet" data-act="aiTry" data-id="' + id + '" data-ci="' + pd.ci + '"><span class="ai-spark" aria-hidden="true"></span>Se den på ' + esc(w.name) + "</a>" : onPet && wearable(p) && p.kind !== "koppel" && (!live() || cut(p, 0) || (T.aiLive && T.aiLive())) ? '<a class="btn sun wide ai-cta" href="#provrummet" data-act="aiTry" data-id="' + id + '" data-ci="' + pd.ci + '"><span class="ai-spark" aria-hidden="true"></span>' + (isEx() ? "Prova på ditt husdjur" : f.annan ? "Prova i Provrummet" : "Prova på " + esc(w.name)) + "</a>"
       : can ? '<a class="btn sun wide ai-cta" href="#provrummet/rummet" data-act="homeThis" data-id="' + id + '" data-ci="' + pd.ci + '" data-sz="' + esc(pd.size || "") + '"><span class="ai-spark" aria-hidden="true"></span>Se den i ditt rum</a>'
       : "";
     return '<div class="wrap"><nav class="note" style="padding-top:18px" aria-label="Brödsmulor"><a href="#butik">Butik</a> / <a href="#butik/' + p.cat + '">' + esc(D.CATS.filter(function (k) { return k.id === p.cat; })[0].n) + '</a></nav><div class="pdp">' + gallery(p, w, c, onPet) +

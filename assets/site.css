@@ -2729,7 +2729,7 @@ html:not([data-klar]) #main{min-height:100vh;min-height:100lvh}
   .pv .ai-main .ai-left{display:contents}
   .pv .ai-main .ai-left>.ai-stage{order:1;position:sticky;top:calc(var(--navh,63px) + 8px);z-index:6;box-shadow:0 0 0 100vw var(--bg);clip-path:inset(-9px -50vw -10px -50vw)}
   .pv .ai-main .ai-left>.ai-stage:not(.sm){width:min(100%,calc(40svh*var(--r,1.5)))}
-  .pv .ai-main .ai-left>.ai-who{order:2} .pv .ai-main .ai-left>.pv-strip{order:3} .pv .ai-main .ai-left>.pv-tip{order:4}
+  .pv .ai-main .ai-left>.ai-who{order:-1} .pv .ai-main .ai-left>.pv-strip{order:3} .pv .ai-main .ai-left>.pv-tip{order:4}
   .pv .ai-main>.ai-cat{order:5} .pv .ai-main .ai-left>.pv-buy{order:6} .pv .ai-main .ai-left>*{flex:none}
 }
 @media (max-width:900px){.pv .ai-tip{font-size:12.5px;padding:7px 12px}}
@@ -3326,6 +3326,27 @@ h2.h3{font-size:21px;line-height:1.2;letter-spacing:0}
 .pa-letar .ai-scan{pointer-events:none}
 .pa-sj{position:relative;color:#fff;margin-top:6px;min-height:44px;justify-self:center}
 .mk-kn2{background:var(--sun-l);margin-top:0}.mk-kn2 .mk-kn-i .mk-i{background:var(--pine)}
+
+/* runda 73: foton framifrån */
+.pa-p.ute{visibility:hidden}
+.pv .ai-stage,.pv .pv-strip{-webkit-user-select:none;user-select:none}
+.pv-add svg{flex:none;width:20px;height:20px}
+.pa-vantar .pa-p,.pa-vantar .pa-duk{visibility:hidden}
+.pa-vantar.vem:after{display:none}
+.ai-pc{align-content:start}
+.pa-vantar .ai-photo{filter:saturate(.92)}
+.pa-vantar:after{content:"";position:absolute;inset:55% 0 0;background:linear-gradient(transparent,rgba(10,20,14,.55));pointer-events:none}
+.ai-stage>.pa-auto{bottom:54px}
+.pa-sj2{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);z-index:4;color:#fff;min-height:44px;white-space:nowrap;text-shadow:0 1px 6px rgba(10,20,14,.6)}
+.pa-mall.fram{flex-basis:92px;aspect-ratio:10/13;background:var(--soft)}
+.pa-mall.fram svg{width:100%;height:100%;display:block}
+.pa-ejvy{position:absolute;left:14px;right:14px;bottom:14px;z-index:3;display:flex;align-items:center;gap:14px;padding:12px 14px;border-radius:20px;background:rgba(255,253,248,.96);box-shadow:0 14px 34px rgba(10,20,14,.28);max-width:440px;margin-inline:auto}
+.pa-ejvy>img{width:74px;height:74px;object-fit:contain;flex:none}
+.pa-ejvy>div{display:grid;gap:4px;justify-items:start;min-width:0}
+.pa-ejvy b{font-size:15px;line-height:1.25}.pa-ejvy span{font-size:13.5px;line-height:1.35}
+.pa-ejvy .btn{margin-top:6px}.pa-ejvy .btn svg{width:18px;height:18px}
+.ai-pc small.ai-pc-ej{color:var(--ink);background:var(--sun-l);border-radius:99px;padding:3px 8px;justify-self:start;font-weight:600}
+@media (max-width:620px){.pa-ejvy{left:8px;right:8px;bottom:8px;padding:10px 12px;gap:10px}.pa-ejvy>img{width:56px;height:56px}.pa-ejvy span{font-size:13px}}
 
 /* Webbversionen: installationskort */
 #installCard{position:fixed;z-index:80;left:50%;transform:translateX(-50%);bottom:24px;width:min(440px,calc(100% - 24px));display:flex;align-items:center;gap:12px;padding:12px 12px 12px 14px;background:var(--panel);border:1px solid var(--line);border-radius:18px;box-shadow:0 18px 40px -18px rgba(14,42,30,.45);animation:icIn .4s ease both}

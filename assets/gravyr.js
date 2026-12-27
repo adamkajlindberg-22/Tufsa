@@ -33,6 +33,8 @@
     im.setAttribute("data-gv", nyckel); im.src = T.IMG + m[1] + "-" + m[2] + (m[3] || "") + "-tom.webp";
     im._gv = [m, n, nyckel]; if (nara) nara.observe(im); else gravera(m, n, nyckel);
   }
+  /* den frilagda brickan med valfritt namn, till Provrummet */
+  T.brickBild = function (ci, n) { n = String(n || "").trim().slice(0, 12).toUpperCase(); if (!n) return Promise.resolve(T.IMG + "c-id-bricka" + (ci ? "-c" + ci : "") + "-tom.webp"); var c = ci ? "-c" + ci : "", k = "cid-bricka" + c + n; return minne[k] ? Promise.resolve(minne[k]) : rita(["", "c", "id-bricka", c, ""], n).then(function (u) { return (minne[k] = u); }); };
   /* bilder långt ner på sidan graveras först när man närmar sig dem */
   var nara = window.IntersectionObserver ? new IntersectionObserver(function (l) { l.forEach(function (x) { if (!x.isIntersecting) return; nara.unobserve(x.target); var g = x.target._gv; if (g) gravera(g[0], g[1], g[2]); }); }, { rootMargin: "500px" }) : null;
   function gravera(m, n, nyckel) {

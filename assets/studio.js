@@ -122,14 +122,19 @@
   function noCut(p) { return !T.cut(p, 0); }
   function pim(p, ci) { return T.cut(p, ci) || T.psrc(p, ci); }
   function refOf(p, ci) { if (!p.ext) return null; var u = T.cut(p, ci) || T.psrc(p, ci, true); return /^https:\/\//.test(u) ? u : null; }
-  function fits(p, ph) { return T.wearable(p) && !!p && p.kind !== "bricka" && (p.a === "alla" || p.a === spOf(ph)); }
+  function fits(p, ph) { return T.wearable(p) && !!p && p.kind !== "koppel" && (p.kind !== "bricka" || (!ph.ex && !live())) && (p.a === "alla" || p.a === spOf(ph)); }
   /* passformen på eget foto (passa.js): prickarna och vinkeln sparas med fotot, för passfotot i Djurpasset */
   function pkPet(ph) { return ph.pass && S.pets.filter(function (x) { return x.id === ph.pet; })[0]; }
-  function pk(ph) { var o = pkPet(ph) || ph; return o.pk || { f: 0, p: {} }; }
+  /* v: 1 = framifrån (katt: från sidan). n utan prickar är från förr, då provar vi igen. */
+  function pk(ph) { var o = pkPet(ph) || ph, m = o.pk; return !m || (m.v && m.n && !Object.keys(m.p || {}).length) ? { f: 0, p: {} } : m; }
+  function vyn(ph) { return T.passa ? T.passa.vy(spOf(ph), pk(ph).v) : spOf(ph); }
   function setPk(ph, v) { var c = pkPet(ph); if (c) { c.pk = v; T.save(); } else { ph.pk = v; putP(ph); } if (T.passaNy) T.passaNy(); }
-  function pa(ph, it) { return !ph.ex && !!T.passa && T.passa.har(prod(it.pid), spOf(ph)) && !pk(ph).v; }
+  function pa(ph, it) { return !ph.ex && !!T.passa && T.passa.har(prod(it.pid), vyn(ph)); }
+  /* täcken och jackor syns inte framifrån, och kattens sele inte från sidan: då ber vi om ett annat foto */
+  function ejVy(ph, p) { return !ph.ex && !!T.passa && !!pk(ph).v && !live() && !T.passa.har(p, vyn(ph)) && (/tacke|regn|kyl|vast/.test(p.kind) || spOf(ph) === "katt"); }
+  function vinkelOrd(ph) { return spOf(ph) === "katt" ? "framifrån" : "från sidan"; }
   function paIts(ph) { return ai.items.filter(function (it) { return pa(ph, it); }); }
-  function paKvar(ph) { var p = pk(ph).p; return T.passa.prickar(paIts(ph).map(function (it) { return it.pid; }), spOf(ph)).filter(function (k) { return !p[k]; }); }
+  function paKvar(ph) { var p = pk(ph).p; return T.passa.prickar(paIts(ph).map(function (it) { return it.pid; }), vyn(ph)).filter(function (k) { return !p[k]; }); }
   function done(ph, it) { return ph.ex && it ? DONE[ph.id + "|" + it.pid + "|" + it.ci] || "" : ""; }
   /* exempeldjuren har färdiga bilder: de visas direkt, utan väntan */
   function ready(ph) {
@@ -144,26 +149,33 @@
     if (q) { var so = T.sokIds(ai.q); l = l.filter(function (p) { return so[p.id]; }); }
     var plats = {}; list().forEach(function (p, i) { plats[p.id] = i + (exFor(ph, p.id).length ? 0 : 1e5); });
     var key = { bast: function (p) { return plats[p.id]; }, billig: function (p) { return p.pr; }, dyr: function (p) { return -p.pr; }, namn: null }[ai.sort];
-    return l.slice().sort(function (a, b) { return key ? key(a) - key(b) : a.n.localeCompare(b.n, "sv"); });
+    return l.slice().sort(function (a, b) { return ejVy(ph, a) - ejVy(ph, b) || (key ? key(a) - key(b) : a.n.localeCompare(b.n, "sv")); });
   }
   function cats() { var seen = {}; catalogue(true).forEach(function (p) { seen[p.cat] = 1; }); return D.CATS.filter(function (c) { return seen[c.id]; }); }
 
   /* ---------- vyn ---------- */
   function box(ph) { return "aspect-ratio:" + ph.w + "/" + ph.h + ";--r:" + (ph.w / ph.h).toFixed(4); }
+  function uteQ(q) { return q[0] < -.01 || q[0] > 1.01 || q[1] < -.01 || q[1] > 1.01; }
+  /* en prick som kunden själv ska dra ligger alltid i bilden, även när gissningen hamnar utanför */
+  function lagen(ph, sp) { var m = pk(ph), L = T.passa.lagen(sp, ph.w, ph.h, m); if (!m.a) Object.keys(L).forEach(function (k) { if (!m.p[k]) L[k] = [Math.min(.95, Math.max(.05, L[k][0])), Math.min(.93, Math.max(.05, L[k][1]))]; }); return L; }
   function paHtml(ph) {
     var l = paIts(ph); if (!l.length) return "";
-    var sp = spOf(ph), m = pk(ph), L = T.passa.lagen(sp, ph.w, ph.h, m), kvar = paKvar(ph);
+    var sp = vyn(ph), m = pk(ph), L = lagen(ph, sp), kvar = paKvar(ph);
     return '<canvas class="pa-duk" aria-hidden="true"></canvas>' + T.passa.prickar(l.map(function (it) { return it.pid; }), sp).map(function (k) {
-      return '<button type="button" class="pa-p' + (m.p[k] ? " satt" : k === kvar[0] ? " nu" : "") + '" data-pa="' + k + '" style="left:' + (L[k][0] * 100).toFixed(2) + "%;top:" + (L[k][1] * 100).toFixed(2) + '%" aria-label="' + T.passa.NAMN[k] + ': dra pricken till ' + T.passa.ORD[k] + ", eller flytta den med piltangenterna" + '"><span>' + T.passa.NAMN[k] + "</span></button>";
+      return '<button type="button" class="pa-p' + (uteQ(L[k]) ? " ute" : "") + (m.p[k] ? " satt" : k === kvar[0] ? " nu" : "") + '" data-pa="' + k + '" style="left:' + (L[k][0] * 100).toFixed(2) + "%;top:" + (L[k][1] * 100).toFixed(2) + '%" aria-label="' + T.passa.NAMN[k] + ': dra pricken till ' + T.passa.ORD[k] + ", eller flytta den med piltangenterna" + '"><span>' + T.passa.NAMN[k] + "</span></button>";
     }).join("") + '<canvas class="pa-lupp" width="220" height="220" hidden aria-hidden="true"></canvas>';
   }
   function itemsHtml() {
     var ph0 = photo();
     return paHtml(ph0) + ai.items.map(function (it, i) {
-      if (pa(ph0, it)) return "";
-      var p = prod(it.pid);
+      var p = prod(it.pid); if (pa(ph0, it) || ejVy(ph0, p)) return "";
       return '<button type="button" class="ai-it' + (i === ai.sel ? " on" : "") + (noCut(p) ? " ph" : "") + '" data-drag="it" data-n="' + i + '" style="left:' + it.x * 100 + "%;top:" + it.y * 100 + "%;width:" + it.s * 100 + "%;--rot:" + (it.r || 0) + 'deg" aria-label="Flytta ' + esc(p.n) + '. Dra eller använd piltangenterna."><img src="' + pim(p, it.ci) + '" alt="" draggable="false"' + (it.f ? ' class="flip"' : "") + ">" + (i === ai.sel ? '<i class="ai-grip" data-grip aria-hidden="true"></i>' : "") + (ai.items.length > 1 ? '<i class="ai-num">' + (i + 1) + "</i>" : "") + "</button>";
     }).join("");
+  }
+  /* plagget går inte att visa på det här fotot: säg vilket foto som behövs, och låt kunden lägga in det direkt */
+  function ejHtml(ph) {
+    var l = ai.items.filter(function (it) { return ejVy(ph, prod(it.pid)); }), it = l[0], p = it && prod(it.pid), an = !p ? 0 : own().filter(function (x) { return x.id !== ph.id && x.pet === ph.pet && spOf(x) === spOf(ph) && !pk(x).v && Object.keys(pk(x).p).length; })[0];
+    return !p || ai.busy || ai.who === ph.id || (ai.hit && ai.hit.id === ph.id) ? "" : '<div class="pa-ejvy"><img src="' + pim(p, it.ci) + '" alt=""><div><b>' + esc(p.n) + " syns " + vinkelOrd(ph) + "</b><span>" + (an ? "Du har redan ett sådant foto." : "Lägg in ett foto där " + esc(petOf(ph).name || "husdjuret") + " syns " + vinkelOrd(ph) + ".") + "</span>" + (an ? '<button type="button" class="btn sun sm" data-act="aiPh" data-id="' + esc(an.id) + '">Visa på det fotot</button>' : '<label class="btn sun sm">' + CAM + '<span>Lägg in foto</span><input type="file" accept="image/*" data-ch="aiUp" class="sr"></label>') + "</div></div>";
   }
   function stage(ph) {
     var it = ai.items[0], p = it && prod(it.pid), who = petOf(ph).name || "Husdjuret";
@@ -175,18 +187,20 @@
     }
     /* exempeldjuret har ingen bild av plagget: visa produkten i stället för ett klistrat montage */
     if (demoEx(ph) && p) return '<div class="ai-stage pv-prod" id="aiStage" style="' + box(ph) + '"><img src="' + T.psrc(p, it.ci, 1) + '" alt="' + esc(p.n + " i " + p.col[it.ci].n.toLowerCase()) + '"><span class="pv-on">Produktbild</span></div>';
-    return '<div class="ai-stage" id="aiStage" style="' + box(ph) + '"><img class="ai-photo" src="' + ph.src + '" alt="' + esc(who) + '" draggable="false">' + itemsHtml() + (ai.busy ? "" : ai.hit && ai.hit.id === ph.id ? hitHtml() : hitVisa(ph) ? '<button type="button" class="btn sun pa-auto" data-act="paHitta">' + STJ + "Låt Tufsa hitta rätt</button>" : paIts(ph).length ? (paKvar(ph).length ? '<span class="ai-tip pa-tip">' + esc(paTip(ph)) + "</span>" : '<span class="ai-tip pa-tip' + (ai.inn ? ' klar">' + esc(paTip(ph)) : '" hidden>') + "</span>") : ai.items.length && !ai.moved ? '<span class="ai-tip">Dra på plats. Hörnet ändrar storlek.</span>' : "") +
-      (ai.items.length ? "" : '<div class="ai-hint"><b>Välj något ' + esc(who) + " ska prova.</b><span>Det hamnar i bilden, och du drar det på plats.</span></div>").replace(/^<div class="ai-hint">.*$/, function (m) { return catalogue(true).length ? m : ""; }) +
+    return '<div class="ai-stage' + (ai.who === ph.id || (hitVisa(ph) && paIts(ph).length) ? " pa-vantar" + (ai.who === ph.id ? " vem" : "") : "") + '" id="aiStage" style="' + box(ph) + '"><img class="ai-photo" src="' + ph.src + '" alt="' + esc(who) + '" draggable="false">' + itemsHtml() + ejHtml(ph) + (ai.busy || ai.who === ph.id ? "" : ai.hit && ai.hit.id === ph.id ? hitHtml() : hitVisa(ph) ? '<button type="button" class="btn sun pa-auto" data-act="paHitta">' + STJ + 'Låt Tufsa hitta rätt</button><button type="button" class="linkbtn pa-sj2" data-act="paSjalv">Jag drar prickarna själv</button>' : paIts(ph).length ? (paKvar(ph).length ? '<span class="ai-tip pa-tip">' + esc(paTip(ph)) + "</span>" : '<span class="ai-tip pa-tip' + (ai.inn ? ' klar">' + esc(paTip(ph)) : '" hidden>') + "</span>") : ai.items.some(function (x) { return !ejVy(ph, prod(x.pid)); }) && !ai.moved ? '<span class="ai-tip">Dra på plats. Hörnet ändrar storlek.</span>' : "") +
+      (ai.items.length || (ai.hit && ai.hit.id === ph.id) || ai.who === ph.id ? "" : '<div class="ai-hint"><b>Välj något ' + esc(who) + " ska prova.</b><span>" + (T.passa && T.passa.kan() && !ph.ex ? "Plagget formas efter kroppen." : "Det hamnar i bilden, och du drar det på plats.") + "</span></div>").replace(/^<div class="ai-hint">.*$/, function (m) { return catalogue(true).length ? m : ""; }) +
       (ai.busy ? '<div class="ai-busy" role="status"><i class="ai-scan" aria-hidden="true"></i><b>' + (live() ? STEPS[ai.step % STEPS.length] : "Sätter ihop bilden") + "…</b>" + (live() ? "<span>Det tar oftast 10–30 sekunder.</span>" : "") + "</div>" : "") + "</div>";
   }
   /* en sak i taget: nästa prick som ska på plats */
   function paTip(ph) { var k = paKvar(ph), alla = Object.keys(pk(ph).p).length; return !k.length ? alla ? ai.nyHit === ph.id ? "Klart! Dra i en prick om den ligger fel." : "Klart! Byt plagg, så sitter det rätt direkt." : "" : (alla ? "Dra nästa prick till " : "Dra pricken till ") + T.passa.ORD[k[0]] + "."; }
+  /* ritad hund framifrån, i samma mått som mallen "fram" */
+  var FRAM = '<svg viewBox="0 0 1000 1300" aria-hidden="true"><path d="M318 330C190 560 150 850 196 1210h608c46-360 6-650-122-880z" fill="#E3C594"/><path d="M430 640c-30 190-34 380-22 570h184c12-190 8-380-22-570z" fill="#F0DDB8"/><path d="M500 900v310" stroke="#C39A62" stroke-width="14"/><path d="M330 70C200 60 150 210 190 380c60 20 120-60 130-150zM670 70c130-10 180 140 140 310-60 20-120-60-130-150z" fill="#B98A52"/><ellipse cx="500" cy="205" rx="215" ry="195" fill="#E3C594"/><ellipse cx="500" cy="288" rx="118" ry="92" fill="#F0DDB8"/><circle cx="415" cy="180" r="24" fill="#2A211A"/><circle cx="585" cy="180" r="24" fill="#2A211A"/><ellipse cx="500" cy="250" rx="42" ry="30" fill="#2A211A"/><path d="M455 318q45 34 90 0" fill="none" stroke="#2A211A" stroke-width="12" stroke-linecap="round"/></svg>';
   function paTune(ph) {
-    var l = paIts(ph), katt = spOf(ph) === "katt", v = !!pk(ph).v, vinkel = ai.items.some(function (it) { return !ph.ex && T.passa && T.passa.har(prod(it.pid), spOf(ph)); });
+    var l = paIts(ph), katt = spOf(ph) === "katt", sp = vyn(ph), v = !!pk(ph).v, vinkel = !ph.ex && ai.items.some(function (it) { var p = prod(it.pid); return T.passa && (T.passa.har(p, spOf(ph)) || T.passa.har(p, sp)); });
     if (!vinkel) return "";
-    var M = T.passa.MALL[katt ? "katt" : "hund"], vis = T.passa.prickar(l.map(function (it) { return it.pid; }), katt ? "katt" : "hund");
+    var M = T.passa.MALL[sp], vis = T.passa.prickar(l.map(function (it) { return it.pid; }), sp), satt = Object.keys(pk(ph).p).length;
     return '<div class="pa-tune">' + (hitVisa(ph) ? '<div class="pa-ej">' + STJ + '<p class="note">' + (ai.lager ? "Tryck på <b>Låt Tufsa hitta rätt</b>, så hamnar prickarna på plats. Fotot stannar i din webbläsare." : "Tryck på <b>Låt Tufsa hitta rätt</b>, så hamnar prickarna på plats. Första gången hämtas 16 MB. Fotot stannar i din webbläsare.") + "</p></div>" : "") + '<div class="seg pa-seg" role="group" aria-label="Hur är fotot taget?"><button type="button" data-act="paVinkel" data-v="" aria-pressed="' + !v + '">' + (katt ? "Framifrån" : "Från sidan") + '</button><button type="button" data-act="paVinkel" data-v="1" aria-pressed="' + v + '">' + (katt ? "Från sidan" : "Framifrån") + "</button></div>" +
-      (l.length ? '<div class="pa-hur"><span class="pa-mall ' + (katt ? "katt" : "hund") + '" aria-hidden="true"><img src="' + IMG + (katt ? "ai-sixten-fore" : "ai-doris-fore") + '.webp" alt="" loading="lazy">' + vis.map(function (k) { return '<i style="left:' + M.pkt[k][0] / M.w * 100 + "%;top:" + M.pkt[k][1] / M.h * 100 + '%"></i>'; }).join("") + '</span><p class="note">Så ska prickarna sitta. De sparas med fotot, så nästa plagg sitter rätt direkt.</p></div><div class="chips"><button type="button" class="chip" data-act="paVand">Vänd åt andra hållet</button>' + (hitKan(ph) && !hitVisa(ph) && pk(ph).a ? '<button type="button" class="chip" data-act="paHitta">Låt Tufsa hitta rätt' + (Object.keys(pk(ph).p).length ? " igen" : "") + "</button>" : "") + (Object.keys(pk(ph).p).length ? '<button type="button" class="chip" data-act="paOm">Börja om med prickarna</button>' : "") + "</div>" : "") + "</div>";
+      (l.length ? '<div class="pa-hur">' + (sp === "kattsida" ? "" : '<span class="pa-mall ' + sp + '" aria-hidden="true">' + (sp === "fram" ? FRAM : '<img src="' + IMG + (katt ? "ai-sixten-fore" : "ai-doris-fore") + '.webp" alt="" loading="lazy">') + vis.map(function (k) { return '<i style="left:' + M.pkt[k][0] / M.w * 100 + "%;top:" + M.pkt[k][1] / M.h * 100 + '%"></i>'; }).join("") + "</span>") + '<p class="note">' + (sp === "kattsida" ? "Dra prickarna till nacken och strupen. De sparas med fotot." : "Så ska prickarna sitta. De sparas med fotot, så nästa plagg sitter rätt direkt.") + '</p></div><div class="chips">' + (v ? "" : '<button type="button" class="chip" data-act="paVand">Vänd åt andra hållet</button>') + (hitKan(ph) && !hitVisa(ph) && pk(ph).a ? '<button type="button" class="chip" data-act="paHitta">Låt Tufsa hitta rätt' + (satt ? " igen" : "") + "</button>" : "") + (satt ? '<button type="button" class="chip" data-act="paOm">Börja om med prickarna</button>' : "") + "</div>" : "") + "</div>";
   }
   function addName() { return T.isEx() ? "ditt husdjur" : T.cur().name; }
   function strip(ph) {
@@ -194,7 +208,7 @@
     return '<div class="pv-strip"><div class="ai-strip" role="list" aria-label="Bilder att prova på">' + photos().map(function (p) {
       return '<span class="ai-th-w" role="listitem"><button type="button" class="ai-th" data-act="aiPh" data-id="' + esc(p.id) + '" aria-pressed="' + (p.id === ph.id) + '"><img src="' + p.src + '" alt="' + (p.ex ? "Exempeldjuret " : "") + '"><small>' + esc(p.name) + "</small></button>" + (p.ex || p.pass ? "" : '<button type="button" class="ai-x" data-act="aiPhDel" data-id="' + p.id + '" aria-label="Ta bort bilden av ' + esc(p.name) + '">×</button>') + "</span>";
     }).join("") + '</div><label class="btn sun pv-add">' + CAM + "<span>" + (has ? "Nytt foto" : "Lägg in ett foto av " + esc(addName())) + '</span><input type="file" accept="image/*" multiple data-ch="aiUp" class="sr"></label></div>' +
-      (has ? "" : '<p class="note pv-tip">Ta fotot från sidan i bra ljus. Det sparas i din webbläsare i högst 30 dagar.</p>');
+      (has ? "" : '<p class="note pv-tip">Ta fotot från sidan i bra ljus, så går alla plagg att prova. Framifrån fungerar för selar, halsband och bandana. Det sparas i din webbläsare i högst 30 dagar.</p>');
   }
   var CAM = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l1.5-2h7L17 8h3v11H4z"/><circle cx="12" cy="13.2" r="3.4"/></svg>';
   function colours(ph, it, n) {
@@ -209,11 +223,11 @@
     var rows = one ? "" : '<div class="ai-sel">' + ai.items.map(function (x, i) { var q = prod(x.pid); return '<div class="ai-row' + (i === n ? " on" : "") + '"><button type="button" class="ai-row-h" data-act="aiSel" data-n="' + i + '" aria-pressed="' + (i === n) + '"><i class="ai-num">' + (i + 1) + '</i><img src="' + pim(q, x.ci) + '" alt=""><span><b>' + esc(q.n) + "</b><small>" + esc(q.col[x.ci].n) + " · " + kr(q.pr) + "</small></span></button></div>"; }).join("") + "</div>";
     var make = ph.ex && done(ph, ai.items[0]) && one ? "" : demoEx(ph) ? '<p class="note">Vi har ingen bild av ' + esc(p.n) + " på " + esc(ph.name) + ". Lägg in ett eget foto, så ser du plagget på " + esc(addName()) + ".</p>"
       : r ? '<p class="note">' + (r.kind === "montage" ? paIts(ph).length === ai.items.length ? "Plagget är format efter prickarna på ditt foto. Det visar färg och hur det sitter. Storleken räknas från måtten, inte från bilden." : "Det här är ett montage av produktbilden på " + (ph.ex ? "exempelfotot" : "ditt foto") + ". Det visar färg och ungefärlig storlek, inte hur plagget faller." : "Skapad av AI från ditt foto. Passform och färg kan skilja något mot verkligheten.") + "</p>"
-      : paTune(ph) + (pa(ph, it) ? "" : '<div class="ai-tune"><label class="ai-scale">Storlek<input type="range" min="8" max="90" value="' + Math.round(it.s * 100) + '" data-on="aiScale" data-n="' + n + '"></label><label class="ai-scale">Lutning<input type="range" min="-60" max="60" value="' + Math.round(it.r || 0) + '" data-on="aiRot" data-n="' + n + '"></label><button type="button" class="chip" data-act="aiFlip" data-n="' + n + '" aria-pressed="' + !!it.f + '">Spegelvänd</button></div>') + '<div class="ai-go"><button class="btn sun big" data-act="aiMake"' + (ai.busy ? " disabled" : "") + ">" + (ai.busy ? "Ett ögonblick…" : live() ? "Skapa bilden med AI" : "Visa före och efter") + '</button><p class="note">' + (live() ? "Fotot skickas till vår bildserver för att skapa bilden och sparas inte där." : T.live() ? "Produktbilden läggs in på fotot i rätt färg. Bilden stannar i din webbläsare." : pa(ph, it) ? "Plagget formas efter dina prickar. Färg och passform är ungefärliga, och bilden stannar i din webbläsare." : "Produktbilden läggs på fotot där du drar den. Bilden stannar i din webbläsare.") + "</p></div>";
+      : paTune(ph) + (pa(ph, it) || ejVy(ph, p) ? "" : '<div class="ai-tune"><label class="ai-scale">Storlek<input type="range" min="8" max="90" value="' + Math.round(it.s * 100) + '" data-on="aiScale" data-n="' + n + '"></label><label class="ai-scale">Lutning<input type="range" min="-60" max="60" value="' + Math.round(it.r || 0) + '" data-on="aiRot" data-n="' + n + '"></label><button type="button" class="chip" data-act="aiFlip" data-n="' + n + '" aria-pressed="' + !!it.f + '">Spegelvänd</button></div>') + (ai.items.every(function (x) { return ejVy(ph, prod(x.pid)); }) ? "" : '<div class="ai-go"><button class="btn sun big" data-act="aiMake"' + (ai.busy ? " disabled" : "") + ">" + (ai.busy ? "Ett ögonblick…" : live() ? "Skapa bilden med AI" : "Visa före och efter") + '</button><p class="note">' + (live() ? "Fotot skickas till vår bildserver för att skapa bilden och sparas inte där." : T.live() ? "Produktbilden läggs in på fotot i rätt färg. Bilden stannar i din webbläsare." : pa(ph, it) ? "Plagget formas efter dina prickar. Färg och passform är ungefärliga, och bilden stannar i din webbläsare." : "Produktbilden läggs på fotot där du drar den. Bilden stannar i din webbläsare.") + "</p></div>");
     var spar = r ? '<div class="hm-share pv-spar"><button class="btn sun sm" data-act="aiSave">Spara bilden</button>' + (kanDela() ? '<button class="btn ghost sm" data-act="aiDela">' + IDELA + "Dela</button>" : "") + '<button class="btn ghost sm" data-act="aiDl">' + INER + "Ladda ner</button></div>" : "";
     return '<div class="panel stack pv-buy">' + rows + '<div class="pv-h"><h2>' + esc(p.n) + '</h2><b class="price">' + kr(p.pr) + "</b></div>" + (noPass(ph) && p.sizes ? '<p class="fit no"><a href="#djurpasset">Skapa ett Djurpass</a>, så räknar vi ut storleken.</p>' : T.fitLine(p, sizePet(ph))) + colours(ph, it, n) + make +
       (ai.err ? '<p class="ai-err" role="alert">' + esc(ai.err) + "</p>" : "") +
-      '<div class="acts"><button class="btn pri" data-act="aiCart">' + (one && noPass(ph) && p.sizes ? "Välj storlek" : one ? "Lägg i varukorgen" + sizeTxt(ph) : "Lägg allt i varukorgen · " + kr(sum)) + "</button>" + (ph.ex && ex.length > 1 ? '<button class="btn ghost" data-act="aiCmp" aria-pressed="' + ai.cmp + '">' + (ai.cmp ? "Visa en färg" : "Jämför färgerna") + "</button>" : "") + '</div>' + spar + '<div class="acts pv-more">' +
+      '<div class="acts"><button class="btn pri" data-act="aiCart">' + (one && noPass(ph) && p.sizes ? "Välj storlek" : one && p.kind === "bricka" ? "Skriv texten" : one ? "Lägg i varukorgen" + sizeTxt(ph) : "Lägg allt i varukorgen · " + kr(sum)) + "</button>" + (ph.ex && ex.length > 1 ? '<button class="btn ghost" data-act="aiCmp" aria-pressed="' + ai.cmp + '">' + (ai.cmp ? "Visa en färg" : "Jämför färgerna") + "</button>" : "") + '</div>' + spar + '<div class="acts pv-more">' +
       (r && r.kind !== "exempel" ? '<button class="linkbtn" data-act="aiBack">Ändra placeringen</button>' : "") + (ph.ex ? "" : '<button class="linkbtn" data-act="aiRm" data-n="' + n + '">Ta bort plagget</button>') + '<a class="linkbtn" href="#p-' + p.id + '">Till produktsidan</a></div></div>';
   }
   function grid() {
@@ -223,7 +237,7 @@
       (cs.length > 1 && tot > 8 ? '<div class="chips ai-cats"><button type="button" class="chip" data-act="aiCat" data-v="" aria-pressed="' + !ai.cat + '">Alla</button>' + cs.map(function (c) { return '<button type="button" class="chip" data-act="aiCat" data-v="' + c.id + '" aria-pressed="' + (ai.cat === c.id) + '">' + esc(c.n) + "</button>"; }).join("") + "</div>" : "") +
       (l.length ? '<div class="ai-grid" id="aiGrid">' + T.merLista("plagg", [ph && ph.id, ai.q, ai.cat, ai.sort].join("|"), l.length, { auto: 1e4, minst: l.map(function (p) { return p.id; }).indexOf(ai.items[0] && ai.items[0].pid) + 1, html: function (a, z) { return l.slice(a, z).map(function (p) {
         var inn = ai.items.some(function (it) { return it.pid === p.id; }), f = sizeFor(p, ph);
-        return '<button type="button" class="ai-pc' + (inn ? " in" : "") + '" data-act="aiPick" data-id="' + p.id + '" aria-pressed="' + inn + '"><span class="ai-pc-i"><img src="' + pim(p, 0) + '" alt="" loading="lazy"></span><b>' + esc(p.n) + "</b><small>" + kr(p.pr) + (f && f !== "En storlek" ? " · storlek " + esc(f) : "") + "</small></button>";
+        return '<button type="button" class="ai-pc' + (inn ? " in" : "") + '" data-act="aiPick" data-id="' + p.id + '" aria-pressed="' + inn + '"><span class="ai-pc-i"><img src="' + pim(p, 0) + '" alt="" loading="lazy"></span><b>' + esc(p.n) + "</b><small>" + kr(p.pr) + (f && f !== "En storlek" ? " · storlek " + esc(f) : "") + "</small>" + (ejVy(ph, p) ? '<small class="ai-pc-ej">Behöver foto ' + vinkelOrd(ph) + "</small>" : "") + "</button>";
       }).join(""); } }) + "</div>" : (tot ? '<p class="note">Inget plagg matchar sökningen.</p>' : '<p class="note">Just nu finns inga plagg att prova här. Rätt storlek står på varje produkt i butiken.</p><div class="acts"><a class="btn ghost" href="#butik/' + spOf(ph) + '">Till butiken</a></div>')) +
       (demoEx(ph) ? '<p class="note">På ett eget foto provar du alla plagg i butiken.</p>' : "") + "</div>";
   }
@@ -236,16 +250,16 @@
     var ph = photo();
     ai.items = ai.items.filter(function (it) { return prod(it.pid); });
     /* eget foto: ett plagg ligger på direkt, så att man ser vad prickarna gör */
-    if (!ph.ex && !ai.items.length && !ai.tom) { var e0 = catalogue(true).filter(function (p) { return pa(ph, { pid: p.id }); })[0]; if (e0) addItem(e0.id, 0); }
+    if (!ph.ex && !ai.items.length && !ai.tom) { var e1 = catalogue(true).filter(function (p) { return pa(ph, { pid: p.id }); }), e0 = e1.filter(function (p) { return p.a === spOf(ph); })[0] || e1[0]; if (e0) addItem(e0.id, 0); }
     if (ph.ex && !ai.items.length) { var f = T.live() ? (catalogue(true)[0] || {}).id : ph.sp === "katt" ? "tur-kattsele" : "nord-sele"; if (f) { addItem(f, 0); ready(ph); } }
-    return '<div class="ai-main"><div class="stack ai-left">' + stage(ph) + whoPanel() + strip(ph) + buyPanel(ph) + "</div>" + grid() + "</div>";
+    return '<div class="ai-main"><div class="stack ai-left">' + whoPanel() + stage(ph) + strip(ph) + buyPanel(ph) + "</div>" + grid() + "</div>";
   }
 
   /* Provrummet: en plats, två sätt. Husdjuret (#provrummet) eller rummet (#provrummet/rummet). */
   V.provrummet = function (arg) {
     var rum = arg === "rummet", c = T.cur(), ph = rum ? null : photo(), h, lead;
     if (rum) { h = "Se den hemma hos dig."; lead = "Fota platsen, visa ett mått och se bädden eller klösträdet stå där i rätt storlek."; }
-    else if (noPass(ph)) { h = "Prova på ditt husdjur."; lead = "Välj plagg och färg, och dra det på plats."; }
+    else if (noPass(ph)) { h = "Prova på ditt husdjur."; lead = T.passa.kan() ? "Välj plagg och färg, så formas det efter kroppen." : "Välj plagg och färg, och dra det på plats."; }
     else if (!ph.ex) { h = "Prova på " + petOf(ph).name + "."; lead = T.passa.kan() ? "Välj ett plagg, så formas det efter " + petOf(ph).name + ". Storleken räknas från måtten i Djurpasset." : "Välj plagg och dra prickarna på plats, så formar det sig efter " + petOf(ph).name + ". Storleken räknas från måtten i Djurpasset."; }
     else { h = T.isEx() ? "Prova på ditt husdjur." : "Prova på " + c.name + "."; lead = !catalogue(true).length ? "Lägg in ett foto, så är det klart när plaggen finns här." : T.isEx() ? "Byt plagg och färg på " + ph.name + ", eller lägg in ett foto av ditt eget husdjur." : "Lägg in ett foto av " + c.name + ". Så länge visar " + ph.name + " hur plaggen sitter, och storleken gäller " + (sizePet(ph).id === c.id ? c.name : ph.name) + "."; }
     var tab = function (k, t, on) { return '<a href="#' + k + '"' + (on ? ' aria-current="page"' : "") + ">" + t + "</a>"; };
@@ -257,13 +271,19 @@
     var p = prod(pid), ph = photo(); if (!p) return;
     var have = ai.items.map(function (it) { return it.pid; }).indexOf(pid);
     if (have >= 0) { ai.sel = have; return; }
+    ai.items = ai.items.filter(function (it) { return !ejVy(ph, prod(it.pid)); });
     if (ph.ex) { ai.items = []; var exs = exFor(ph, pid); if (!live() && exs.length && exs.indexOf(ci || 0) < 0) ci = exs[0]; }
     /* på eget foto byts plagget av samma slag: ny sele i stället för den förra, men halsbandet sitter kvar */
-    var hals = function (x) { return /halsband|bandana/.test(prod(x).kind) ? 1 : 0; };
-    if (pa(ph, { pid: pid })) ai.items = ai.items.filter(function (it) { return !pa(ph, it) || hals(it.pid) !== hals(pid); });
+    var hals = function (x) { return /halsband|bandana/.test(prod(x).kind) ? 1 : prod(x).kind === "lampa" ? 2 : prod(x).kind === "bricka" ? 3 : 0; };
+    if (pa(ph, { pid: pid }) || ejVy(ph, p)) ai.items = ai.items.filter(function (it) { return (!pa(ph, it) && !ejVy(ph, prod(it.pid))) || hals(it.pid) !== hals(pid); });
     if (ai.items.length >= MAXI) { toast("Högst tre plagg i samma bild. Ta bort ett först."); return; }
     var n = ai.items.length, ny = { pid: pid, ci: ci || 0, x: Math.min(0.85, 0.5 + (n ? (n % 2 ? -0.26 : 0.2) : 0)), y: 0.62, s: 0.3 }; framPlats(ny, ph);
     ai.items.push(ny); ai.sel = n;
+    /* brickan och lampan behöver något att hänga i */
+    if (/^(bricka|lampa)$/.test(p.kind) && pa(ph, ny) && !ai.items.some(function (it) { return /^(halsband|sele|bandana)$/.test(prod(it.pid).kind); })) {
+      var hb = catalogue(true).filter(function (q) { return q.kind === "halsband" && pa(ph, { pid: q.id }); }).sort(function (a, b) { return a.pr - b.pr; })[0];
+      if (hb && ai.items.length < MAXI) { ai.items.unshift({ pid: hb.id, ci: 0, x: .5, y: .62, s: .3 }); ai.sel = ai.items.length - 1; toast(hb.n + " ligger på, så att " + (p.kind === "bricka" ? "brickan" : "lampan") + " har något att hänga i", function () { ai.items = ai.items.filter(function (it) { return it.pid !== hb.id; }); ai.sel = 0; changed(); keepY(); }, "Ta bort"); }
+    }
   }
   function changed() { ai.err = ""; ready(photo()); }
   function keepY() {
@@ -271,7 +291,12 @@
     render(); scrollTo(0, y); /* raderna står kvar där man var, utom plaggen när man byter kategori */
     R.forEach(function (q, i) { var e = $(q); if (e && k[i] && (i || c === keepY.c)) e.scrollLeft = k[i]; }); keepY.c = c;
   }
-  function toStage() { var s = $("#aiStage"), q = s && s.getBoundingClientRect(); if (!s || (innerWidth >= 900 && q.top > 60 && q.bottom < innerHeight + 40) || (getComputedStyle(s).position === "sticky" && q.top > 40 && q.bottom < innerHeight - 90)) return; var y = scrollY + s.getBoundingClientRect().top - Math.max(84, (innerHeight - 90 - s.offsetHeight) / 2); setTimeout(function () { scrollTo({ top: Math.max(0, y), behavior: "smooth" }); }, 40); }
+  /* mobilen, efter "Visa före och efter": bilden ligger kvar överst och knapparna för köp, spara och dela syns under den */
+  function toSpar() {
+    var s = $("#aiStage"), b = $(".pv-buy .pv-spar"); if (!s || !b || getComputedStyle(s).position !== "sticky") return toStage();
+    var y = scrollY + b.getBoundingClientRect().bottom - (innerHeight - 112); setTimeout(function () { scrollTo({ top: Math.max(0, y), behavior: "smooth" }); }, 40);
+  }
+  function toStage() { var s = $(".ai-who") || $("#aiStage"), q = s && s.getBoundingClientRect(); if (!s || (innerWidth >= 900 && q.top > 60 && q.bottom < innerHeight + 40) || (getComputedStyle(s).position === "sticky" && q.top > 40 && q.bottom < innerHeight - 90)) return; var y = scrollY + s.getBoundingClientRect().top - Math.max(84, (innerHeight - 90 - s.offsetHeight) / 2); setTimeout(function () { scrollTo({ top: Math.max(0, y), behavior: "smooth" }); }, 40); }
   ACT.aiPh = function (el) { ai.auto = false; if (ai.ph === el.dataset.id) return; ai.ph = el.dataset.id; ai.cmp = false; ai.who = null; var ph = photo(); ai.items = ai.items.filter(function (it) { return fits(prod(it.pid), ph); }).slice(0, ph.ex ? 1 : MAXI); ai.sel = 0; if (demoEx(ph) && ai.items[0]) { var it = ai.items[0], exs = exFor(ph, it.pid); if (!exs.length) ai.items = []; else if (exs.indexOf(it.ci) < 0) it.ci = exs[0]; } changed(); keepY(); };
   ACT.aiPhDel = function (el) { var id = el.dataset.id, x = UP.filter(function (p) { return p.id === id; })[0]; UP = UP.filter(function (p) { return p.id !== id; }); delX("photos", id); if (ai.ph === id) { ai.ph = ""; ai.res = null; ai.who = null; } keepY(); toast("Bilden är borttagen", function () { UP.push(x); putP(x); render(); }); };
   ACT.aiPick = function (el) {
@@ -318,7 +343,7 @@
       });
       ai.ph = last.id; ai.auto = false; ai.pet = c.id; ai.cmp = false; ai.items.forEach(function (it) { it.x = 0.5; it.y = 0.62; });
       ai.who = ex || S.pets.length > 1 ? last.id : null; changed();
-      render(); toast(ok.length > 1 ? ok.length + " bilder är tillagda" : "Bilden är tillagd" + (mem ? ". Den sparas tills sidan laddas om." : "")); toStage();
+      render(); if (ok.length > 1 || mem || !ai.who) toast(ok.length > 1 ? ok.length + " bilder är tillagda" : "Bilden är tillagd" + (mem ? ". Den sparas tills sidan laddas om." : "")); toStage();
     });
   };
 
@@ -359,20 +384,20 @@
   function fotoFor(ph) { return paFoto[ph.id] && paFoto[ph.id].src === ph.src ? paFoto[ph.id].im : (paFoto[ph.id] = { src: ph.src, im: loadImg(ph.src) }).im; }
   function paRita(s, ph, snabb) {
     var c = $(".pa-duk", s), l = paIts(ph); if (!c || !l.length) return Promise.resolve();
-    var k = ++paKo, sp = spOf(ph);
-    return Promise.all([fotoFor(ph)].concat(l.map(function (it) { return T.passa.lager(it.pid, it.ci); }))).then(function (r) {
+    var k = ++paKo, sp = vyn(ph);
+    return Promise.all([fotoFor(ph)].concat(l.map(function (it) { return T.passa.lager(it.pid, it.ci, sp); }))).then(function (r) {
       if (k !== paKo || !c.isConnected) return; var im = r.shift(), d = snabb ? 1 : Math.min(2, window.devicePixelRatio || 1), w = Math.round(s.clientWidth * d), h = Math.round(s.clientWidth * ph.h / ph.w * d);
-      if (!w) return; if (c.width !== w || c.height !== h) { c.width = w; c.height = h; } T.passa.rita(c, r, sp, pk(ph), im.tfLjus || (im.tfLjus = T.passa.ljus(im, sp))); s.setAttribute("data-pa", "klar");
+      if (!w) return; if (c.width !== w || c.height !== h) { c.width = w; c.height = h; } T.passa.rita(c, r, sp, pk(ph), T.passa.ljus(im, sp)); s.setAttribute("data-pa", "klar");
     }, function () { toast("Plagget gick inte att hämta. Kontrollera uppkopplingen och prova igen."); });
   }
   /* åt vilket håll husdjuret står läses av prickarna själva */
-  function hall(sp, p, f) { var M = T.passa.MALL[sp].pkt, k = Object.keys(p), n = k.length, a = 0, b = 0, c = 0; if (sp === "katt" || n < 2) return f; k.forEach(function (x) { a += M[x][0] / n; b += p[x][0] / n; }); k.forEach(function (x) { c += (M[x][0] - a) * (p[x][0] - b); }); return Math.abs(c) < 1 ? f : c < 0 ? 1 : 0; }
+  function hall(sp, p, f) { var M = T.passa.MALL[sp].pkt, k = Object.keys(p).filter(function (x) { return M[x]; }), n = k.length, a = 0, b = 0, c = 0; if (sp !== "hund" || n < 2) return f; k.forEach(function (x) { a += M[x][0] / n; b += p[x][0] / n; }); k.forEach(function (x) { c += (M[x][0] - a) * (p[x][0] - b); }); return Math.abs(c) < 1 ? f : c < 0 ? 1 : 0; }
   function paStart(s, ph) {
     if (!paIts(ph).length) return; paRita(s, ph); s.classList.toggle("pa-klar", !paKvar(ph).length);
-    var sp = spOf(ph), lp = $(".pa-lupp", s);
-    function flytta() { var L = T.passa.lagen(sp, ph.w, ph.h, pk(ph)); $$(".pa-p", s).forEach(function (b) { var q = L[b.dataset.pa]; b.style.left = q[0] * 100 + "%"; b.style.top = q[1] * 100 + "%"; }); }
+    var sp = vyn(ph), lp = $(".pa-lupp", s);
+    function flytta() { var L = lagen(ph, sp); $$(".pa-p", s).forEach(function (b) { var q = L[b.dataset.pa]; b.style.left = q[0] * 100 + "%"; b.style.top = q[1] * 100 + "%"; b.classList.toggle("ute", uteQ(q)); }); }
     function satt(k, x, y, spara) {
-      var m = pk(ph), n = { f: m.f, p: Object.assign({}, m.p) }; n.p[k] = [Math.min(1, Math.max(0, +x.toFixed(4))), Math.min(1, Math.max(0, +y.toFixed(4)))]; n.f = hall(sp, n.p, m.f);
+      var m = pk(ph), n = Object.assign({}, m, { p: Object.assign({}, m.p) }); n.p[k] = [Math.min(1, Math.max(0, +x.toFixed(4))), Math.min(1, Math.max(0, +y.toFixed(4)))]; n.f = hall(sp, n.p, m.f);
       if (spara) setPk(ph, n); else (pkPet(ph) || ph).pk = n;
       flytta();
     }
@@ -384,7 +409,7 @@
     $$(".pa-p", s).forEach(function (b) {
       b.addEventListener("pointerdown", function (e) {
         if (e.button) return; e.preventDefault(); e.stopPropagation(); b.setPointerCapture(e.pointerId); b.focus({ preventScroll: true }); b.classList.add("drar");
-        var r = s.getBoundingClientRect(), k = b.dataset.pa, L = T.passa.lagen(sp, ph.w, ph.h, pk(ph))[k], dx = e.clientX - r.left - L[0] * r.width, dy = e.clientY - r.top - L[1] * r.height, ram = 0, x = L[0], y = L[1];
+        var r = s.getBoundingClientRect(), k = b.dataset.pa, L = lagen(ph, sp)[k], dx = e.clientX - r.left - L[0] * r.width, dy = e.clientY - r.top - L[1] * r.height, ram = 0, x = L[0], y = L[1];
         lupp(x, y);
         function mv(ev) { x = (ev.clientX - dx - r.left) / r.width; y = (ev.clientY - dy - r.top) / r.height; satt(k, x, y); if (!ram) ram = requestAnimationFrame(function () { ram = 0; paRita(s, ph, true); lupp(Math.min(1, Math.max(0, x)), Math.min(1, Math.max(0, y))); }); }
         function up() { b.removeEventListener("pointermove", mv); b.removeEventListener("pointerup", up); b.removeEventListener("pointercancel", up); b.classList.remove("drar"); if (lp) lp.hidden = true; satt(k, x, y, true); visaKvar(); if (ram) cancelAnimationFrame(ram); paRita(s, ph); }
@@ -392,7 +417,7 @@
       });
       b.addEventListener("keydown", function (e) {
         var d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key]; if (!d) return; e.preventDefault(); e.stopPropagation();
-        var k = b.dataset.pa, L = T.passa.lagen(sp, ph.w, ph.h, pk(ph))[k], st = e.shiftKey ? .03 : .008; satt(k, L[0] + d[0] * st, L[1] + d[1] * st * ph.w / ph.h, true); visaKvar(); paRita(s, ph);
+        var k = b.dataset.pa, L = lagen(ph, sp)[k], st = e.shiftKey ? .03 : .008; satt(k, L[0] + d[0] * st, L[1] + d[1] * st * ph.w / ph.h, true); visaKvar(); paRita(s, ph);
       });
     });
     if (!paStart.r) { paStart.r = 1; var to; addEventListener("resize", function () { clearTimeout(to); to = setTimeout(function () { var q = $("#aiStage"); if (q && T.view().name === "provrummet" && $(".pa-duk", q)) paRita(q, photo()); }, 200); }); }
@@ -400,7 +425,7 @@
   /* ---------- Tufsa hittar rätt: prickarna sätts av sig själva (passa.js) ---------- */
   var STJ = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M10 3l1.9 5.1L17 10l-5.1 1.9L10 17l-1.9-5.1L3 10l5.1-1.9zM18 14l.9 2.6 2.6.9-2.6.9L18 21l-.9-2.6-2.6-.9 2.6-.9z" fill="currentColor"/></svg>';
   function hitKan(ph) { return !!(ph && !ph.ex && T.passa && T.passa.kan() && !ai.hit); }
-  function hitVisa(ph) { return hitKan(ph) && !pk(ph).a && !Object.keys(pk(ph).p).length && !ai.hitFel; }
+  function hitVisa(ph) { return hitKan(ph) && ai.who !== ph.id && !pk(ph).a && !Object.keys(pk(ph).p).length && !ai.hitFel; }
   function hitTxt() { var h = ai.hit; return !h ? "" : h.st === "hamtar" ? "Hämtar hjälpen " + Math.round(h.del * 100) + " %" : h.st === "letar" ? "Letar upp nacke och bröst" : "Förbereder"; }
   function hitHtml() { return '<div class="ai-busy pa-letar" role="status"><i class="ai-scan" aria-hidden="true"></i><b>' + hitTxt() + '…</b><progress class="pa-del" max="1" value="' + (ai.hit.del || 0) + '" aria-hidden="true"></progress><button type="button" class="linkbtn pa-sj" data-act="paSjalv">Jag drar prickarna själv</button></div>'; }
   /* framifrån: produktbilden läggs på bröstet eller runt halsen, lika bred som husdjuret */
@@ -414,13 +439,12 @@
     var gam = pk(ph), namn = petOf(ph).name || "husdjuret", sp = spOf(ph), vis = function () { var b = $(".pa-letar b"), q = $(".pa-del"); if (b) b.textContent = hitTxt() + "…"; if (q) q.value = ai.hit ? ai.hit.del || 0 : 1; if (text) text(hitTxt()); };
     var nu = ai.hit = { id: ph.id, st: "", del: 0 }; ai.res = null; if (T.view().name === "provrummet") keepY(); vis();
     return fotoFor(ph).then(function (im) { return T.passa.hitta(im, sp, function (m) { if (ai.hit !== nu) return; if (m.typ === "hamtar") { if (m.del >= 1 || m.del - ai.hit.del > .01 || !ai.hit.st) { ai.hit.st = "hamtar"; ai.hit.del = m.del; vis(); } } else { ai.hit.st = "letar"; vis(); } }); }).then(function (r) {
-      if (ai.hit !== nu) return false; ai.hit = null; ai.lager = true; var v = T.view().name, sida = Object.keys(r.p || {}).length > 0;
+      if (ai.hit !== nu) return false; ai.hit = null; ai.lager = true; var v = T.view().name, katt = sp === "katt";
       if (!r.ok) { setPk(ph, Object.assign({}, gam, { a: 1 })); keepY(); toast("Det gick inte att se hela " + namn + ". Dra prickarna själv, eller prova ett annat foto."); return false; }
-      setPk(ph, { f: r.f, v: sida ? 0 : 1, p: r.p, n: r.n, a: 1 }); if (photo().id === ph.id) ai.items.forEach(function (it) { framPlats(it, ph); }); ai.nyHit = ph.id; ai.inn = true;
-      if (sida) S.egenAv = false; T.save(); keepY(); ai.inn = false;
-      if (v !== "provrummet") toast(sida ? "Nu visas plaggen på " + namn : sp === "katt" ? "Fotot är taget från sidan. Lägg in ett framifrån, så visas selar på " + namn + " här." : "Fotot är taget framifrån. Lägg in ett från sidan, så visas plaggen på " + namn + " här.");
-      else if (!sida) toast(sp === "katt" ? "Fotot är taget från sidan. Framifrån formar sig selen efter kroppen." : "Fotot är taget framifrån. Från sidan formar sig plaggen efter kroppen.");
-      return sida;
+      setPk(ph, { f: r.f, v: r.v ? 1 : 0, p: r.p, n: r.n, a: 1 }); if (photo().id === ph.id) ai.items.forEach(function (it) { framPlats(it, ph); }); ai.nyHit = ph.id; ai.inn = true;
+      S.egenAv = false; T.save(); keepY(); ai.inn = false;
+      if (v !== "provrummet") toast(!r.v ? "Nu visas plaggen på " + namn : katt ? "Nu visas halsbandet på " + namn + ". För selen behövs ett foto framifrån." : "Nu visas selar och halsband på " + namn + ". För täcken och jackor behövs ett foto från sidan.");
+      return true;
     }).catch(function () { if (ai.hit !== nu) return false; ai.hit = null; ai.hitFel = 1; keepY(); toast("Hjälpen gick inte att hämta. Dra prickarna själv, det går lika bra."); return false; });
   }
   ACT.paSjalv = function () { var ph = photo(); ai.hit = null; setPk(ph, Object.assign({}, pk(ph), { a: 1 })); keepY(); };
@@ -428,32 +452,36 @@
   T.hittaRatt = hittaRatt;
   /* av sig själv på dator, och överallt när modellen redan är hämtad. På mobilnät frågar vi först. */
   function hitSjalv(ph) {
-    if (!hitVisa(ph) || pk(ph).v) return; var spar = navigator.connection && navigator.connection.saveData;
+    if (!hitVisa(ph)) return; var spar = navigator.connection && navigator.connection.saveData;
     var stor = innerWidth >= 900 && matchMedia("(pointer:fine)").matches && !spar;
     if (stor) { hittaRatt(ph); return; }
     if (ai.lagerKoll) return; ai.lagerKoll = 1; T.passa.hamtad().then(function (j) { ai.lagerKoll = 0; ai.lager = j; if (j && T.view().name === "provrummet" && photo().id === ph.id && hitVisa(ph)) hittaRatt(ph); });
   }
-  T.hittaSjalv = function () { var ph = mine(T.cur()); if (T.isEx() || !hitVisa(ph) || pk(ph).v) return; T.passa.hamtad().then(function (j) { if (j && hitVisa(ph)) hittaRatt(ph); }); };
+  T.hittaSjalv = function () { var ph = mine(T.cur()); if (T.isEx() || !hitVisa(ph)) return; T.passa.hamtad().then(function (j) { if (j && hitVisa(ph)) hittaRatt(ph); }); };
   /* fotot finns men ingen har satt prickarna: strömbrytaren i butiken gör det */
-  T.egenKan = function () { if (T.isEx()) return false; var ph = mine(T.cur()); return !!ph && hitVisa(ph) && !pk(ph).v && D.P.some(function (p) { return T.passa.har(p, T.cur().species); }); };
+  T.egenKan = function () { if (T.isEx()) return false; var ph = mine(T.cur()); return !!ph && hitVisa(ph) && D.P.some(function (p) { return T.passa.har(p, T.cur().species); }); };
 
   /* ---------- kundens eget husdjur i butiken: varorna visas på fotot som prickarna är satta på ---------- */
   var EG = {}, EGL = [], egKo = Promise.resolve();
+  /* det senaste fotot där plagget går att visa: från sidan i första hand, annars framifrån */
   function egenFoto(p) {
-    var c = T.cur(); if (c.ex || !T.passa || !T.passa.har(p, c.species)) return null;
-    var l = own().filter(function (x) { return x.pet === c.id && !pk(x).v; }), k = T.passa.prickar([p.id], c.species), i, m;
-    for (i = l.length - 1; i >= 0; i--) { m = pk(l[i]).p; var kvar = k.filter(function (q) { return !m[q]; }).length; if (!kvar || (kvar === 1 && Object.keys(m).length >= 3)) return l[i]; }
+    var c = T.cur(); if (c.ex || !T.passa || /^(lampa|bricka)$/.test(p.kind)) return null;
+    var l = own().filter(function (x) { return x.pet === c.id && T.passa.har(p, vyn(x)); }), i, v, m;
+    for (v = 0; v < 2; v++) for (i = l.length - 1; i >= 0; i--) {
+      if ((pk(l[i]).v ? 1 : 0) !== v) continue; m = pk(l[i]).p; var k = T.passa.prickar([p.id], vyn(l[i])), kvar = k.filter(function (q) { return !m[q]; }).length;
+      if (!kvar || (!v && kvar === 1 && Object.keys(m).length >= 3)) return l[i];
+    }
     return null;
   }
   T.egenOK = function (p) { return !!(p && egenFoto(p)); };
   T.egenNagon = function () { return D.P.some(T.egenOK); };
   T.egenMitt = function (p) { return egenMittAv(egenFoto(p), p.id); };
-  function egenMittAv(ph, id) { var p = prod(id), sp = spOf(ph), L = T.passa.lagen(sp, ph.w, ph.h, pk(ph)), k = T.passa.prickar([p.id], sp); return k.reduce(function (a, q) { return [a[0] + L[q][0] / k.length, a[1] + L[q][1] / k.length]; }, [0, 0]).map(function (v) { return Math.round(Math.min(100, Math.max(0, v * 100))) + "%"; }).join(" "); };
+  function egenMittAv(ph, id) { var p = prod(id), sp = vyn(ph), L = T.passa.lagen(sp, ph.w, ph.h, pk(ph)), k = T.passa.prickar([p.id], sp); return k.reduce(function (a, q) { return [a[0] + L[q][0] / k.length, a[1] + L[q][1] / k.length]; }, [0, 0]).map(function (v) { return Math.round(Math.min(100, Math.max(0, v * 100))) + "%"; }).join(" "); };
   /* ger bildens adress direkt om den finns, annars räknas den ut och f anropas */
   T.egenBild = function (p, ci, max, f) {
     var ph = egenFoto(p); if (!ph) return ""; var key = [ph.id, ph.src.length, JSON.stringify(pk(ph)), p.id, ci || 0, max].join("|"); if (EG[key]) return EG[key].u || "";
     EG[key] = {}; EGL.push(key);
-    egKo = egKo.then(function () { return fotoFor(ph); }).then(function (im) { return T.passa.bild(im, [{ pid: p.id, ci: ci || 0 }], T.cur().species, pk(ph), max); }).then(function (c) { return new Promise(function (r) { c.toBlob(r, "image/jpeg", .88); }); }).then(function (b) {
+    egKo = egKo.then(function () { return fotoFor(ph); }).then(function (im) { return T.passa.bild(im, [{ pid: p.id, ci: ci || 0 }], vyn(ph), pk(ph), max); }).then(function (c) { return new Promise(function (r) { c.toBlob(r, "image/jpeg", .88); }); }).then(function (b) {
       EG[key].u = URL.createObjectURL(b); while (EGL.length > 60) { var o = EGL.shift(); if (EG[o] && EG[o].u) URL.revokeObjectURL(EG[o].u); delete EG[o]; } if (f) f(EG[key].u);
     }).catch(function () { delete EG[key]; EGL = EGL.filter(function (x) { return x !== key; }); });
     return "";
@@ -465,9 +493,9 @@
   ACT.shopEgen = function (el) {
     if (!T.egenNagon() && T.egenKan()) { S.egenAv = false; el.setAttribute("aria-busy", "true"); hittaRatt(mine(T.cur()), function (m) { var b = $("[data-act=shopEgen]"); if (b) b.textContent = m; }); return; } S.egenAv = !S.egenAv; T.save(); render(); var b = $("[data-act=shopEgen]"); if (b) b.focus({ preventScroll: true }); };
 
-  ACT.paVinkel = function (el) { var ph = photo(), m = Object.assign({}, pk(ph)); m.v = el.dataset.v ? 1 : 0; setPk(ph, m); ai.items.forEach(function (it) { it.x = .5; it.y = .62; framPlats(it, ph); }); keepY(); };
-  ACT.paVand = function () { var ph = photo(); setPk(ph, { f: pk(ph).f ? 0 : 1, p: {} }); keepY(); };
-  ACT.paOm = function () { var ph = photo(), f = pk(ph), n = { f: f.f, p: {}, a: 1 }; setPk(ph, n); keepY(); toast("Prickarna är tillbaka på start", function () { setPk(ph, f); keepY(); }); };
+  ACT.paVinkel = function (el) { var ph = photo(), m = Object.assign({}, pk(ph)); m.v = el.dataset.v ? 1 : 0; setPk(ph, m); ai.items.forEach(function (it) { it.x = .5; it.y = .62; framPlats(it, ph); }); keepY(); toStage(); };
+  ACT.paVand = function () { var ph = photo(); setPk(ph, { f: pk(ph).f ? 0 : 1, p: {}, a: 1 }); keepY(); };
+  ACT.paOm = function () { var ph = photo(), f = pk(ph), n = { f: f.f, v: f.v, p: {}, a: 1 }; setPk(ph, n); keepY(); toast("Prickarna är tillbaka på start", function () { setPk(ph, f); keepY(); }); };
 
   /* ---------- skapa bilden ---------- */
   function loadImg(src) { return new Promise(function (res, rej) { var i = new Image(); if (/^https?:/.test(src) && src.indexOf(location.origin) !== 0) i.crossOrigin = "anonymous"; i.onload = function () { res(i); }; i.onerror = rej; i.src = src; }); }
@@ -479,9 +507,9 @@
     /* Produkten får fotots ljus: färgton och ljushet från platsen, och samma fördelning av ljus och skugga.
        Ritas utan canvas-filter, som Safari saknar. */
     function tone(l, t, w, h) { var sx = Math.max(0, Math.round(l - w * .1)), sy = Math.max(0, Math.round(t - h * .1)), sw = Math.max(1, Math.min(c.width - sx, Math.round(w * 1.2))), sh = Math.max(1, Math.min(c.height - sy, Math.round(h * 1.2))), q = document.createElement("canvas"), z = q.getContext("2d"), R = 0, G = 0, B = 0, i, n = 64; q.width = q.height = 8; z.drawImage(c, sx, sy, sw, sh, 0, 0, 8, 8); var d = z.getImageData(0, 0, 8, 8).data; for (i = 0; i < d.length; i += 4) { R += d[i]; G += d[i + 1]; B += d[i + 2]; } R /= n; G /= n; B /= n; var lum = (0.299 * R + 0.587 * G + 0.114 * B) / 255; return { map: q, br: Math.min(1, Math.max(0.66, 0.56 + lum * 0.62)), warm: Math.min(0.3, Math.max(-0.12, (R - B) / 255)) }; }
-    var paL = paIts(ph); if (paL.length) x.drawImage(await T.passa.bild(await fotoFor(ph), paL, spOf(ph), pk(ph), 1600), 0, 0, c.width, c.height);
+    var paL = paIts(ph); if (paL.length) x.drawImage(await T.passa.bild(await fotoFor(ph), paL, vyn(ph), pk(ph), 1600), 0, 0, c.width, c.height);
     for (var i = 0; i < ai.items.length; i++) {
-      if (pa(ph, ai.items[i])) continue;
+      if (pa(ph, ai.items[i]) || ejVy(ph, prod(ai.items[i].pid))) continue;
       var it = ai.items[i], p = prod(it.pid), im = await loadImg(T.cut(p, it.ci)), w = Math.max(2, Math.round(it.s * c.width)), h = Math.max(2, Math.round(w * im.naturalHeight / im.naturalWidth)), l = it.x * c.width - w / 2, tp = it.y * c.height - h, tn = tone(l, tp, w, h);
       var o = document.createElement("canvas"), y = o.getContext("2d"), u = function (v) { return Math.max(0, Math.min(255, Math.round(v * 255))); }; o.width = w; o.height = h;
       y.drawImage(im, 0, 0, w, h); y.globalCompositeOperation = "multiply"; y.fillStyle = "rgb(" + u(tn.br * (1 + tn.warm * .3)) + "," + u(tn.br) + "," + u(tn.br * (1 - tn.warm * .7)) + ")"; y.fillRect(0, 0, w, h);
@@ -528,7 +556,7 @@
     clearInterval(timer); ai.busy = false;
     if (res) { res.label = label(ph); ai.res = res; ai.slide = 50; var l1 = paIts(ph); if (l1.length === 1) { var mx = parseInt(egenMittAv(ph, l1[0].pid), 10); if (mx < 50) ai.slide = Math.max(10, mx - 24); } }
     if (T.view().name !== "provrummet") return;
-    keepY(); var s = $("#aiStage"); if (res && s) { s.classList.add("ai-reveal"); toStage(); }
+    keepY(); var s = $("#aiStage"); if (res && s) { s.classList.add("ai-reveal"); toSpar(); }
   };
   /* sparar före och efter under Mina bilder. Används också av "I rummet". */
   T.studioSave = async function (x, el) {
@@ -548,7 +576,7 @@
     if (un) { if (ai.items.length > 1) toast("Välj storlek på " + prod(un.pid).n + " först, eller skapa ett Djurpass."); T.go("p-" + un.pid); return; }
     var no = ai.items.filter(function (it) { var p = prod(it.pid); return p.sizes && !T.fit(p, c).size; })[0];
     if (no) { toast(prod(no.pid).n + " finns inte i " + T.gen(c.name) + " storlek. Välj storlek på produktsidan."); return; }
-    ai.items.forEach(function (it, i) { var p = prod(it.pid); T.addCart(p.id, it.ci, p.sizes ? T.fit(p, c).size : null, null, i < ai.items.length - 1); });
+    ai.items.forEach(function (it, i) { var p = prod(it.pid); T.addCart(p.id, it.ci, p.sizes ? T.fit(p, c).size : null, p.kind === "bricka" && ai.items.length > 1 && !c.ex ? "Text: " + T.brickNamn() : null, i < ai.items.length - 1); });
   };
 
   /* före och efter som ett kort att spara eller skicka: liggande bilder under varandra, stående sida vid sida */
@@ -598,7 +626,9 @@
     ai.ph = m && ok(m) ? m.id : l.length ? l[l.length - 1].id : p.a === "katt" || (p.a === "alla" && T.cur().species === "katt") ? "ex-sixten" : "ex-doris";
     addItem(pid, ci || 0); ready(photo()); T.go("provrummet");
   };
-  ACT.aiTry = function (el) { T.aiTry(el.dataset.id, +(el.dataset.ci || 0)); };
+  T.egetFoto = function () { return !T.isEx() && !!mine(T.cur()); };
+  T.brickNamn = function () { return T.cur().ex ? "" : (T.brickTxt || T.kortNamn(T.cur().name, 10)).toUpperCase(); };
+  ACT.aiTry = function (el) { T.brickTxt = (el.dataset.txt || "").trim(); T.aiTry(el.dataset.id, +(el.dataset.ci || 0)); };
 
   /* ---------- Mitt konto: alla sparade bilder i ett galleri ---------- */
   var bf = "alla";
