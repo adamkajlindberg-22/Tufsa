@@ -3108,6 +3108,33 @@ h2.h3{font-size:21px;line-height:1.2;letter-spacing:0}
 @media (min-width:621px) and (max-width:720px){.shop-page .phx .mm-tog small{display:none}}
 /* Runda 66 */
 @media (min-width:861px){.phx.om-hd h1{font-size:clamp(34px,4vw,56px);hyphens:manual}}
+/* Runda 67: Mina bilder, kom igång och delning */
+.bg-z{position:absolute;right:10px;top:10px;z-index:5;width:44px;height:44px;border:0;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--panel) 92%,transparent);cursor:zoom-in;transition:transform .3s cubic-bezier(.3,1.7,.5,1)}
+.bg-z svg{width:20px;height:20px;fill:none;stroke:var(--ink);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+@media (hover:hover){.bg-z:hover{transform:scale(1.1)}}
+.bg-en>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.bg .ai-shot-grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));align-items:start}
+.ai-shot figcaption .bg-kop{margin-top:10px;justify-self:start}
+.ai-shot figcaption .hm-share{padding-top:8px}
+.bg-acts{display:grid;gap:10px;justify-items:start}
+.modal .bild-box{width:min(880px,100%)}
+.bild-box .ai-stage{border-radius:var(--r-s);max-height:none;width:min(100%,calc(58vh*var(--r)));width:min(100%,calc(58svh*var(--r)));margin-inline:auto}
+.bild-box h2{font-size:clamp(22px,2.8vw,32px)}
+.fav-fler{margin-top:22px}
+.pv-spar{padding-top:0}
+.kom{background:var(--sage);border-radius:var(--r);padding:20px 22px 22px;margin-bottom:18px}
+.kom-h{display:flex;align-items:start;justify-content:space-between;gap:12px;margin-bottom:14px}
+.kom-h h2{font-size:clamp(24px,2.6vw,32px);margin:0}.kom-h .note{margin:2px 0 0}
+.kom ol{list-style:none;margin:0;padding:0;display:grid;gap:10px;grid-template-columns:repeat(3,minmax(0,1fr))}
+.kom li a{display:flex;align-items:center;gap:14px;height:100%;padding:14px 16px;border-radius:16px;background:var(--panel);color:var(--ink);text-decoration:none;transition:transform .3s var(--ease)}
+.kom li i{flex:none;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:var(--sun);color:var(--on-sun);font:400 20px/1 var(--display)}
+.kom li.klar i{background:var(--pine);color:#fff}.kom li i svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.kom li b{display:block;line-height:1.25}.kom li small{color:var(--muted);font-size:13.5px}
+@media (hover:hover){.kom li a:hover{transform:translateY(-3px)}}
+@media (max-width:760px){.kom ol{grid-template-columns:minmax(0,1fr)}.kom{padding:18px 16px}}
+.fav-note{margin:22px 0 0}
+.modal .bild-box .ai-stage,.modal .bild-box .bg-acts{order:0}
+.ai-shot figcaption>small{display:block}
 
 /* Webbversionen: installationskort */
 #installCard{position:fixed;z-index:80;left:50%;transform:translateX(-50%);bottom:24px;width:min(440px,calc(100% - 24px));display:flex;align-items:center;gap:12px;padding:12px 12px 12px 14px;background:var(--panel);border:1px solid var(--line);border-radius:18px;box-shadow:0 18px 40px -18px rgba(14,42,30,.45);animation:icIn .4s ease both}

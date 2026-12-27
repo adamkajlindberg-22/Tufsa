@@ -196,6 +196,7 @@
   function picOf() { return { mode: "rum", ex: hm.ex, before: hm.src, after: hm.res.src, label: hm.res.label, kind: hm.res.kind, stamp: hm.res.kind === "ai" ? "AI-genererad förhandsvisning" : "AI-genererat exempel", w: Math.round(1000 * hm.ar), h: 1000, items: items().map(function (it) { return { id: it.pid, ci: it.ci, sz: it.sz }; }) }; }
   ACT.hmPicSave = function (el) { T.studioSave(picOf(), el); };
   ACT.hmPicDl = function (el) { T.studioDl(picOf(), el); };
+  ACT.hmPicDela = function (el) { T.studioDela(picOf(), el); };
 
   /* ---------- spara: rita ihop montaget till en bild ---------- */
   function drawOne(x, el, g, pos, flip, W, H, t, sil) {
@@ -245,7 +246,7 @@
   ACT.hmSave = function () {
     if (!T.acct.isIn()) { T.acct.open(function () { render(); setTimeout(ACT.hmSave, 400); }, "Skapa ett konto för att spara bilden."); return; }
     var u = compose(); if (!u) { toast("Bilden gick inte att spara. Prova igen."); return; }
-    if (T.acct.saveShot({ img: u, pid: hm.pid, ci: hm.ci, sz: sizeKey(P()), cm: hm.cm, more: hm.extra.map(function (it) { return { pid: it.pid, ci: it.ci, sz: geoOf(it).sz }; }) })) toast("Bilden är sparad på ditt konto", function () { T.go("konto"); }, "Visa"); else toast("Bilden gick inte att spara. Prova igen.");
+    if (T.acct.saveShot({ img: u, pid: hm.pid, ci: hm.ci, sz: sizeKey(P()), cm: hm.cm, more: hm.extra.map(function (it) { return { pid: it.pid, ci: it.ci, sz: geoOf(it).sz }; }) }, hm.src, hm.ar)) toast("Bilden är sparad i Mina bilder", T.visaBilder, "Visa"); else toast("Bilden gick inte att spara. Prova igen.");
   };
 
   /* ---------- vyn ---------- */
@@ -289,7 +290,7 @@
       '<div class="panel stack"><h3>' + (hm.extra.length ? "Byt den valda produkten" : "Byt produkt") + '</h3><div class="plist hm-list">' + (function (ml) { return T.merLista("rum", ml.length + "", ml.length, { auto: 1e4, minst: ml.map(function (q) { return q.id; }).indexOf(p.id) + 1, html: function (a, z) { return ml.slice(a, z).map(function (q) { return '<button class="pick" data-act="hmPick" data-id="' + q.id + '" aria-pressed="' + (q.id === p.id) + '"><span class="th">' + T.thumb(q) + "</span><span><b>" + esc(q.n) + "</b><small>" + Object.keys(q.dim).map(function (k) { return q.dim[k][BYH[q.kind] ? 1 : 0]; }).join(" / ") + " cm " + (BYH[q.kind] ? "hög" : "bred") + "</small></span><b>" + kr(q.pr) + "</b></button>"; }).join(""); } }); })(list()) + "</div></div>";
     var sx = shotEx();
     if (hm.res) stage = '<div class="ai-stage ai-cmp" id="hmRes" style="aspect-ratio:' + hm.ar.toFixed(4) + ";--r:" + hm.ar.toFixed(4) + ';--s:50%"><img class="ai-before" src="' + hm.src + '" alt="Före"><img class="ai-after" src="' + hm.res.src + '" alt="Efter: ' + esc(hm.res.label) + '"><span class="ai-lab l">Före</span><span class="ai-lab r">Efter</span><i class="ai-bar" aria-hidden="true"><b></b></i><input class="ai-range" type="range" min="0" max="100" value="50" data-on="shotSlide" aria-label="Jämför före och efter">' + (hm.res.kind === "ai" ? '<span class="ai-stamp">AI-genererad förhandsvisning</span>' : "") + "</div>";
-    if (hm.set) stage += hm.res ? '<div class="acts hm-pic"><button class="btn pri" data-act="hmPicOff">Flytta produkten</button><button class="btn ghost" data-act="hmPicSave">Spara bilden</button><button class="linkbtn" data-act="hmPicDl">Ladda ner</button></div>'
+    if (hm.set) stage += hm.res ? '<div class="acts hm-pic"><button class="btn pri" data-act="hmPicOff">Flytta produkten</button><button class="btn sun" data-act="hmPicSave">Spara bilden</button>' + (canShare() ? '<button class="btn ghost" data-act="hmPicDela">Dela</button>' : "") + '<button class="btn ghost" data-act="hmPicDl">Ladda ner</button></div>'
       : sx || T.aiLive() ? '<div class="acts hm-pic"><button class="btn sun" data-act="hmPic"' + (hm.busy ? " disabled" : "") + ">" + (hm.busy ? "AI:n arbetar…" : sx ? "Visa som färdig bild" : "Gör bilden verklig med AI") + '</button><span class="note">' + (sx ? "Med ljus och skuggor från rummet. Dra för att jämföra." : "Fotot skickas till vår bildserver och sparas inte där.") + "</span></div>" : "";
     return '<div class="fitroom hm"><div class="stack hm-left">' + stage + '<div class="acts hm-under"><button class="linkbtn" data-act="hmNew">Byt bild</button><span class="note">' + (hm.ex ? "Exempelrummet. Byt till en egen bild för att se den hemma hos dig." : "Montage i skala, inte ett foto. Måttet stämmer där du mätte.") + '</span></div></div><div class="stack">' + s2 + s3 + '</div></div>';
   }

@@ -26,7 +26,7 @@
   var MAXP = 12, MAXI = 3;
 
   var ai = { ph: "", items: [], sel: 0, q: "", cat: "", sort: "bast", res: null, cmp: false, busy: false, step: 0, slide: 50, who: null, err: "", pet: null };
-  var UP = [], SH = [], loaded = false, dl = null, timer = 0;
+  var UP = [], SH = [], BEF = {}, loaded = false, dl = null, timer = 0;
   try { if (window.claude && claude.use) claude.use("downloads").then(function (d) { dl = d; }, function () { }); } catch (e) { }
 
   /* ---------- lagring: IndexedDB i webbläsaren, annars bara i minnet ---------- */
@@ -43,10 +43,24 @@
     return dbp;
   }
   function tx(store, mode, fn) { return idb().then(function (d) { if (!d) return null; return new Promise(function (res) { try { var q = fn(d.transaction(store, mode).objectStore(store)); q.onsuccess = function () { res(q.result); }; q.onerror = function () { res(null); }; } catch (e) { res(null); } }); }); }
+  function agare() { return S.acct ? "k" + S.acct.since : ""; }
+  /* före utloggning: det som är gjort som gäst eller på kontot märks med kontot, och döljs tills man loggar in igen */
+  T.studioUt = function () {
+    var a = agare(); if (!a) return;
+    UP.forEach(function (p) { if (!p.ag) { p.ag = a; putP(p); } }); SH.forEach(function (x) { if (!x.ag) { x.ag = a; putS(x); } });
+    Object.keys(BEF).forEach(function (k) { if (!BEF[k].ag) { BEF[k].ag = a; putS(BEF[k]); } });
+  };
+  T.studioLas = function (tom) {
+    if (tom) { ai.ph = ""; ai.res = null; ai.items = []; ai.cmp = false; if (mem) { UP = []; SH = []; BEF = {}; } }
+    return mem ? Promise.resolve() : load();
+  };
   function load() {
     return Promise.all([tx("photos", "readonly", function (s) { return s.getAll(); }), tx("shots", "readonly", function (s) { return s.getAll(); })]).then(function (r) {
       var old = Date.now() - 30 * 864e5; (r[0] || []).forEach(function (p) { if (p.ts < old) delX("photos", p.id); });
-      UP = (r[0] || []).filter(function (p) { return p.ts >= old; }).sort(function (a, b) { return a.ts - b.ts; }); SH = (r[1] || []).map(function (x) { x.before = window.TUFSA_ADR.asset(x.before); x.after = window.TUFSA_ADR.asset(x.after); return x; }).sort(function (a, b) { return b.ts - a.ts; }); loaded = true;
+      /* på en delad dator ser man bara sina egna bilder: det som hör till ett konto syns när man är inloggad på det */
+      var a = agare(), min = function (x) { return !x.ag || x.ag === a; };
+      BEF = {}; (r[1] || []).forEach(function (x) { if (x.mode === "bef" && min(x)) BEF[x.id.slice(4)] = x; });
+      UP = (r[0] || []).filter(function (p) { return p.ts >= old && min(p); }).sort(function (a, b) { return a.ts - b.ts; }); SH = (r[1] || []).filter(function (x) { return x.mode !== "bef" && min(x); }).map(function (x) { x.before = window.TUFSA_ADR.asset(x.before); x.after = window.TUFSA_ADR.asset(x.after); return x; }).sort(function (a, b) { return b.ts - a.ts; }); loaded = true;
       var v = T.view().name; if (v === "provrummet" || v === "konto" || v === "hem") render();
     });
   }
@@ -54,7 +68,10 @@
   function putS(x) { return tx("shots", "readwrite", function (s) { return s.put(x); }); }
   function delX(store, id) { return tx(store, "readwrite", function (s) { return s.delete(id); }); }
   load();
-  T.studioWipe = function () { UP.forEach(function (p) { delX("photos", p.id); }); SH.forEach(function (x) { delX("shots", x.id); }); UP = []; SH = []; ai.ph = ""; ai.res = null; ai.items = []; };
+  T.studioWipe = function (allt) {
+    if (allt) { tx("photos", "readwrite", function (s) { return s.clear(); }); tx("shots", "readwrite", function (s) { return s.clear(); }); }
+    Object.keys(BEF).forEach(function (k) { delX("shots", BEF[k].id); }); BEF = {};
+    UP.forEach(function (p) { delX("photos", p.id); }); SH.forEach(function (x) { delX("shots", x.id); }); UP = []; SH = []; ai.ph = ""; ai.res = null; ai.items = []; };
 
   /* ---------- foton och plagg ---------- */
   /* fotot i Djurpasset går att prova på direkt. Måtten läses in en gång per foto. */
@@ -154,10 +171,11 @@
     var make = ph.ex && done(ph, ai.items[0]) && one ? "" : demoEx(ph) ? '<p class="note">Vi har ingen bild av ' + esc(p.n) + " på " + esc(ph.name) + ". Lägg in ett eget foto, så ser du plagget på " + esc(addName()) + ".</p>"
       : r ? '<p class="note">' + (r.kind === "montage" ? "Det här är ett montage av produktbilden på " + (ph.ex ? "exempelfotot" : "ditt foto") + ". Det visar färg och ungefärlig storlek, inte hur plagget faller." : "Skapad av AI från ditt foto. Passform och färg kan skilja något mot verkligheten.") + "</p>"
       : '<div class="ai-tune"><label class="ai-scale">Storlek<input type="range" min="8" max="90" value="' + Math.round(it.s * 100) + '" data-on="aiScale" data-n="' + n + '"></label><label class="ai-scale">Lutning<input type="range" min="-60" max="60" value="' + Math.round(it.r || 0) + '" data-on="aiRot" data-n="' + n + '"></label><button type="button" class="chip" data-act="aiFlip" data-n="' + n + '" aria-pressed="' + !!it.f + '">Spegelvänd</button></div><div class="ai-go"><button class="btn sun big" data-act="aiMake"' + (ai.busy ? " disabled" : "") + ">" + (ai.busy ? "Ett ögonblick…" : live() ? "Skapa bilden med AI" : "Visa före och efter") + '</button><p class="note">' + (live() ? "Fotot skickas till vår bildserver för att skapa bilden och sparas inte där." : T.live() ? "Produktbilden läggs in på fotot i rätt färg. Bilden stannar i din webbläsare." : "Visningsversion: på egna foton görs ett montage tills AI-tjänsten är påkopplad.") + "</p></div>";
+    var spar = r ? '<div class="hm-share pv-spar"><button class="btn sun sm" data-act="aiSave">Spara bilden</button>' + (kanDela() ? '<button class="btn ghost sm" data-act="aiDela">' + IDELA + "Dela</button>" : "") + '<button class="btn ghost sm" data-act="aiDl">' + INER + "Ladda ner</button></div>" : "";
     return '<div class="panel stack pv-buy">' + rows + '<div class="pv-h"><h2>' + esc(p.n) + '</h2><b class="price">' + kr(p.pr) + "</b></div>" + (noPass(ph) && p.sizes ? '<p class="fit no"><a href="#djurpasset">Skapa ett Djurpass</a>, så räknar vi ut storleken.</p>' : T.fitLine(p, sizePet(ph))) + colours(ph, it, n) + make +
       (ai.err ? '<p class="ai-err" role="alert">' + esc(ai.err) + "</p>" : "") +
-      '<div class="acts"><button class="btn pri" data-act="aiCart">' + (one && noPass(ph) && p.sizes ? "Välj storlek" : one ? "Lägg i varukorgen" + sizeTxt(ph) : "Lägg allt i varukorgen · " + kr(sum)) + "</button>" + (ph.ex && ex.length > 1 ? '<button class="btn ghost" data-act="aiCmp" aria-pressed="' + ai.cmp + '">' + (ai.cmp ? "Visa en färg" : "Jämför färgerna") + "</button>" : "") + '</div><div class="acts pv-more">' +
-      (r ? '<button class="linkbtn" data-act="aiSave">Spara bilden</button><button class="linkbtn" data-act="aiDl">Ladda ner</button>' : "") + (r && r.kind !== "exempel" ? '<button class="linkbtn" data-act="aiBack">Ändra placeringen</button>' : "") + (ph.ex ? "" : '<button class="linkbtn" data-act="aiRm" data-n="' + n + '">Ta bort plagget</button>') + '<a class="linkbtn" href="#p-' + p.id + '">Till produktsidan</a></div></div>';
+      '<div class="acts"><button class="btn pri" data-act="aiCart">' + (one && noPass(ph) && p.sizes ? "Välj storlek" : one ? "Lägg i varukorgen" + sizeTxt(ph) : "Lägg allt i varukorgen · " + kr(sum)) + "</button>" + (ph.ex && ex.length > 1 ? '<button class="btn ghost" data-act="aiCmp" aria-pressed="' + ai.cmp + '">' + (ai.cmp ? "Visa en färg" : "Jämför färgerna") + "</button>" : "") + '</div>' + spar + '<div class="acts pv-more">' +
+      (r && r.kind !== "exempel" ? '<button class="linkbtn" data-act="aiBack">Ändra placeringen</button>' : "") + (ph.ex ? "" : '<button class="linkbtn" data-act="aiRm" data-n="' + n + '">Ta bort plagget</button>') + '<a class="linkbtn" href="#p-' + p.id + '">Till produktsidan</a></div></div>';
   }
   function grid() {
     var l = catalogue(), ph = photo(), tot = catalogue(true).length, cs = cats();
@@ -352,16 +370,17 @@
   };
   /* sparar före och efter under Mina bilder. Används också av "I rummet". */
   T.studioSave = async function (x, el) {
-    var txt = el.textContent; el.disabled = true;
+    el.disabled = true;
     var shot = { id: "s" + Date.now().toString(36), ts: Date.now(), mode: x.mode, label: x.label, kind: x.kind, stamp: x.stamp, w: x.w, h: x.h, items: x.items, pet: x.pet || "" };
     try { shot.before = x.ex ? x.before : await toData(x.before, 1200); shot.after = x.kind === "exempel" ? x.after : await toData(x.after, 1400); } catch (e) { el.disabled = false; toast("Bilden gick inte att spara"); return; }
     SH.unshift(shot); putS(shot); el.textContent = "Sparad";
-    toast(mem ? "Sparad i Mina bilder tills sidan laddas om" : "Sparad under Mitt konto, Mina bilder", function () { SH = SH.filter(function (q) { return q.id !== shot.id; }); delX("shots", shot.id); el.disabled = false; el.textContent = txt; });
+    toast(mem ? "Sparad i Mina bilder tills sidan laddas om" : "Bilden är sparad i Mina bilder", T.visaBilder, "Visa");
   };
   T.studioDl = async function (x, el) { el.disabled = true; try { await saveBlob(await pair(x.before, x.after, x.label, x.stamp), "tufsa-fore-efter.jpg"); } catch (e) { toast("Bilden gick inte att skapa"); } el.disabled = false; };
   function shotOf() { var ph = photo(), r = ai.res; return r && { mode: "djur", ex: ph.ex, before: ph.src, after: r.src, label: r.label, kind: r.kind, stamp: r.stamp, w: ph.w, h: ph.h, items: ai.items.map(function (it) { return { id: it.pid, ci: it.ci }; }), pet: petOf(ph).id }; }
   ACT.aiSave = function (el) { var x = shotOf(); if (x) T.studioSave(x, el); };
   ACT.aiDl = function (el) { var x = shotOf(); if (x) T.studioDl(x, el); };
+  ACT.aiDela = function (el) { var x = shotOf(); if (x) T.studioDela(x, el); };
   ACT.aiCart = function () {
     var ph = photo(), c = sizePet(ph), un = noPass(ph) && ai.items.filter(function (it) { return prod(it.pid).sizes; })[0];
     if (un) { if (ai.items.length > 1) toast("Välj storlek på " + prod(un.pid).n + " först, eller skapa ett Djurpass."); T.go("p-" + un.pid); return; }
@@ -370,16 +389,37 @@
     ai.items.forEach(function (it, i) { var p = prod(it.pid); T.addCart(p.id, it.ci, p.sizes ? T.fit(p, c).size : null, null, i < ai.items.length - 1); });
   };
 
-  /* före och efter sida vid sida som en jpeg */
+  /* före och efter som ett kort att spara eller skicka: liggande bilder under varandra, stående sida vid sida */
+  var PAWP = "M26 74C23.5 64.5 28.500 55.500 36.500 51.500 38 47 41.500 43.500 46.500 41.500 45.300 44.500 45.600 47.200 47.500 49.600 49.500 45 53 41.200 58 38.600 56.400 42.400 56.600 45.600 58.600 48.600 61 45.600 64.200 43.800 68.600 43.200 67 47 68.600 50.600 71.600 54.400 76 60 78.400 67.600 75.400 76 72.800 83.400 65.800 88 59.400 85.600 56 84.300 53.600 83 50.600 83 47.600 83 45.200 84.300 41.800 85.600 35.200 88 28.200 82.600 26 74Z";
+  function tass(x, px, py, s, col) {
+    x.save(); x.translate(px, py); x.scale(s / 100, s / 100); x.fillStyle = col;
+    [[15.5, 43, 6.6, 8.8, -26], [33.5, 23.5, 7.2, 9.8, -9], [60.5, 20.5, 7.2, 9.8, 9], [81, 37, 6.6, 8.8, 26]].forEach(function (e) { x.beginPath(); x.ellipse(e[0], e[1], e[2], e[3], e[4] * Math.PI / 180, 0, 6.3); x.fill(); });
+    x.fill(new Path2D(PAWP)); x.restore();
+  }
+  function rund(x, a, b, w, h, r) { x.beginPath(); x.moveTo(a + r, b); x.arcTo(a + w, b, a + w, b + h, r); x.arcTo(a + w, b + h, a, b + h, r); x.arcTo(a, b + h, a, b, r); x.arcTo(a, b, a + w, b, r); x.closePath(); }
   async function pair(before, after, title, stamp) {
-    var a = await loadImg(before), b = await loadImg(after), H = 900, wa = Math.round(a.naturalWidth * H / a.naturalHeight), wb = Math.round(b.naturalWidth * H / b.naturalHeight), pad = 36, top = 96, bot = 70;
-    var c = document.createElement("canvas"); c.width = wa + wb + pad * 3; c.height = H + top + bot; var x = c.getContext("2d");
-    x.fillStyle = "#F6F1E7"; x.fillRect(0, 0, c.width, c.height); x.drawImage(a, pad, top, wa, H); x.drawImage(b, pad * 2 + wa, top, wb, H);
-    x.fillStyle = "#1E3A2F"; x.font = "600 34px Georgia, serif"; x.fillText(title, pad, 60);
-    x.font = "600 22px system-ui, sans-serif"; x.fillText("Före", pad, top + H + 44); x.fillText("Efter", pad * 2 + wa, top + H + 44);
-    x.fillStyle = "#5B6B62"; x.font = "20px system-ui, sans-serif"; var t = stamp + " · tufsa"; x.fillText(t, c.width - pad - x.measureText(t).width, top + H + 44);
+    var a = before ? await loadImg(before) : null, b = await loadImg(after), ar = b.naturalWidth / b.naturalHeight, W = 1600, P = 56, G = 28, top = 188, bot = stamp ? 128 : 56;
+    try { await Promise.all([document.fonts.load('400 72px "Young Serif"'), document.fonts.load('600 46px "Instrument Sans"')]); } catch (e) { }
+    var under = !a || ar > 1.05, iw = under ? W - P * 2 : (W - P * 2 - G) / 2, ih = Math.round(iw / ar), c = document.createElement("canvas");
+    c.width = W; c.height = top + bot + (a && under ? ih * 2 + G : ih); var x = c.getContext("2d"), D = '"Young Serif",Georgia,serif', T1 = '"Instrument Sans",system-ui,sans-serif';
+    x.fillStyle = "#FBF6EC"; x.fillRect(0, 0, W, c.height); x.fillStyle = "#1A4A36"; x.fillRect(0, 0, W, 12);
+    var bild = function (im, px, py, namn) {
+      x.save(); rund(x, px, py, iw, ih, 34); x.clip(); var k = Math.max(iw / im.naturalWidth, ih / im.naturalHeight), w = im.naturalWidth * k, h = im.naturalHeight * k; x.drawImage(im, px + (iw - w) / 2, py + (ih - h) / 2, w, h); x.restore();
+      if (!namn) return; x.font = "600 46px " + T1; var tw = x.measureText(namn).width; x.fillStyle = "rgba(251,246,236,.94)"; rund(x, px + 28, py + 28, tw + 68, 84, 42); x.fill(); x.fillStyle = "#10211A"; x.textBaseline = "middle"; x.fillText(namn, px + 62, py + 72);
+    };
+    if (a) bild(a, P, top, "Före"); bild(b, a && !under ? P + iw + G : P, a && under ? top + ih + G : top, a ? "Efter" : "");
+    x.textBaseline = "middle"; x.font = "400 66px " + D; var mw = x.measureText("tufsa").width; x.fillStyle = "#10211A"; x.fillText("tufsa", W - P - mw, 102); tass(x, W - P - mw - 94, 60, 78, "#BE3328");
+    var fs = 72; do { x.font = "400 " + fs + "px " + D; fs -= 2; } while (fs > 34 && x.measureText(title).width > W - P * 2 - mw - 150); x.fillText(title, P, 102);
+    x.font = "500 42px " + T1; x.fillStyle = "#56645B"; if (stamp) x.fillText(stamp, P, c.height - bot / 2);
     return new Promise(function (r) { c.toBlob(r, "image/jpeg", 0.9); });
   }
+  var IDELA = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M8 8l4-4 4 4"/><path d="M5 12v7h14v-7"/></svg>', INER = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M8 11l4 4 4-4"/><path d="M5 19h14"/></svg>';
+  function kanDela() { try { return !!(navigator.share && navigator.canShare && navigator.canShare({ files: [new File([new Blob(["x"])], "t.jpg", { type: "image/jpeg" })] })); } catch (e) { return false; } }
+  T.studioDela = async function (x, el) {
+    if (el) el.disabled = true; var b = null; try { b = await pair(x.before, x.after, x.label, x.stamp); } catch (e) { toast("Bilden gick inte att skapa"); }
+    if (b) { try { await navigator.share({ files: [new File([b], "tufsa-fore-efter.jpg", { type: "image/jpeg" })], title: x.label, text: "Vad tycker du? " + x.label + "." }); } catch (e) { if (!e || e.name !== "AbortError") await saveBlob(b, "tufsa-fore-efter.jpg"); } }
+    if (el) el.disabled = false;
+  };
   async function saveBlob(blob, name) {
     try {
       if (dl) { await dl.save({ filename: name, data: blob }); toast("Bilden är sparad"); return; }
@@ -398,17 +438,51 @@
   };
   ACT.aiTry = function (el) { T.aiTry(el.dataset.id, +(el.dataset.ci || 0)); };
 
-  /* ---------- Mitt konto: före och efter ---------- */
-  ACT.shotDel = function (el) { var id = el.dataset.id, i = SH.map(function (x) { return x.id; }).indexOf(id); if (i < 0) return; var x = SH.splice(i, 1)[0]; delX("shots", id); render(); toast("Bilden är borttagen", function () { SH.splice(i, 0, x); putS(x); render(); }); };
-  ACT.shotDl = function (el) { var x = SH.filter(function (s) { return s.id === el.dataset.id; })[0]; if (x) T.studioDl(x, el); };
+  /* ---------- Mitt konto: alla sparade bilder i ett galleri ---------- */
+  var bf = "alla";
+  /* rummet före produkten sparas på enheten, så att även rumsbilder går att jämföra */
+  T.befSpara = async function (id, src, ar) { try { var o = { id: "bef-" + id, mode: "bef", src: await toData(src, 1200), ar: ar || 0, ts: Date.now() }; BEF[id] = o; putS(o); if (T.view().name === "konto") render(); } catch (e) { } };
+  function bilder() {
+    var l = SH.map(function (x) { return { id: x.id, typ: "s", mode: x.mode === "rum" ? "rum" : "djur", before: x.before, after: x.after, ar: x.w / x.h || 1.33, label: x.label, stamp: x.kind === "exempel" ? "" : x.stamp, ts: x.ts, items: (x.items || []).filter(function (i) { return prod(i.id); }), pet: x.pet }; });
+    (T.acct ? T.acct.shots() : []).forEach(function (x) { var b = BEF[x.id]; l.push({ id: x.id, typ: "r", mode: "rum", before: b ? b.src : "", after: x.img, ar: b && b.ar || 1.33, label: x.label, stamp: "", not: "montage i skala", ts: x.ts, items: x.items }); });
+    return l.sort(function (a, b) { return b.ts - a.ts; });
+  }
+  function bildAv(id) { return bilder().filter(function (x) { return x.id === id; })[0]; }
+  function summa(x) { return x.items.reduce(function (a, i) { return a + prod(i.id).pr; }, 0); }
+  function scen(x, stor) {
+    var lab = stor ? '<span class="ai-lab l">Före</span><span class="ai-lab r">Efter</span>' : "", st = x.stamp ? '<span class="ai-stamp">' + esc(x.stamp) + "</span>" : "", v = 'style="aspect-ratio:' + x.ar.toFixed(4) + ";--r:" + x.ar.toFixed(4) + ';--s:50%"';
+    var zoom = stor ? "" : '<button type="button" class="bg-z" data-act="bildStor" data-id="' + x.id + '" aria-label="Visa stort: ' + esc(x.label) + '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 5h5v5M19 5l-6 6M10 19H5v-5M5 19l6-6"/></svg></button>';
+    if (!x.before) return '<div class="ai-stage sm bg-en" ' + v + '><img src="' + x.after + '" alt="' + esc(x.label) + '">' + st + zoom + "</div>";
+    return '<div class="ai-stage ai-cmp sm" ' + v + '><img class="ai-before" src="' + x.before + '" alt="Före"><img class="ai-after" src="' + x.after + '" alt="Efter: ' + esc(x.label) + '">' + lab + '<i class="ai-bar" aria-hidden="true"><b></b></i><input class="ai-range" type="range" min="0" max="100" value="50" data-on="shotSlide" aria-label="Jämför före och efter: ' + esc(x.label) + '">' + st + zoom + "</div>";
+  }
+  function knappar(x) {
+    return (x.items.length ? '<button class="btn sm pri bg-kop" data-act="bildKop" data-id="' + x.id + '">Lägg ' + (x.items.length > 1 ? "allt " : "") + "i varukorgen · " + kr(summa(x)) + "</button>" : "") +
+      '<span class="hm-share">' + (kanDela() ? '<button class="btn sm ghost" data-act="bildDela" data-id="' + x.id + '">' + IDELA + "Dela</button>" : "") + '<button class="btn sm ghost" data-act="bildNer" data-id="' + x.id + '">' + INER + 'Ladda ner</button><button class="linkbtn" data-act="bildBort" data-id="' + x.id + '">Ta bort</button></span>';
+  }
+  ACT.bildStor = function (el) { var x = bildAv(el.dataset.id); if (x) T.modal('<span class="eyebrow">' + (x.before ? "Före och efter" : "Sparad bild") + "</span><h2>" + esc(x.label) + "</h2>" + scen(x, 1) + '<div class="bg-acts">' + knappar(x) + "</div>", "bild-box"); };
+  ACT.bildNer = function (el) { var x = bildAv(el.dataset.id); if (x) T.studioDl(x, el); };
+  ACT.bildDela = function (el) { var x = bildAv(el.dataset.id); if (x) T.studioDela(x, el); };
+  ACT.bildBort = function (el) {
+    var id = el.dataset.id, x = bildAv(id), angra; if (!x) return; T.closeAll();
+    if (x.typ === "s") { var i = SH.map(function (q) { return q.id; }).indexOf(id), s = SH.splice(i, 1)[0]; delX("shots", id); angra = function () { SH.splice(i, 0, s); putS(s); render(); }; }
+    else { var b = BEF[id], u = T.acct.taBort(id); delete BEF[id]; if (b) delX("shots", b.id); angra = function () { if (b) { BEF[id] = b; putS(b); } u(); render(); }; }
+    render(); toast("Bilden är borttagen", angra);
+  };
+  ACT.bildKop = function (el) {
+    var x = bildAv(el.dataset.id); if (!x) return;
+    var pet = S.pets.filter(function (p) { return p.id === x.pet; })[0], l = x.items.map(function (i) { var p = prod(i.id); return { p: p, ci: i.ci, sz: !p.sizes ? null : i.sz && p.sizes.indexOf(i.sz) >= 0 ? i.sz : T.fit(p, pet || T.who(p)).size || (p.sizes.length === 1 ? p.sizes[0] : "") }; }), utan = l.filter(function (i) { return i.sz === ""; })[0];
+    T.closeAll(); if (utan) { toast("Välj storlek på " + utan.p.n + " först"); T.go("p-" + utan.p.id); return; }
+    l.forEach(function (i, n) { T.addCart(i.p.id, i.ci, i.sz, null, n < l.length - 1); });
+  };
+  ACT.bildVal = function (el) { bf = el.dataset.v; keepY(); var b = $('[data-act=bildVal][data-v="' + bf + '"]'); if (b) b.focus({ preventScroll: true }); };
   ON.shotSlide = function (el) { var b = el.closest(".ai-cmp"); if (b) b.style.setProperty("--s", el.value + "%"); };
-  T.aiShots = function () {
-    var head = '<div class="ai-shots-h"><h3>Före och efter från Provrummet</h3><a class="btn ghost sm" href="#provrummet">Öppna Provrummet</a></div>';
-    if (!SH.length) return '<section class="panel stack ai-shots">' + head + '<p class="note">' + (loaded ? "Inga bilder än. Prova ett plagg i Provrummet och tryck på Spara bilden." : "Hämtar bilderna…") + "</p></section>";
-    return '<section class="stack ai-shots">' + head + '<div class="ai-shot-grid">' + SH.map(function (x) {
-      return '<figure class="panel ai-shot"><div class="ai-stage ai-cmp sm" style="aspect-ratio:' + x.w + "/" + x.h + ';--s:50%"><img class="ai-before" src="' + x.before + '" alt="Före"><img class="ai-after" src="' + x.after + '" alt="Efter: ' + esc(x.label) + '"><i class="ai-bar" aria-hidden="true"><b></b></i><input class="ai-range" type="range" min="0" max="100" value="50" data-on="shotSlide" aria-label="Jämför före och efter: ' + esc(x.label) + '">' + (x.kind === "exempel" ? "" : '<span class="ai-stamp">' + esc(x.stamp) + "</span>") + "</div>" +
-        "<figcaption><b>" + esc(x.label) + "</b><small>" + new Date(x.ts).toLocaleDateString("sv-SE", { day: "numeric", month: "long" }) + '</small><span class="acts"><button class="linkbtn" data-act="shotDl" data-id="' + x.id + '">Ladda ner</button><button class="linkbtn" data-act="shotDel" data-id="' + x.id + '">Ta bort</button></span></figcaption></figure>';
-    }).join("") + "</div>" + (mem ? '<p class="note">Bilderna sparas bara tills sidan laddas om i den här vyn.</p>' : '<p class="note">Bilderna sparas på den här enheten.</p>') + "</section>";
+  T.bildGalleri = function () {
+    var l = bilder(), nd = l.filter(function (x) { return x.mode === "djur"; }).length, nr = l.length - nd, val = nd && nr ? bf : "alla", c = T.cur();
+    if (!l.length) return '<div class="panel acct-empty bg-tom"><div><h3>' + (loaded ? "Inga sparade bilder än." : "Hämtar bilderna …") + "</h3><p>Prova ett plagg på ditt husdjur eller ställ en bädd i ditt rum. Tryck på Spara bilden, så ligger före och efter här. Sedan kan du jämföra, dela och köpa i lugn och ro.</p></div>" + '<div class="acts"><a class="btn pri" href="#provrummet">Prova på ' + (T.isEx() ? "ett husdjur" : esc(c.name)) + '</a><a class="btn ghost" href="#provrummet/rummet">Prova i rummet</a></div></div>';
+    var vis = l.filter(function (x) { return val === "alla" || x.mode === val; });
+    return '<section class="stack bg"><div class="ai-shots-h"><div><h3>' + l.length + (l.length === 1 ? " sparad bild" : " sparade bilder") + '</h3><p class="note">Dra i mitten för att jämföra före och efter.</p></div>' + (nd && nr ? '<div class="chips" role="group" aria-label="Visa bilder">' + [["alla", "Alla"], ["djur", "På husdjuret"], ["rum", "I rummet"]].map(function (v) { return '<button class="chip" data-act="bildVal" data-v="' + v[0] + '" aria-pressed="' + (val === v[0]) + '">' + v[1] + "</button>"; }).join("") + "</div>" : "") + '</div><div class="ai-shot-grid">' +
+      vis.map(function (x) { return '<figure class="panel ai-shot">' + scen(x) + "<figcaption><b>" + esc(x.label) + "</b><small>" + new Date(x.ts).toLocaleDateString("sv-SE", { day: "numeric", month: "long" }) + (x.not ? ", " + x.not : "") + "</small>" + knappar(x) + "</figcaption></figure>"; }).join("") +
+      '</div><div class="acts"><a class="btn ghost sm" href="#provrummet">Prova fler plagg</a><a class="btn ghost sm" href="#provrummet/rummet">Prova i rummet</a></div><p class="note">' + (mem ? "Bilderna sparas bara tills sidan laddas om i den här vyn." : "Bilderna sparas på den här enheten. Ladda ner dem du vill ha kvar om du byter telefon.") + "</p></section>";
   };
 
   /* Före/efter-reglaget. Musen drar direkt. Ett finger måste dra i sidled: den som skrollar förbi ska varken

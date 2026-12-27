@@ -176,7 +176,7 @@
   };
   ACT.rgAllAsk = function () { T.modal('<span class="eyebrow">Radera allt</span><h2>Ska allt på den här enheten raderas?</h2><p>Djurpass, varukorg, önskelista, svep, foton och inställningar tas bort från den här webbläsaren och går inte att få tillbaka.</p><div class="acts"><button class="btn pri" data-act="rgAll" style="background:var(--berry)">Radera allt</button><button class="btn ghost" data-act="close">Avbryt</button></div>'); };
   ACT.rgAll = function () {
-    if (T.studioWipe) T.studioWipe();
+    if (T.studioWipe) T.studioWipe(true);
     try { Object.keys(localStorage).forEach(function (k) { if (k.indexOf("tufsa") === 0) localStorage.removeItem(k); }); } catch (e) { }
     T.closeAll(); toast("Allt är raderat"); setTimeout(function () { window.TUFSA_ADR.set("hem", true); location.reload(); }, 700);
   };

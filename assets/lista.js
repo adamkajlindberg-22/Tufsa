@@ -40,6 +40,9 @@
     if (!items.length) return null;
     return { who: String(o.w || "").slice(0, 30), pet: String(o.p || "").slice(0, 30) || "husdjuret", items: items };
   }
+  /* mottagaren ser husdjurets namn på brickan och skålen, och en vara ur listan i sidhuvudet */
+  function graverat(o) { return o.pet && o.pet !== "husdjuret" ? ' data-namn="' + esc(o.pet) + '"' : ""; }
+  function huvud(o, id) { var l = o.items.filter(function (x) { return x.p && window.TD.CUT[x.p.id] && (!id || x.p.id === id); })[0]; return l ? ' data-cut="' + l.p.id + ":" + (l.ci || 0) + '"' : ""; }
   function gifts() { try { return JSON.parse(localStorage.getItem(GK) || "{}") || {}; } catch (e) { return {}; } }
   function setGift(k, on) { var g = gifts(); if (on) g[k] = Date.now(); else delete g[k]; try { localStorage.setItem(GK, JSON.stringify(g)); } catch (e) { } }
   function note() { return "Present till " + list.pet; }
@@ -48,7 +51,7 @@
     list = o; key = hash(String(arg || ""));
     if (!o) return '<div class="wrap"><header class="page-head bruten"><span class="eyebrow">Önskelista</span><h1>Länken gick inte att läsa.</h1><p class="lead">Be om en ny länk, eller titta runt i butiken så länge.</p><div class="acts"><a class="btn pri" href="#butik">Till butiken</a></div></header></div>';
     var g = gifts(), n = o.items.filter(function (it) { return g[key + ":" + it.p.id]; }).length, pg = esc(T.gen(o.pet));
-    return '<div class="wrap lista"><header class="page-head"><span class="eyebrow">Önskelista</span><h1>' + pg + " önskelista.</h1>" +
+    return '<div class="wrap lista"' + graverat(o) + '><header class="page-head"' + huvud(o) + '><span class="eyebrow">Önskelista</span><h1>' + pg + " önskelista.</h1>" +
       '<p class="lead">' + (o.who ? esc(o.who) + " har sparat" : "Här är") + " det " + esc(o.pet) + " önskar sig. Storleken är redan vald efter " + pg + " mått, så det passar.</p>" +
       (n ? '<p class="gl-count">' + n + (n === 1 ? " sak" : " saker") + " köper du redan</p>" : "") + "</header>" +
       '<div class="gl-grid">' + o.items.map(function (it, i) {
@@ -137,14 +140,14 @@
     if (own) {
       var by = function (id) { return own.v.filter(function (x) { return x.id === id; }); }, max = Math.max.apply(null, o.items.map(function (it) { return by(it.p.id).length; })), last = fresh || o.v ? own.v.filter(function (x) { return x.r === o.r; })[0] : null;
       poll = o;
-      return '<div class="wrap ro"><header class="page-head"><span class="eyebrow">Din omröstning</span><h1>' + (last ? esc(last.n || "Någon") + " röstar på " + esc(prod(last.id).n) + "." : own.v.length ? "Så har de röstat." : "Nu väntar vi på rösterna.") + '</h1><p class="lead">' + (own.v.length ? own.v.length + (own.v.length === 1 ? " röst" : " röster") + " hittills." : "När någon svarar får du en länk tillbaka. Öppna den på den här enheten, så räknas rösten in.") + "</p></header>" +
+      return '<div class="wrap ro"' + graverat(o) + '><header class="page-head"' + huvud(o) + '><span class="eyebrow">Din omröstning</span><h1>' + (last ? esc(last.n || "Någon") + " röstar på " + esc(prod(last.id).n) + "." : own.v.length ? "Så har de röstat." : "Nu väntar vi på rösterna.") + '</h1><p class="lead">' + (own.v.length ? own.v.length + (own.v.length === 1 ? " röst" : " röster") + " hittills." : "När någon svarar får du en länk tillbaka. Öppna den på den här enheten, så räknas rösten in.") + "</p></header>" +
         '<div class="ro-g n' + o.items.length + '">' + o.items.map(function (it, i) { return tile(it, i, "res", by(it.p.id), max); }).join("") + "</div>" +
         '<div class="acts ro-foot"><button class="btn sun" data-act="roAgain">Skicka länken igen</button><a class="btn ghost" href="#onskelista">Till önskelistan</a><button class="linkbtn" data-act="roDel">Ta bort omröstningen</button></div>' + linkBox() + "</div>";
     }
-    if (o.v) { poll = null; return '<div class="wrap ro"><header class="page-head"><span class="eyebrow">Omröstning</span><h1>' + esc(o.n || "Någon") + " röstar på " + esc(prod(o.v).n) + '.</h1><p class="lead">Rösten räknas in när ' + (o.who ? esc(o.who) : "den som startade omröstningen") + ' öppnar länken på sin egen enhet.</p><div class="acts"><a class="btn pri" href="#p-' + o.v + '">Titta på ' + esc(prod(o.v).n) + "</a></div></header></div>"; }
+    if (o.v) { poll = null; return '<div class="wrap ro"' + graverat(o) + '><header class="page-head"' + huvud(o, o.v) + '><span class="eyebrow">Omröstning</span><h1>' + esc(o.n || "Någon") + " röstar på " + esc(prod(o.v).n) + '.</h1><p class="lead">Rösten räknas in när ' + (o.who ? esc(o.who) : "den som startade omröstningen") + ' öppnar länken på sin egen enhet.</p><div class="acts"><a class="btn pri" href="#p-' + o.v + '">Titta på ' + esc(prod(o.v).n) + "</a></div></header></div>"; }
     if (!poll || poll.k !== o.k) { poll = o; poll.pick = ""; rlink = ""; }
     var pk = poll.pick && prod(poll.pick);
-    return '<div class="wrap ro"><header class="page-head"><span class="eyebrow">' + (o.who ? esc(o.who) + " behöver din röst" : "Din röst behövs") + "</span><h1>Vad ska " + esc(o.pet) + ' få?</h1><p class="lead">Tryck på din favorit och skicka svaret.</p></header>' +
+    return '<div class="wrap ro"' + graverat(o) + '><header class="page-head"' + huvud(o) + '><span class="eyebrow">' + (o.who ? esc(o.who) + " behöver din röst" : "Din röst behövs") + "</span><h1>Vad ska " + esc(o.pet) + ' få?</h1><p class="lead">Tryck på din favorit och skicka svaret.</p></header>' +
       '<div class="ro-g n' + o.items.length + '">' + o.items.map(function (it, i) { return tile(it, i, "val"); }).join("") + "</div>" +
       '<form class="panel ro-send" data-act="roReply"' + (pk ? "" : " hidden") + '><label class="f" for="roN">Ditt namn<input class="field" id="roN" maxlength="24" autocomplete="given-name" placeholder="Så att de vet vem som röstat" value="' + esc(poll.name || me()) + '"></label><button class="btn pri big">Skicka rösten' + (pk ? " på " + esc(pk.n) : "") + "</button></form>" + linkBox() +
       '<p class="note">Du behöver inget konto. Rösten ligger i länken du skickar tillbaka.</p></div>';

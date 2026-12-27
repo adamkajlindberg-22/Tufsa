@@ -83,7 +83,7 @@
     if (!S.act && S.pets.length) S.act = S.pets[0].id; T.tidy(S); T.save(); return [nyP.length, nyF.length];
   }
   function flyttBox() {
-    return '<details class="fold flytt"><summary>Byter du telefon eller webbläsare?</summary><div class="stack"><p>Spara dina uppgifter i en fil, skicka den till den nya enheten och läs in den där. Djurpass med foto, viktdagbok, vaktkort, önskelista och ordrar följer med.</p><div class="acts"><button type="button" class="btn ghost sm" data-act="rgExport">1. Spara filen</button><label class="btn ghost sm" for="flyttF">2. Läs in filen<input class="sr" id="flyttF" type="file" accept=".json,application/json" data-ch="flyttF"></label></div><p class="note">Filen innehåller personliga uppgifter. Skicka den bara till dig själv, och radera den när du är klar.</p></div></details>';
+    return '<details class="fold flytt"><summary>Byter du telefon eller webbläsare?</summary><div class="stack"><p>Spara dina uppgifter i en fil, skicka den till den nya enheten och läs in den där. Djurpass med foto, viktdagbok, vaktkort, önskelista och ordrar följer med. Bilderna från Provrummet laddar du ner under Mina bilder.</p><div class="acts"><button type="button" class="btn ghost sm" data-act="rgExport">1. Spara filen</button><label class="btn ghost sm" for="flyttF">2. Läs in filen<input class="sr" id="flyttF" type="file" accept=".json,application/json" data-ch="flyttF"></label></div><p class="note">Filen innehåller personliga uppgifter. Skicka den bara till dig själv, och radera den när du är klar.</p></div></details>';
   }
   T.flyttBox = flyttBox;
   T.ON.flyttF = function (el) {
@@ -215,7 +215,7 @@
   /* ---------- logga in och skapa konto ---------- */
   function where() { return cloud.state === "moln" ? "Du är redan inloggad hos Claude, så du behöver inget lösenord. Kontot följer med till dina andra enheter." : T.live() ? "Kontot sparas i den här webbläsaren. Dina ordrar och kvitton får du via e-post från kassan." : "Visningsversion: kontot sparas i den här webbläsaren. I butiken loggar du in med Google eller med en engångskod till din e-post, utan lösenord. Fortsätter du med Google godkänner du villkoren."; }
   function sheet(why) {
-    modal('<span class="eyebrow">Tufsa-konto</span><h2>' + (why || "Skapa konto på en halv minut.") + '</h2><ul class="ticks"><li>Spara bilderna från ditt rum och jämför i lugn och ro.</li><li>Prova i så många rum du vill.</li><li>Djurpasset, önskelistan och ordrarna samlade på ett ställe.</li></ul>' + ssoHtml() +
+    modal('<span class="eyebrow">Tufsa-konto</span><h2>' + (why || "Skapa konto på en halv minut.") + '</h2><ul class="ticks"><li>Spara före och efter från ditt rum, jämför och dela.</li><li>Prova i så många rum du vill.</li><li>Djurpasset, önskelistan och ordrarna samlade på ett ställe.</li></ul>' + ssoHtml() +
       '<form class="stack" data-act="acctCreate"><div class="row"><label class="f" for="akN">Förnamn<input class="field" id="akN" required maxlength="40" autocomplete="given-name" value="' + esc(T.gastNamn || "") + '"></label><label class="f" for="akM">E-post<input class="field" id="akM" type="email" required maxlength="120" autocomplete="email" value="' + esc(S.mail || "") + '"></label></div>' +
       '<label class="check"><input type="checkbox" id="akV" required> Jag godkänner villkoren och att Tufsa sparar mina uppgifter och mitt husdjurs mått.</label><label class="check"><input type="checkbox" id="akNy"> Skicka gärna tips och erbjudanden som passar mitt husdjur.</label>' +
       '<div class="acts"><button class="btn pri" id="akGo">Skapa konto</button><button type="button" class="btn ghost" data-act="acctLogin">Jag har redan ett konto</button></div></form><p class="note" id="akWhere">' + where() + ' <a href="#villkor">Läs villkoren</a></p>', "acct-box");
@@ -232,11 +232,24 @@
   }
   function noAcct(mail) { if (mail) S.mail = mail; sheet("Vi hittar inget konto än. Skapa ett på en halv minut."); }
   function done(msg) {
-    paint(); T.closeAll(); toast(msg);
+    egetTillbaka(); paint(); T.closeAll(); toast(msg); if (T.studioLas) T.studioLas();
     var f = after; after = null; if (f) f(); else if (T.view().name === "konto") T.render(); else T.go("konto");
   }
   function busy(on) { var b = $("#akGo"); if (b) { b.disabled = on; b.textContent = on ? "Ett ögonblick …" : b.dataset.t || "Skapa konto"; } }
-  function vault() { try { var v = JSON.parse(localStorage.getItem(VK) || "null"); return v && v.acct ? v : null; } catch (e) { return null; } }
+  /* utan server ligger utloggade konton kvar i webbläsaren, ett per e-postadress */
+  function valv() { try { var v = JSON.parse(localStorage.getItem(VK) || "null") || {}, o = {}; if (v.acct) { o[String(v.acct.mail).toLowerCase()] = v; return o; } return v; } catch (e) { return {}; } }
+  function vault(mail) { var v = valv()[String(mail || "").trim().toLowerCase()]; return v && v.acct ? v : null; }
+  function valvSatt(mail, v) { var o = valv(), k = String(mail || "").trim().toLowerCase(); if (v) o[k] = v; else delete o[k]; try { localStorage.setItem(VK, JSON.stringify(o)); return true; } catch (e) { return false; } }
+  /* rumsbilderna följer kontot: undan vid utloggning, tillbaka vid inloggning */
+  function undan() { if (!S.acct) return; var l = shots; try { localStorage.removeItem(SK); if (l.length) localStorage.setItem(SK + "-" + S.acct.since, JSON.stringify(l)); } catch (e) { } shots = []; }
+  function tillbaka() {
+    if (!S.acct) return; var k = SK + "-" + S.acct.since; try { var l = JSON.parse(localStorage.getItem(k) || "[]"); localStorage.removeItem(k); l.forEach(function (x) { if (x && IMGRE.test(x.img || "") && !shot(x.id)) shots.push(x); }); } catch (e) { }
+    shots.sort(function (a, b) { return b.at - a.at; }); keepShots();
+  }
+  /* annat som hör till en person: omröstningar, senaste sökningar, bocklistor, ångerärenden och brevet */
+  var EGET = ["tufsa-rost", "tufsa-sok", "tufsa-guider", "tufsa-anger", "tufsa-brev", "tufsa-vakt", "tufsa-kom"];
+  function egetUndan() { if (!S.acct) return; EGET.forEach(function (k) { try { var v = localStorage.getItem(k); if (v !== null) { localStorage.setItem(k + "-" + S.acct.since, v); localStorage.removeItem(k); } } catch (e) { } }); }
+  function egetTillbaka() { if (!S.acct) return; EGET.forEach(function (k) { try { var n = k + "-" + S.acct.since, v = localStorage.getItem(n); if (v !== null) { if (localStorage.getItem(k) === null) localStorage.setItem(k, v); localStorage.removeItem(n); } } catch (e) { } }); }
   /* finns kontot redan (på en annan enhet eller sedan förra inloggningen) hämtas det, annars skapas det */
   async function enter(fresh) {
     busy(true); await Promise.race([ensureCloud(), wait(8000)]);
@@ -246,7 +259,7 @@
         if (r.d && r.d.acct) { merge(r.d); cloud.sure = r.sure; if (r.sure) { S.acct.at = Date.now(); T.save(); push(); syncShots().then(function () { if (T.view().name === "konto") T.render(); }, fail); } else setTimeout(sync, 4000); done("Välkommen tillbaka, " + S.acct.name + "."); return; }
         cloud.sure = r.sure;
       } catch (e) { fail(e); }
-    } else { var v = vault(); if (v && (!fresh || v.acct.mail.toLowerCase() === fresh.mail.toLowerCase())) { if (fresh && fresh.via) v.acct.via = fresh.via; merge(v); try { localStorage.removeItem(VK); } catch (e) { } done("Välkommen tillbaka, " + S.acct.name + "."); return; } }
+    } else { var m0 = fresh ? fresh.mail : S.mail, v = vault(m0); if (v) { if (fresh && fresh.via) v.acct.via = fresh.via; merge(v); valvSatt(m0, null); tillbaka(); done("Välkommen tillbaka, " + S.acct.name + "."); return; } }
     if (!fresh) { busy(false); noAcct(); return; }
     S.acct = cleanAcct(fresh, Date.now()); S.mail = S.acct.mail; lastSig = ""; T.save();
     if (cloud.state === "moln" && !cloud.sure) setTimeout(sync, 4000);
@@ -257,18 +270,18 @@
   ACT.acctLogin = function () { sheetIn(); };
   ACT.acctInGo = async function (f) {
     var mail = $("#akM", f).value.trim(); busy(true); await Promise.race([ensureCloud(), wait(8000)]);
-    if (cloud.state !== "moln") { var v = vault(); if (!v || v.acct.mail.toLowerCase() !== mail.toLowerCase()) { busy(false); noAcct(mail); return; } }
+    if (cloud.state !== "moln") { if (!vault(mail)) { busy(false); noAcct(mail); return; } }
     S.mail = mail; enter(null);
   };
   function wipe() {
-    S.acct = null; S.mail = ""; S.pets = []; S.act = null; S.fav = []; S.looks = []; S.subs = []; S.orders = []; S.points = 0; S.watch = []; S.addr = null; lastSig = "";
-    T.save(); paint();
+    S.acct = null; S.mail = ""; S.pets = []; S.act = null; S.fav = []; S.looks = []; S.subs = []; S.orders = []; S.points = 0; S.watch = []; S.addr = null; S.sniff = []; S.seen = []; S.chat = []; S.notifyMail = ""; lastSig = "";
+    T.save(); paint(); if (T.studioLas) T.studioLas(1);
   }
   ACT.acctOut = async function () {
-    clearTimeout(timer);
+    clearTimeout(timer); if (T.studioUt) T.studioUt();
     if (cloud.state === "moln" && cloud.sure) { try { await limit(ref().set(payload()), 8000); } catch (e) { fail(e); } shots = []; keepShots(); }
-    else { var v = payload(); v.pets = JSON.parse(JSON.stringify(S.pets)); try { localStorage.setItem(VK, JSON.stringify(v)); } catch (e) { } }
-    wipe(); toast("Du är utloggad. Allt finns kvar på kontot."); T.go("hem");
+    else { var v = payload(); v.pets = JSON.parse(JSON.stringify(S.pets)); if (!valvSatt(S.acct.mail, v)) { toast("Det finns inte plats att spara kontot här. Ladda ner dina uppgifter innan du loggar ut."); return; } undan(); }
+    egetUndan(); wipe(); toast("Du är utloggad. Allt finns kvar på kontot."); T.go("hem");
   };
   ACT.acctDelAsk = function () { modal('<span class="eyebrow">Radera konto</span><h2>Ska kontot och allt innehåll tas bort?</h2><p>Dina uppgifter, Djurpass, sparade bilder och ordrar raderas och går inte att få tillbaka.</p><div class="acts"><button class="btn pri" data-act="acctDel" style="background:var(--berry)">Radera kontot</button><button class="btn ghost" data-act="close">Behåll kontot</button></div>'); };
   ACT.acctDel = async function () {
@@ -276,7 +289,8 @@
     if (cloud.state === "moln") {
       try { var q = await limit(col().get(), 10000); for (var i = 0; i < q.docs.length; i++) await col().doc(q.docs[i].id).delete(); await ref().delete(); } catch (e) { fail(e); toast("Det gick inte att nå kontot. Försök igen om en stund."); return; }
     }
-    try { localStorage.removeItem(VK); } catch (e) { }
+    valvSatt(S.acct && S.acct.mail, null);
+    EGET.forEach(function (k) { try { localStorage.removeItem(k); } catch (e) { } });
     shots = []; keepShots(); if (T.studioWipe) T.studioWipe(); cloud.sure = cloud.state === "moln"; wipe(); T.closeAll(); toast("Kontot och allt innehåll är raderat"); T.go("hem");
   };
   ACT.acctSave = function (f) {
@@ -288,8 +302,7 @@
   function shot(id) { return shots.filter(function (x) { return x.id === id; })[0]; }
   function shotLabel(x) { var p = prod(x.pid), m = more(x.more).length; return p ? p.n + (x.sz && x.sz !== "En storlek" ? ", " + x.sz : "") + (p.col[x.ci] ? ", " + p.col[x.ci].n : "") + (m ? " och " + m + (m === 1 ? " produkt till" : " produkter till") : "") : "Sparad bild"; }
   function all(x) { return [{ pid: x.pid, ci: x.ci, sz: x.sz }].concat(more(x.more)); }
-  function sum(x) { return all(x).reduce(function (a, m) { var p = prod(m.pid); return a + (p ? p.pr : 0); }, 0); }
-  function saveShot(x) {
+  function saveShot(x, fore, ar) {
     if (!S.acct) return false;
     var s = { id: "b" + Date.now().toString(36) + Math.floor(Math.random() * 1e6).toString(36), img: x.img, pid: x.pid, ci: x.ci || 0, sz: x.sz || null, cm: x.cm || 0, at: Date.now(), more: more(x.more) };
     if (!IMGRE.test(s.img)) return false;
@@ -298,22 +311,9 @@
       col().doc(s.id).set(bare(s)).then(function () { s.up = 1; keepShots(); }, fail);
       out.forEach(function (o) { if (o.up) col().doc(o.id).delete().catch(fail); });
     }
+    if (fore && T.befSpara) T.befSpara(s.id, fore, ar);
     return true;
   }
-  ACT.shotDel = function (el) {
-    var x = shot(el.dataset.id); if (!x) return; shots = shots.filter(function (y) { return y !== x; }); keepShots();
-    if (x.up && cloud.state === "moln") col().doc(x.id).delete().catch(fail);
-    T.closeAll(); T.render(); toast("Bilden är borttagen");
-  };
-  ACT.shotOpen = function (el) {
-    var x = shot(el.dataset.id), p = x && prod(x.pid); if (!p) return;
-    modal('<span class="eyebrow">Sparad bild</span><h2>' + esc(shotLabel(x)) + '</h2><img class="shot-big" src="' + x.img + '" alt="Montage med ' + esc(p.n) + ' i din bild"><p class="note">Montage i skala. Måttet stämmer där du mätte i bilden.</p><div class="acts"><button class="btn pri" data-act="shotAdd" data-id="' + x.id + '">Lägg ' + (all(x).length > 1 ? "allt " : "") + 'i varukorgen · ' + kr(sum(x)) + '</button><a class="btn ghost" href="#p-' + p.id + '">Till produkten</a><button class="linkbtn" data-act="shotDel" data-id="' + x.id + '">Ta bort bilden</button></div>', "shot-box");
-  };
-  ACT.shotAdd = function (el) {
-    var x = shot(el.dataset.id); if (!x || !prod(x.pid)) return; T.closeAll(); var l = all(x);
-    l.forEach(function (m, i) { var p = prod(m.pid); T.addCart(p.id, m.ci, p.sizes ? (m.sz && p.sizes.indexOf(m.sz) >= 0 ? m.sz : T.fit(p, T.who(p)).size || p.sizes[0]) : null, null, i < l.length - 1); });
-  };
-
   /* ---------- kontosidan ---------- */
   var kt = "djur";
   var KT = [["djur", "Mina husdjur"], ["bilder", "Mina bilder"], ["fav", "Önskelista"], ["ordrar", "Ordrar"], ["uppg", "Uppgifter"]];
@@ -328,16 +328,30 @@
     if (m < 0 || m >= lim) return null; var n = new Date(Date.now() + 28 * 864e5);
     return { m: m, next: n.getDate() + " " + T.D.MONTHS[n.getMonth()].toLowerCase(), txt: p.name + " är " + (m < 1 ? "under en månad" : m + " månader") + " och växer fortfarande. Mät " + (p.species === "hund" ? "bröstomfånget" : "kroppen") + " var fjärde vecka, så byter du till nästa storlek i tid." };
   }
+  T.visaBilder = function () {
+    kt = "bilder"; if (T.view().name === "konto") T.render(); else T.go("konto");
+    /* landa vid bilderna, inte högst upp på kontot */
+    setTimeout(function () { var k = $(".ktabs"), n = $("#nav"); if (k && T.view().name === "konto") window.scrollTo(0, k.getBoundingClientRect().top + scrollY - (n ? n.offsetHeight : 0) - 14); }, 60);
+  };
+  /* nytt konto: tre små steg i stället för fyra nollor. Försvinner när allt är gjort eller när man stänger rutan. */
+  function kom() {
+    var dold = false; try { dold = !!localStorage.getItem("tufsa-kom"); } catch (e) { }
+    if (!S.acct || dold) return "";
+    var egen = S.pets[0], bild = T.acct.shots().length + (T.aiCount ? T.aiCount() : 0), l = [
+      [S.pets.length, "Skapa ett Djurpass", "Måtten väljer rätt storlek åt dig.", 'href="#djurpasset" data-act="petAdd"'],
+      [bild, "Prova på " + (egen ? esc(egen.name) : "ett foto"), "Spara före och efter i Mina bilder.", 'href="#provrummet"'],
+      [S.fav.length, "Hitta en favorit", "Svep i Sniffa, så hamnar den i önskelistan.", 'href="#sniffa"']], n = l.filter(function (x) { return x[0]; }).length;
+    if (n === 3) return "";
+    return '<section class="kom" aria-label="Kom igång"><div class="kom-h"><div><h2>Kom igång</h2><p class="note">' + n + ' av 3 klart</p></div><button class="linkbtn" data-act="komDolj">Dölj</button></div><ol>' + l.map(function (x, i) {
+      return '<li class="' + (x[0] ? "klar" : "") + '"><a ' + x[3] + '><i aria-hidden="true">' + (x[0] ? '<svg viewBox="0 0 24 24"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg>' : i + 1) + "</i><span><b>" + x[1] + "</b><small>" + (x[0] ? "Klart" : x[2]) + "</small></span></a></li>"; }).join("") + "</ol></section>";
+  }
+  ACT.komDolj = function () { try { localStorage.setItem("tufsa-kom", "1"); } catch (e) { } T.render(); };
   function growthPanel(list) {
     var g = list.map(function (p) { return [p, growth(p)]; }).filter(function (x) { return x[1]; });
     if (!g.length) return "";
     return g.map(function (x) { var p = x[0], gr = x[1]; return '<section class="panel stack grow"><span class="eyebrow">Växer just nu</span><h3>' + esc(gr.txt) + '</h3><p class="note">Valpar och kattungar växer fort. Mät om var fjärde vecka, så stämmer storleken i hela butiken.</p><div class="acts"><a class="btn sm pri" href="#omsorg" data-act="omGo" data-t="pamin">Påminn mig i kalendern</a><a class="btn sm ghost" href="#storleksguiden">Mät nu</a></div></section>'; }).join("");
   }
   T.growthPanel = growthPanel;
-  function shotsGrid() {
-    return shots.length ? '<div class="shots">' + shots.map(function (x) { var p = prod(x.pid); return p ? '<article class="shot"><button class="shot-img" data-act="shotOpen" data-id="' + x.id + '" aria-label="Öppna bilden med ' + esc(shotLabel(x)) + '"><img src="' + x.img + '" alt="" loading="lazy"></button><div><b>' + esc(p.n) + (all(x).length > 1 ? " + " + (all(x).length - 1) : "") + "</b><small>" + esc((x.sz && x.sz !== "En storlek" ? x.sz + " · " : "") + (p.col[x.ci] ? p.col[x.ci].n : "")) + " · " + new Date(x.at).toLocaleDateString("sv-SE", { day: "numeric", month: "short" }) + '</small></div><div class="acts"><button class="btn sm pri" data-act="shotAdd" data-id="' + x.id + '">Lägg i varukorgen</button><button class="linkbtn" data-act="shotDel" data-id="' + x.id + '">Ta bort</button></div></article>' : ""; }).join("") + "</div>"
-      : '<div class="panel acct-empty"><div><h3>' + (S.acct ? "Inga sparade bilder än." : "Spara bilder med ett konto.") + "</h3><p>" + (S.acct ? "Fota rummet, visa ett mått och se produkten på plats i rätt storlek. Spara bilden, så hamnar den här." : "I Provrummet ser du bädden eller klösträdet i ditt eget rum. Med ett konto sparas bilderna här, på alla dina enheter.") + '</p></div><div class="acts">' + (S.acct ? "" : '<button class="btn sun" data-act="acctOpen">Skapa konto</button>') + '<a class="btn ' + (S.acct ? "pri" : "ghost") + '" href="#provrummet/rummet">Prova i rummet</a></div></div>';
-  }
   function looksGrid() {
     var l = S.looks.filter(function (x) { return prod(x.pid); }); if (!l.length) return "";
     return '<div class="acct-h"><h3>Sparade plagg</h3><a class="btn ghost sm" href="#provrummet">Prova fler</a></div><div class="looks">' + l.map(function (x) { var p = prod(x.pid), pet = T.pets().filter(function (q) { return q.id === x.pet; })[0] || T.cur(); return '<a class="look" href="#p-' + p.id + '">' + (T.aiShot && T.aiShot(pet.species, p.id, x.ci) ? '<img src="' + T.aiShot(pet.species, p.id, x.ci) + '" alt="" loading="lazy">' : T.thumb(p, 0, x.ci)) + "<span>" + esc(p.n) + " · " + esc(p.col[x.ci] ? p.col[x.ci].n : "") + "</span></a>"; }).join("") + "</div>";
@@ -353,11 +367,11 @@
     else if (fsort === "alskade") l.sort(function (a, b) { return (loved[b.id] ? 1 : 0) - (loved[a.id] ? 1 : 0); });
     var nl = favs.filter(function (p) { return loved[p.id]; }).length, nw = favs.filter(function (p) { return S.watch.indexOf(p.id) >= 0; }).length;
     var sorts = [["nya", "Senast sparat"], ["pris", "Lägst pris"], ["alskade", "Älskade först"]];
-    return '<div class="fav-head"><div><h3>' + favs.length + (favs.length === 1 ? " sparad" : " sparade") + '</h3><p class="note">' + nl + (nl === 1 ? " älskad" : " älskade") + " och " + nw + (nw === 1 ? " bevakad" : " bevakade") + "</p></div>" +
-      '<div class="acts"><button class="btn pri sm" data-act="wishShare">Dela önskelistan</button>' + (T.pollBtn ? T.pollBtn() : "") + '<a class="btn ghost sm" href="#sniffa">Sniffa fram fler</a></div></div>' + (T.wishBox ? T.wishBox() : "") + (T.pollBox ? T.pollBox() : "") +
-      '<div class="chips fav-sort" role="group" aria-label="Sortera önskelistan">' + sorts.map(function (x) { var on = fsort === x[0]; return '<button class="chip' + (on ? " on" : "") + '" data-act="favSort" data-v="' + x[0] + '" aria-pressed="' + on + '">' + x[1] + "</button>"; }).join("") + "</div>" +
-      (T.mailOn() ? '<p class="note fav-note">Bevakar du en produkt säger vi till när priset sjunker eller när ' + esc(T.gen(c.name)) + ' storlek är tillbaka i lager. Ett prisfall ser ut så här: ' + (T.prisEx ? T.prisEx() : "") + (T.live() ? ".</p>" : ". Visningsversion: inga mejl skickas.</p>") : "") +
-      '<div class="grid">' + l.map(function (p) { var on = S.watch.indexOf(p.id) >= 0; return '<div class="favwrap' + (loved[p.id] ? " lv" : "") + '">' + (loved[p.id] ? '<span class="fav-love">' + STAR + "Älskad</span>" : "") + T.card(p) + kopKnapp(p) + (!T.mailOn() ? "" : '<button class="watch" data-act="watch" data-id="' + p.id + '" aria-pressed="' + on + '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg>' + (on ? "Bevakas" : "Bevaka pris och lager") + "</button>") + "</div>"; }).join("") + "</div>";
+    return '<div class="fav-head"><div><h3>' + favs.length + (favs.length === 1 ? " sparad" : " sparade") + '</h3>' + (nl || nw ? '<p class="note">' + [nl ? nl + (nl === 1 ? " älskad" : " älskade") : "", nw ? nw + (nw === 1 ? " bevakad" : " bevakade") : ""].filter(Boolean).join(" och ") + "</p>" : "") + "</div>" +
+      '<div class="acts"><button class="btn pri sm" data-act="wishShare">Dela önskelistan</button>' + (T.pollBtn ? T.pollBtn() : "") + '</div></div>' + (T.wishBox ? T.wishBox() : "") + (T.pollBox ? T.pollBox() : "") +
+      (favs.length < 4 ? "" : '<div class="chips fav-sort" role="group" aria-label="Sortera önskelistan">' + sorts.map(function (x) { var on = fsort === x[0]; return '<button class="chip' + (on ? " on" : "") + '" data-act="favSort" data-v="' + x[0] + '" aria-pressed="' + on + '">' + x[1] + "</button>"; }).join("") + "</div>") + 
+      '<div class="grid">' + l.map(function (p) { var on = S.watch.indexOf(p.id) >= 0; return '<div class="favwrap' + (loved[p.id] ? " lv" : "") + '">' + (loved[p.id] ? '<span class="fav-love">' + STAR + "Älskad</span>" : "") + T.card(p) + kopKnapp(p) + (!T.mailOn() ? "" : '<button class="watch" data-act="watch" data-id="' + p.id + '" aria-pressed="' + on + '" aria-label="Bevaka pris och lager: ' + esc(p.n) + '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg>' + (on ? "Bevakas" : "Bevaka") + "</button>") + "</div>"; }).join("") + "</div>" + '<div class="acts fav-fler"><a class="btn ghost" href="#sniffa">Sniffa fram fler</a></div>' +
+      (T.mailOn() ? '<p class="note fav-note">Bevakar du en produkt säger vi till när priset sjunker eller när ' + esc(T.gen(c.name)) + ' storlek är tillbaka i lager. Ett prisfall ser ut så här: ' + (T.prisEx ? T.prisEx() : "") + (T.live() ? ".</p>" : ". Visningsversion: inga mejl skickas.</p>") : "");
   }
   ACT.favSort = function (el) { fsort = el.dataset.v; var y = scrollY; T.render(); scrollTo(0, y); var b = $('[data-act="favSort"][data-v="' + fsort + '"]'); if (b) b.focus({ preventScroll: true }); };
   function ordPane() {
@@ -386,23 +400,23 @@
     if (!a && kt === "uppg") kt = "djur";
     var st = !a ? "" : cloud.state === "moln" ? (cloud.err ? "Kontot nås inte just nu. Ändringar sparas här och skickas när det går." : cloud.sure ? "Kontot är synkat. Logga in på en annan enhet, så finns allt där." : "Hämtar kontot …") : cloud.state === "vantar" ? "Kontrollerar inloggningen …" : T.live() ? "Kontot finns i den här webbläsaren." : "Visningsversion: kontot finns i den här webbläsaren.";
     var head = a ? '<header class="page-head"><span class="eyebrow">Mitt konto</span><h1>Hej, ' + esc(String(a.name).trim().split(/\s+/)[0]) + '.</h1><p class="lead">' + st + "</p></header>"
-      : '<div class="acct-hero"><header class="page-head"><span class="eyebrow">Mitt konto</span><h1>Allt om ' + esc(c.name) + ' på ett ställe.</h1><p class="lead">' + (T.live() && cloud.state !== "moln" ? "Djurpasset, bilderna från Provrummet och önskelistan, samlade i den här webbläsaren. Det tar en halv minut att skapa ett konto." : "Djurpasset, bilderna från Provrummet, önskelistan och ordrarna. Skapa ett konto, så finns allt kvar på mobilen och datorn. Det tar en halv minut.") + '</p><div class="acts"><button class="btn sun" data-act="acctOpen">Skapa konto</button><button class="btn ghost" data-act="acctLogin">Logga in</button></div><p class="note">' + where() + '</p></header><div class="acct-card">' + T.passCard(c, 12) + "</div></div>";
+      : '<div class="acct-hero"><header class="page-head"><span class="eyebrow">Mitt konto</span><h1>Allt om ' + esc(c.name) + ' på ett ställe.</h1><p class="lead">' + (T.live() && cloud.state !== "moln" ? "Djurpasset, bilderna från Provrummet och önskelistan, samlade i den här webbläsaren. Det tar en halv minut att skapa ett konto." : "Djurpasset, bilderna från Provrummet, önskelistan och ordrarna, samlade på ett ställe. Det tar en halv minut att skapa ett konto.") + '</p><div class="acts"><button class="btn sun" data-act="acctOpen">Skapa konto</button><button class="btn ghost" data-act="acctLogin">Logga in</button></div><p class="note">' + where() + '</p></header><div class="acct-card">' + T.passCard(c, 12) + "</div></div>";
     /* den som öppnar önskelistan ska se önskelistan, inte kontots presentation */
     if (lista === 1) head = '<header class="page-head kt-l"><span class="eyebrow">Mitt konto</span><h1>Önskelistan.</h1></header>';
     var nb = shots.length + S.looks.filter(function (x) { return prod(x.pid); }).length + (T.aiCount ? T.aiCount() : 0);
     /* fyra nollor säger ingenting: rutorna kommer när det finns något att räkna */
-    var tiles = !a && !S.orders.length && !S.fav.length && !nb && !S.points ? "" : '<div class="acct-tiles">' + [["ordrar", S.orders.length, "Ordrar och byten"], ["fav", S.fav.length, "I önskelistan"], ["bilder", nb, "Sparade bilder"], ["", S.points, "Tufspoäng"]].filter(function (x) { return !(T.live() && x[0] === "ordrar") && (x[0] || T.has("poang")); }).map(function (x) { return x[0] ? '<button data-act="kTab" data-t="' + x[0] + '"><b>' + x[1] + "</b><span>" + x[2] + "</span></button>" : "<div><b>" + x[1] + "</b><span>" + x[2] + "</span></div>"; }).join("") + "</div>";
+    var tiles = !S.orders.length && !S.fav.length && !nb && !S.points ? "" : '<div class="acct-tiles">' + [["ordrar", S.orders.length, "Ordrar och byten"], ["fav", S.fav.length, "I önskelistan"], ["bilder", nb, "Sparade bilder"], ["", S.points, "Tufspoäng"]].filter(function (x) { return !(T.live() && x[0] === "ordrar") && (x[0] || T.has("poang")); }).map(function (x) { return x[0] ? '<button data-act="kTab" data-t="' + x[0] + '"><b>' + x[1] + "</b><span>" + x[2] + "</span></button>" : "<div><b>" + x[1] + "</b><span>" + x[2] + "</span></div>"; }).join("") + "</div>";
     var tabs = '<div class="ktabs" role="tablist" aria-label="Mitt konto">' + KT.filter(function (t) { return a || t[0] !== "uppg"; }).map(function (t) { return '<button role="tab" id="kt-' + t[0] + '" aria-controls="kpane" aria-selected="' + (kt === t[0]) + '" tabindex="' + (kt === t[0] ? 0 : -1) + '" data-act="kTab" data-t="' + t[0] + '">' + t[1] + (t[0] === "fav" && S.fav.length ? " <small>" + S.fav.length + "</small>" : "") + "</button>"; }).join("") + "</div>";
     var pane;
     if (kt === "djur") {
       var petsH = own.length ? own.map(function (p) { return '<a class="acct-pet" href="#djurpasset" data-act="petGo" data-id="' + esc(p.id) + '">' + T.avatar(p) + "<span><b>" + esc(p.name) + "</b><small>" + esc(T.breedName(p)) + " · " + String(p.weight).replace(".", ",") + " kg" + (T.age(p) ? " · " + esc(T.age(p)) : "") + '</small></span><span class="go">Öppna</span></a>'; }).join("") + '<a class="acct-pet add" href="#djurpasset" data-act="petAdd">Lägg till ett husdjur</a>'
         : '<div class="acct-empty"><p>Du har inget eget Djurpass än. Skapa ett, så visar hela butiken rätt storlek för ditt husdjur.</p><a class="btn pri sm" href="#djurpasset" data-act="petAdd">Skapa Djurpass</a></div>';
-      pane = '<div class="kdjur' + (a ? "" : " nocard") + '">' + (a ? '<div class="kd-card">' + T.passCard(c, 9) + '<p class="note pass-hint">' + (T.isEx() ? esc(c.name) + " är ett exempeldjur." : "Kortet går att vända.") + "</p></div>" : "") + '<div class="stack"><section class="panel stack"><h3>Mina husdjur</h3><div class="acct-pets">' + petsH + "</div></section>" + growthPanel(own) + (T.omsorgPanel ? T.omsorgPanel(c) : "") + flyttBox() + "</div></div>";
-    } else if (kt === "bilder") pane = (T.aiShots ? T.aiShots() : "") + shotsGrid() + looksGrid();
+      pane = '<div class="kdjur' + (a && own.length ? "" : " nocard") + '">' + (a && own.length ? '<div class="kd-card">' + T.passCard(c, 9) + '<p class="note pass-hint">' + (T.isEx() ? esc(c.name) + " är ett exempeldjur." : "Kortet går att vända.") + "</p></div>" : "") + '<div class="stack"><section class="panel stack"><h3>Mina husdjur</h3><div class="acct-pets">' + petsH + "</div></section>" + growthPanel(own) + (T.omsorgPanel && (own.length || !a) ? T.omsorgPanel(c) : "") + flyttBox() + "</div></div>";
+    } else if (kt === "bilder") pane = (T.bildGalleri ? T.bildGalleri() : "") + looksGrid();
     else if (kt === "fav") pane = favPane();
     else if (kt === "ordrar") pane = ordPane();
     else pane = uppgPane();
-    return '<div class="wrap">' + head + (lista === 1 ? "" : tiles) + tabs + '<div class="kpane" id="kpane" role="tabpanel" aria-labelledby="kt-' + kt + '">' + pane + '</div><div class="block tight"></div></div>';
+    return '<div class="wrap">' + head + (lista === 1 ? "" : kt === "djur" && kom() || tiles) + tabs + '<div class="kpane" id="kpane" role="tabpanel" aria-labelledby="kt-' + kt + '">' + pane + '</div><div class="block tight"></div></div>';
   };
   V.onskelista = function () { kt = "fav"; return V.konto(1); };
   ACT.petAdd = function () { ACT.petNew(); T.go("djurpasset"); };
@@ -418,7 +432,14 @@
     isIn: function () { return !!S.acct; },
     open: function (f, why) { after = f || null; sheet(why); },
     login: function (f, why) { after = f || null; sheetIn(why); },
-    saveShot: saveShot, count: function () { return shots.length; }
+    saveShot: saveShot, count: function () { return shots.length; },
+    shots: function () { return shots.filter(function (x) { return prod(x.pid); }).map(function (x) { return { id: x.id, img: x.img, ts: x.at, label: shotLabel(x), items: all(x).filter(function (i) { return prod(i.pid); }).map(function (i) { return { id: i.pid, ci: i.ci, sz: i.sz }; }) }; }); },
+    /* tar bort en rumsbild och ger tillbaka en ångra-funktion */
+    taBort: function (id) {
+      var x = shot(id), i = shots.indexOf(x); if (!x) return function () { }; shots.splice(i, 1); keepShots();
+      if (x.up && cloud.state === "moln") col().doc(x.id).delete().catch(fail);
+      return function () { delete x.up; shots.splice(i, 0, x); keepShots(); if (cloud.state === "moln" && cloud.sure) col().doc(x.id).set(bare(x)).then(function () { x.up = 1; keepShots(); }, fail); };
+    }
   };
   lastSig = sig(); paint();
   if (S.acct) ensureCloud().then(sync);

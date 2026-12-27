@@ -26,6 +26,7 @@
     return url(k);
   }
   function byt(im) {
+    var ram = im.closest("[data-namn]"); if (ram && !im.dataset.text) im.dataset.text = ram.dataset.namn.trim().slice(0, 12);
     var src = im.getAttribute("src") || "", m = src.match(RE), n, nyckel; if (!m || im.closest("[data-exempel]") || !(n = im.dataset.text ? im.dataset.text.toUpperCase() : namn(m[2]))) return;
     nyckel = m[1] + m[2] + (m[3] || "") + (m[4] === "-480" || m[4] === "-320" ? "s" : "") + n; im.removeAttribute("srcset"); if (im.alt && /DORIS/i.test(im.alt)) im.alt = im.alt.replace(/DORIS/i, n);
     if (minne[nyckel]) { im.src = minne[nyckel]; return; }
