@@ -86,10 +86,23 @@ window.T = (function () {
   var pris = function (p) { return (p.fr ? "från " : "") + kr(p.pr); };
   var giftOnly = function () { return S.cart.length && S.cart.every(function (i) { return i.id === "presentkort"; }); };
   /* leveransdatum i vardagar, med brytpunkt kl. 15 och röda dagar */
-  var WDS = ["sön", "mån", "tis", "ons", "tor", "fre", "lör"], RED = { "12-24": 1, "12-25": 1, "12-26": 1, "12-31": 1, "1-1": 1, "1-6": 1, "6-6": 1 };
-  function biz(n) { var d = new Date(); if (d.getHours() >= 15) n++; while (n > 0) { d.setDate(d.getDate() + 1); if (d.getDay() % 6 && !RED[(d.getMonth() + 1) + "-" + d.getDate()]) n--; } return d; }
+  var WDS = ["sön", "mån", "tis", "ons", "tor", "fre", "lör"], RED = {};
+  /* röda dagar och aftnar: de fasta, de som följer påsken och midsommarafton */
+  function rod(d) {
+    var y = d.getFullYear(), r = RED[y];
+    if (!r) {
+      r = RED[y] = {}; ["1-1", "1-6", "5-1", "6-6", "12-24", "12-25", "12-26", "12-31"].forEach(function (k) { r[k] = 1; });
+      var a = y % 19, b = Math.floor(y / 100), c = y % 100, h = (19 * a + b - Math.floor(b / 4) - Math.floor((b - Math.floor((b + 8) / 25) + 1) / 3) + 15) % 30, l = (32 + 2 * (b % 4) + 2 * Math.floor(c / 4) - h - c % 4) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451), q = h + l - 7 * m + 114;
+      [-2, 1, 39].forEach(function (n) { var x = new Date(y, Math.floor(q / 31) - 1, q % 31 + 1 + n); r[(x.getMonth() + 1) + "-" + x.getDate()] = 1; });
+      for (var i = 19; i < 26; i++) if (new Date(y, 5, i).getDay() === 5) r["6-" + i] = 1;
+    }
+    return r[(d.getMonth() + 1) + "-" + d.getDate()];
+  }
+  /* packas i dag bara på vardagar före kl. 15, annars nästa vardag */
+  function packasIdag(at) { var d = at ? new Date(at) : new Date(); return d.getHours() < 15 && !!(d.getDay() % 6) && !rod(d); }
+  function biz(n, at) { var d = at ? new Date(at) : new Date(); if (!packasIdag(at)) n++; while (n > 0) { d.setDate(d.getDate() + 1); if (d.getDay() % 6 && !rod(d)) n--; } return d; }
   function dfmt(d) { return WDS[d.getDay()] + " " + d.getDate() + " " + D.MONTHS[d.getMonth()].slice(0, 3).toLowerCase(); }
-  function eta(a, b) { return a === b ? dfmt(biz(a)) : dfmt(biz(a)) + "–" + dfmt(biz(b)); }
+  function eta(a, b, at) { return a === b ? dfmt(biz(a, at)) : dfmt(biz(a, at)) + "–" + dfmt(biz(b, at)); }
   /* I december: hinner paketet fram till julafton? Annars express, och sist presentkortet som kommer direkt. */
   function julNote(p) {
     var d = new Date(), f = function (x) { return x.getMonth() === 11 && x.getDate() < 24 && x.getFullYear() === d.getFullYear(); };
@@ -98,7 +111,7 @@ window.T = (function () {
     if (p.studio) return '<span class="jul">' + (f(biz(8)) ? "Hinner fram till julafton." : pk) + "</span>";
     return '<span class="jul">' + (f(biz(4)) ? "Hinner fram till julafton." : f(biz(1)) ? "Till julafton? Välj express i kassan, så är paketet framme <b>" + dfmt(biz(1)) + "</b>." : pk) + "</span>";
   }
-  function cutoff() { return new Date().getHours() < 15 ? "före kl. 15 i dag" : "i dag"; }
+  function cutoff() { return packasIdag() ? "före kl. 15 i dag" : "i dag"; }
   /* varor som inte längre finns tas bort. Med en Shopify-butik görs det i extra.js när sortimentet är hämtat. */
   if (!shopOn()) { S.cart = S.cart.filter(function (i) { return prod(i.id); }); S.fav = S.fav.filter(prod); S.subs = S.subs.filter(function (x) { return prod(x.id); }); S.watch = S.watch.filter(prod); }
   [S.cart, S.looks].forEach(function (l) { l.forEach(function (i) { var p = prod(i.id || i.pid); if (p && i.ci >= p.col.length) i.ci = 0; }); });
@@ -327,11 +340,22 @@ window.T = (function () {
     io = new IntersectionObserver(function (list) { list.forEach(function (x) { if (x.isIntersecting) { x.target.classList.add("in"); io.unobserve(x.target); } }); }, { rootMargin: "0px 0px -8% 0px" });
     els.forEach(function (e) { io.observe(e); });
   }
+  /* första besöket: startbilden får hela nätet först, bilderna längre ner hämtas när den är framme eller när man skrollar */
+  function startbildFore() {
+    var im = $(".sf-a", main), klar = false;
+    var slapp = function () { if (klar) return; klar = true; removeEventListener("scroll", slapp); $$("img[data-vs]", main).forEach(function (e) { if (e.dataset.vss) e.srcset = e.dataset.vss; e.src = e.dataset.vs; e.removeAttribute("data-vs"); e.removeAttribute("data-vss"); }); };
+    if (!im || im.complete) return slapp();
+    im.addEventListener("load", slapp); im.addEventListener("error", slapp); addEventListener("scroll", slapp, { passive: true }); setTimeout(slapp, 6000);
+  }
+  var igang = false; /* inget ritas förrän adressen är läst, annars hämtas startsidans bilder i onödan */
   function render() {
+    if (!igang) return;
     cleanups.forEach(function (f) { f(); }); cleanups = [];
     var vk = view.name + "|" + (view.arg || ""); if (vk !== lastVK) { if (toastAct && lastVK) toastOff(); lastVK = vk; }
     document.documentElement.setAttribute("data-utan", ["presentkort", "personligt"].filter(function (k) { return !has(k); }).join(" "));
-    main.innerHTML = window.TS && TS.down && /^(butik|produkt|kassa|provrummet|sniffa|start|pafyllning|personligt|presentkort)$/.test(view.name) ? V.nere() : V[view.name](view.arg);
+    var ut = window.TS && TS.down && /^(butik|produkt|kassa|provrummet|sniffa|start|pafyllning|personligt|presentkort)$/.test(view.name) ? V.nere() : V[view.name](view.arg), vanta = !document.documentElement.hasAttribute("data-klar") && view.name === "hem";
+    main.innerHTML = vanta ? ut.replace(/<img [^>]*loading="lazy"[^>]*>/g, function (t) { return t.replace(/ src="/, ' data-vs="').replace(/ srcset="/, ' data-vss="'); }) : ut;
+    if (vanta) startbildFore();
     /* filterarket ligger direkt i body, så att inga animerade föräldrar flyttar det */
     $$("body > .fsheet, body > .fs-scrim").forEach(function (e) { e.remove(); });
     var fsh = $(".fsheet.on", main); if (fsh) { var fsc = $(".fs-scrim", main); document.body.appendChild(fsh); if (fsc) document.body.appendChild(fsc); }
@@ -346,9 +370,10 @@ window.T = (function () {
   var STK = '<svg class="stk" viewBox="0 0 120 120" aria-hidden="true"><defs><path id="stkP" d="M60 60m-43 0a43 43 0 1 1 86 0a43 43 0 1 1-86 0"/></defs><circle cx="60" cy="60" r="58"/><text><textPath href="#stkP" textLength="262" lengthAdjust="spacing">se det på ditt eget husdjur · tufsa · </textPath></text><g transform="translate(43 42) scale(.85)">' + '<ellipse cx="9" cy="17" rx="3.6" ry="4.8" transform="rotate(-24 9 17)"/><ellipse cx="16" cy="9" rx="3.8" ry="5.2" transform="rotate(-8 16 9)"/><ellipse cx="25" cy="9" rx="3.8" ry="5.2" transform="rotate(8 25 9)"/><ellipse cx="32" cy="17" rx="3.6" ry="4.8" transform="rotate(24 32 17)"/><path d="M20.5 18c5.5 0 10 5.6 10 10.2 0 3.6-2.8 5.3-5.6 5.3-2 0-3-1-4.4-1s-2.4 1-4.4 1c-2.8 0-5.6-1.7-5.6-5.3C10.5 23.6 15 18 20.5 18z"/></g></svg>';
   function pet0(p) { return Object.assign({}, p, { photo: null }); }
   function phx(hd, name) {
+    if (hd && hd.classList.contains("bruten")) name = "saknas";
     var x = HX[name]; if (!hd || !x || hd.classList.contains("phx") || hd.closest(".acct-hero")) return;
     hd.classList.add("phx", "t" + x[0]);
-    if (/^(storleksguiden|personligt|pafyllning|sasong|start)$/.test(name)) hd.classList.add("phx-v"); /* verktyg: lågt sidhuvud på mobilen */
+    if (/^(storleksguiden|personligt|pafyllning|sasong|start|ordrar)$/.test(name)) hd.classList.add("phx-v"); /* verktyg: lågt sidhuvud på mobilen */
     if (hd.classList.contains("has-ph")) { hd.insertAdjacentHTML("beforeend", STK); return; }
     if (/^(djurpasset|omsorg|matkollen|lek|nosa|kundservice|presentkort|konto|onskelista|angra)$/.test(name)) hd.classList.add("phx-k");
     /* på husdjurets egna sidor är det kundens eget husdjur som syns i solen */
@@ -368,7 +393,7 @@ window.T = (function () {
   }
   function navh() { document.documentElement.style.setProperty("--navh", $("#nav").offsetHeight + "px"); }
   navh(); addEventListener("resize", navh);
-  var pos = {}, here = ADR.key(), viaLink = false, first = true;
+  var inneT = 0, pos = {}, here = ADR.key(), viaLink = false, first = true;
   try { history.scrollRestoration = "manual"; } catch (e) { }
   addEventListener("scroll", function () { pos[here] = scrollY; }, { passive: true });
   var calm = matchMedia("(prefers-reduced-motion: reduce)").matches, VT = !calm && !!document.startViewTransition;
@@ -398,6 +423,7 @@ window.T = (function () {
     if (name === "butik") { var sh = ADR.shop(D, arg); if (sh) { shop.a = sh.a; if (shop.cat !== sh.cat) shop.sz = ""; shop.cat = sh.cat; } else name = "saknas"; }
     if (!V[name]) { name = "saknas"; arg = null; }
     if (shop.hit && name !== "butik" && name !== "produkt") { shop.hit = false; shop.q = ""; }
+    igang = true;
     var trav = !viaLink && !first, back = trav ? pos[h] || 0 : 0, prev = view, was = first; viaLink = false; first = false;
     if (!trav && name === "butik") delete MER.butik;
     var swap = function () {
@@ -406,10 +432,10 @@ window.T = (function () {
       if (!was) { try { main.focus({ preventScroll: true }); } catch (e) { } }
       ADR.head(name === "saknas" ? "saknas" : ADR.key(), D); document.dispatchEvent(new Event("tufsa-sida"));
     };
-    if (was || !VT) { swap(); return; }
+    if (was || !VT) { document.documentElement.classList.add("inne"); swap(); clearTimeout(inneT); inneT = setTimeout(function () { document.documentElement.classList.remove("inne"); }, 700); return; }
     /* sidbyten tonar över, och produktbilden följer med från kortet till produktsidan */
     var root = document.documentElement, t; root.classList.add("vt");
-    try { t = document.startViewTransition(swap); } catch (e) { root.classList.remove("vt"); swap(); return; }
+    try { t = document.startViewTransition(function () { swap(); $$(".popin", main).forEach(function (e) { e.classList.add("still"); }); }); } catch (e) { root.classList.remove("vt"); swap(); return; }
     t.ready.catch(function () { });
     t.finished.catch(function () { }).then(function () { root.classList.remove("vt"); vtClear(); });
   }
@@ -576,8 +602,14 @@ window.T = (function () {
   /* ---------- START ---------- */
   var DK = ["gran", "lingon", "hav", "senap"];
   function exNote() { return isEx() ? '<div class="ex-note"><span><b>' + esc(cur().name) + " är ett exempeldjur.</b> Skapa ett Djurpass, så anpassas storlekar, tips och bilder efter ditt eget husdjur.</span><a class=\"btn sm pri\" href=\"#djurpasset\">Skapa Djurpass</a></div>" : ""; }
+  /* efter julafton handlar december om nyår, inte om julklappar */
+  function sasongen(m) {
+    var s = D.SEASON[m], d = new Date();
+    if (m !== 11 || d.getMonth() !== 11 || d.getDate() < 25) return s;
+    return { h: "Snart smäller det", p: "Raketer på nyårsafton skrämmer många husdjur. Förbered en lugn plats inne redan nu, och prata med veterinären om husdjuret brukar bli mycket rädd.", tips: s.tips, pr: ["slick-matta", "hjort-tuggben", "bulle-badd", "studs-boll"] };
+  }
   function seasonPanel(m, full) {
-    var s = D.SEASON[m];
+    var s = sasongen(m);
     return '<div class="two even"><div class="stack"><span class="eyebrow">' + D.MONTHS[m] + (m === new Date().getMonth() ? ", just nu" : "") + "</span><h2>" + esc(s.h) + '</h2><p class="lead">' + esc(s.p) + '</p><ul class="ticks">' + s.tips.map(function (t) { return "<li>" + esc(t) + "</li>"; }).join("") + "</ul>" + (full ? (T.arshjul ? T.arshjul(m) : "") : '<div><a class="btn ghost" href="#sasong">Hela säsongskalendern</a></div>') + '</div><div class="grid" style="grid-template-columns:repeat(2,minmax(0,1fr))">' + s.pr.map(lik).filter(function (p, i, l) { return p && l.indexOf(p) === i; }).slice(0, 4).map(card).join("") + "</div></div>";
   }
   function faq(list) { return '<div class="faq">' + list.map(function (q) { return "<details><summary>" + esc(q[0]) + "</summary><p>" + esc(q[1]) + "</p></details>"; }).join("") + "</div>"; }
@@ -602,12 +634,12 @@ window.T = (function () {
     return '<div class="kin" data-dir="' + dir + '"><div class="kin-in">' + one(false) + one(true) + one(true) + "</div></div>";
   }
   V.hem = function () {
-    var c = cur(), b = bday(c), m = new Date().getMonth(), d = EX[0], nord = exProd("nord-sele"), s = D.SEASON[m], egen = !isEx();
+    var c = cur(), b = bday(c), m = new Date().getMonth(), d = EX[0], nord = exProd("nord-sele"), s = sasongen(m), egen = !isEx();
     var forYou = D.P.filter(function (p) { var f = fit(p, c); return !f.no && !f.none && !f.warn && !p.gift; }).sort(function (a, b2) { return (b2.best || 0) - (a.best || 0); }).slice(0, 8), nere = window.TS && TS.down, kat = D.CATS.filter(function (k) { return !live() || D.P.some(function (p) { return p.cat === k.id; }); });
     var sz = c.species === "hund" ? sizeOf("chest", c.chest) : sizeOf("catchest", c.chest), winter = m > 9 || m < 3;
     var chips = [sz ? ["ok", "Storlek " + sz + " är förvald"] : ["ok", "Storleken väljs från måtten"], c.allergy && c.allergy.length ? ["warn", "Varnar för " + esc(c.allergy.join(", "))] : ["warn", "Varnar för det ditt husdjur inte tål"], b && b.days <= 120 ? ["sun", "Fyller " + b.age + " år " + (b.days === 0 ? "i dag" : b.days === 1 ? "i morgon" : "om " + b.days + " dagar")] : ["sun", "Födelsedagen kommer vi ihåg"]];
     var passHow = '<section class="block passhow-b"><div class="wrap"><div class="passhow"><div class="stack rv"><span class="eyebrow">Djurpasset</span><h2>Ett pass som hela butiken rättar sig efter.</h2><p class="lead">Måtten väljer storlek, allergierna varnar i tid och födelsedagen kommer vi ihåg. Vänd på kortet, så ser du baksidan.</p><div class="ctas"><a class="btn pri" href="#djurpasset">' + (isEx() ? "Skapa Djurpass" : "Öppna Djurpasset") + '</a><a class="btn ghost" href="#storleksguiden">Så mäter du</a></div>' + (isEx() ? '<p class="note">' + esc(c.name) + " är ett exempeldjur. Kortet fylls med ditt husdjur när du skapar ett Djurpass.</p>" : "") + '</div><div class="float-scene rv" data-tilt="9">' + passCard(c) + chips.map(function (k, i) { return '<span class="fchip f' + (i + 1) + " " + k[0] + '"><i></i>' + k[1] + "</span>"; }).join("") + '</div></div><div class="pawtrail rv" aria-hidden="true">' + [0, 1, 2, 3, 4, 5, 6].map(function (i) { return '<i style="--i:' + i + '"></i>'; }).join("") + "</div></div></section>";
-    return '<section class="sf" id="sf" aria-label="Tufsa i korthet"><div class="sf-stage"><div class="sf-media"><picture><source media="(orientation: portrait)" srcset="' + IMG + 'hero-start-m.webp"><img class="sf-a" src="' + IMG + 'hero-start.webp" srcset="' + IMG + 'hero-start.webp 1920w, ' + IMG + 'hero-start-1440.webp 2560w, ' + IMG + 'hero-start-4k.webp 3840w" sizes="100vw" alt="En golden retriever i en bädd, en whippet i grön stickad tröja och två katter i ett soligt vardagsrum med tallgrön vägg" fetchpriority="high"></picture><video muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video></div><div class="sf-scrim"></div><div class="wrap sf-bands">' +
+    return '<section class="sf" id="sf" aria-label="Tufsa i korthet"><div class="sf-stage"><div class="sf-media"><picture><source media="(orientation: portrait)" srcset="' + IMG + 'hero-start-m.webp"><img class="sf-a" fetchpriority="high" src="' + IMG + 'hero-start.webp" srcset="' + IMG + 'hero-start.webp 1920w, ' + IMG + 'hero-start-1440.webp 2560w, ' + IMG + 'hero-start-4k.webp 3840w" sizes="100vw" alt="En golden retriever i en bädd, en whippet i grön stickad tröja och två katter i ett soligt vardagsrum med tallgrön vägg" fetchpriority="high"></picture><video muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video></div><div class="sf-scrim"></div><div class="wrap sf-bands">' +
       '<div class="band" data-in="-1" data-out=".24"><h1>Se det på ditt eget husdjur innan du köper.</h1><p class="lead">Selar, täcken, bäddar och kattmöbler som du provar hemma i soffan. Rätt storlek är redan förvald.</p><div class="ctas"><a class="btn sun" href="#provrummet">Prova på ' + (egen ? esc(c.name) : "ditt husdjur") + '</a><a class="btn ghost" href="#butik">Se butiken</a></div></div>' +
       '<div class="band" data-in=".34" data-out=".6"><span class="eyebrow">Provrummet</span><h2>Prova varje färg innan du bestämmer dig.</h2><div class="sf-swatches" aria-hidden="true">' + nord.col.map(function (k) { return '<i style="--c:' + k.hex + '"></i>'; }).join("") + '</div><p class="lead">Samma husdjur, samma ljus, ny färg.</p></div>' +
       '<div class="band" data-in=".7" data-out="2"><span class="eyebrow">Djurpasset</span><h2>Måtten väljer storleken åt dig.</h2><p class="lead">Ett Djurpass tar en minut. Sedan visar butiken rätt storlek och varnar för det ditt husdjur inte tål.</p><div class="ctas"><a class="btn sun" href="#djurpasset">' + (egen ? "Öppna Djurpasset" : "Skapa Djurpass") + '</a><a class="btn ghost" href="#butik">Till butiken</a></div></div>' +
@@ -941,12 +973,12 @@ window.T = (function () {
   ACT.pdAdd = function () { var p = prod(pd.id); if (p.sizes && !pd.size) { toast("Välj storlek först"); return; } if (p.ext) { var v = TS.variant(p, pd.ci, pd.size, who(p)); if (!v || !v.ok) { toast(v ? "Den här finns inte i lager just nu" : "Den kombinationen finns inte"); return; } } addCart(p.id, pd.ci, pd.size); };
   function gallery(p, w, c, onPet) {
     var nord = p.id === "nord-sele", skiss = art(p, pd.ci, w, { label: p.n + " i " + c.n + (onPet ? " på " + w.name : "") }), items = [];
-    if (nord) items.push(["doris", '<img src="' + IMG + "doris-" + DK[pd.ci] + '-900.webp" alt="">', '<img src="' + IMG + "doris-" + DK[pd.ci] + '.webp" alt="Exempelhunden Doris i ' + esc(p.n) + ", färg " + c.n + '">' + (w.id !== "ex-doris" ? '<span class="shot-on">Visas på Doris</span>' : "") + '<span class="wm">tufsa</span>']);
+    if (nord) items.push(["doris", '<img src="' + IMG + "doris-" + DK[pd.ci] + '-900.webp" alt="">', '<img fetchpriority="high" src="' + IMG + "doris-" + DK[pd.ci] + '.webp" alt="Exempelhunden Doris i ' + esc(p.n) + ", färg " + c.n + '">' + (w.id !== "ex-doris" ? '<span class="shot-on">Visas på Doris</span>' : "") + '<span class="wm">tufsa</span>']);
     var mo = false;
     if (mo) items.push(["modell", onModel(w, p, pd.ci, { ar: 1, z: 0.8 }), onModel(w, p, pd.ci, { ar: 1, z: 0.98, label: w.name + " i " + p.n + ", " + c.n }) + '<span class="ai-stamp">' + mmStamp(w) + '</span><a class="mm-fix" href="#modell">Byt foto</a>']);
     var own = hasCP(p, pd.ci) && !nord, TT = window.T || {}, mN = w.species === "katt" ? "Sixten" : "Doris", sh = onPet && !nord && TT.aiShot ? TT.aiShot(w.species, p.id, pd.ci) : "", rs = !onPet && p.room && TT.aiShot ? TT.aiShot("rum", p.id, pd.ci) : "";
-    if (sh) items.push(["pa", '<img src="' + sh + '" alt="" loading="lazy">', '<img src="' + sh + '" alt="' + mN + " i " + esc(p.n) + ", färg " + esc(c.n) + '">' + (w.name !== mN ? '<span class="shot-on">Visas på ' + mN + "</span>" : "") + '<span class="wm">tufsa</span>']);
-    items.push(["foto", thumb(p, 0, own ? pd.ci : 0), '<img src="' + psrc(p, own ? pd.ci : 0, 1) + '"' + pset(p, own ? pd.ci : 0) + ' alt="' + esc(p.n) + (own && p.col.length > 1 ? ", färg " + c.n : "") + '">' + (pd.ci && !nord && !own ? '<span class="ai-stamp">Bilden visar färgen ' + p.col[0].n + "</span>" : "")]);
+    if (sh) items.push(["pa", '<img src="' + sh + '" alt="" loading="lazy">', '<img fetchpriority="high" src="' + sh + '" alt="' + mN + " i " + esc(p.n) + ", färg " + esc(c.n) + '">' + (w.name !== mN ? '<span class="shot-on">Visas på ' + mN + "</span>" : "") + '<span class="wm">tufsa</span>']);
+    items.push(["foto", thumb(p, 0, own ? pd.ci : 0), '<img fetchpriority="high" src="' + psrc(p, own ? pd.ci : 0, 1) + '"' + pset(p, own ? pd.ci : 0) + ' alt="' + esc(p.n) + (own && p.col.length > 1 ? ", färg " + c.n : "") + '">' + (pd.ci && !nord && !own ? '<span class="ai-stamp">Bilden visar färgen ' + p.col[0].n + "</span>" : "")]);
     if (rs) items.push(["rum", '<img src="' + rs + '" alt="" loading="lazy">', '<img src="' + rs + '" alt="' + esc(p.n) + " i " + esc(c.n) + ' i ett vardagsrum"><span class="shot-on">I vårt exempelrum</span><span class="wm">tufsa</span>']);
     if (p.col.length > 1 && !nord && !own && !mo && !sh) items.push(["skiss", art(p, pd.ci, w, { noShadow: 1 }), skiss + (onPet ? "" : '<span class="ai-stamp">Ritad färgskiss, ' + esc(c.n) + "</span>") + (onPet ? '<span class="wm">tufsa</span>' : "")]);
     var cu = hasCP(p, pd.ci) ? cut(p, pd.ci) : "";
@@ -1047,7 +1079,7 @@ window.T = (function () {
     if (!S.orders.length) return '<div class="wrap"><header class="page-head"><span class="eyebrow">Beställning</span><h1>Här finns ingen order ännu.</h1><p class="lead">När du har beställt visas bekräftelsen här och under Ordrar och byten.</p><div class="ctas"><a class="btn pri" href="#butik">Till butiken</a><a class="btn ghost" href="#ordrar">Ordrar och byten</a></div></header><div class="block tight"></div></div>';
     var c = cur(), o = S.orders[0], rows = "", od = (o && DEL.filter(function (x) { return x[0] === o.del; })[0]) || DEL[0];
     if (o) rows = '<div class="panel stack tk-order"><div class="tk-h"><h2>Din order</h2><span class="note">Ordernummer <b>' + esc(o.nr) + "</b></span></div>" + o.items.map(function (i) { var p = prod(i.id); if (!p) return ""; return '<div class="ci"><div class="th">' + thumbI(p, i) + "</div><div><b>" + esc(p.n) + '</b><p class="note">' + esc([p.col.length > 1 && p.col[i.ci] ? p.col[i.ci].n : "", i.size && i.size !== "En storlek" ? "storlek " + i.size : "", i.note, i.qty > 1 ? i.qty + " st" : ""].filter(Boolean).join(" · ")) + "</p></div><b>" + kr(price(i) * i.qty) + "</b></div>"; }).join("") +
-      '<div class="tk-sum"><span>Summa med frakt</span><b class="price">' + kr(o.total) + '</b></div><p class="note">' + (o.del === "mejl" ? "Presentkortet skickas via e-post." : "Beräknas vara framme <b>" + eta(od[3], od[4]) + "</b>. Första storleksbytet är gratis.") + "</p></div>";
+      '<div class="tk-sum"><span>Summa med frakt</span><b class="price">' + kr(o.total) + '</b></div><p class="note">' + (o.del === "mejl" ? "Presentkortet skickas via e-post." : "Beräknas vara framme <b>" + eta(od[3], od[4], o.at) + "</b>. Första storleksbytet är gratis.") + "</p></div>";
     var next = '<div class="tk-next"><a class="omh-c t0" href="#omsorg" data-act="omGo" data-t="vakt"><b>Gör ett vaktkort</b><span>Mat, rutiner och nödkontakt på ett kort till den som passar ' + esc(c.name) + '.</span><i aria-hidden="true">' + ARROW + '</i></a><a class="omh-c t1" href="#provrummet"><b>Prova nästa plagg</b><span>Se hur det sitter i Provrummet innan du köper.</span><i aria-hidden="true">' + ARROW + '</i></a><a class="omh-c t2" href="#omsorg" data-act="omGo" data-t="pamin"><b>Slå på påminnelser</b><span>Klor, mått och vaccin i din egen kalender.</span><i aria-hidden="true">' + ARROW + "</i></a></div>";
     return '<div class="wrap"><header class="page-head"><span class="eyebrow">Visningsversion</span><h1>Tack. Så här ser bekräftelsen ut.</h1><p class="lead">Inget köp gjordes. I den riktiga butiken får du ett mejl med spårning för varje paket och en länk för storleksbyte.</p>' + (o ? "<p>Du har nu " + S.points + " tufspoäng på Mitt konto.</p>" : "") + '<div class="ctas"><a class="btn pri" href="#ordrar">Följ ordern</a><a class="btn ghost" href="#butik">Fortsätt handla</a></div></header>' + (rows ? '<div class="tk">' + rows + '<div class="stack"><h2 class="tk-t">Medan du väntar</h2>' + next + "</div></div>" : "") + '<div class="block tight"></div></div>';
   };

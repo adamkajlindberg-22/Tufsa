@@ -299,8 +299,8 @@ ul.ticks.no li:before{width:14px;height:0;border-left:0;border-color:var(--berry
 /* rörelse */
 .rv{opacity:0;transform:translateY(28px);transition:opacity .9s var(--ease),transform 1.1s var(--ease);transition-delay:var(--d,0s)}
 .rv.in{opacity:1;transform:none}
-main>*{animation:enter .55s var(--ease) both}
-main>.sf{animation:none}
+html.inne main>*{animation:enter .4s var(--ease) both}
+html.inne main>.sf{animation:none}
 @keyframes enter{from{opacity:0;transform:translateY(10px)}}
 @keyframes settle{from{transform:scale(1.1)}}
 @keyframes pop{from{transform:scale(.97);opacity:.3}to{transform:none;opacity:1}}
@@ -640,12 +640,12 @@ body.over .logo svg{fill:var(--sun);stroke:none}
 
 /* sidbyten */
 .nav{view-transition-name:nav} .tabbar{view-transition-name:tabbar} .pdp-stage{view-transition-name:pimg}
-html.vt main>*,html.vt .popin>img,html.vt .popin>svg{animation:none}
+.popin.still>img,.popin.still>svg{animation:none}
 @keyframes vt-out{to{opacity:0;transform:translateY(-10px)}}
 @keyframes vt-in{from{opacity:0;transform:translateY(14px)}}
-::view-transition-old(root){animation:vt-out .22s ease both}
-::view-transition-new(root){animation:vt-in .45s cubic-bezier(.2,.7,.2,1) .06s both}
-::view-transition-group(pimg){animation-duration:.6s;animation-timing-function:cubic-bezier(.2,.7,.2,1)}
+::view-transition-old(root){animation:vt-out .14s ease both}
+::view-transition-new(root){animation:vt-in .28s cubic-bezier(.2,.7,.2,1) both}
+::view-transition-group(pimg){animation-duration:.42s;animation-timing-function:cubic-bezier(.2,.7,.2,1)}
 ::view-transition-old(pimg),::view-transition-new(pimg){height:100%;width:100%;object-fit:cover;overflow:clip;border-radius:20px}
 ::view-transition-group(nav),::view-transition-group(tabbar){animation-duration:.01s}
 
@@ -925,7 +925,7 @@ html.vt main>*,html.vt .popin>img,html.vt .popin>svg{animation:none}
 .ko-who{display:flex;align-items:center;gap:12px;padding:12px 16px;border-radius:16px;background:var(--sage)}
 .ko-who .pp-i{width:36px;height:36px;font-size:15px}
 .ko-who b{display:block} .ko-who small{color:var(--muted);font-size:13.5px}
-.ko-in .acts{flex:none}
+.ko-in .acts{flex:0 1 auto;min-width:0;flex-wrap:wrap}
 .delopts{display:grid;gap:8px}
 .delopt{display:flex;justify-content:space-between;align-items:center;gap:12px;text-align:left;border:1.5px solid var(--line);background:var(--panel);border-radius:14px;padding:12px 16px;transition:border-color .2s,background .2s}
 .delopt b{display:block} .delopt small{color:var(--muted);font-size:13.5px}
@@ -3106,6 +3106,8 @@ h2.h3{font-size:21px;line-height:1.2;letter-spacing:0}
   .shop-page .phx.has-art>.phx-art{order:1} .shop-page .phx.has-art>.lead,.shop-page .phx.has-art>.ex-note{order:2} .shop-page .phx.has-art>.mm-tog{order:3}
 }
 @media (min-width:621px) and (max-width:720px){.shop-page .phx .mm-tog small{display:none}}
+/* Runda 66 */
+@media (min-width:861px){.phx.om-hd h1{font-size:clamp(34px,4vw,56px);hyphens:manual}}
 
 /* Webbversionen: installationskort */
 #installCard{position:fixed;z-index:80;left:50%;transform:translateX(-50%);bottom:24px;width:min(440px,calc(100% - 24px));display:flex;align-items:center;gap:12px;padding:12px 12px 12px 14px;background:var(--panel);border:1px solid var(--line);border-radius:18px;box-shadow:0 18px 40px -18px rgba(14,42,30,.45);animation:icIn .4s ease both}

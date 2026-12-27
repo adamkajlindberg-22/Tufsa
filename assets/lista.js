@@ -46,7 +46,7 @@
   V.lista = function (arg) {
     var o = null; try { o = clean(dec(arg || "")); } catch (e) { o = null; }
     list = o; key = hash(String(arg || ""));
-    if (!o) return '<div class="wrap"><header class="page-head"><span class="eyebrow">Önskelista</span><h1>Länken gick inte att läsa.</h1><p class="lead">Be om en ny länk, eller titta runt i butiken så länge.</p><div class="acts"><a class="btn pri" href="#butik">Till butiken</a></div></header></div>';
+    if (!o) return '<div class="wrap"><header class="page-head bruten"><span class="eyebrow">Önskelista</span><h1>Länken gick inte att läsa.</h1><p class="lead">Be om en ny länk, eller titta runt i butiken så länge.</p><div class="acts"><a class="btn pri" href="#butik">Till butiken</a></div></header></div>';
     var g = gifts(), n = o.items.filter(function (it) { return g[key + ":" + it.p.id]; }).length, pg = esc(T.gen(o.pet));
     return '<div class="wrap lista"><header class="page-head"><span class="eyebrow">Önskelista</span><h1>' + pg + " önskelista.</h1>" +
       '<p class="lead">' + (o.who ? esc(o.who) + " har sparat" : "Här är") + " det " + esc(o.pet) + " önskar sig. Storleken är redan vald efter " + pg + " mått, så det passar.</p>" +
@@ -131,7 +131,7 @@
   }
   V.rosta = function (arg) {
     var o = null; try { o = cleanPoll(dec(arg || "")); } catch (e) { o = null; }
-    if (!o) { poll = null; return '<div class="wrap"><header class="page-head"><span class="eyebrow">Omröstning</span><h1>Länken gick inte att läsa.</h1><p class="lead">Be om en ny länk, eller titta runt i butiken så länge.</p><div class="acts"><a class="btn pri" href="#butik">Till butiken</a></div></header></div>'; }
+    if (!o) { poll = null; return '<div class="wrap"><header class="page-head bruten"><span class="eyebrow">Omröstning</span><h1>Länken gick inte att läsa.</h1><p class="lead">Be om en ny länk, eller titta runt i butiken så länge.</p><div class="acts"><a class="btn pri" href="#butik">Till butiken</a></div></header></div>'; }
     var all = polls(), own = all[o.k], fresh = false, g = esc(T.gen(o.pet));
     if (own && o.v && o.r && !own.v.some(function (x) { return x.r === o.r; })) { own.v.push({ r: o.r, id: o.v, n: o.n }); keepPolls(all); fresh = true; }
     if (own) {

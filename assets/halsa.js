@@ -155,7 +155,7 @@
   function ring(namn, tel, t, cls) { var r = tel.replace(/[^0-9+]/g, ""); return namn || r ? '<div class="vl-r ' + cls + '"><small>' + t + "</small><b>" + esc(namn || t) + "</b>" + (r.length > 4 ? '<a class="btn pri wide" href="tel:' + esc(r) + '">Ring ' + esc(tel) + "</a>" : "") + "</div>" : ""; }
   V.vakt = function (arg) {
     var p = vp = las(arg || "");
-    if (!p) return '<div class="wrap"><header class="page-head"><span class="eyebrow">Vaktkort</span><h1>Länken gick inte att läsa.</h1><p class="lead">Be om en ny länk. Ibland klipps långa länkar av när de skickas.</p><div class="acts"><a class="btn pri" href="#hem">Till startsidan</a></div></header></div>';
+    if (!p) return '<div class="wrap"><header class="page-head bruten"><span class="eyebrow">Vaktkort</span><h1>Länken gick inte att läsa.</h1><p class="lead">Be om en ny länk. Ibland klipps långa länkar av när de skickas.</p><div class="acts"><a class="btn pri" href="#hem">Till startsidan</a></div></header></div>';
     var n = esc(p.name), g = gjort(nyckel(p)), l = att(p), nr = l.filter(function (x) { return g[x[0]]; }).length, rad = function (k, h) { return p.c[k] ? '<div class="vk-row"><dt>' + h + "</dt><dd>" + esc(p.c[k]) + "</dd></div>" : ""; };
     return '<div class="wrap vl"><header class="vl-h"><span class="vl-av">' + A.pet({ species: p.species, breed: p.breed, coat: p.coat }, { noShadow: 1 }) + '</span><div><span class="eyebrow">Vaktkort</span><h1>Du passar ' + n + ".</h1><p>" + [A.ras(p.species, p.breed).n, p.born ? T.age(p) : "", p.weight ? sv(p.weight) + " kg" : ""].filter(Boolean).map(esc).join(", ") + "</p></div></header>" +
       (p.allergy.length ? '<p class="vk-al vl-al">Tål inte ' + esc(p.allergy.join(", ")) + ".</p>" : "") +
