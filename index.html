@@ -85,6 +85,7 @@
 
 <!-- web.js först: adressen kan ha bytts när resten av sidan har körts, och då pekar relativa sökvägar fel -->
 <script src="assets/web.js" defer></script>
+<script>if(!/^#./.test(location.hash)){var l=document.createElement("link");l.rel="preload";l.as="image";l.type="image/webp";if(matchMedia("(orientation: portrait)").matches)l.href="assets/img/hero-start-m.webp";else{l.imageSrcset="assets/img/hero-start.webp 1920w, assets/img/hero-start-1440.webp 2560w, assets/img/hero-start-4k.webp 3840w";l.imageSizes="100vw";l.href="assets/img/hero-start.webp"}document.head.appendChild(l)}</script>
 <script src="assets/art.js"></script>
 <script src="assets/config.js"></script>
 <script src="assets/adress.js"></script>

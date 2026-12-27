@@ -233,7 +233,7 @@
   function stPet() { return cur(); }
   /* ett ben till hunden, en rund bricka till katten, tills kunden väljer själv */
   function stForm() { return st.shape || (cur().species === "katt" ? "rund" : "ben"); }
-  function stTxt() { return st.text === null ? stPet().name : st.text; }
+  function stTxt() { return st.text === null ? T.kortNamn(stPet().name, st.tab === "skal" ? 12 : 10) : st.text; }
   /* ID-brickan: en bricka i metall som svävar, lutar sig mot pekaren och går att vända */
   var TAGM = [
     ["#F6F8F9", "#C9CED3", "#98A1A9", "#E6EAEC", "#B1B9C0", "#454C53", "rgba(255,255,255,.7)"],

@@ -3158,6 +3158,12 @@ h2.h3{font-size:21px;line-height:1.2;letter-spacing:0}
   .shop-page .phx.has-art>.phx-art{height:100px}.shop-page .phx-disc{width:100px}.shop-page .phx-ring,.shop-page .phx-art>.stk{display:none}.shop-page .phx-cut{width:92px;max-height:98px}.shop-page .phx h1{font-size:40px}
 }
 
+/* Runda 69: plats för ringen över Å och prickarna över Ä och Ö */
+.pass h2,.pass-card h2,.acct-card h2{line-height:1.18;margin-top:.16em}
+.fav.pd-dela{position:static;border:1.5px solid var(--line);width:48px;height:48px;flex:none}
+.fav.pd-dela svg{fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+@media (max-width:360px){#pdMain{padding-inline:10px;font-size:14.5px;white-space:nowrap}}
+
 /* Webbversionen: installationskort */
 #installCard{position:fixed;z-index:80;left:50%;transform:translateX(-50%);bottom:24px;width:min(440px,calc(100% - 24px));display:flex;align-items:center;gap:12px;padding:12px 12px 12px 14px;background:var(--panel);border:1px solid var(--line);border-radius:18px;box-shadow:0 18px 40px -18px rgba(14,42,30,.45);animation:icIn .4s ease both}
 #installCard img{border-radius:11px;flex:none}

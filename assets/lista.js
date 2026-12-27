@@ -96,6 +96,12 @@
     var done = false; try { await navigator.clipboard.writeText(url); done = true; } catch (e) { }
     rlink = url; toast(done ? ok : "Kopiera länken och skicka den."); return true;
   }
+  /* dela en enskild produkt: telefonens delningsmeny, annars kopieras länken */
+  T.ACT.pdDela = async function (el) {
+    var p = prod(el.dataset.id); if (!p) return; var url = window.TUFSA_ADR.abs("p-" + p.id), text = "Titta på " + p.n + " hos Tufsa.";
+    if (navigator.share) { try { await navigator.share({ title: p.n, text: text, url: url }); return; } catch (e) { if (e && e.name === "AbortError") return; } }
+    try { await navigator.clipboard.writeText(url); toast("Länken till " + p.n + " är kopierad."); } catch (e) { toast("Kopiera adressen i webbläsaren och skicka den."); }
+  };
   T.pollBtn = function () { return pollable().length > 1 ? '<button class="btn sun sm" data-act="roNew">Låt familjen rösta</button>' : ""; };
   T.pollBox = function () {
     var o = latest(); if (!o) return ""; var n = o.v.length, top = lead(o);

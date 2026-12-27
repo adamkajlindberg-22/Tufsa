@@ -86,10 +86,13 @@ function sida(o, rot) {
     `<meta name="twitter:card" content="summary_large_image">`,
     `<script type="application/ld+json" id="ld">${ld ? JSON.stringify(ld).replace(/</g, "\\u003c") : ""}</script>`
   ].join("\n");
+  /* startbilden hämtas medan koden körs, inte först efteråt. Bara när startsidan visas: en länk som slutar på #p-... öppnar en annan sida.
+     Samma bilder och storlekar som i app.js. */
+  const hb = rot + "assets/img/hero-start", forst = o.k !== "hem" ? "" : `<script>if(!/^#./.test(location.hash)){var l=document.createElement("link");l.rel="preload";l.as="image";l.type="image/webp";if(matchMedia("(orientation: portrait)").matches)l.href="${hb}-m.webp";else{l.imageSrcset="${hb}.webp 1920w, ${hb}-1440.webp 2560w, ${hb}-4k.webp 3840w";l.imageSizes="100vw";l.href="${hb}.webp"}document.head.appendChild(l)}</script>\n`;
   return mall.replace('<html lang="sv">', () => `<html lang="sv" data-rot="${rot || "./"}">`)
     .replace(/(href|src)="((?:assets|icons)\/[^"]*|manifest\.webmanifest)"/g, (_, a, u) => `${a}="${rot}${u}"`)
     .replace(/href="#(?!main")([^"]+)"/g, (_, k) => `href="${l(k)}"`)
-    .replace("<!--huvud-->", () => huvud).replace("<!--innehall-->", () => (o.k === "saknas" ? "" : innehall(o, l)));
+    .replace("<!--huvud-->", () => huvud).replace(/<script src="[^"]*assets\/art\.js"/, (m) => forst + m).replace("<!--innehall-->", () => (o.k === "saknas" ? "" : innehall(o, l)));
 }
 
 /* ---------- skriv ---------- */
