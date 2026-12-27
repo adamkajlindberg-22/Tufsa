@@ -213,7 +213,7 @@
 
 
   /* ---------- GÖR DET PERSONLIGT ---------- */
-  var st = { tab: "bricka", shape: "ben", ci: 0, text: null, text2: "", style: "renassans", medium: "portratt-poster" };
+  var st = { tab: "bricka", shape: "", ci: 0, text: null, text2: "", style: "renassans", medium: "portratt-poster" };
   var STY = [["renassans", "Renässans"], ["akvarell", "Akvarell"], ["superhjalte", "Superhjälte"]];
   ACT.studioThis = function (el) { st.tab = el.dataset.tab; st.ci = +el.dataset.ci || 0; if (/^portratt-/.test(el.dataset.medium || "")) st.medium = el.dataset.medium; st.text = null; T.go("personligt"); };
   ACT.stTab = function (el) { st.tab = el.dataset.v; st.ci = 0; st.text = null; st.flip = false; render(); };
@@ -230,7 +230,9 @@
   ACT.tagFlip = function (el) { st.flip = !st.flip; el.setAttribute("aria-pressed", st.flip); el.classList.add("flipping"); setTimeout(function () { el.classList.remove("flipping"); }, 950); };
   function stProd() { return stP(st.tab === "bricka" ? "id-bricka" : st.tab === "skal" ? "namnskal" : st.tab === "paket" ? "fodelsedagspaket" : st.medium); }
   function stP(id) { return prod(id) || T.exProd(id); }
-  function stPet() { return st.tab === "skal" || st.tab === "portratt" || st.tab === "paket" ? cur() : T.petFor("hund"); }
+  function stPet() { return cur(); }
+  /* ett ben till hunden, en rund bricka till katten, tills kunden väljer själv */
+  function stForm() { return st.shape || (cur().species === "katt" ? "rund" : "ben"); }
   function stTxt() { return st.text === null ? stPet().name : st.text; }
   /* ID-brickan: en bricka i metall som svävar, lutar sig mot pekaren och går att vända */
   var TAGM = [
@@ -260,7 +262,7 @@
     var p = stProd(), c = stPet(); if (st.ci >= p.col.length) st.ci = 0;
     if (st.tab === "bricka") {
       var m = TAGM[st.ci] || TAGM[0], name = (stTxt() || " ").toUpperCase();
-      return '<button type="button" class="tag3d" data-act="tagFlip" aria-pressed="' + !!st.flip + '" aria-label="ID-bricka med texten ' + esc(name) + '. Vänd brickan för att se telefonnumret."><span class="tag3d-in"><span class="tface">' + tagFace(0, st.shape, m, name) + '</span><span class="tface tback">' + tagFace(1, st.shape, m, st.text2 || "070-000 00 00") + '</span></span></button><i class="tag-sh"></i><span class="tag-hint">Tryck på brickan för att vända den</span>';
+      return '<button type="button" class="tag3d" data-act="tagFlip" aria-pressed="' + !!st.flip + '" aria-label="ID-bricka med texten ' + esc(name) + '. Vänd brickan för att se telefonnumret."><span class="tag3d-in"><span class="tface">' + tagFace(0, stForm(), m, name) + '</span><span class="tface tback">' + tagFace(1, stForm(), m, st.text2 || "070-000 00 00") + '</span></span></button><i class="tag-sh"></i><span class="tag-hint">Tryck på brickan för att vända den</span>';
     }
     if (st.tab === "skal") {
       var b = T.exProd("sten-skal"), ink = st.ci ? "rgba(255,249,236,.66)" : "rgba(78,66,54,.7)", hi = st.ci ? "rgba(0,0,0,.35)" : "rgba(255,255,255,.4)", t = (stTxt() || " ").toUpperCase();
@@ -268,12 +270,12 @@
     }
     if (st.tab === "paket") return '<img src="' + T.psrc(p, st.ci, 1) + '" alt="' + esc(p.n) + " i " + esc(p.col[st.ci].n) + '"><span class="ai-stamp">Innehållet väljs efter ' + esc(gen(c.name)) + " Djurpass</span>";
     if (st.tab === "portratt") { var sn = STY.filter(function (s) { return s[0] === st.style; })[0][1].toLowerCase(); return '<img src="' + T.psrc(p, 0, 1) + '" alt="' + esc(p.n) + ', exempelbild"><span class="ai-stamp">Exempelbild. Ditt porträtt görs i ' + sn + "</span>"; }
-    return art(p, st.ci, c, { label: "Förhandsvisning av " + p.n }, { text: stTxt() || " ", text2: st.text2, shape: st.shape, style: st.style });
+    return art(p, st.ci, c, { label: "Förhandsvisning av " + p.n }, { text: stTxt() || " ", text2: st.text2, shape: stForm(), style: st.style });
   }
   ACT.stAdd = function () { var p = stProd(), n = st.tab === "bricka" ? "Text: " + (stTxt() || "").toUpperCase() + (st.text2 ? " · " + st.text2 : "") : st.tab === "skal" ? "Text: " + stTxt() : st.tab === "portratt" ? STY.filter(function (s) { return s[0] === st.style; })[0][1] + " · " + cur().name : "För " + cur().name; T.addCart(p.id, st.ci, null, n); };
   V.personligt = function () {
     var p = stProd(), c = stPet(), ctrl;
-    if (st.tab === "bricka") ctrl = "<div><b style=\"font-size:13.5px\">Form</b>" + chips("stSet\" data-k=\"shape", [["ben", "Ben"], ["rund", "Rund"], ["hjarta", "Hjärta"]], st.shape) + '</div><div class="row"><label class="f" for="stT">Namn, högst 10 tecken<input class="field" id="stT" maxlength="10" data-on="stText" data-k="text" value="' + esc(stTxt()) + '"></label><label class="f" for="stT2">Telefon på baksidan<input class="field" id="stT2" maxlength="14" inputmode="tel" data-on="stText" data-k="text2" value="' + esc(st.text2) + '" placeholder="070-000 00 00"></label></div>';
+    if (st.tab === "bricka") ctrl = "<div><b style=\"font-size:13.5px\">Form</b>" + chips("stSet\" data-k=\"shape", [["ben", "Ben"], ["rund", "Rund"], ["hjarta", "Hjärta"]], stForm()) + '</div><div class="row"><label class="f" for="stT">Namn, högst 10 tecken<input class="field" id="stT" maxlength="10" data-on="stText" data-k="text" value="' + esc(stTxt()) + '"></label><label class="f" for="stT2">Telefon på baksidan<input class="field" id="stT2" maxlength="14" inputmode="tel" data-on="stText" data-k="text2" value="' + esc(st.text2) + '" placeholder="070-000 00 00"></label></div>';
     else if (st.tab === "skal") ctrl = '<label class="f" for="stT">Namn på skålen, högst 12 tecken<input class="field" id="stT" maxlength="12" data-on="stText" data-k="text" value="' + esc(stTxt()) + '"></label>';
     else if (st.tab === "portratt") ctrl = "<div><b style=\"font-size:13.5px\">Stil</b>" + chips("stSet\" data-k=\"style", STY, st.style) + "</div><div><b style=\"font-size:13.5px\">Format</b>" + chips("stSet\" data-k=\"medium", [["portratt-poster", "Poster · " + kr(stP("portratt-poster").pr)], ["portratt-canvas", "Canvas · " + kr(stP("portratt-canvas").pr)], ["portratt-mugg", "Mugg · " + kr(stP("portratt-mugg").pr)]], st.medium) + '</div><p class="note">Porträttet skapas av en bildmodell från ditt foto av ' + esc(c.name) + ". Du får tre förslag och godkänner bilden innan vi trycker.</p>";
     else ctrl = '<ul class="ticks"><li>Godis utan ' + (c.allergy.length ? esc(c.allergy.join(" och ")) : "vanliga allergener om du anger dem i Djurpasset") + '.</li><li>Leksak i rätt storlek för ' + sv(c.weight) + ' kg.</li><li>Bandana och partyhatt.</li><li>En bild på ' + esc(c.name) + " i partyhatt att dela.</li></ul>";
@@ -319,6 +321,8 @@
   function spSize(p) { if (!p.sizes) return null; if (p.sz === "weight") return sp.size; var m = { S: "XS", M: "S", L: "M" }[sp.size]; return p.sizes.indexOf(m) >= 0 ? m : p.sizes[0]; }
   ACT.spAdd = function () { var n = 0; spItems().forEach(function (i) { if (!sp.off[i[0]]) { var p = prod(i[0]); T.addCart(p.id, 0, spSize(p), null, true); n++; } }); toast(n + " produkter ligger i varukorgen"); };
   V.start = function () {
+    /* har kunden bara katt börjar sidan med kattungen */
+    if (!sp.vald) { sp.vald = 1; if (S.pets.length && cur().species === "katt") sp.species = "katt"; }
     var items = spItems(), hund = sp.species === "hund", tot = items.reduce(function (a, i) { return a + (sp.off[i[0]] ? 0 : prod(i[0]).pr); }, 0);
     function ch(k, list) { return chips("spSet\" data-k=\"" + k, list, sp[k]); }
     if (!items.length) return '<div class="wrap">' + head(hund ? "Valpstart" : "Kattungestart", "Allt till första månaden.", "Startpaketet fylls på när varorna är i lager. Så länge hittar du allt i butiken.") + '<div class="ctas"><a class="btn pri" href="#butik/' + sp.species + '">Till butiken</a><a class="btn ghost" href="#journal/valp">Läs guiden om första veckan</a></div><div class="block tight"></div></div>';

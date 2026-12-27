@@ -252,7 +252,9 @@
   /* ---------- vyn ---------- */
   var CAM = '<svg viewBox="0 0 24 24"><path d="M4 8h3l1.500-2h7L17 8h3v11H4z"/><circle cx="12" cy="13.200" r="3.400"/></svg>';
   function chips(act, l, sel) { return '<div class="chips">' + l.map(function (o) { return '<button type="button" class="chip" data-act="' + act + '" data-v="' + esc(o[0]) + '" aria-pressed="' + (String(sel) === String(o[0])) + '">' + esc(o[1]) + "</button>"; }).join("") + "</div>"; }
-  function demo() { return '<figure class="hm-demo" aria-hidden="true"><img class="room" src="' + T.IMG + 'room-900.webp" alt=""><i class="a4"></i><span class="mline a4l"><b>A4 · 29,7 cm</b></span><img class="bed" src="' + T.IMG + 'c-moln-badd.webp" alt=""><span class="mline bedl"><b>110 cm</b></span><span class="tag">' + (T.live() ? "Hundbädd" : "Moln hundbädd") + ', storlek L</span><span class="ok">Får plats</span></figure>'; }
+  /* kattägare börjar med klösträdet, inte hundbädden */
+  function forval() { if (hm.fv) return; hm.fv = 1; if (!hm.from && hm.pid === "moln-badd" && S.pets.length && T.cur().species === "katt" && prod("tall-klostrad") && T.hemma.can("tall-klostrad")) { hm.pid = "tall-klostrad"; hm.ci = 0; hm.sz = null; } }
+  function demo() { forval(); if (S.pets.length && T.cur().species === "katt") return '<figure class="hm-demo trad" aria-hidden="true"><img class="room" src="' + T.IMG + 'room-900.webp" alt=""><i class="a4"></i><span class="mline a4l"><b>A4 · 29,7 cm</b></span><img class="bed" src="' + T.IMG + 'c-tall-klostrad.webp" alt=""><span class="tag">' + (T.live() ? "Klösträd" : "Tall klösträd") + ', 148 cm</span><span class="ok">Får plats</span></figure>'; return '<figure class="hm-demo" aria-hidden="true"><img class="room" src="' + T.IMG + 'room-900.webp" alt=""><i class="a4"></i><span class="mline a4l"><b>A4 · 29,7 cm</b></span><img class="bed" src="' + T.IMG + 'c-moln-badd.webp" alt=""><span class="mline bedl"><b>110 cm</b></span><span class="tag">' + (T.live() ? "Hundbädd" : "Moln hundbädd") + ', storlek L</span><span class="ok">Får plats</span></figure>'; }
   function start() {
     var out = !T.acct.isIn() && left() <= 0;
     var pk = hm.from && prod(hm.from);

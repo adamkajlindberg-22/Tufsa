@@ -62,7 +62,7 @@
       var ks = Object.keys(p.dim), sz = ks.indexOf(vald) >= 0 ? vald : ks.indexOf(f.size) >= 0 ? f.size : ks[0], d = p.dim[sz];
       return '<section class="pdp-sk sk-rum"><div class="sk-h"><h2>Så stor är den bredvid ' + esc(w.name) + "</h2><p>" + (ks.length > 1 ? "Storlek " + esc(sz) + ": " : "") + d.map(sv).join(" × ") + ' cm.</p></div>' + scen(p, w, sz, ci) + '<p class="note">' + esc(w.name) + " är ritad efter sin vikt, " + sv(+w.weight || 0) + " kg, så höjden är ungefärlig.</p></section>";
     }
-    var s = p.wear || p.sz ? skalan(p, w, vald, f) : "";
+    var s = (p.wear || p.sz) && !f.annan ? skalan(p, w, vald, f) : "";
     return s ? '<section class="pdp-sk sk-mat">' + s + "</section>" : "";
   };
   /* ---------- bilden i helskärm ---------- */

@@ -5,7 +5,7 @@
   var T = window.T, RE = /(?:^|\/)([pc])-(id-bricka|namnskal)(-c[1-3])?(-480|-1400|-320|-tom)?\.webp(?:$|\?)/, minne = {}, vantar = {};
   /* mitt x, mitt y, versalhöjd, största bredd: som andel av bildens bredd och höjd */
   var PLATS = { "p-id-bricka": [.4843, .496, .034, .158, .1], "c-id-bricka": [.499, .582, .058, .64, .1], "p-namnskal": [.501, .5675, .0165, .2, .3], "c-namnskal": [.505, .534, .064, .4, .3] };
-  function namn(typ) { var c = typ === "id-bricka" ? T.petFor("hund") : T.cur(); return c && !c.ex ? String(c.name).trim().toUpperCase().slice(0, 12) : ""; }
+  function namn(typ) { var c = T.cur(); return c && !c.ex ? String(c.name).trim().toUpperCase().slice(0, 12) : ""; }
   /* bilden packas upp utanför sidans egen tråd när webbläsaren kan det */
   function bild(src) { return window.createImageBitmap && window.fetch ? fetch(src).then(function (r) { if (!r.ok) throw 0; return r.blob(); }).then(function (b) { return createImageBitmap(b); }).catch(function () { return bildEl(src); }) : bildEl(src); }
   function bildEl(src) { return new Promise(function (ok, nej) { var i = new Image(); i.onload = function () { (i.decode ? i.decode() : Promise.resolve()).then(function () { ok(i); }, function () { ok(i); }); }; i.onerror = nej; i.src = src; }); }

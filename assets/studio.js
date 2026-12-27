@@ -98,7 +98,7 @@
   function demoEx(ph) { return !live() && !T.live() && !!ph.ex; }
   /* storleken gäller alltid kundens eget husdjur, även när bilden visar ett exempeldjur */
   /* eget foto utan Djurpass: då vet vi inga mått, och exempeldjurets storlek får aldrig hamna i varukorgen */
-  function noPass(ph) { return !ph.ex && !T.S.pets.some(function (x) { return x.id === ph.pet || x.species === spOf(ph); }); }
+  function noPass(ph) { return (!ph.ex || T.S.pets.length > 0) && !T.S.pets.some(function (x) { return x.id === ph.pet || x.species === spOf(ph); }); }
   function sizeFor(p, ph) { return p.sizes && !noPass(ph) ? T.fit(p, sizePet(ph)).size : ""; }
   function sizePet(ph) { return ph.ex ? T.petFor(ph.sp) : petOf(ph); }
   /* utan frilagd bild går en produkt från Shopify ändå att prova när AI:n är påkopplad: AI:n ritar in den från produktfotot */
@@ -529,13 +529,18 @@
   /* ---------- startsidan: före och efter med riktiga AI-bilder ---------- */
   var HOME = [["doris", "nord-sele", "Nord Y-sele"], ["doris", "rimfrost-tacke", "Rimfrost vintertäcke"], ["doris", "skur-regnjacka", "Skur regnjacka"], ["rum", "tall-klostrad", "Tall klösträd"], ["rum", "moln-badd", "Moln hundbädd"]];
   var GEN = ["Sele", "Vintertäcke", "Regnjacka", "Klösträd", "Hundbädd"]; /* exempelprodukternas namn används inte i en riktig butik */
+  /* kattägare får se kattens saker först */
+  var HOMEK = [["rum", "tall-klostrad", "Tall klösträd"], ["rum", "klatter-hylla", "Klätter vägghylla"], ["rum", "bulle-badd", "Bulle kattbädd"], ["rum", "stubbe-klostrad", "Stubbe klösträd"]], GENK = ["Klösträd", "Vägghylla", "Kattbädd", "Litet klösträd"];
+  function hkatt() { return !T.isEx() && T.cur().species === "katt"; }
+  function hlista() { return hkatt() ? HOMEK : HOME; }
+  function hnamn(i) { var l = hlista(); return T.live() ? (hkatt() ? GENK : GEN)[i] : l[i][2]; }
   var hk = 0;
-  function homeFig() { var h = HOME[hk]; return '<div class="ai-stage ai-cmp" id="aihFig" style="aspect-ratio:1600/1067;--s:50%"><img class="ai-before" src="' + IMG + "ai-" + h[0] + '-fore.webp" alt="Före"><img class="ai-after" src="' + IMG + "ai-" + h[0] + "-" + h[1] + '.webp" alt="Efter: ' + esc(T.live() ? GEN[hk] : h[2]) + ' inlagd med AI"><span class="ai-lab l">Före</span><span class="ai-lab r">Efter</span><i class="ai-bar" aria-hidden="true"><b></b></i><input class="ai-range" type="range" min="0" max="100" value="50" data-on="shotSlide" aria-label="Jämför före och efter"></div>'; }
-  ACT.aihPick = function (el) { hk = +el.dataset.n; var me = hk, h = HOME[me]; warm(IMG + "ai-" + h[0] + "-fore.webp", function () { warm(IMG + "ai-" + h[0] + "-" + h[1] + ".webp", function () { var f = $("#aihFig"); if (!f || me !== hk) return; var t = document.createElement("div"); t.innerHTML = homeFig(); t = t.firstChild; t.setAttribute("data-rort", ""); f.replaceWith(t); if (!calmC.matches) t.classList.add("ai-reveal"); }); }); $$("[data-act=aihPick]").forEach(function (b) { b.setAttribute("aria-pressed", +b.dataset.n === hk); }); };
+  function homeFig() { var h = hlista()[hk] || hlista()[hk = 0]; return '<div class="ai-stage ai-cmp" id="aihFig" style="aspect-ratio:1600/1067;--s:50%"><img class="ai-before" src="' + IMG + "ai-" + h[0] + '-fore.webp" alt="Före"><img class="ai-after" src="' + IMG + "ai-" + h[0] + "-" + h[1] + '.webp" alt="Efter: ' + esc(hnamn(hk)) + ' inlagd med AI"><span class="ai-lab l">Före</span><span class="ai-lab r">Efter</span><i class="ai-bar" aria-hidden="true"><b></b></i><input class="ai-range" type="range" min="0" max="100" value="50" data-on="shotSlide" aria-label="Jämför före och efter"></div>'; }
+  ACT.aihPick = function (el) { hk = +el.dataset.n; var me = hk, h = hlista()[me]; warm(IMG + "ai-" + h[0] + "-fore.webp", function () { warm(IMG + "ai-" + h[0] + "-" + h[1] + ".webp", function () { var f = $("#aihFig"); if (!f || me !== hk) return; var t = document.createElement("div"); t.innerHTML = homeFig(); t = t.firstChild; t.setAttribute("data-rort", ""); f.replaceWith(t); if (!calmC.matches) t.classList.add("ai-reveal"); }); }); $$("[data-act=aihPick]").forEach(function (b) { b.setAttribute("aria-pressed", +b.dataset.n === hk); }); };
   T.aiHome = function () {
     var c = T.cur();
-    return '<section class="block aih" aria-label="Provrummet"><div class="wrap"><div class="aih-in rv"><div class="aih-fig">' + homeFig() + '</div><div class="aih-txt stack"><span class="eyebrow">Provrummet</span><h2>Se skillnaden innan du köper.</h2><p class="lead">Dra i bilden. I Provrummet byter du plagg och färg, lägger in ett foto av ' + esc(T.isEx() ? "ditt eget husdjur" : c.name) + " och ställer bädden i ditt eget rum, i rätt storlek.</p>" +
-      '<div class="chips">' + HOME.map(function (h, i) { return '<button type="button" class="chip" data-act="aihPick" data-n="' + i + '" aria-pressed="' + (i === hk) + '">' + esc(T.live() ? GEN[i] : h[2]) + "</button>"; }).join("") + '</div><div class="acts"><a class="btn pri" href="#provrummet">Prova på husdjuret</a><a class="btn ghost" href="#provrummet/rummet">Prova i rummet</a></div></div></div></div></section>';
+    return '<section class="block aih" aria-label="Provrummet"><div class="wrap"><div class="aih-in rv"><div class="aih-fig">' + homeFig() + '</div><div class="aih-txt stack"><span class="eyebrow">Provrummet</span><h2>Se skillnaden innan du köper.</h2><p class="lead">Dra i bilden. I Provrummet byter du plagg och färg, lägger in ett foto av ' + esc(T.isEx() ? "ditt eget husdjur" : c.name) + " och ställer " + (hkatt() ? "klösträdet" : "bädden") + " i ditt eget rum, i rätt storlek.</p>" +
+      '<div class="chips">' + hlista().map(function (h, i) { return '<button type="button" class="chip" data-act="aihPick" data-n="' + i + '" aria-pressed="' + (i === hk) + '">' + esc(hnamn(i)) + "</button>"; }).join("") + '</div><div class="acts"><a class="btn pri" href="#provrummet">Prova på husdjuret</a><a class="btn ghost" href="#provrummet/rummet">Prova i rummet</a></div></div></div></div></section>';
   };
   T.aiHas = function (c) { return !!c.photo || UP.some(function (p) { return p.pet === c.id; }); };
   T.aiCount = function () { return SH.length; };
