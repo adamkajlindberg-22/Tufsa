@@ -172,9 +172,9 @@
 (function () {
   "use strict";
   var $ = T.$, $$ = T.$$, esc = T.esc, ACT = T.ACT, om = T.om, toast = T.toast, gen = T.gen, TMP = {}, DAG = 864e5;
-  var TYP = [["krak", "Kräkning", 1], ["mage", "Lös mage", 1], ["klada", "Klåda", 1], ["halta", "Hälta", 1], ["mat", "Äter dåligt", 1], ["trott", "Trött", 1], ["med", "Medicin", 0], ["vet", "Veterinärbesök", 0], ["vacc", "Vaccin", 0], ["annat", "Annat", 0]];
+  var TYP = [["krak", "Kräkning", 1], ["mage", "Lös mage", 1], ["klada", "Klåda", 1], ["halta", "Hälta", 1], ["mat", "Äter dåligt", 1], ["trott", "Trött", 1], ["med", "Medicin", 0], ["vet", "Veterinärbesök", 0], ["vacc", "Vaccin", 0], ["and", "Andning i vila", 0], ["annat", "Annat", 0]];
   var MON = ["januari", "februari", "mars", "april", "maj", "juni", "juli", "augusti", "september", "oktober", "november", "december"], st = { t: "", alla: false };
-  function typ(k) { return TYP.filter(function (x) { return x[0] === k; })[0] || TYP[9]; }
+  function typ(k) { return TYP.filter(function (x) { return x[0] === k; })[0] || TYP[10]; }
   function idag() { return om.iso(om.today()); }
   function sedan(d) { return Math.round((om.today() - om.parse(d)) / DAG); }
   function datum(d) { var x = om.parse(d), n = sedan(d); return n === 0 ? "I dag" : n === 1 ? "I går" : x.getDate() + " " + MON[x.getMonth()] + (x.getFullYear() !== new Date().getFullYear() ? " " + x.getFullYear() : ""); }
@@ -190,6 +190,8 @@
   function monster(pet) {
     var tre = rakna(pet, 2), tva = rakna(pet, 14), n = pet.name, l = TYP.filter(function (x) { return x[2] && tva[x[0]] >= 3; }).map(function (x) { return x[1].toLowerCase() + " " + tva[x[0]] + " gånger"; });
     if ((tre.krak || 0) + (tre.mage || 0) >= 3) return ["r", "Ring veterinären i dag.", "Kräkningar eller lös mage flera gånger på kort tid kan torka ut " + n + "."];
+    var hog = lista(pet).filter(function (x) { return x.t === "and" && x.v > 30 && sedan(x.d) <= 7; }).length;
+    if (hog >= 2) return ["r", "Andningen i vila har varit över 30 flera gånger.", "Ring veterinären och berätta vad du har räknat."];
     return l.length ? ["g", l.join(" och ").replace(/^./, function (m) { return m.toUpperCase(); }) + " på två veckor.", "Det är värt att fråga veterinären om. Ta med dagboken."] : null;
   }
   function grund(pet) { return [T.breedName(pet), String(pet.weight).replace(".", ",") + " kg", T.age(pet)].filter(Boolean).join(", ") + "."; }
@@ -200,14 +202,37 @@
     var c = om.care(pet), v = (pet.vikt || []).slice(-8), ut = [];
     if (pet.allergy && pet.allergy.length) ut.push(["Tål inte", pet.allergy.join(", ")]); if (c.med) ut.push(["Mediciner", c.med]); if (c.chip) ut.push(["Chipnummer", c.chip]);
     if (v.length > 1) ut.push(["Vikt", v.map(function (x) { return String(x.kg).replace(".", ",") + " kg (" + datum(x.d).toLowerCase() + ")"; }).join(", ")]);
+    var an = lista(pet).filter(function (x) { return x.t === "and" && x.v; }).slice(-5); if (an.length) ut.push(["Andning i vila", an.map(function (x) { return x.v + " (" + datum(x.d).toLowerCase() + ")"; }).join(", ")]);
     return ut;
   }
+
+  /* andetag i vila: tryck vid varje andetag i 30 sekunder. 15–30 i minuten är normalt i vila för både hund och katt (VCA Animal Hospitals). */
+  var TAG = '<svg viewBox="0 0 48 48" aria-hidden="true">' + T.PAW + "</svg>", TID = 30, an = { l: "", n: 0, act: "", ur: 0 };
+  function anSvar(v, n) { return v > 30 ? "Det är högt i vila. Räkna igen om en stund, när " + n + " har sovit. Är det fortfarande över 30 ringer du veterinären." : v < 15 ? "Det är lågt. Räkna en gång till, så att du inte missade något andetag." : "Det är inom det normala. I vila tar hundar och katter 15–30 andetag i minuten."; }
+  function anInne(pet) {
+    var n = esc(pet.name), v = an.n * (60 / TID); if (an.act !== pet.id) { clearInterval(an.ur); an = { l: "", n: 0, act: pet.id, ur: 0 }; }
+    if (an.l === "gar") return '<div class="an-r"><button type="button" class="an-k" data-act="anTryck" aria-label="Ett andetag"><span class="an-t">' + TAG + '<b id="anN">' + an.n + '</b></span></button></div><p class="an-s"><b id="anS">' + TID + "</b> sekunder kvar. Tryck varje gång bröstkorgen höjs.</p>" + '<button type="button" class="linkbtn" data-act="anStopp">Avbryt</button>';
+    if (an.l === "klar") return '<p class="an-v' + (v > 30 ? " hog" : "") + '"><b>' + v + "</b> andetag i minuten</p><p>" + anSvar(v, n) + '</p><div class="acts"><button type="button" class="btn pri" data-act="anSpar">Spara i dagboken</button><button type="button" class="btn ghost" data-act="anBorja">Räkna igen</button></div>';
+    return "<p>Snabb andning i vila kan vara ett tidigt tecken på att något är fel med hjärtat eller lungorna. Vänta tills " + n + ' sover eller ligger stilla. Det tar en halv minut.</p><button type="button" class="btn pri" data-act="anBorja">Börja räkna</button>';
+  }
+  function anPanel(pet) { return '<section class="panel stack an" id="anP" aria-labelledby="anH"><h2 id="anH">Räkna andetagen</h2><div class="an-in" id="anI">' + anInne(pet) + '</div><p class="note">Andas ' + esc(pet.name) + ' tungt eller ansträngt ringer du direkt, oavsett siffran. Fakta från <a href="https://vcahospitals.com/know-your-pet/home-breathing-rate-evaluation" target="_blank" rel="noopener">VCA Animal Hospitals</a>.</p></section>'; }
+  function anRita(f) { var b = $("#anI"); if (!b) return; b.innerHTML = anInne(T.cur()); var e = f && $(f, b); if (e) e.focus({ preventScroll: true }); }
+  ACT.anBorja = function () {
+    clearInterval(an.ur); an.l = "gar"; an.n = 0; an.t0 = Date.now(); anRita("[data-act=anTryck]");
+    an.ur = setInterval(function () {
+      var kvar = Math.max(0, TID - (Date.now() - an.t0) / 1000), s = $("#anS"), k = $(".an-k"); if (!s) { clearInterval(an.ur); an.l = ""; return; }
+      s.textContent = Math.ceil(kvar); k.style.setProperty("--p", ((1 - kvar / TID) * 100).toFixed(1) + "%"); if (kvar <= 0) { clearInterval(an.ur); an.l = "klar"; if (navigator.vibrate) try { navigator.vibrate([30, 60, 30]); } catch (e) { } anRita("[data-act=anSpar]"); }
+    }, 200);
+  };
+  ACT.anTryck = function (el) { if (an.l !== "gar") return; an.n++; $("#anN").textContent = an.n; if (navigator.vibrate) try { navigator.vibrate(8); } catch (e) { } el.classList.remove("ny"); void el.offsetWidth; el.classList.add("ny"); };
+  ACT.anStopp = function () { clearInterval(an.ur); an.l = ""; anRita("[data-act=anBorja]"); };
+  ACT.anSpar = function () { var pet = T.cur(), v = an.n * (60 / TID), x = { id: "d" + Date.now().toString(36), d: idag(), t: "and", n: v + " andetag i minuten.", v: v }; if (!an.n) { toast("Inga andetag räknade än"); return; } lista(pet).push(x); an.l = ""; an.n = 0; efter(); toast("Andningen är sparad i dagboken", function () { ut(pet, x.id); efter(); }); };
   T.dagbok = function (pet) {
     var l = sorterad(pet), vr = vetrad(pet), n = esc(pet.name), m = monster(pet), r = rakna(pet, 90), vis = st.alla ? l : l.slice(0, 8), man = "";
-    return '<div class="om-grid db"><form class="panel stack db-form" data-act="dbSpar" novalidate><h2>Vad har hänt?</h2><p class="note">Skriv upp det när det händer. Nästa gång veterinären frågar hur länge och hur ofta har du svaret.</p>' +
-      '<div class="chips db-typ" role="group" aria-label="Vad det gäller">' + TYP.map(function (x) { return '<button type="button" class="chip" data-act="dbTyp" data-v="' + x[0] + '" aria-pressed="' + (st.t === x[0]) + '">' + x[1] + "</button>"; }).join("") + "</div>" +
+    return '<div class="om-grid db"><div class="stack"><form class="panel stack db-form" data-act="dbSpar" novalidate><h2>Vad har hänt?</h2><p class="note">Skriv upp det när det händer. Nästa gång veterinären frågar hur länge och hur ofta har du svaret.</p>' +
+      '<div class="chips db-typ" role="group" aria-label="Vad det gäller">' + TYP.filter(function (x) { return x[0] !== "and"; }).map(function (x) { return '<button type="button" class="chip" data-act="dbTyp" data-v="' + x[0] + '" aria-pressed="' + (st.t === x[0]) + '">' + x[1] + "</button>"; }).join("") + "</div>" +
       '<label class="f" for="dbD">Datum<input class="field" type="date" id="dbD" max="' + idag() + '" value="' + idag() + '"></label><label class="f" for="dbN">Anteckning, om du vill<textarea class="field" id="dbN" rows="3" maxlength="300" placeholder="Till exempel när på dygnet, hur länge och vad ' + n + ' åt innan"></textarea></label>' +
-      '<button type="submit" class="btn pri">Spara i dagboken</button>' + (pet.ex ? '<p class="note">' + n + " är ett exempeldjur. Ändringar sparas bara tills sidan laddas om.</p>" : "") + "</form>" +
+      '<button type="submit" class="btn pri">Spara i dagboken</button>' + (pet.ex ? '<p class="note">' + n + " är ett exempeldjur. Ändringar sparas bara tills sidan laddas om.</p>" : "") + "</form>" + anPanel(pet) + "</div>" +
       '<div class="stack"><section class="panel stack db-rap" id="dbRap" aria-labelledby="dbH"><div><h2 id="dbH">' + esc(gen(pet.name)) + ' hälsodagbok</h2><p class="note">' + esc(grund(pet)) + "</p></div>" + (vr.length ? '<dl class="db-vet">' + vr.map(function (x) { return "<div><dt>" + x[0] + "</dt><dd>" + esc(x[1]) + "</dd></div>"; }).join("") + "</dl>" : "") +
       (m ? '<div class="db-m ' + m[0] + '" role="status"><b>' + esc(m[1]) + "</b><p>" + esc(m[2]) + "</p></div>" : "") +
       (l.length ? '<div class="db-ax" aria-hidden="true"><p><span>90 dagar sedan</span><span>i dag</span></p>' + TYP.filter(function (x) { return r[x[0]]; }).map(function (x) { return "<div><b>" + x[1] + '</b><span class="db-l' + (x[2] ? "" : " h") + '">' + l.filter(function (y) { return y.t === x[0] && sedan(y.d) <= 90; }).map(function (y) { return '<i style="left:' + (100 - sedan(y.d) / 90 * 100).toFixed(1) + '%"></i>'; }).join("") + "</span><small>" + r[x[0]] + "</small></div>"; }).join("") + "</div>" +

@@ -331,7 +331,7 @@
   ACT.omGo = function (el) { T.go(nyck(el.dataset.t || "vakt")); };
 
   /* används av halsa.js */
-  T.om = { care: care, face: face, persist: persist, paint: paint, today: today, iso: iso, parse: parse };
+  T.om = { care: care, face: face, save: saveFile, persist: persist, paint: paint, today: today, iso: iso, parse: parse };
 
   /* Små ingångar på andra sidor */
   T.omsorgPanel = function (pet) {

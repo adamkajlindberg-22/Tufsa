@@ -148,6 +148,13 @@
     return { a: n === "a", t: x[1] + " till " + vem + ": " + { a: "Nej, det är farligt.", n: "Nej, ge inte det.", l: "Ja, lite går bra.", j: "Ja, det går bra." }[n] + " " + txt(x, sp) + (al ? " " + c.name + " tål inte " + x[7] + " enligt Djurpasset." : "") + (n === "a" ? " Har det redan hänt: ring veterinären eller djursjukhuset direkt, vänta inte på symtom." : "") };
   };
   T.matkollKort = function () { return '<a class="mk-kn" href="#matkollen"><span class="mk-kn-i" aria-hidden="true">' + ico("j") + ico("a") + "</span><span><b>Får " + esc(T.cur().name) + " äta det?</b><small>Sök bland " + L.length + ' livsmedel och växter i Matkollen.</small></span></a><a class="mk-kn mk-kn2" href="#matkollen/innehall"><span class="mk-kn-i" aria-hidden="true"><svg class="mk-i" viewBox="0 0 24 24"><path d="M7 4h10v16H7zM10 8.5h4M10 12h4M10 15.5h2.5"/></svg></span><span><b>Passar maten ' + esc(T.cur().name) + "?</b><small>Klistra in innehållet från foderpåsen, så markeras det som inte passar.</small></span></a>"; };
+  /* kort svar på startsidan; samma fråga ligger kvar när kunden öppnar Matkollen */
+  T.matkollSnabb = function (q) {
+    var c = djur(), l = sok(q, c.species); mk.q = q; mk.id = "";
+    if (!l.length) return '<div class="vd-s mk-0"><div><b>”' + esc(q.trim()) + '” finns inte i listan.</b><p>Ge det inte förrän du vet. <a href="#nosa" data-act="mkNosa">Fråga Nosa</a></p></div></div>';
+    var x = l[0], n = art(x, c.species), al = allergi(x, c) && n !== "a", nn = al && ORD[n] > 1 ? "n" : n;
+    return '<div class="vd-s mk-' + nn + '">' + ico(nn) + "<div><b>" + esc(x[1]) + ": " + (nn === "a" ? "farligt" : al && nn !== n ? "inte till " + esc(c.name) : NIV[nn][0].charAt(0).toLowerCase() + NIV[nn][0].slice(1)) + "</b><p>" + esc(txt(x, c.species)) + (nn === "a" ? " Har det redan hänt ringer du veterinären direkt." : "") + "</p></div></div>";
+  };
   T.matkollL = L;
 
   /* ---------- Innehållskollen: en hel innehållsförteckning mot Djurpasset ----------

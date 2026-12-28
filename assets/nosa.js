@@ -19,6 +19,7 @@
     ["storleksguiden", "Storleksguiden", "Så mäter du bröst, hals och rygg med måttband. Uppskattar måtten från ras och vikt."],
     ["matkollen", "Matkollen", "Sök om hunden eller katten får äta ett livsmedel eller en växt, med svar från veterinära källor."],
     ["promenadkollen", "Promenadkollen", "Väger dagens väder från SMHI mot husdjurets päls, storlek och ålder: behövs täcke, regnjacka, reflex eller svalka, och när är det skönast att gå ut. Välj ort eller ställ in vädret själv."],
+    ["djurogon", "Djurögon", "Se världen med hundens eller kattens ögon: dra i bilden, välj bollens färg och underlag, leta efter bollen eller ta en egen bild. Visar vilken leksaksfärg som syns bäst."],
     ["resekollen", "Resekollen", "Resa utomlands med hund eller katt: välj land och datum och få en lista med chip, rabiesvaccin, EU-pass, avmaskning och tull, med datum för varje sak och kalenderfil."],
     ["matkollen/innehall", "Innehållskollen", "Klistra in innehållsförteckningen från foder eller godis, så markeras det som är giftigt och det som husdjuret inte tål enligt Djurpasset."],
     ["omsorg/dagbok", "Hälsodagboken", "Skriv upp klåda, kräkningar, hälta, medicin och veterinärbesök. Visar hur ofta det händer och går att dela med veterinären eller skriva ut."],
@@ -128,6 +129,8 @@
     }],
     [/(måste|behöver|utan|har inget|annat än).*(a4|papper).*|a4.*(måste|behövs|utan|varför)/, function () { return "Nej, men det ger rättast storlek. Har du inget papper drar du en linje längs en innerdörr, som oftast är 204 cm hög, eller längs något annat du har mätt. {{provrummet/rummet}}"; }],
     [/(får|finns|har).*plats.*(rum|hemma|hörn|hall|kök)|(ser ut|passar|stå).*(vardagsrum|sovrum|hemma hos|i rummet|i hallen)/, function () { return "Det ser du i Provrummet, under I rummet. Lägg ett A4-papper på golvet, ta en bild och dra produkten dit den ska stå. Storleken räknas om efter var i rummet den står, och du kan mäta om den får plats. {{provrummet/rummet}}"; }],
+    [/andetag|andningsfrekvens|(andas|andning|flås|hässj|flämt)\w*.*(snabb|fort|tung|vila|sover|sömn|mycket|normal|ofta|ansträng)|(snabb|fort|tung|ansträng|normal)\w* .*(andas|andning|flås|hässj|flämt)/, function (q) { var c = spOf(q) && spOf(q) !== cur().species ? T.petFor(spOf(q)) : cur(); if (/kvävs|kippar|blå tunga|svimma|kollaps/.test(q)) return ""; return "I vila och i sömn tar hundar och katter normalt 15–30 andetag i minuten. Räkna när " + (c && !c.ex ? c.name : "husdjuret") + " sover, i Hälsodagboken tar det en halv minut. Är det över 30 flera gånger ringer du veterinären. Är andningen ansträngd, eller är tandköttet blekt eller blått, ringer du direkt. Att en hund flåsar efter lek eller i värme är normalt, men en katt ska inte flåsa i vila. {{omsorg/dagbok}}"; }],
+    [/färgblind|färgseende|(vilk|vad|hur|kan|ser).*(färg|färger).*(hund|katt|husdjur|ser\b|se\b|syns)|(ser|se) (hund|katt|min|vår)\w* .*färg|(hund|katt)\w* .*(ser|se) .*(färg|rött|blått|grönt|gult|mörk|i mörkret)|mörkerse|(färg|boll|leksak).*(syns|ser) (bäst|bra)|djurögon/, function (q) { if (/djurpass|sida|knapp|tema|päls/.test(q)) return ""; var sp = spOf(q) || cur().species; return T.synSvar(sp, cur()); }],
     [/åksjuk|(bil|åka|åker|resa).*(dåligt|illa|kräk|rädd|orolig|stressad|gnäll|pip)/, function () { return "Vänj i små steg: sitt först i en stillastående bil med godis och åk sedan korta svängar till något roligt. Ge ingen stor måltid precis innan och stanna ungefär varannan timme. Blir husdjuret ändå åksjukt eller mycket oroligt kan veterinären ge råd. {{journal/resa}}"; }],
     [/dagbok|(skriva|anteckna|hålla koll|minnas).*(symtom|klåd|kräk|medicin|sjukdom|mår)/, function () { return "I Hälsodagboken under Omsorg skriver du upp klåda, kräkningar, hälta, medicin och veterinärbesök med datum. Du ser hur ofta det händer och kan dela dagboken med veterinären eller skriva ut den. {{omsorg/dagbok}}"; }],
     [/\d\s*(minus)?\s*(°|grader)|(minus|-)\s*\d+|behöver.*(täcke|jacka|tröja|kläder)|(täcke|jacka|tröja|promenad|gå ut).*(i dag|idag|ikväll|i morgon|imorgon)|(för|hur) (kallt|varmt).*(gå ut|promenad|ute|hund|katt)/, function (q) {
@@ -177,6 +180,18 @@
     [/klimakompens|hållbar|återvun|miljövän/, function () { return "Materialet står på varje produktsida, till exempel återvunnen polyester i Nord Y-sele. Mest gör det att köpa rätt storlek från början, så att inget behöver skickas fram och tillbaka. {{storleksguiden}}"; }]
   ];
   var VET = /svald|svalt|(satt|fastnat|fast|sitter) (fast )?i (halsen|svalget)|kvävs|kräk|spy[re]|diarr|\bhalt\b|hälta|andnöd|andas tungt|flämtar|förgift|ätit choklad|åt choklad|druv|russin|xylitol|blöder|blod i|kramp|svull|feber|är slö|verkar slö|äter inte|dricker inte|\bdos\b|dosering|\bmg\b|tablett|ormbett|huggorm|getingstick|bistick|skadat sig|skadad|har ont|haltar|medvetslös|krampar|kissar blod|bajsar blod|vill inte (äta|dricka)|slutat (äta|dricka)|alvedon|ipren|panodil|paracetamol|ibuprofen|ibumetin|värktablett|läkemedel|ge .*medicin|uppsväld|magomvridning/i;
+  /* akutlägen: ett eget, kortare besked som börjar med vad man ska göra. Dåtid används för fall och bett, så att "kan katten ramla?" inte larmar. */
+  var AKUT = new RegExp(["kippar|(får|fick) (ingen|inte|knappt) luft|andas (inte|knappt|konstigt|ansträngt)|slutat andas|svimma|kollaps|medvetslös|livlös|okontaktbar|apatisk|drunkn|elstöt|brännskad",
+    "blå(tt|a)? (tunga|tandkött|slemhinn)|(tunga|tandkött|slemhinn)[a-zåäö]* (är|blir|blev|ser) ([a-zåäö]+ )?(blå|vit|blek|grå|lila)|(vit|blek|blå|grå)[a-zåäö]* tandkött",
+    "(kan|får|lyckas|vill) inte (att )?(kissa|bajsa|föda)|inget kiss|försöker (att )?kissa|kissar inte|inte kissat|inte fram (valp|kattung)",
+    "påkör|blivit körd|(ramlade|ramlat|trillade|trillat|föll|fallit|hoppade|hoppat) (ner |ned |ut )?(från|ur|genom) ",
+    "råttgift|musgift|snigelgift|snigelmedel|glykol|kylarvätska|(fått|fick|satt|satte|slickat|slickade) i sig|(ätit|åt|tuggat|tuggade|druckit|drack)( [a-zåäö]+){0,3} (gift|medicin|svamp|lilj|rengöring|diskmaskin|tändvätsk|batteri|snus|nikotin|cannabis)",
+    "\\bbiten\\b|orm[a-zåäö]* (bet|har bitit)|\\bbet (min|vår|hunden|katten)|uppblåst|spänd mage|magen är (hård|spänd|stor)|försöker (att )?(kräk|spy)",
+    "(hund|katt|valp|kattung|husdjur|han|hon|bamse)[a-zåäö]*( [a-zåäö]+){0,3} (vinglar|raglar|vinglig|ostadig)|släpar( på)? (bak|fram|ena )?(ben|bak)|förlam|kan inte (resa sig|stå|gå)\\b",
+    "blöda|blödning|överhett|värmeslag|(hund|katt|valp|kattung|husdjur|tik)[a-zåäö]* (är|verkar|blev|har blivit) (jätte|väldigt |mycket |riktigt |akut )(dålig|sjuk)(?! på)|mår (jätte|väldigt |mycket |riktigt )dåligt",
+    "inte (har )?(ätit|druckit)|fastnat( [a-zåäö]+){0,3} (hals|svalg)|\\bsmärt(a|or)\\b|brutit( [a-zåäö]+){0,2} ([a-zåäö]*ben|[a-zåäö]*benet|tass|tassen|svans|svansen|käken)\\b|brutet ben|benbrott|(kall|slapp) och slö|slö och (kall|slapp)"].join("|"), "i"), LUGN = /undvik|förebygg|förhindra|skydda|ramla(de|t)? .*(hylla|klösträd|paket)|(hylla|hyllan|klösträd|klösträdet|paketet|brickan|lampan) (har )?(ramla|trilla|föll|fallit)/i;
+  function akut(q) { return AKUT.test(q) && !LUGN.test(q); }
+  var AKUTMSG = "Ring veterinären nu.\n\nDet här kan vara akut, så vänta inte för att se om det går över. Ring närmaste djursjukhus eller din veterinär och berätta vad som har hänt och när. På kvällar, nätter och helger ringer du ett djursjukhus med akutmottagning.\n\nHar husdjuret fått i sig något tar du med förpackningen eller en bild på den. Få det inte att kräkas på egen hand. Jag är en AI och kan inte bedöma symtom.";
   var VETMSG = "Det där behöver en veterinär bedöma, och ju tidigare desto bättre. Jag är en AI och kan inte bedöma symtom, ställa diagnos eller ge doser.\n\nRing din veterinär, en digital veterinärtjänst eller närmaste djursjukhus. Vid andningsproblem, kramper, misstänkt förgiftning, uppsvälld mage eller kraftig blödning: åk in akut.\n\nNär det lugnat sig hjälper jag gärna till med annat.";
   var KB = [
     /* butiken och verktygen */
@@ -310,6 +325,7 @@
     if (T.matkoll && !/ätit|\båt\b|svalt|kräk|mår|sjuk|förgift|\bdos/.test(ql) && /(\bfår\b|\bkan\b|\btål).*(äta|dricka|\btål|smaka)|\btål\b|giftig|farlig/.test(ql) && !/hur (mycket|ofta)|när /.test(ql)) { var mk = T.matkoll(ql, spOf(ql) || cur().species); if (mk) return { t: mk.t + " {{matkollen}}", alert: mk.a ? 1 : 0 }; }
     /* har husdjuret redan ätit något farligt: säg vad det gäller och skicka vidare direkt */
     if (T.matkoll && /ätit|(^|\s)åt(\s|$)|svalt|fått i sig/.test(ql)) { var fara = T.matkoll(ql.replace(/ätit|(^|\s)åt(\s|$)|svalt|fått i sig/g, " äta "), spOf(ql) || cur().species); if (fara && fara.a) return { t: "Ring veterinären eller djursjukhuset nu och vänta inte på symtom. Berätta vad och hur mycket, när det hände och vad husdjuret väger, och ha förpackningen till hands.\n\n" + fara.t.replace(/ Har det redan hänt:.*$/, "") + " Jag är en AI och kan inte bedöma hur allvarligt det är. {{matkollen}}", alert: 1 }; }
+    if (akut(ql)) return { t: AKUTMSG, alert: 1 };
     if (VET.test(ql)) return { t: VETMSG, alert: 1 };
     for (var ki = 0; ki < KB1.length; ki++) if (KB1[ki][0].test(ql)) { var ks = KB1[ki][1](ql); if (ks) return { t: ks }; }
     if (/frakt|leverans|leveranstid|när kommer|skickas|hemleverans|ombud|express|paketbox/.test(ql) && !/retur|byt/.test(ql)) return { t: shipAnswer() };
@@ -383,7 +399,7 @@
     q = String(q || "").trim().slice(0, 600); if (!q || busy) return;
     addMsg({ r: "me", t: q });
     var ql = norm(q);
-    if (VET.test(ql)) { var va = local(q); addMsg({ r: "alert", t: va && va.alert ? va.t : VETMSG }); draw(); return; }
+    if (akut(ql) || VET.test(ql)) { var va = local(q); addMsg({ r: "alert", t: va && va.alert ? va.t : VETMSG }); draw(); return; }
     busy = true; live = ""; draw();
     var out = null;
     try {
