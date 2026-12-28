@@ -61,7 +61,7 @@
       [["Namn, e-post och adress", "För att leverera och ge service. Avtal.", "Så länge du har kontot"],
         ["Ordrar och kvitton", "Bokföringslagen kräver det.", "7 år"],
         ["Djurpass med vikt, hälsodagbok och vaktkort, önskelista, omröstningar och svep i Sniffa", "För att visa rätt storlek och förslag. Avtal.", "Tills du raderar dem eller kontot"],
-        ["Foton du lägger in i Provrummet och Djurpasset", "För att visa produkterna på ditt husdjur och i ditt rum. Ditt samtycke.", "Tills du tar bort dem. Hos bildtjänsten högst 30 dagar"],
+        ["Foton du lägger in i Provrummet och Djurpasset", "För att visa produkterna på ditt husdjur och i ditt rum. Ditt samtycke.", "Tills du tar bort dem, eller tills du inte har varit här på 30 dagar. Hos bildtjänsten högst 30 dagar"],
         ["Bilder du sparar i Mina bilder", "För att du ska kunna se dem igen. Ditt samtycke.", "Tills du raderar dem"],
         ["Tufsabrevet: e-post och husdjurets namn, art, födelsedag och mått", "För att breven ska passa ditt husdjur. Bara om du kryssar i det. Ditt samtycke.", "Tills du avregistrerar dig"],
         ["Händelser som prisbevakning och ånger", "För att skicka besked du bett om, som prisfall och ångerbekräftelse. Avtal.", "Så länge bevakningen eller ärendet gäller"],
@@ -172,7 +172,7 @@
   };
   ACT.rgFotoAsk = function () { T.modal('<span class="eyebrow">Radera foton</span><h2>Ska alla dina foton raderas?</h2><p>Foton på husdjur och rum, och bilder du har sparat i Mina bilder, raderas från den här enheten och kontot. Djurpasset och allt annat finns kvar.</p><div class="acts"><button class="btn pri" data-act="rgFoto" style="background:var(--berry)">Radera foton</button><button class="btn ghost" data-act="close">Avbryt</button></div>'); };
   ACT.rgFoto = function () {
-    S.pets.forEach(function (p) { delete p.photo; delete p.photoAt; delete p.model; }); T.save();
+    S.pets.forEach(function (p) { delete p.photo; delete p.photoAt; delete p.photoSe; delete p.model; }); T.save();
     if (T.studioWipe) T.studioWipe(); if (T.shotsWipe) T.shotsWipe();
     T.closeAll(); T.render(); toast("Alla foton är raderade");
   };

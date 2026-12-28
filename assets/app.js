@@ -44,15 +44,25 @@ window.T = (function () {
     if (!ob(d.ort) || !st(d.ort.n) || typeof d.ort.la !== "number" || typeof d.ort.lo !== "number") d.ort = null;
     if (!ob(d.addr)) d.addr = null; d.points = Math.max(0, +d.points || 0); if (typeof d.mail !== "string") d.mail = ""; if (typeof d.notifyMail !== "string") d.notifyMail = ""; if (!ob(d.watchSize)) d.watchSize = {};
   }
+  /* Djurpassets foto raderas när kunden inte har varit här på 30 dagar (photoSe = senaste besöket).
+     Foton utan photoSe lades in med löftet "raderas efter 30 dagar" och följer det. */
+  function fotoStad(pets, besok) {
+    var now = Date.now(), n = 0;
+    (pets || []).forEach(function (p) {
+      if (p.photo && p.photoAt) { if (now - Math.max(p.photoAt, +p.photoSe || 0) > 30 * 864e5) { delete p.photo; delete p.photoAt; delete p.photoSe; n++; } else if (besok && p.photoSe) p.photoSe = now; }
+      if (p.model && p.model.at && now - p.model.at > 30 * 864e5) { delete p.model; n++; }
+    });
+    return n;
+  }
   function load() {
     var d = { pets: [], act: null, cart: [], fav: [], seen: [], looks: [], subs: [], tries: 0, mail: "", chat: [], chatSave: false, points: 0, wait: false, orders: [], acct: null, watch: [], addr: null, sniff: [], watchSize: {}, notifyMail: "", egenAv: false, ort: null };
     try { var j = JSON.parse(localStorage.getItem(LS) || "null"); if (j) for (var k in d) if (j[k] !== undefined) d[k] = j[k]; } catch (e) { }
     tidy(d);
-    var now = Date.now();
-    d.pets.forEach(function (p) { if (p.photo && p.photoAt && now - p.photoAt > 30 * 864e5) { delete p.photo; delete p.photoAt; } if (p.model && p.model.at && now - p.model.at > 30 * 864e5) delete p.model; });
+    fotoStad(d.pets, 1);
     return d;
   }
   var S = load();
+  if (S.pets.some(function (p) { return p.photoSe; })) setTimeout(function () { save(); }, 0);
   var saveHooks = [];
   function save() {
     saveHooks.forEach(function (f) { f(); });
@@ -1168,5 +1178,5 @@ window.T = (function () {
   ACT.swapSize = function (el) { sw.size = el.dataset.s; sw.fok = "swapSize"; swapModal(); };
   ACT.swapDo = function () { orders()[sw.o].items[sw.i].swap = sw.size; save(); closeAll(); render(); toast("Storleksbytet till " + sw.size + " är registrerat"); };
 
-  return { kortNamn: kortNamn, FARG: FARG, shopSok: shopSok, tidy: tidy, tidyPet: tidyPet, live: live, lik: lik, exProd: exProd, snart: snart, merLista: merLista, merSe: merSe, thumbI: thumbI, has: has, mailOn: mailOn, mejla: mejla, pris: pris, buyable: buyable, toolList: toolList, inShop: inShop, shopOn: shopOn, model: model, setModel: setModel, onModel: onModel, mmStamp: mmStamp, wearable: wearable, aff: aff, EXM: EXM, STK: STK, eta: eta, cutoff: cutoff, price: price, FREE: FREE, SHIP: SHIP, DEL: DEL, cartTotal: cartTotal, chrome: chrome, reveal: reveal, HEART: HEART, onSave: function (f) { saveHooks.push(f); }, onLeave: function (f) { cleanups.push(f); }, passCard: passCard, PAW: PAW, A: A, D: D, S: S, $: $, $$: $$, esc: esc, kr: kr, V: V, AFTER: AFTER, ACT: ACT, ON: ON, save: save, render: render, go: go, route: route, modal: modal, toast: toast, closeAll: closeAll, pets: pets, cur: cur, isEx: isEx, petFor: petFor, prod: prod, gen: gen, sizeOf: sizeOf, fit: fit, fitLine: fitLine, art: art, card: card, avatar: avatar, who: who, bday: bday, age: age, breedName: breedName, addCart: addCart, thumb: thumb, cut: cut, cutDim: cutDim, hasCP: hasCP, psrc: psrc, pset: pset, limg: limg, IMG: IMG, exNote: exNote, seasonPanel: seasonPanel, faq: faq, journalCards: journalCards, EX: EX, view: function () { return view; }, orders: function () { return orders(); }, ARROW: ARROW };
+  return { fotoStad: fotoStad, kortNamn: kortNamn, FARG: FARG, shopSok: shopSok, tidy: tidy, tidyPet: tidyPet, live: live, lik: lik, exProd: exProd, snart: snart, merLista: merLista, merSe: merSe, thumbI: thumbI, has: has, mailOn: mailOn, mejla: mejla, pris: pris, buyable: buyable, toolList: toolList, inShop: inShop, shopOn: shopOn, model: model, setModel: setModel, onModel: onModel, mmStamp: mmStamp, wearable: wearable, aff: aff, EXM: EXM, STK: STK, eta: eta, cutoff: cutoff, price: price, FREE: FREE, SHIP: SHIP, DEL: DEL, cartTotal: cartTotal, chrome: chrome, reveal: reveal, HEART: HEART, onSave: function (f) { saveHooks.push(f); }, onLeave: function (f) { cleanups.push(f); }, passCard: passCard, PAW: PAW, A: A, D: D, S: S, $: $, $$: $$, esc: esc, kr: kr, V: V, AFTER: AFTER, ACT: ACT, ON: ON, save: save, render: render, go: go, route: route, modal: modal, toast: toast, closeAll: closeAll, pets: pets, cur: cur, isEx: isEx, petFor: petFor, prod: prod, gen: gen, sizeOf: sizeOf, fit: fit, fitLine: fitLine, art: art, card: card, avatar: avatar, who: who, bday: bday, age: age, breedName: breedName, addCart: addCart, thumb: thumb, cut: cut, cutDim: cutDim, hasCP: hasCP, psrc: psrc, pset: pset, limg: limg, IMG: IMG, exNote: exNote, seasonPanel: seasonPanel, faq: faq, journalCards: journalCards, EX: EX, view: function () { return view; }, orders: function () { return orders(); }, ARROW: ARROW };
 })();

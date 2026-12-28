@@ -1,6 +1,7 @@
 /* Tufsa – Matkollen, Promenadkollen och Resekollen (längst ner).
    Matkollen: får husdjuret äta det här?
    Fakta: SLU Universitetsdjursjukhuset, AniCura, Agria, ASPCA och AKC (länkar längst ner på sidan).
+   [8] = v för växter, h för saker i hemmet, annars mat.
    Nivåer: a = ring veterinären, n = ge inte, l = lite går bra, j = går bra. Vid tvekan väljs alltid den strängare nivån. */
 (function () {
   "use strict";
@@ -17,19 +18,19 @@
     ["deg", "Jäsdeg", "deg jäsdeg bulldeg pizzadeg jäst bröddeg", "a", "a", "Fortsätter att jäsa i magen. Det ger gaser och bildar alkohol, och kan i värsta fall leda till magomvridning."],
     ["macadamia", "Macadamianötter och bittermandel", "macadamia macadamianöt macadamianötter bittermandel", "a", "a", "Små mängder räcker för en allvarlig förgiftning."],
     ["svamp", "Vild svamp", "svamp flugsvamp kantarell kantareller karljohan", "a", "a", "Svamp som är giftig för oss är också giftig för husdjur. Ta med en bit eller en bild av svampen."],
-    ["medicin", "Medicin för människor", "medicin alvedon ipren paracetamol ibuprofen treo tablett värktablett värktabletter penicillin", "a", "a", "Vanliga värktabletter kan vara livsfarliga. Ge bara läkemedel som veterinären har ordinerat."],
-    ["snus", "Snus och nikotin", "snus nikotin cigarett tobak fimp vape", "a", "a", "Nikotin är giftigt, och en del snus innehåller dessutom xylitol."],
-    ["liljor", "Liljor", "lilja liljor bukett snittblommor blommor blomma", "a", "a", "Flera liljor är giftiga. Ring veterinären om någon del av växten är uppäten.", "Äkta liljor kan ge akut njursvikt hos katter. Även pollen och vattnet i vasen är farligt. Ha dem inte hemma."],
-    ["julvaxter", "Tulpaner, julstjärna och andra växter", "tulpan tulpaner påsklilja hyacint julstjärna amaryllis mistel julros idegran murgröna krukväxt växt", "a", "a", "Många växter är giftiga, och hos lökväxter sitter mest gift i själva löken. Ta med namnet eller en bild på växten."],
-    ["alger", "Vatten med blågröna alger", "alger algblomning blågröna sjövatten badvatten", "a", "a", "Kan vara mycket giftigt och verka inom minuter. Låt inte husdjuret bada eller dricka vid algblomning."],
-    ["kastanj", "Ekollon och kastanjer", "ekollon kastanj kastanjer", "a", "a", "Kan fastna i tarmen och innehåller ämnen som är giftiga för husdjur."],
+    ["medicin", "Medicin för människor", "medicin alvedon ipren paracetamol ibuprofen treo tablett värktablett värktabletter penicillin", "a", "a", "Vanliga värktabletter kan vara livsfarliga. Ge bara läkemedel som veterinären har ordinerat.", "", "", "h"],
+    ["snus", "Snus och nikotin", "snus nikotin cigarett tobak fimp vape", "a", "a", "Nikotin är giftigt, och en del snus innehåller dessutom xylitol.", "", "", "h"],
+    ["liljor", "Liljor", "lilja liljor bukett buketter snittblommor", "a", "a", "Flera liljor är giftiga. Ring veterinären om någon del av växten är uppäten.", "Äkta liljor kan ge akut njursvikt hos katter. Även pollen och vattnet i vasen är farligt. Ha dem inte hemma.", "", "v"],
+    ["julvaxter", "Tulpaner, narcisser och julväxter", "tulpan tulpaner narciss narcisser påsklilja påskliljor pingstlilja hyacint hyacinter julstjärna julstjärnor amaryllis mistel julros", "a", "a", "Alla är giftiga, och hos lökväxter sitter mest gift i själva löken. Ta med namnet eller en bild på växten.", "", "", "v"],
+    ["alger", "Vatten med blågröna alger", "alger algblomning blågröna sjövatten badvatten", "a", "a", "Kan vara mycket giftigt och verka inom minuter. Låt inte husdjuret bada eller dricka vid algblomning.", "", "", "h"],
+    ["kastanj", "Ekollon och kastanjer", "ekollon kastanj kastanjer", "a", "a", "Kan fastna i tarmen och innehåller ämnen som är giftiga för husdjur.", "", "", "v"],
     ["ben", "Kokta ben och revben", "ben revben kycklingben kotlettben fläskben grillben skinkben", "n", "n", "Benen splittras och kan skada tarmen eller orsaka stopp. Har det redan hänt: ring veterinären och fråga."],
     ["skinka", "Julskinka, bacon och annat fett", "skinka julskinka bacon fläsk fett svål grillat prinskorv", "n", "n", "Mycket fett kan ge inflammation i bukspottkörteln, och skinka är dessutom salt."],
-    ["kottbullar", "Köttbullar och färdigmat", "köttbullar köttbulle pannbiff hamburgare kebab pizza lasagne sås gryta färdigmat falafel hummus", "n", "n", "Innehåller nästan alltid lök, salt och kryddor. Läs på förpackningen: är det lök i, ring veterinären.", null, "nöt"],
+    ["kottbullar", "Köttbullar och färdigmat", "köttbullar köttbulle pannbiff hamburgare kebab pizza lasagne sås gryta färdigmat falafel hummus taco tacos", "n", "n", "Innehåller nästan alltid lök, salt och kryddor. Läs på förpackningen: är det lök i, ring veterinären.", null, "nöt"],
     ["avokado", "Avokado", "avokado guacamole", "n", "n", "Farligast för fåglar och hästar. Hos hund och katt kan fettet ge ont i magen och kärnan fastna i tarmen."],
     ["notter", "Nötter", "nötter nöt valnöt valnötter cashew hasselnöt pistage jordnöt jordnötter pekannöt paranöt mandel mandlar", "n", "n", "Mycket fett, och hårda skal kan fastna i tarmen. Macadamia och bittermandel är direkt giftiga."],
     ["chips", "Chips och salta snacks", "chips snacks salt ostbågar saltpinnar popcorn", "n", "n", "För mycket salt ger törst och kräkningar, och i stora mängder kramper. Smaksatta sorter innehåller ofta lök."],
-    ["godis", "Godis, glass och kakor", "godis glass kaka kakor bulle kanelbulle tårta pepparkaka pepparkakor socker lakrits", "n", "n", "Socker och fett gör ingen nytta. Kontrollera alltid om det finns choklad, russin eller xylitol i."],
+    ["godis", "Godis, glass och kakor", "godis glass kaka kakor kex bulle kanelbulle tårta semla muffins våffla pannkaka marsipan pepparkaka pepparkakor socker sylt sirap marmelad lakrits", "n", "n", "Socker och fett gör ingen nytta. Kontrollera alltid om det finns choklad, russin eller xylitol i."],
     ["ramat", "Rått kött och råa ägg", "rått råa rå köttfärs färs tartar råbiff färskfoder sushi", "n", "n", "Kan innehålla salmonella och andra bakterier som även du kan bli sjuk av. Vill du ge färskfoder, planera det med veterinären."],
     ["karnor", "Körsbär, plommon och persika", "körsbär plommon persika nektarin aprikos kärna kärnor fruktkärna", "n", "n", "Kärnorna kan fastna i tarmen och är skadliga om de tuggas sönder."],
     ["mjolk", "Mjölk och grädde", "mjölk grädde fil filmjölk gräddfil laktos", "l", "l", "Många får lös mage av laktosen. Vatten är alltid bättre.", "Många vuxna katter får lös mage av laktosen. Vatten är alltid bättre."],
@@ -54,20 +55,121 @@
     ["bonor", "Haricots verts och ärtor", "bönor haricots ärtor ärter ärta sockerärtor", "j", "l", "Kokta och osaltade. Inte bönor i sås.", KATTGRONT],
     ["broccoli", "Broccoli", "broccoli blomkål", "l", "l", "Små mängder, helst kokt. Mycket broccoli kan ge ont i magen.", KATTGRONT],
     ["pumpa", "Pumpa och sötpotatis", "pumpa sötpotatis squash zucchini", "j", "l", "Kokt och utan kryddor.", KATTGRONT],
-    ["kyckling", "Kokt kyckling", "kyckling höna kalkon", "j", "j", "Kokt, utan ben, skinn och kryddor.", null, "kyckling"],
+    ["kyckling", "Kokt kyckling", "kyckling höna kalkon kycklingfilé", "j", "j", "Kokt, utan ben, skinn och kryddor.", null, "kyckling"],
     ["kott", "Kokt nötkött", "nötkött oxfilé biff kött kalv vilt älg", "j", "j", "Genomstekt eller kokt, utan salt, kryddor och lök.", null, "nöt"],
-    ["fisk", "Kokt fisk", "fisk lax torsk sej räkor räka", "j", "j", "Kokt, utan ben och kryddor.", null, "fisk"],
+    ["fisk", "Kokt fisk", "fisk lax torsk sej räkor räka strömming makrill kolja", "j", "j", "Kokt, utan ben och kryddor.", null, "fisk"],
     ["agg", "Kokt ägg", "ägg äggröra omelett", "j", "j", "Ett kokt ägg ibland är bra protein. Inte rått."],
-    ["ris", "Kokt ris", "ris risgryn havregryn havregrynsgröt gröt", "j", "l", "Milt för magen. Koka utan salt.", "Inte farligt, men ger ingen näring en katt behöver.", "spannmål"]
+    ["ris", "Kokt ris", "ris risgryn havregryn havregrynsgröt gröt", "j", "l", "Milt för magen. Koka utan salt.", "Inte farligt, men ger ingen näring en katt behöver.", "spannmål"],
+    /* mer mat */
+    ["paprika", "Paprika", "paprika", "j", "l", "Rå eller kokt, i små bitar utan kärnor och stjälk. Inte stark peppar.", KATTGRONT, "", ""],
+    ["sallad", "Sallad", "sallad sallat isbergssallad romansallad ruccola", "j", "l", "Mest vatten. Bara bladen, utan dressing och lök.", KATTGRONT, "", ""],
+    ["spenat", "Spenat och grönkål", "spenat grönkål mangold", "l", "l", "Små mängder går bra. Mycket oxalsyra i bladen gör att husdjur med njur- eller blåsbesvär ska avstå.", KATTGRONT, "", ""],
+    ["kal", "Vitkål och brysselkål", "vitkål rödkål kål brysselkål savoykål surkål", "l", "l", "Lite och helst kokt. Mycket kål ger gaser.", KATTGRONT, "", ""],
+    ["majs", "Majs", "majs majskorn majskolv majskolvar", "l", "l", "Några osaltade korn går bra. Ge aldrig en majskolv: den fastnar lätt i tarmen.", "Några osaltade korn är inte farliga. Aldrig majskolv, den fastnar i tarmen.", "spannmål", ""],
+    ["baljvaxter", "Kikärter, linser och kidneybönor", "kikärter kikärtor linser lins kidneybönor sojabönor", "l", "l", "Bara kokta, sköljda och utan lök och kryddor. Råa bönor kan vara giftiga.", KATTGRONT, "", ""],
+    ["rotsaker", "Rödbeta, palsternacka och kålrot", "rödbeta rödbetor palsternacka palsternackor kålrot rotselleri rädisa rädisor majrova", "l", "l", "Små bitar, gärna kokta, utan smör och kryddor. Rödbeta kan färga kisset rött.", KATTGRONT, "", ""],
+    ["selleri", "Selleri", "selleri blekselleri stjälkselleri", "l", "l", "Skär i små bitar, för de långa trådarna är svåra att svälja.", KATTGRONT, "", ""],
+    ["champinjoner", "Champinjoner från affären", "champinjon champinjoner", "l", "l", "Bara vanliga champinjoner från affären, sköljda och utan smör och lök. Svamp från naturen ska husdjur aldrig äta.", "", "", ""],
+    ["oliver", "Oliver", "oliv oliver", "n", "n", "Ligger i saltlake och har hårda kärnor.", "", "", ""],
+    ["kryddor", "Chili, ingefära och kryddor", "chili chilli ingefära peppar kryddor krydda curry kanel muskot muskotnöt", "n", "n", "Starka kryddor ger ont i magen, och muskot är giftigt i större mängd.", "", "", ""],
+    ["applekarnor", "Äppelkärnor och kärnhus", "äppelkärna äppelkärnor kärnhus äppelskrutt päronkärnor", "n", "n", "Kärnorna innehåller lite av ett ämne som bildar cyanid när de tuggas sönder. Enstaka kärnor är inget att oroa sig för, men ta bort kärnhuset.", "", "", ""],
+    ["mango", "Mango, ananas och kiwi", "mango ananas kiwi", "l", "l", "Några små bitar utan skal och kärna. Mycket socker, så bara ibland.", KATTGRONT, "", ""],
+    ["dadlar", "Dadlar och fikon", "dadel dadlar fikon katrinplommon", "n", "n", "Mycket socker, och kärnan kan fastna i tarmen. Torkad frukt säljs ofta blandad med russin, som är giftigt.", "", "", ""],
+    ["kokos", "Kokos", "kokos kokosnöt kokosflingor", "l", "n", "Lite naturellt fruktkött går bra. Fettet kan ge lös mage, och skalet är farligt att svälja.", "Fett som en katt inte behöver. Mycket kan ge lös mage.", "", ""],
+    ["smor", "Smör, margarin och matolja", "smör margarin matolja olivolja rapsolja kokosolja ister", "n", "n", "Rent fett. För mycket kan ge ont i magen och inflammation i bukspottkörteln.", "", "", ""],
+    ["tillskott", "Fiskolja och tillskott", "fiskolja laxolja tillskott vitaminer vitamin omega", "l", "l", "Bara tillskott som är gjorda för husdjur, i den mängd som står på förpackningen. I ett helfoder finns redan det som behövs.", "", "", ""],
+    ["aggskal", "Äggskal", "äggskal", "n", "n", "Vassa bitar som kan skava, och ett helfoder innehåller redan kalk så det räcker.", "", "", ""],
+    ["blodpudding", "Blodpudding", "blodpudding palt", "n", "n", "Innehåller mjöl, socker och salt, och ibland lök.", "", "", ""],
+    ["rapotatis", "Rå potatis", "råpotatis potatisskal", "n", "n", "Rå och grön potatis innehåller solanin, som är giftigt. Koka den först.", "", "", ""],
+    ["sill", "Inlagd sill och gravad lax", "sill matjessill inlagd gravad gravlax rökt böckling", "n", "n", "För salt, och i lagen finns ofta lök. Färsk sill och strömming går bra om den är tillagad utan kryddor.", "", "fisk", ""],
+    ["kraftor", "Kräftor", "kräfta kräftor hummer krabba", "n", "n", "Kokas i stark saltlag, och skalen är vassa.", "", "fisk", ""],
+    ["honung", "Honung", "honung", "l", "n", "En liten klick skadar inte en vuxen, frisk hund. Det är nästan bara socker, så det finns ingen anledning att ge det ofta. Aldrig till valpar.", "Nästan bara socker, som en katt inte behöver.", "", ""],
+    ["fron", "Solrosfrön och linfrön", "solrosfrö solrosfrön linfrö linfrön pumpafrön chiafrön", "l", "l", "Några få, osaltade och utan skal.", "", "", ""],
+    ["lask", "Läsk, saft och juice", "läsk saft juice lemonad", "n", "n", "Bara socker och kolsyra. Lightsorter kan innehålla sötningsmedel, och cola innehåller koffein.", "", "", ""],
+    ["saser", "Soja, senap och buljong", "soja sojasås senap majonnäs majonäs dressing buljong buljongtärning", "n", "n", "Salt och starkt, och buljong innehåller ofta lök. Är det lök i ringer du veterinären.", "", "", ""],
+    ["djurgodis", "Hundgodis och kattgodis", "hundgodis kattgodis tuggben", "j", "j", "Gjort för husdjur. Välj rätt sort, så stämmer storleken och innehållet. Räkna in godiset i dagsmängden.", "Gjort för husdjur. Välj kattgodis till katten och räkna in det i dagsmängden.", "", ""],
+    /* v = växter. Nivån kommer från ASPCA:s listor för hund och katt. */
+    ["vaxter", "Blommor och krukväxter", "blomma blommor växt växter krukväxt krukväxter krukblomma", "a", "a", "Många är giftiga och andra helt ofarliga. Sök på växtens namn. Vet du inte vad den heter, så ta en bild och ring veterinären om husdjuret har ätit av den.", "", "", "v"],
+    ["monstera", "Monstera, gullranka och dieffenbachia", "monstera gullranka gullrankor filodendron philodendron epipremnum scindapsus dieffenbachia rosenkalla anthurium flamingoblomma rumskalla calla elefantöra alocasia caladium aglaonema", "a", "a", "Innehåller kristaller som bränner i munnen. Husdjuret dreglar, kräks och får svårt att svälja.", "", "", "v"],
+    ["fredskalla", "Fredskalla", "fredskalla fredskallor fredslilja spathiphyllum", "a", "a", "Bränner i munnen och ger dregling och kräkningar. Den är ingen äkta lilja, men giftig ändå.", "", "", "v"],
+    ["svarmorstunga", "Svärmorstunga", "svärmorstunga svärmorstungor sansevieria", "a", "a", "Kan ge illamående, kräkningar och diarré.", "", "", "v"],
+    ["draktrad", "Drakträd och yuccapalm", "drakträd dracaena yucca yuccapalm yuccapalmer palm palmer", "a", "a", "Kan ge kräkningar, ibland med blod, dregling och slöhet. Flera andra palmer är ofarliga.", "", "", "v"],
+    ["kottepalm", "Kottepalm (sagopalm)", "kottepalm kottepalmer sagopalm cykas cycas", "a", "a", "Alla delar är mycket giftiga och kan skada levern så svårt att husdjuret dör. Åk in direkt.", "", "", "v"],
+    ["fikus", "Fikus och gummiträd", "fikus ficus benjamina benjaminfikus gummiträd gummifikus fiolfikus", "a", "a", "Växtsaften irriterar mun, mage och hud och kan ge kräkningar.", "", "", "v"],
+    ["aloe", "Aloe vera", "aloe aloevera", "a", "a", "Kan ge kräkningar, diarré och slöhet.", "", "", "v"],
+    ["palettblad", "Palettblad", "palettblad coleus", "a", "a", "Kan ge kräkningar, diarré och slöhet.", "", "", "v"],
+    ["paradistrad", "Paradisträd (penningträd)", "paradisträd penningträd pengaträd crassula", "a", "a", "Kan ge kräkningar, slöhet och vinglighet.", "", "", "v"],
+    ["vareld", "Våreld", "våreld kalanchoe", "a", "a", "Kan ge kräkningar och diarré och i sällsynta fall påverka hjärtat.", "", "", "v"],
+    ["begonia", "Begonia", "begonia begonior", "a", "a", "Rotknölarna är farligast. Kan ge dregling, kräkningar och svårt att svälja.", "", "", "v"],
+    ["cyklamen", "Cyklamen", "cyklamen alpviol alpvioler", "a", "a", "Rotknölen är farligast. Kan ge dregling, kräkningar och diarré, och i stor mängd påverka hjärtat och ge kramper.", "", "", "v"],
+    ["pelargon", "Pelargon", "pelargon pelargoner pelargonia geranium", "a", "a", "Kan ge kräkningar, sämre aptit och irriterad hud.", "", "", "v"],
+    ["hortensia", "Hortensia", "hortensia hortensior", "a", "a", "Kan ge kräkningar, diarré och slöhet.", "", "", "v"],
+    ["krysantemum", "Krysantemum, nejlika och dahlia", "krysantemum krysantemer nejlika nejlikor dahlia dahlior gladiol gladiolus", "a", "a", "Kan ge kräkningar och diarré och irritera huden.", "", "", "v"],
+    ["liljekonvalj", "Liljekonvalj och fingerborgsblomma", "liljekonvalj liljekonvaljer fingerborgsblomma fingerborgsblommor digitalis", "a", "a", "Påverkar hjärtat och kan vara livsfarliga. Det gäller även vattnet i vasen.", "", "", "v"],
+    ["oleander", "Oleander (nerium)", "oleander nerium", "a", "a", "Alla delar är mycket giftiga och påverkar hjärtat.", "", "", "v"],
+    ["rhododendron", "Rhododendron och azalea", "rhododendron azalea azaleor", "a", "a", "Några få blad kan räcka för allvarliga symtom: kräkningar, svaghet och påverkat hjärta.", "", "", "v"],
+    ["idegran", "Idegran", "idegran", "a", "a", "Barr och kärnor är mycket giftiga och påverkar hjärtat snabbt.", "", "", "v"],
+    ["tidlosa", "Tidlösa och krokus", "tidlösa krokus krokusar höstkrokus", "a", "a", "Tidlösa liknar krokus men blommar på hösten, och den är mycket giftig. Vårens krokus kan ge kräkningar och diarré.", "", "", "v"],
+    ["murgrona", "Murgröna", "murgröna hedera", "a", "a", "Kan ge kräkningar, ont i magen, dregling och diarré.", "", "", "v"],
+    ["lavendel", "Lavendel", "lavendel", "a", "a", "Kan ge illamående, kräkningar och sämre aptit.", "", "", "v"],
+    ["riddarsporre", "Riddarsporre", "riddarsporre", "a", "a", "Kan ge muskelsvaghet, kramper och i värsta fall hjärtstillestånd.", "", "", "v"],
+    ["pion", "Pion, klematis, iris och primula", "pion pioner klematis clematis iris primula smörblomma smörblommor funkia", "a", "a", "Kan ge dregling, kräkningar och diarré.", "", "", "v"],
+    ["buxbom", "Buxbom och liguster", "buxbom liguster", "a", "a", "Kan ge kräkningar och diarré.", "", "", "v"],
+    ["tomatplanta", "Tomatplanta och potatisblast", "tomatplanta tomatplantor tomatblad potatisblast", "a", "a", "Blad och stjälkar innehåller solanin. Kan ge dregling, kräkningar, diarré och svaghet.", "", "", "v"],
+    ["rabarber", "Rabarber", "rabarber rabarberblad", "a", "a", "Bladen är farligast. De kan skada njurarna och ge skakningar och dregling.", "", "", "v"],
+    ["kaktus", "Kaktus", "kaktus kaktusar", "n", "n", "Taggarna kan skada mun, tassar och ögon. Vissa kaktusliknande växter har dessutom giftig mjölksaft.", "", "", "v"],
+    ["julgran", "Julgran och granbarr", "julgran granbarr julgransvatten", "n", "n", "Barren sticks och kan irritera magen. Låt inte husdjuret dricka vattnet i julgransfoten.", "", "", "v"],
+    ["ortkryddor", "Persilja, oregano och mynta", "persilja oregano mynta pepparmynta kamomill", "n", "n", "I större mängd kan de ge kräkningar och diarré, så ge dem inte med flit.", "", "", "v"],
+    ["kattmynta", "Kattmynta", "kattmynta", "l", "l", "Inte farligt i liten mängd, men gjort för katter.", "Många katter blir lekfulla av lite kattmynta. För mycket kan ge kräkningar, så ta fram det då och då.", "", "v"],
+    ["gras", "Gräs", "gräs grässtrån", "l", "l", "Vanligt och oftast ofarligt, så länge gräset inte är besprutat eller gödslat. Kräks husdjuret ofta frågar du veterinären.", "", "", "v"],
+    ["kattgras", "Kattgräs", "kattgräs", "j", "j", "Vanligt gräs som odlas inne, ofta av havre eller vete.", "Ett bra alternativ till krukväxterna. Byt ut det när det har vissnat eller möglar.", "", "v"],
+    ["ampellilja", "Ampellilja", "ampellilja ampelliljor chlorophytum", "j", "j", "Står som ofarlig i ASPCA:s listor för både hund och katt. Trots namnet är den ingen lilja. Den som äter många blad kan ändå kräkas.", "", "", "v"],
+    ["orkide", "Orkidé", "orkidé orkidéer orkide phalaenopsis brudorkidé", "j", "j", "Står som ofarlig i ASPCA:s listor för både hund och katt. Gäller den vanliga brudorkidén. Växtnäringen i krukan ska husdjuret inte dricka.", "", "", "v"],
+    ["hoya", "Porslinsblomma (hoya)", "porslinsblomma porslinsblommor hoya", "j", "j", "Står som ofarlig i ASPCA:s listor för både hund och katt.", "", "", "v"],
+    ["calathea", "Calathea och maranta", "calathea calatheor maranta marantaväxt", "j", "j", "Står som ofarliga i ASPCA:s listor för både hund och katt.", "", "", "v"],
+    ["kentia", "Kentiapalm, guldpalm och bergpalm", "kentia kentiapalm guldpalm arecapalm bergpalm palm palmer", "j", "j", "Står som ofarliga i ASPCA:s listor för både hund och katt. Blanda inte ihop dem med kottepalm och yuccapalm, som är giftiga.", "", "", "v"],
+    ["flasklilja", "Flasklilja (elefantfot)", "flasklilja flaskliljor elefantfot", "j", "j", "Står som ofarlig i ASPCA:s listor för både hund och katt. Trots namnet är den ingen lilja.", "", "", "v"],
+    ["spjutbraken", "Spjutbräken", "spjutbräken ormbunke ormbunkar nephrolepis älghornsbräken", "j", "j", "Står som ofarlig i ASPCA:s listor för både hund och katt.", "", "", "v"],
+    ["saintpaulia", "Saintpaulia", "saintpaulia saintpaulior", "j", "j", "Står som ofarlig i ASPCA:s listor för både hund och katt.", "", "", "v"],
+    ["peperomia", "Peperomia, pilea och mosaikblad", "peperomia pilea parasollpilea fittonia mosaikblad", "j", "j", "Står som ofarliga i ASPCA:s listor för både hund och katt.", "", "", "v"],
+    ["novemberkaktus", "Novemberkaktus", "novemberkaktus julkaktus påskkaktus", "j", "j", "Står som ofarlig i ASPCA:s listor för både hund och katt.", "", "", "v"],
+    ["echeveria", "Echeveria och haworthia", "echeveria haworthia", "j", "j", "Står som ofarliga i ASPCA:s listor för både hund och katt.", "", "", "v"],
+    ["bromelia", "Bromelia och aspidistra", "bromelia bromelior aspidistra", "j", "j", "Står som ofarliga i ASPCA:s listor för både hund och katt.", "", "", "v"],
+    ["rosor", "Rosor", "ros rosor rosenblad rosenbuske", "j", "j", "Står som ofarliga i ASPCA:s listor för både hund och katt. Taggarna kan sticka, och i en bukett kan det finnas liljor.", "", "", "v"],
+    ["solrosor", "Solrosor och gerbera", "solros solrosor gerbera lejongap", "j", "j", "Står som ofarliga i ASPCA:s listor för både hund och katt.", "", "", "v"],
+    ["sommarblommor", "Ringblomma, petunia och blomsterkrasse", "ringblomma ringblommor petunia petunior blomsterkrasse zinnia fuchsia hibiskus", "j", "j", "Står som ofarliga i ASPCA:s listor för både hund och katt.", "", "", "v"],
+    ["inkalilja", "Inkalilja (alstroemeria)", "inkalilja inkaliljor alstroemeria alstromeria", "j", "j", "Ingen äkta lilja, och ASPCA räknar den som ofarlig. Den säljs ofta i samma bukett som äkta liljor, så kontrollera hela buketten.", "", "", "v"],
+    ["orter", "Basilika, rosmarin och dill", "basilika rosmarin dill koriander citronmeliss", "j", "j", "Står som ofarliga i ASPCA:s listor för både hund och katt.", "", "", "v"],
+    /* h = farligt i hemmet och ute */
+    ["glykol", "Glykol och kylarvätska", "glykol kylarvätska spolarvätska frostskyddsvätska", "a", "a", "Smakar sött och är livsfarligt även i liten mängd. Njurarna kan ta skada som inte går att bota innan symtomen syns, så ring direkt.", "", "", "h"],
+    ["rattgift", "Råttgift och musgift", "råttgift musgift råttbete", "a", "a", "Råttgift kan ge inre blödningar först efter flera dagar. Musgift kan ge kramper inom minuter till timmar. Ta med förpackningen.", "", "", "h"],
+    ["snigelgift", "Snigelgift", "snigelgift snigelmedel snigelkorn", "a", "a", "Kan ge skakningar och kramper. Ta med förpackningen, för medlen är olika giftiga.", "", "", "h"],
+    ["rengoring", "Rengöringsmedel och tvättkapslar", "rengöringsmedel diskmedel diskmaskinstablett maskindiskmedel tvättmedel tvättkapsel tvättkapslar klorin propplösare tändvätska lampolja", "a", "a", "Kan fräta i mun och hals. Få inte husdjuret att kräkas, för då kan det skada en gång till.", "", "", "h"],
+    ["godsel", "Gödsel, benmjöl och kompost", "gödsel benmjöl blodmjöl kompost växtnäring mögel möglig mögligt", "a", "a", "Gödsel kan ge kräkningar och stopp i magen. Mögel i komposten kan ge skakningar och kramper.", "", "", "h"],
+    ["batteri", "Batterier och magneter", "batteri batterier knappcell magnet magneter", "a", "a", "Batterier kan fräta och magneter klämma ihop tarmen. Ring även om husdjuret verkar må bra.", "", "", "h"],
+    ["foremal", "Snören, strumpor och plast", "snöre snören presentsnöre hårsnodd hårsnoddar garn tråd strumpa gummiband plastpåse", "a", "a", "Kan fastna i tarmen. Dra aldrig i ett snöre som sticker ut, varken fram eller bak.", "", "", "h"],
+    ["eteriska", "Eteriska oljor", "eterisk eteriska teträolja doftolja eukalyptusolja", "a", "a", "Kan ge vinglighet, skakningar och slöhet, även om oljan bara hamnar på huden. Katter är extra känsliga.", "", "", "h"],
+    ["cannabis", "Cannabis", "cannabis hasch marijuana", "a", "a", "Kan ge vinglighet, slöhet och medvetslöshet. Berätta för veterinären precis vad det var, så går vården fortare.", "", "", "h"],
+    ["padda", "Paddor", "padda paddor", "a", "a", "Giftet i paddans hud får husdjuret att dregla kraftigt. Skölj munnen med vatten och ring veterinären.", "", "", "h"],
+    ["permetrin", "Fästingmedel med permetrin", "permetrin fästingmedel fästingdroppar", "n", "a", "Ska ligga på huden och aldrig slickas i sig. Finns det en katt hemma håller du dem isär tills medlet har torkat.", "Fästingmedel för hund med permetrin kan döda en katt. Använd bara medel som är gjorda för katt, och håll katten borta från en nybehandlad hund.", "", "h"],
+    ["vagsalt", "Vägsalt", "vägsalt tösalt", "n", "n", "Skölj tassarna efter promenaden, så slickas det inte i sig. Mycket salt kan ge kräkningar och kramper.", "", "", "h"],
+    ["saltvatten", "Havsvatten", "saltvatten havsvatten", "n", "n", "Ha med eget vatten till stranden. Mycket saltvatten kan ge kräkningar, stelhet och kramper.", "", "", "h"],
+    ["sno", "Snö", "snö", "l", "l", "Lite ren snö gör ingen skada. Snö nära vägar innehåller ofta salt, och mycket på en gång kan ge ont i magen.", "", "", "h"]
   ];
   var NIV = {
-    a: ["Ring veterinären", "Farligt", '<path d="M12 8v5M12 16.6v.1M10.3 4.4 2.9 17.2A2 2 0 0 0 4.6 20h14.8a2 2 0 0 0 1.7-2.8L13.7 4.4a2 2 0 0 0-3.4 0z"/>'],
+    a: ["Nej, det är farligt", "Farligt", '<path d="M12 8v5M12 16.6v.1M10.3 4.4 2.9 17.2A2 2 0 0 0 4.6 20h14.8a2 2 0 0 0 1.7-2.8L13.7 4.4a2 2 0 0 0-3.4 0z"/>'],
     n: ["Ge inte", "Ge inte", '<path d="M7 7l10 10M17 7 7 17"/>'],
     l: ["Lite går bra", "Lite går bra", '<path d="M6 12h12"/>'],
     j: ["Ja, det går bra", "Går bra", '<path d="m5 12.5 4.6 4.6L19 7.6"/>']
   }, ORD = { a: 0, n: 1, l: 2, j: 3 };
-  var POP = ["Choklad", "Vindruvor", "Lök", "Banan", "Ägg", "Ost", "Räkor", "Jordnötssmör"];
-  var mk = { q: "", id: "", sp: "" };
+  var POP = ["Choklad", "Vindruvor", "Lök", "Banan", "Ägg", "Ost", "Räkor", "Jordnötssmör", "Monstera", "Orkidé"];
+  /* en växt "går inte bra", den är ofarlig */
+  var NV = { a: ["Giftigt", "Giftiga"], n: ["Håll undan", "Håll undan"], l: ["Lite går bra", "Lite går bra"], j: ["Ofarlig", "Ofarliga"] };
+  function niv(x, n, i) { return x[8] === "h" && n === "a" ? "Farligt" : (x[8] ? NV : NIV)[n][i]; }
+  var SORT = [["", "Mat"], ["v", "Växter"], ["h", "I hemmet"]];
+  /* uttryck som betyder något annat än orden var för sig */
+  var FRAS = [[/(äpple|äpplen|äpplet|päron)( \S+){0,1} (kärnor|kärnhus|kärna)/g, "äppelkärnor"], [/(rå|råa|grön|gröna) potatis(ar)?/g, "råpotatis"], [/aloe vera/g, "aloevera"], [/flitig(a)? lisa/g, "petunia"], [/tea ?tree( olja)?/g, "teträolja"], [/fästing(medel|droppar) (för|till) hund(ar)?/g, "permetrin"]];
+  var mk = { q: "", id: "", sp: "", so: "" };
   function ico(n) { return '<svg class="mk-i" viewBox="0 0 24 24" aria-hidden="true">' + NIV[n][2] + "</svg>"; }
   function norm(s) { return String(s || "").toLowerCase().normalize("NFC").replace(/[^a-zåäöéü\s-]/g, " ").replace(/\s+/g, " ").trim(); }
   function nara(a, b) { /* högst ett stavfel */
@@ -80,7 +182,7 @@
     var bra = 0;
     x[2].split(" ").forEach(function (k) {
       if (k === ord) bra = Math.max(bra, 5);
-      else if (!hela && ord.length > 1 && k.indexOf(ord) === 0) bra = Math.max(bra, 4);
+      else if (!hela && ord.length > 1 && k.indexOf(ord) === 0) bra = Math.max(bra, 3.5);
       else if (k.length > 3 && ord.indexOf(k) === 0 && ord.length - k.length <= 3) bra = Math.max(bra, 4);
       else if (k.length > 2 && ORD[x[3]] === 0 && ord.length > k.length && ord.indexOf(k) >= 0 && (k.length > 4 || /lök$/.test(ord))) bra = Math.max(bra, 3);
       else if (ord.length > 4 && k.length > 4 && nara(ord, k)) bra = Math.max(bra, 2);
@@ -90,9 +192,9 @@
   /* Alla livsmedel som nämns i frågan, det farligaste först. */
   function sok(q, sp, hela) {
     var ut = [], pg = {}, i = sp === "katt" ? 4 : 3;
-    norm(q).split(/[\s-]+/).filter(function (o) { return o && !FYLL.test(o); }).forEach(function (o) {
+    FRAS.reduce(function (s, f) { return s.replace(f[0], f[1]); }, norm(q)).split(/[\s-]+/).filter(function (o) { return o && !FYLL.test(o); }).forEach(function (o) {
       var l = L.map(function (x) { return [x, traff(x, o, hela)]; }).filter(function (r) { return r[1]; }), topp = Math.max.apply(0, l.map(function (r) { return r[1]; }).concat(0));
-      l.forEach(function (r) { pg[r[0][0]] = Math.max(pg[r[0][0]] || 0, r[1]); if ((topp < 5 || r[1] === 5 || ORD[r[0][i]] === 0) && ut.indexOf(r[0]) < 0) ut.push(r[0]); });
+      l.forEach(function (r) { pg[r[0][0]] = Math.max(pg[r[0][0]] || 0, r[1]); if ((topp < 5 || r[1] === 5 || (ORD[r[0][i]] === 0 && r[1] === 4)) && ut.indexOf(r[0]) < 0) ut.push(r[0]); });
     });
     return ut.sort(function (a, b) { return ORD[a[i]] - ORD[b[i]] || pg[b[0]] - pg[a[0]]; });
   }
@@ -102,13 +204,13 @@
   function allergi(x, c) { return x[7] && (c.allergy || []).indexOf(x[7]) >= 0; }
   function akut(c, x) {
     var k = c.care || {}, tel = !c.ex && k.vetTel ? String(k.vetTel).replace(/[^\d+]/g, "") : "";
-    return '<div class="mk-akut"><b>Gör så här nu</b><ol><li>Ring veterinären eller närmaste djursjukhus. Vänta inte på symtom.</li><li>Berätta vad ' + esc(c.name) + " har ätit, hur mycket och när." + (c.ex ? "" : " Säg att " + esc(c.name) + " väger <b>" + String(c.weight).replace(".", ",") + " kg</b>.") + '</li><li>Försök inte framkalla kräkning hemma. Det kan göra skadan värre.</li></ol><div class="acts">' +
+    return '<div class="mk-akut"><b>Har ' + esc(c.name) + (x[8] === "v" ? " ätit av växten" : x[8] === "h" ? " fått i sig det" : " redan ätit det") + '? Gör så här nu</b><ol><li>Ring veterinären eller närmaste djursjukhus. Vänta inte på symtom.</li><li>Berätta vad ' + esc(c.name) + " har ätit, hur mycket och när." + (c.ex ? "" : " Säg att " + esc(c.name) + " väger <b>" + String(c.weight).replace(".", ",") + " kg</b>.") + '</li><li>Försök inte framkalla kräkning hemma. Det kan göra skadan värre.</li></ol><div class="acts">' +
       (tel ? '<a class="btn pri" href="tel:' + esc(tel) + '">Ring ' + esc(k.vet || "veterinären") + "</a>" : c.ex ? "" : '<a class="btn ghost" href="#omsorg">Spara veterinärens nummer</a>') + "</div></div>";
   }
   function kort(x, c) {
     var sp = c.species, n = art(x, sp), al = allergi(x, c) && n !== "a", nn = al && ORD[n] > 1 ? "n" : n;
-    return '<article class="mk-kort mk-' + nn + '"><header>' + ico(nn) + "<div><small>" + esc(x[1]) + "</small><h2>" + (al && nn !== n ? "Inte till " + esc(c.name) : NIV[nn][0]) + "</h2></div></header>" +
-      (al ? '<p class="mk-al"><b>' + esc(c.name) + " tål inte " + esc(x[7]) + "</b> enligt Djurpasset.</p>" : "") + "<p>" + esc(txt(x, sp)) + "</p>" + (nn === "a" ? akut(c, x) : nn === "l" || nn === "j" ? '<p class="note">Allt extra ska rymmas i dagsmängden, högst en tiondel. <a href="#omsorg/vikt">Räkna ut dagsmängden</a></p>' : "") + "</article>";
+    return '<article class="mk-kort mk-' + nn + '"><header>' + ico(nn) + "<div><small>" + esc(x[1]) + "</small><h2>" + (al && nn !== n ? "Inte till " + esc(c.name) : niv(x, nn, 0)) + "</h2></div></header>" +
+      (al ? '<p class="mk-al"><b>' + esc(c.name) + " tål inte " + esc(x[7]) + "</b> enligt Djurpasset.</p>" : "") + "<p>" + esc(txt(x, sp)) + "</p>" + (nn === "a" ? akut(c, x) : !x[8] && (nn === "l" || nn === "j") ? '<p class="note">Allt extra ska rymmas i dagsmängden, högst en tiondel. <a href="#omsorg/vikt">Räkna ut dagsmängden</a></p>' : "") + "</article>";
   }
   function svar() {
     var c = djur(), sp = c.species, q = mk.q.trim(), l = mk.id ? L.filter(function (x) { return x[0] === mk.id; }) : q.length > 1 ? sok(q, sp) : [];
@@ -118,26 +220,27 @@
   }
   function rad(x, sp) { var n = art(x, sp); return '<button type="button" class="mk-r mk-' + n + '" data-act="mkVal" data-id="' + x[0] + '">' + ico(n) + "<span>" + esc(x[1]) + "</span></button>"; }
   function listor(sp) {
-    return ["a", "n", "l", "j"].map(function (n) {
-      var l = L.filter(function (x) { return art(x, sp) === n; });
-      return '<section class="mk-g mk-' + n + '"><h3>' + ico(n) + NIV[n][1] + " <small>" + l.length + "</small></h3><div>" + l.map(function (x) { return '<button type="button" data-act="mkVal" data-id="' + x[0] + '">' + esc(x[1]) + "</button>"; }).join("") + "</div></section>";
+    return (mk.so === "v" ? ["a", "j", "n", "l"] : ["a", "n", "l", "j"]).map(function (n) {
+      var l = L.filter(function (x) { return (x[8] || "") === mk.so && art(x, sp) === n && x[0] !== "vaxter"; }); if (!l.length) return "";
+      return '<section class="mk-g mk-' + n + '"><h3>' + ico(n) + (mk.so === "v" ? NV : NIV)[n][1] + " <small>" + l.length + "</small></h3><div>" + l.map(function (x) { return '<button type="button" data-act="mkVal" data-id="' + x[0] + '">' + esc(x[1]) + "</button>"; }).join("") + "</div></section>";
     }).join("");
   }
-  var KALLOR = [["SLU Universitetsdjursjukhuset", "https://www.slu.se/universitetsdjursjukhuset/om-oss/faror-runt-jul-och-andra-hogtider/"], ["AniCura, hund", "https://www.anicura.se/for-djuragare/hund/fakta-och-rad/farligt-for-hunden-att-ata/"], ["AniCura, katt", "https://www.anicura.se/for-djuragare/katt/fakta-och-rad/farligt-for-katter-att-ata/"], ["ASPCA", "https://www.aspca.org/pet-care/aspca-poison-control/people-foods-avoid-feeding-your-pets"], ["American Kennel Club", "https://www.akc.org/expert-advice/nutrition/fruits-vegetables-dogs-can-and-cant-eat/"]];
+  var KALLOR = [["SLU Universitetsdjursjukhuset", "https://www.slu.se/universitetsdjursjukhuset/om-oss/faror-runt-jul-och-andra-hogtider/"], ["AniCura, hund", "https://www.anicura.se/for-djuragare/hund/fakta-och-rad/farligt-for-hunden-att-ata/"], ["AniCura, katt", "https://www.anicura.se/for-djuragare/katt/fakta-och-rad/farligt-for-katter-att-ata/"], ["Agria", "https://www.agria.se/fakta-och-rad/hund/sjukdomar-och-skador/abc-lista-pa-amnen-som-ar-giftiga-for-hund/"], ["ASPCA, mat", "https://www.aspca.org/pet-care/aspca-poison-control/people-foods-avoid-feeding-your-pets"], ["ASPCA, växter", "https://www.aspca.org/pet-care/aspca-poison-control/toxic-and-non-toxic-plants"], ["PetMD", "https://www.petmd.com/dog/nutrition/what-vegetables-can-dogs-eat"], ["American Kennel Club", "https://www.akc.org/expert-advice/nutrition/fruits-vegetables-dogs-can-and-cant-eat/"]];
   V.matkollen = function (arg) {
     var c = djur(), sp = c.species, inn = arg === "innehall", seg = '<div class="seg mk-sp" role="group" aria-label="Djurslag">' + ["hund", "katt"].map(function (s) { return '<button type="button" data-act="mkSp" data-v="' + s + '" aria-pressed="' + (s === sp) + '">' + (s === "hund" ? "Hund" : "Katt") + "</button>"; }).join("") + "</div>",
       flik = '<nav class="mk-flik" aria-label="Matkollen">' + [["matkollen", "En sak"], ["matkollen/innehall", "Hela innehållet"]].map(function (x, i) { return '<a href="#' + x[0] + '"' + (!!i === inn ? ' aria-current="page"' : "") + ">" + x[1] + "</a>"; }).join("") + "</nav>";
     if (inn) return '<div class="wrap mk"><header class="page-head"><span class="eyebrow">Matkollen</span><h1>Passar maten ' + esc(c.name) + '?</h1><p class="lead">Klistra in innehållet från påsen eller burken. Vi letar efter det som ' + esc(c.name) + " inte tål och efter det som är farligt.</p></header>" + '<div class="mk-rad">' + flik + seg + "</div>" + inVy(c) + '<p class="note mk-k">Innehållskollen läser bara det som står i listan. Den är en vägledning och ersätter inte veterinären.</p></div>';
-    return '<div class="wrap mk"><header class="page-head"><span class="eyebrow">Matkollen</span><h1>Får ' + esc(c.name) + " äta det?</h1><p class=\"lead\">Skriv vad det gäller, så får du svar direkt. Fungerar även utan internet i appen.</p></header>" +
-      '<div class="mk-rad">' + flik + seg + '</div><div class="mk-s"><label class="mk-q" for="mkQ"><span class="sr">Mat, växt eller annat</span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg><input id="mkQ" type="search" autocomplete="off" enterkeyhint="search" maxlength="60" placeholder="Till exempel banan eller lilja" data-on="mkQ" value="' + esc(mk.q) + '"></label></div>' +
+    return '<div class="wrap mk"><header class="page-head"><span class="eyebrow">Matkollen</span><h1>Får ' + esc(c.name) + " äta det?</h1><p class=\"lead\">Sök på mat, en krukväxt eller något ur städskåpet, så får du svar direkt. Fungerar även utan internet i appen.</p></header>" +
+      '<div class="mk-rad">' + flik + seg + '</div><div class="mk-s"><label class="mk-q" for="mkQ"><span class="sr">Mat, växt eller annat</span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg><input id="mkQ" type="search" autocomplete="off" enterkeyhint="search" maxlength="60" placeholder="Till exempel banan eller orkidé" data-on="mkQ" value="' + esc(mk.q) + '"></label></div>' +
       '<div class="chips mk-pop">' + POP.map(function (p) { return '<button type="button" class="chip" data-act="mkPop" data-v="' + p + '">' + p + "</button>"; }).join("") + "</div>" +
-      '<div id="mkSvar" aria-live="polite">' + svar() + '</div><h2 class="sr">Livsmedel och växter</h2><div class="mk-lista" id="mkLista">' + listor(sp) + "</div>" +
+      '<div id="mkSvar" aria-live="polite">' + svar() + '</div><div class="mk-hr"><h2>Hela listan</h2><div class="seg mk-so" role="group" aria-label="Visa">' + SORT.map(function (x) { return '<button type="button" data-act="mkSo" data-v="' + x[0] + '" aria-pressed="' + (x[0] === mk.so) + '">' + x[1] + "</button>"; }).join("") + '</div></div><div class="mk-lista" id="mkLista" data-so="' + mk.so + '">' + listor(sp) + "</div>" +
       '<p class="note mk-k">Matkollen är en vägledning och ersätter inte veterinären. Ditt husdjur kan vara känsligare än andra. Fakta från ' + KALLOR.map(function (k) { return '<a href="' + k[1] + '" target="_blank" rel="noopener">' + k[0] + "</a>"; }).join(", ") + ".</p></div>";
   };
   function rita(ner) { var b = $("#mkSvar"); if (!b) return; b.innerHTML = svar(); if (ner && b.firstChild) { var y = b.getBoundingClientRect().top; if (y < 90 || y > innerHeight * .55) scrollTo({ top: scrollY + y - 110, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); } }
   ON.mkQ = function (el) { mk.q = el.value; mk.id = ""; rita(); };
   ACT.mkPop = function (el) { mk.q = el.dataset.v; mk.id = ""; $("#mkQ").value = mk.q; rita(1); };
   ACT.mkVal = function (el) { var x = L.filter(function (y) { return y[0] === el.dataset.id; })[0]; if (!x) return; mk.id = x[0]; mk.q = x[1]; $("#mkQ").value = x[1]; rita(1); };
+  ACT.mkSo = function (el) { mk.so = el.dataset.v; $$(".mk-so button").forEach(function (b) { b.setAttribute("aria-pressed", b === el ? "true" : "false"); }); var ml = $("#mkLista"); ml.dataset.so = mk.so; ml.innerHTML = listor(djur().species); };
   ACT.mkSp = function (el) { mk.sp = el.dataset.v; T.render(); };
   ACT.mkNosa = function () { var q = "Får " + (djur().species === "katt" ? "katter" : "hundar") + " äta " + mk.q.trim() + "?"; if (T.nosaAsk) T.nosaAsk(q); else T.go("nosa"); };
 
@@ -145,17 +248,18 @@
   T.matkoll = function (q, sp) {
     var l = sok(q, sp, true); if (!l.length) return null;
     var x = l[0], n = art(x, sp), c = T.petFor(sp), vem = sp === "katt" ? "katter" : "hundar", al = allergi(x, c);
-    return { a: n === "a", t: x[1] + " till " + vem + ": " + { a: "Nej, det är farligt.", n: "Nej, ge inte det.", l: "Ja, lite går bra.", j: "Ja, det går bra." }[n] + " " + txt(x, sp) + (al ? " " + c.name + " tål inte " + x[7] + " enligt Djurpasset." : "") + (n === "a" ? " Har det redan hänt: ring veterinären eller djursjukhuset direkt, vänta inte på symtom." : "") };
+    return { a: n === "a", t: (x[8] ? x[1] + ": " + { a: (x[8] === "v" ? "giftigt" : "farligt") + " för " + vem + ".", n: "håll det undan från " + vem + ".", l: "lite går bra för " + vem + ".", j: "ofarligt för " + vem + "." }[n] : x[1] + " till " + vem + ": " + { a: "Nej, det är farligt.", n: "Nej, ge inte det.", l: "Ja, lite går bra.", j: "Ja, det går bra." }[n]) + " " + txt(x, sp) + (al ? " " + c.name + " tål inte " + x[7] + " enligt Djurpasset." : "") + (n === "a" ? " Har det redan hänt: ring veterinären eller djursjukhuset direkt, vänta inte på symtom." : "") };
   };
-  T.matkollKort = function () { return '<a class="mk-kn" href="#matkollen"><span class="mk-kn-i" aria-hidden="true">' + ico("j") + ico("a") + "</span><span><b>Får " + esc(T.cur().name) + " äta det?</b><small>Sök bland " + L.length + ' livsmedel och växter i Matkollen.</small></span></a><a class="mk-kn mk-kn2" href="#matkollen/innehall"><span class="mk-kn-i" aria-hidden="true"><svg class="mk-i" viewBox="0 0 24 24"><path d="M7 4h10v16H7zM10 8.5h4M10 12h4M10 15.5h2.5"/></svg></span><span><b>Passar maten ' + esc(T.cur().name) + "?</b><small>Klistra in innehållet från foderpåsen, så markeras det som inte passar.</small></span></a>"; };
+  T.matkollKort = function () { return '<a class="mk-kn" href="#matkollen"><span class="mk-kn-i" aria-hidden="true">' + ico("j") + ico("a") + "</span><span><b>Får " + esc(T.cur().name) + " äta det?</b><small>Sök bland " + L.length + ' livsmedel, växter och annat i hemmet.</small></span></a><a class="mk-kn mk-kn2" href="#matkollen/innehall"><span class="mk-kn-i" aria-hidden="true"><svg class="mk-i" viewBox="0 0 24 24"><path d="M7 4h10v16H7zM10 8.5h4M10 12h4M10 15.5h2.5"/></svg></span><span><b>Passar maten ' + esc(T.cur().name) + "?</b><small>Klistra in innehållet från foderpåsen, så markeras det som inte passar.</small></span></a>"; };
   /* kort svar på startsidan; samma fråga ligger kvar när kunden öppnar Matkollen */
   T.matkollSnabb = function (q) {
     var c = djur(), l = sok(q, c.species); mk.q = q; mk.id = "";
     if (!l.length) return '<div class="vd-s mk-0"><div><b>”' + esc(q.trim()) + '” finns inte i listan.</b><p>Ge det inte förrän du vet. <a href="#nosa" data-act="mkNosa">Fråga Nosa</a></p></div></div>';
     var x = l[0], n = art(x, c.species), al = allergi(x, c) && n !== "a", nn = al && ORD[n] > 1 ? "n" : n;
-    return '<div class="vd-s mk-' + nn + '">' + ico(nn) + "<div><b>" + esc(x[1]) + ": " + (nn === "a" ? "farligt" : al && nn !== n ? "inte till " + esc(c.name) : NIV[nn][0].charAt(0).toLowerCase() + NIV[nn][0].slice(1)) + "</b><p>" + esc(txt(x, c.species)) + (nn === "a" ? " Har det redan hänt ringer du veterinären direkt." : "") + "</p></div></div>";
+    return '<div class="vd-s mk-' + nn + '">' + ico(nn) + "<div><b>" + esc(x[1]) + ": " + (nn === "a" ? (x[8] === "v" ? "giftigt" : "farligt") : al && nn !== n ? "inte till " + esc(c.name) : niv(x, nn, 0).charAt(0).toLowerCase() + niv(x, nn, 0).slice(1)) + "</b><p>" + esc(txt(x, c.species)) + (nn === "a" ? " Har det redan hänt ringer du veterinären direkt." : "") + "</p></div></div>";
   };
   T.matkollL = L;
+  T.matkollVaxt = function (sp) { var f = function (n) { return L.filter(function (x) { return x[8] === "v" && x[0] !== "vaxter" && art(x, sp) === n; }).map(function (x) { return x[1].charAt(0).toLowerCase() + x[1].slice(1).replace(/ \(.*\)$/, ""); }); }; return { j: f("j"), a: f("a") }; };
 
   /* ---------- Innehållskollen: en hel innehållsförteckning mot Djurpasset ----------
      [id, sort, nivå, hund, katt, uttryck, text]. sort: fara = ge inte, tal = det husdjuret inte tål, dolt = kan innehålla det, obs = bra att veta.

@@ -17,9 +17,9 @@
     try { localStorage.setItem(SK, JSON.stringify(shots)); }
     catch (e) { try { localStorage.setItem(SK, JSON.stringify(shots.slice(0, 3))); } catch (e2) { } }
   }
-  function sig() { return JSON.stringify([KEYS.map(function (k) { return S[k]; }), S.acct && [S.acct.name, S.acct.mail, S.acct.news]], function (k, v) { return k === "photo" || k === "photoAt" || k === "model" ? undefined : v; }); }
+  function sig() { return JSON.stringify([KEYS.map(function (k) { return S[k]; }), S.acct && [S.acct.name, S.acct.mail, S.acct.news]], function (k, v) { return k === "photo" || k === "photoAt" || k === "photoSe" || k === "model" ? undefined : v; }); }
   function payload() {
-    var o = JSON.parse(JSON.stringify({ k: KEYS.map(function (k) { return S[k]; }) }, function (k, v) { return k === "photo" || k === "photoAt" || k === "model" ? undefined : v; })), d = { v: 1, at: S.acct.at || Date.now(), acct: { name: S.acct.name, mail: S.acct.mail, news: !!S.acct.news, since: S.acct.since } };
+    var o = JSON.parse(JSON.stringify({ k: KEYS.map(function (k) { return S[k]; }) }, function (k, v) { return k === "photo" || k === "photoAt" || k === "photoSe" || k === "model" ? undefined : v; })), d = { v: 1, at: S.acct.at || Date.now(), acct: { name: S.acct.name, mail: S.acct.mail, news: !!S.acct.news, since: S.acct.since } };
     KEYS.forEach(function (k, i) { d[k] = o.k[i]; }); return d;
   }
   function str(v, n) { return typeof v === "string" ? v.slice(0, n) : ""; }
@@ -40,8 +40,8 @@
     if (k === "orders") v = v.filter(function (x) { return x && Array.isArray(x.items) && x.items.every(function (i) { return i && prod(i.id); }); });
     return v;
   }
-  function photos() { var ph = {}; S.pets.forEach(function (p) { if (p.photo) ph[p.id] = [p.photo, p.photoAt]; }); return ph; }
-  function putPhotos(ph) { S.pets.forEach(function (p) { if (ph[p.id] && !p.photo) { p.photo = ph[p.id][0]; p.photoAt = ph[p.id][1]; } }); }
+  function photos() { var ph = {}; S.pets.forEach(function (p) { if (p.photo) ph[p.id] = [p.photo, p.photoAt, p.photoSe]; }); return ph; }
+  function putPhotos(ph) { S.pets.forEach(function (p) { if (ph[p.id] && !p.photo) { p.photo = ph[p.id][0]; p.photoAt = ph[p.id][1]; if (ph[p.id][2]) p.photoSe = ph[p.id][2]; } }); }
   /* ersätt det lokala med det som finns på kontot (det är nyare) */
   function adopt(d) {
     var ph = photos(); KEYS.forEach(function (k) { S[k] = val(d, k); }); putPhotos(ph);
@@ -58,7 +58,7 @@
     loc.looks.forEach(function (l) { if (!S.looks.some(function (q) { return q.pet === l.pet && q.pid === l.pid && q.ci === l.ci; })) S.looks.push(l); });
     loc.subs.forEach(function (s) { if (!S.subs.some(function (q) { return q.id === s.id; })) S.subs.push(s); });
     S.points = Math.max(S.points, loc.points || 0); if (!S.act || !S.pets.some(function (p) { return p.id === S.act; })) S.act = loc.act;
-    putPhotos(ph); S.acct = cleanAcct(d.acct, d.at); S.mail = S.acct.mail; lastSig = ""; T.save();
+    putPhotos(ph); T.fotoStad(S.pets, 1); S.acct = cleanAcct(d.acct, d.at); S.mail = S.acct.mail; lastSig = ""; T.save();
   }
   /* Läser in filen från "Ladda ner mina uppgifter". Det som redan finns här vinner över filen. */
   var FOTO = /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/, ALG = ["kyckling", "nöt", "fisk", "spannmål"], flytt = null;
@@ -242,6 +242,8 @@
   function valv() { try { var v = JSON.parse(localStorage.getItem(VK) || "null") || {}, o = {}; if (v.acct) { o[String(v.acct.mail).toLowerCase()] = v; return o; } return v; } catch (e) { return {}; } }
   function vault(mail) { var v = valv()[String(mail || "").trim().toLowerCase()]; return v && v.acct ? v : null; }
   function valvSatt(mail, v) { var o = valv(), k = String(mail || "").trim().toLowerCase(); if (v) o[k] = v; else delete o[k]; try { localStorage.setItem(VK, JSON.stringify(o)); return true; } catch (e) { return false; } }
+  /* foton på utloggade konton räknas från den kontots eget senaste besök, så de blir inte kvar på en delad dator */
+  (function () { var o = valv(), n = 0; Object.keys(o).forEach(function (k) { n += T.fotoStad(o[k] && o[k].pets); }); if (n) try { localStorage.setItem(VK, JSON.stringify(o)); } catch (e) { } })();
   /* rumsbilderna följer kontot: undan vid utloggning, tillbaka vid inloggning */
   function undan() { if (!S.acct) return; var l = shots; try { localStorage.removeItem(SK); if (l.length) localStorage.setItem(SK + "-" + S.acct.since, JSON.stringify(l)); } catch (e) { } shots = []; }
   function tillbaka() {
@@ -387,7 +389,7 @@
     var ad = S.addr;
     return '<div class="two even acct-two"><section class="panel stack"><h3>Mina uppgifter</h3><form class="stack" data-act="acctSave"><div class="row"><label class="f" for="koN">Förnamn<input class="field" id="koN" required maxlength="40" autocomplete="given-name" value="' + esc(a.name) + '"></label><label class="f" for="koM">E-post<input class="field" id="koM" type="email" required maxlength="120" autocomplete="email" value="' + esc(a.mail) + '"></label></div><label class="check"><input type="checkbox" id="koNy"' + (a.news ? " checked" : "") + '> Skicka tips och erbjudanden som passar mitt husdjur.</label><div class="acts"><button class="btn pri sm">Spara</button></div></form>' + (a.via === "google" ? '<p class="g-via">' + GLOGO + "<span>Du loggar in med Google.</span></p>" : "") + '<p class="note">Medlem sedan ' + new Date(a.since).toLocaleDateString("sv-SE", { day: "numeric", month: "long", year: "numeric" }) + ".</p></section>" +
       '<section class="panel stack">' + (T.live() ? '<h3>Leveransadress</h3><p class="note">Adressen fyller du i när du betalar.</p>' : '<h3>Leveransadress</h3>' + (ad && ad.adr ? "<p>" + esc(ad.adr) + "<br>" + esc(ad.post) + " " + esc(ad.ort) + '</p><div class="acts"><button class="linkbtn" data-act="addrDel">Ta bort adressen</button></div>' : '<p class="note">Ingen sparad adress. Kryssa i ”Spara adressen” i kassan, så fylls den i nästa gång.</p>')) +
-      '<h3 style="margin-top:12px">Integritet</h3><p class="note">Bara du kan läsa det som sparas på kontot. Foton du laddar upp raderas efter 30 dagar. <a href="#villkor/integritet">Så hanterar vi dina uppgifter</a>.</p><div class="acts"><button class="btn ghost sm" data-act="rgExport">Ladda ner mina uppgifter</button><button class="btn ghost sm" data-act="rgFotoAsk">Radera mina foton</button></div><div class="acts"><button class="btn ghost sm" data-act="acctOut">Logga ut</button><button class="linkbtn" data-act="acctDelAsk">Radera konto och allt innehåll</button></div></section></div>';
+      '<h3 style="margin-top:12px">Integritet</h3><p class="note">Bara du kan läsa det som sparas på kontot. Foton du laddar upp raderas om du inte har varit här på 30 dagar. <a href="#villkor/integritet">Så hanterar vi dina uppgifter</a>.</p><div class="acts"><button class="btn ghost sm" data-act="rgExport">Ladda ner mina uppgifter</button><button class="btn ghost sm" data-act="rgFotoAsk">Radera mina foton</button></div><div class="acts"><button class="btn ghost sm" data-act="acctOut">Logga ut</button><button class="linkbtn" data-act="acctDelAsk">Radera konto och allt innehåll</button></div></section></div>';
   }
   ACT.addrDel = function () { S.addr = null; T.save(); T.render(); toast("Adressen är borttagen"); };
   /* önskelistan: köp direkt i rätt storlek; saknas måtten väljs storleken på produktsidan */

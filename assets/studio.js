@@ -56,11 +56,13 @@
   };
   function load() {
     return Promise.all([tx("photos", "readonly", function (s) { return s.getAll(); }), tx("shots", "readonly", function (s) { return s.getAll(); })]).then(function (r) {
-      var old = Date.now() - 30 * 864e5; (r[0] || []).forEach(function (p) { if (p.ts < old) delX("photos", p.id); });
+      /* nya foton (se finns) räknas från senaste besöket, äldre från när de lades in */
+      var nu = Date.now(), ute = function (p) { return Math.max(p.ts, +p.se || 0) < nu - 30 * 864e5; }; (r[0] || []).forEach(function (p) { if (ute(p)) delX("photos", p.id); });
       /* på en delad dator ser man bara sina egna bilder: det som hör till ett konto syns när man är inloggad på det */
       var a = agare(), min = function (x) { return !x.ag || x.ag === a; };
       BEF = {}; (r[1] || []).forEach(function (x) { if (x.mode === "bef" && min(x)) BEF[x.id.slice(4)] = x; });
-      UP = (r[0] || []).filter(function (p) { return p.ts >= old && min(p); }).sort(function (a, b) { return a.ts - b.ts; }); SH = (r[1] || []).filter(function (x) { return x.mode !== "bef" && min(x); }).map(function (x) { x.before = window.TUFSA_ADR.asset(x.before); x.after = window.TUFSA_ADR.asset(x.after); return x; }).sort(function (a, b) { return b.ts - a.ts; }); loaded = true;
+      UP = (r[0] || []).filter(function (p) { return !ute(p) && min(p); }).sort(function (a, b) { return a.ts - b.ts; }); SH = (r[1] || []).filter(function (x) { return x.mode !== "bef" && min(x); }).map(function (x) { x.before = window.TUFSA_ADR.asset(x.before); x.after = window.TUFSA_ADR.asset(x.after); return x; }).sort(function (a, b) { return b.ts - a.ts; }); loaded = true;
+      UP.forEach(function (p) { if (p.se && nu - p.se > 432e5) { p.se = nu; putP(p); } });
       var v = T.view().name; if (v === "konto") render(); else fotoKlart(true);
     });
   }
@@ -208,7 +210,7 @@
     return '<div class="pv-strip"><div class="ai-strip" role="list" aria-label="Bilder att prova på">' + photos().map(function (p) {
       return '<span class="ai-th-w" role="listitem"><button type="button" class="ai-th" data-act="aiPh" data-id="' + esc(p.id) + '" aria-pressed="' + (p.id === ph.id) + '"><img src="' + p.src + '" alt="' + (p.ex ? "Exempeldjuret " : "") + '"><small>' + esc(p.name) + "</small></button>" + (p.ex || p.pass ? "" : '<button type="button" class="ai-x" data-act="aiPhDel" data-id="' + p.id + '" aria-label="Ta bort bilden av ' + esc(p.name) + '">×</button>') + "</span>";
     }).join("") + '</div><label class="btn sun pv-add">' + CAM + "<span>" + (has ? "Nytt foto" : "Lägg in ett foto av " + esc(addName())) + '</span><input type="file" accept="image/*" multiple data-ch="aiUp" class="sr"></label></div>' +
-      (has ? "" : '<p class="note pv-tip">Ta fotot från sidan i bra ljus, så går alla plagg att prova. Framifrån fungerar för selar, halsband och bandana. Det sparas i din webbläsare i högst 30 dagar.</p>');
+      (has ? "" : '<p class="note pv-tip">Ta fotot från sidan i bra ljus, så går alla plagg att prova. Framifrån fungerar för selar, halsband och bandana. Det sparas i din webbläsare och raderas om du inte har varit här på 30 dagar.</p>');
   }
   var CAM = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l1.5-2h7L17 8h3v11H4z"/><circle cx="12" cy="13.2" r="3.4"/></svg>';
   function colours(ph, it, n) {
@@ -338,7 +340,7 @@
       if (!ok.length) { toast("Bilden gick inte att läsa. Prova en jpeg eller png."); return; }
       var c = T.cur(), ex = T.isEx();
       ok.forEach(function (x, i) {
-        var p = { id: "u" + Date.now().toString(36) + i, ts: Date.now() + i, mode: "djur", src: x.src, w: x.w, h: x.h, name: ex ? (c.species === "katt" ? "Din katt" : "Din hund") : c.name, pet: ex ? "" : c.id, sp: c.species };
+        var p = { id: "u" + Date.now().toString(36) + i, ts: Date.now() + i, se: Date.now(), mode: "djur", src: x.src, w: x.w, h: x.h, name: ex ? (c.species === "katt" ? "Din katt" : "Din hund") : c.name, pet: ex ? "" : c.id, sp: c.species };
         UP.push(p); putP(p); last = p;
       });
       ai.ph = last.id; ai.auto = false; ai.pet = c.id; ai.cmp = false; ai.items.forEach(function (it) { it.x = 0.5; it.y = 0.62; });

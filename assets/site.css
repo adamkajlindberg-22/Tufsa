@@ -3478,6 +3478,39 @@ main:has(>.sf)>.block:not(.sage){padding-top:clamp(36px,4.6vw,66px);padding-bott
 main:has(>.sf)>.block.tight.kin-b,main:has(>.sf)>.block.tight.sn-home{padding-top:clamp(8px,1vw,14px)}
 .ph-h h2{overflow-wrap:anywhere}@media (max-width:350px){.ph-h h2{font-size:25px}}
 
+/* Matkollen: mat, växter och saker i hemmet */
+.mk-hr{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between;margin-top:clamp(36px,5vw,60px)}
+.mk-hr h2{font-size:clamp(26px,3vw,38px)}.mk-hr .seg button{min-height:44px;padding-inline:22px}
+.mk-hr+.mk-lista{margin-top:16px}
+.mk-lista[data-so=v] .mk-a,.mk-lista[data-so=v] .mk-j,.mk-lista[data-so=h] .mk-a{grid-column:span 2}
+.mk-lista[data-so=v] .mk-a>div,.mk-lista[data-so=v] .mk-j>div,.mk-lista[data-so=h] .mk-a>div{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
+@media (max-width:620px){.mk-hr .seg{width:100%}.mk-hr .seg button{flex:1;padding-inline:10px}}
+
+/* Nosa: frågor att trycka på, ordnade efter ämne */
+.ns-v{gap:clamp(24px,3vw,36px);min-width:0}
+.ns-am h2{font-size:clamp(24px,2.4vw,30px);margin-bottom:14px}
+.ns-gr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.ns-k{border-radius:26px;padding:20px 12px 12px;background:var(--gb,#DCE8D6)}
+.ns-k1{background:#F6DCD2}.ns-k2{background:#D7E6ED}.ns-k3{background:#FBE3A4}
+.ns-k h3{font-size:21px;padding:0 10px 8px}
+.ns-k button{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:46px;padding:9px 10px;border:0;border-radius:14px;background:none;font:500 15.5px/1.3 var(--body);color:var(--ink);text-align:left;cursor:pointer;transition:background .2s}
+.ns-k button:after{content:"";flex:none;width:7px;height:7px;border:solid var(--ink);border-width:2px 2px 0 0;transform:rotate(45deg);margin-right:4px;transition:transform .25s var(--ease)}
+@media (hover:hover){.ns-k button:hover{background:rgba(255,253,248,.75)}.ns-k button:hover:after{transform:translateX(3px) rotate(45deg)}}
+@media (min-width:901px){.nosa-page .nosa-msgs{height:auto;min-height:220px;max-height:min(56vh,560px)}}
+@media (max-width:560px){.ns-gr{grid-template-columns:minmax(0,1fr);gap:10px}}
+
+/* Sidhuvuden: texten mitt för bilden. Bilden spände förut över tomma rader, så att texten hamnade för högt */
+@media (min-width:621px){
+  .page-head.phx:is(.has-art,.has-ph):not(.shop-page *){grid-template-rows:1fr repeat(var(--n,3),auto) 1fr}
+  .phx.has-art:has(>:nth-child(3)){--n:2}.phx.has-art:has(>:nth-child(4)){--n:3}.phx.has-art:has(>:nth-child(5)){--n:4}.phx.has-art:has(>:nth-child(6)){--n:5}.phx.has-art:has(>:nth-child(7)){--n:6}.phx.has-art:has(>:nth-child(8)){--n:7}
+  .phx.has-ph:has(>:nth-child(4)){--n:2}.phx.has-ph:has(>:nth-child(5)){--n:3}.phx.has-ph:has(>:nth-child(6)){--n:4}.phx.has-ph:has(>:nth-child(7)){--n:5}.phx.has-ph:has(>:nth-child(8)){--n:6}.phx.has-ph:has(>:nth-child(9)){--n:7}
+  .page-head.phx:is(.has-art,.has-ph):not(.shop-page *)>:nth-child(1){grid-row:2}.page-head.phx:is(.has-art,.has-ph):not(.shop-page *)>:nth-child(2){grid-row:3}.page-head.phx:is(.has-art,.has-ph):not(.shop-page *)>:nth-child(3){grid-row:4}.page-head.phx:is(.has-art,.has-ph):not(.shop-page *)>:nth-child(4){grid-row:5}.page-head.phx:is(.has-art,.has-ph):not(.shop-page *)>:nth-child(5){grid-row:6}.page-head.phx:is(.has-art,.has-ph):not(.shop-page *)>:nth-child(6){grid-row:7}.page-head.phx:is(.has-art,.has-ph):not(.shop-page *)>:nth-child(7){grid-row:8}
+  .page-head.phx:is(.has-art,.has-ph):not(.shop-page *)>.phx-art,.page-head.phx:is(.has-art,.has-ph):not(.shop-page *)>.ph-img{grid-row:1/-1}
+  .page-head.phx:is(.has-art,.has-ph):not(.shop-page *)>.stk{grid-row:auto}
+}
+/* telefon och surfplatta: långa listor tar hela bredden i två spalter, så att det inte blir tomrum bredvid */
+@media (max-width:1040px){.mk-lista .mk-g:has(button:nth-of-type(5)){grid-column:1/-1}.mk-lista .mk-g:has(button:nth-of-type(5))>div{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}}
+
 /* Webbversionen: installationskort */
 #installCard{position:fixed;z-index:80;left:50%;transform:translateX(-50%);bottom:24px;width:min(440px,calc(100% - 24px));display:flex;align-items:center;gap:12px;padding:12px 12px 12px 14px;background:var(--panel);border:1px solid var(--line);border-radius:18px;box-shadow:0 18px 40px -18px rgba(14,42,30,.45);animation:icIn .4s ease both}
 #installCard img{border-radius:11px;flex:none}
