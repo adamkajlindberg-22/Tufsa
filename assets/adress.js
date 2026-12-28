@@ -41,7 +41,7 @@ window.TUFSA_ADR = (function () {
     hem: ["Tufsa – den personliga husdjursbutiken", "Se selen, täcket eller klösträdet på ditt eget husdjur innan du köper. Rätt storlek från början, och första storleksbytet är gratis."],
     butik: ["Butik för hund och katt", "Selar, täcken, bäddar, kattmöbler, leksaker och godis. Under varje produkt ser du om den passar ditt husdjur."],
     provrummet: ["Provrummet: prova på ditt husdjur", "Prova selar, täcken och halsband på ett foto av ditt husdjur. Jämför färger och se rätt storlek innan du köper."],
-    "provrummet/rummet": ["Prova i rummet", "Ta en bild av rummet och se bädden eller klösträdet på plats i rätt storlek."],
+    "provrummet/rummet": ["Prova i rummet", "Lägg ett A4-papper på golvet och ta en bild. Se bädden eller klösträdet stå i ditt rum i rätt storlek."],
     personligt: ["Gör det personligt", "ID-bricka med gravyr, namnskål, porträtt och födelsedagspaket. Se resultatet direkt innan du beställer."],
     storleksguiden: ["Storleksguide för hund och katt", "Hitta rätt storlek på sele, halsband och täcke från ras, vikt och mått. Med bilder som visar var du mäter."],
     djurpasset: ["Djurpasset", "Mått, allergier och foto på ett ställe. Butiken visar rätt storlek och varnar för fel innehåll."],
@@ -53,6 +53,7 @@ window.TUFSA_ADR = (function () {
     matkollen: ["Får hunden eller katten äta det?", "Sök på mat, växter och annat och se direkt om det är farligt, i lagom mängd eller ofarligt för hund och katt."],
     "matkollen/innehall": ["Innehållskollen: kolla foder och godis", "Klistra in innehållsförteckningen och se direkt om maten innehåller något farligt eller något som ditt husdjur inte tål."],
     promenadkollen: ["Behöver hunden täcke i dag?", "Promenadkollen väger dagens väder mot husdjurets päls, storlek och ålder. Se vad ni behöver ta med och när det är skönast att gå ut."],
+    resekollen: ["Resa utomlands med hund eller katt", "Välj land och datum. Resekollen räknar baklänges och visar när chip, rabiesvaccin, EU-pass och avmaskning ska vara klara."],
     lek: ["Leklådan: lekar för hund och katt", "Dra ett kort och hitta på något roligt med hunden eller katten. Över 40 lekar för inne och ute, valda efter ålder och tid."],
     nosa: ["Nosa, AI-assistenten", "Fråga om produkter, storlekar, frakt, kost och skötsel. Nosa svarar dygnet runt."],
     sniffa: ["Sniffa: svep fram favoriter", "Svep mellan produkter som passar ditt husdjur. Det du gillar sparas i önskelistan."],
@@ -69,7 +70,7 @@ window.TUFSA_ADR = (function () {
     konto: ["Mitt konto", "Djurpass, bilder, önskelista och ordrar på ett ställe.", 1], onskelista: ["Önskelista", "Det du har sparat och bevakar.", 1], ordrar: ["Ordrar och byten", "Följ paket och byt storlek.", 1],
     kassa: ["Kassa", "Din varukorg och betalning.", 1], tack: ["Tack", "Din order är mottagen.", 1], vakt: ["Vaktkort", "Allt du behöver veta när du passar ett husdjur.", 1], lista: ["Delad önskelista", "En önskelista som någon har delat med dig.", 1], rosta: ["Hjälp till att välja", "Tryck på din favorit och skicka svaret.", 1], saknas: ["Sidan finns inte", "Den sidan finns inte.", 1]
   };
-  var ALIAS = { studion: "provrummet", "provrummet/djuret": "provrummet", "provrummet/husdjuret": "provrummet", modell: "provrummet", provahemma: "provrummet/rummet", rumsprovning: "provrummet/rummet", "p-presentkort": "presentkort", kontakt: "kundservice", djurguiden: "nosa", hjalp: "nosa", promenad: "promenadkollen", vader: "promenadkollen", dagbok: "omsorg/dagbok", halsodagbok: "omsorg/dagbok", innehallskollen: "matkollen/innehall", leklada: "lek", lekladan: "lek" };
+  var ALIAS = { studion: "provrummet", "provrummet/djuret": "provrummet", "provrummet/husdjuret": "provrummet", modell: "provrummet", provahemma: "provrummet/rummet", rumsprovning: "provrummet/rummet", "p-presentkort": "presentkort", kontakt: "kundservice", djurguiden: "nosa", hjalp: "nosa", promenad: "promenadkollen", utomlands: "resekollen", resa: "resekollen", vader: "promenadkollen", dagbok: "omsorg/dagbok", halsodagbok: "omsorg/dagbok", innehallskollen: "matkollen/innehall", leklada: "lek", lekladan: "lek" };
   function cut(s, n) { s = String(s || "").replace(/\s+/g, " ").trim(); return s.length <= n ? s : s.slice(0, n).replace(/\s\S*$/, "") + " …"; }
   function cat(D, id) { return D.CATS.filter(function (c) { return c.id === id; })[0]; }
   /* butik/hund/selar -> { a, cat } eller null om någon del är okänd */

@@ -1,4 +1,4 @@
-/* Tufsa – Matkollen och Promenadkollen (längre ner).
+/* Tufsa – Matkollen, Promenadkollen och Resekollen (längst ner).
    Matkollen: får husdjuret äta det här?
    Fakta: SLU Universitetsdjursjukhuset, AniCura, Agria, ASPCA och AKC (länkar längst ner på sidan).
    Nivåer: a = ring veterinären, n = ge inte, l = lite går bra, j = går bra. Vid tvekan väljs alltid den strängare nivån. */
@@ -426,4 +426,156 @@
   /* till Nosa: råd för en temperatur som nämns i frågan */
   T.promenadSvar = function (t, c) { var d = dom(c, { t: t, v: 1, n: "", a: 0, k: 3, m: 0 }); return c.name + " vid " + gr(t) + ": " + rubrik(c, d) + " " + varfor(c, d).replace(/^Det är [^.]*\. ?/, "").replace(/&amp;/g, "&"); };
   T.promenad = { dom: dom, pals: pals, solTxt: solTxt, tolka: tolka, bast: bast, st: pk };
+})();
+/* ---------- Resekollen: räknar baklänges från avresan ----------
+   Reglerna kontrollerades 2026-12-28 hos Jordbruksverket (föra ut hundar och katter, nya krav från den 22 april 2026, reseguiden),
+   Tullverket, Mattilsynet och Nordiskt samarbete (Norge), Livsmedelsverket i Finland och GOV.UK. Ändras en regel: ändra LAND eller plan(). */
+(function () {
+  "use strict";
+  var S = T.S, $ = T.$, $$ = T.$$, esc = T.esc, ACT = T.ACT, ON = T.ON, V = T.V, D = T.D, KOLL = "28 december 2026";
+  var JV = "https://jordbruksverket.se/djur/hundar-katter-och-smadjur/";
+  /* m: hundar avmaskas mot dvärgbandmask, r: vissa raser är förbjudna, ut: utanför EU */
+  var LAND = {
+    no: { n: "Norge", m: 1, r: 1, l: ["Mattilsynet", "https://www.mattilsynet.no/dyr/kjaeledyr/reise-med-kjaeledyr"] }, dk: { n: "Danmark", r: 1 }, fi: { n: "Finland", m: 1, l: ["Livsmedelsverket i Finland", "https://www.ruokavirasto.fi/sv/teman/import-och-export/eu-lander-norge-och-schweiz/djur/hundar-katter-och-illrar/inforsel-av-hundar-katter-och-illrar-fran-eu-lander-till-finland/"] },
+    de: { n: "Tyskland" }, es: { n: "Spanien" }, gb: { n: "Storbritannien", m: 1, l: ["GOV.UK", "https://www.gov.uk/bring-pet-to-great-britain"] },
+    be: { n: "Belgien" }, bg: { n: "Bulgarien" }, cy: { n: "Cypern" }, ee: { n: "Estland" }, fr: { n: "Frankrike" }, gr: { n: "Grekland" }, ie: { n: "Irland", m: 1 }, it: { n: "Italien" }, hr: { n: "Kroatien" }, lv: { n: "Lettland" }, lt: { n: "Litauen" }, lu: { n: "Luxemburg" }, mt: { n: "Malta", m: 1 }, nl: { n: "Nederländerna" }, pl: { n: "Polen" }, pt: { n: "Portugal" }, ro: { n: "Rumänien" }, sk: { n: "Slovakien" }, si: { n: "Slovenien" }, cz: { n: "Tjeckien" }, hu: { n: "Ungern" }, at: { n: "Österrike" },
+    ut: { n: "ett land utanför EU", ut: 1 }
+  }, SNABB = ["no", "dk", "fi", "de", "es", "gb"], EX = {};
+  var MAN = ["januari", "februari", "mars", "april", "maj", "juni", "juli", "augusti", "september", "oktober", "november", "december"], DAG = ["söndag", "måndag", "tisdag", "onsdag", "torsdag", "fredag", "lördag"];
+  function resa(p) { if (p.ex) return EX[p.id] || (EX[p.id] = { done: {} }); if (!p.resa || typeof p.resa !== "object") p.resa = { done: {} }; if (!p.resa.done) p.resa.done = {}; return p.resa; }
+  function spara(p) { if (!p.ex) T.om.persist(); }
+  function plus(d, n) { var x = new Date(d); x.setDate(x.getDate() + n); return x; }
+  function dgr(a, b) { return Math.round((b - a) / 864e5); }
+  function dat(d, ar) { return d.getDate() + " " + MAN[d.getMonth()] + (ar || d.getFullYear() !== new Date().getFullYear() ? " " + d.getFullYear() : ""); }
+  function kdat(d) { return d.getDate() + " " + MAN[d.getMonth()].slice(0, 3) + (d.getFullYear() !== new Date().getFullYear() ? " " + d.getFullYear() : ""); }
+  function dagn(d) { return DAG[d.getDay()] + "en den " + dat(d); }
+  function chip(p, r) { return r.chip || (String((T.om.care(p) || {}).chip || "").trim() ? "ja" : ""); }
+
+  /* hela uträkningen: status 0 ni hinner, 1 tajt, 2 för tidigt, -1 datum saknas */
+  function plan(p, r) {
+    var L = LAND[r.land]; if (!L) return null; var t = T.om.today(), ut = T.om.parse(r.ut), hem = T.om.parse(r.hem), hund = p.species === "hund", n = p.name, nord = r.land === "no", gb = r.land === "gb", s = [], st = ut ? 0 : -1, tid = null, varfor = "", vs = r.vac || "nej", g = T.om.parse(r.g), v1 = T.om.parse(r.v1), fodd = T.om.parse(p.born), v12 = fodd && plus(fodd, 84), slut = hem && ut && hem >= ut ? hem : ut;
+    function sen(d, x) { if (!tid || d > tid) { tid = d; varfor = x; } st = 2; }
+    if (ut && ut < t) return { L: L, st: 3, s: [], ut: ut, hem: hem };
+    var vd = null; /* sista dagen för rabiessprutan */
+    if (L.ut) {
+      s.push({ k: "land", nu: 1, h: "Fråga landets veterinärmyndighet", p: "Varje land bestämmer sina egna regler. Be om dem skriftligt och fråga om de godtar Jordbruksverkets hälsointyg.", l: ["Myndigheter i andra länder", JV + "hundar/resor-och-handel-med-hundar-mellan-lander/fora-ut-hundar-fran-sverige/veterinarmyndigheter"] });
+      s.push({ k: "titer", nu: 1, h: "Kolla vad som krävs för att komma hem", p: "För vissa länder måste ett blodprov visa skydd mot rabies. Är det inte klart före resan kan " + n + " få vänta i upp till fyra månader innan ni får åka hem.", l: ["Jordbruksverkets reseguide", JV + "reseguide-for-hundar-och-katter"] });
+      if (ut && dgr(t, ut) < 120) st = 1;
+    }
+    if (!nord) {
+      if (vs === "ok" && g && g < t) vs = "ut";
+      if (vs === "ny" && v1 && v12 && v1 < v12) { vs = "ung"; }
+      if (vs === "ok" && g) {
+        if (slut && g < slut) s.push({ k: "rabies", d: ut && ut <= g ? plus(ut, -1) : g, h: "Fyll på rabiesvaccinet", p: "Det gäller till den " + dat(g) + " och räcker inte hela resan. Fyll på senast den dagen, så slipper ni vänta 21 dagar på nytt." });
+        else s.push({ k: "rabies", auto: 1, h: "Rabiesvaccinet gäller", p: "Till och med den " + dat(g) + ". Det räcker hela resan." });
+      } else if (vs === "ny" && v1) {
+        var fr = plus(v1, 21); if (ut && ut < fr) sen(fr, "Efter rabiessprutan väntar ni 21 dagar.");
+        s.push({ k: "rabies", auto: 1, h: "Rabiesvaccinet gäller från den " + dat(fr), p: "21 dagar efter sprutan. Fick " + n + " två sprutor räknar du från den andra." });
+      } else {
+        var forst = v12 && v12 > t ? v12 : t; if (ut) { vd = plus(ut, -21); if (vd < forst) { sen(plus(forst, 21), v12 && v12 > t ? n + " måste vara tolv veckor för att få rabiesvaccin, och sedan väntar ni 21 dagar." : "Efter rabiessprutan väntar ni 21 dagar."); vd = forst; } else if (dgr(t, vd) <= 7 && st < 1) st = 1; }
+        s.push({ k: "rabies", d: vd, rel: "Minst 21 dagar före", h: "Vaccinera mot rabies", p: (vs === "ut" ? "Det gamla vaccinet har gått ut, så det räknas som en ny grundvaccination. " : vs === "ung" ? "Sprutan gavs före tolv veckors ålder och räknas inte. " : "") + "Vänta 21 dagar innan ni reser. En del vaccin ges i två sprutor, och då räknas dagarna från den andra. Boka därför i god tid." });
+      }
+    }
+    if (chip(p, r) === "nej") s.unshift({ k: "chip", d: vd || (ut ? tidig(plus(ut, -14), t) : null), rel: nord ? "Före passet" : "Före rabiessprutan", h: "ID-märk med ett godkänt chip", p: (nord ? "" : "Chippet måste sitta innan rabiessprutan ges, annars räknas inte vaccinet. ") + "Ett chip som sätts i dag ska vara godkänt av Jordbruksverket för att " + n + " ska få ett pass.", l: ["Listan med godkända chip", JV + "nya-forflyttningskrav-for-hundar-katter-och-illrar"] });
+    s.push({ k: "pass", d: vd || (ut ? tidig(plus(ut, -14), t) : null), rel: nord ? "I god tid" : "Samma besök", h: "Skaffa EU-pass", p: "Bara en veterinär kan skriva passet. " + (nord ? "" : "Ta det vid samma besök som vaccinet. ") + "Ditt namn, din adress och din underskrift måste stå i det. Har " + n + " redan ett EU-pass gäller det fortfarande." });
+    if (hund && L.r) s.push({ k: "ras", nu: 1, h: "Kolla att rasen är tillåten i " + L.n, p: L.n + " förbjuder vissa hundraser och blandningar av dem.", l: nord ? ["Förbjudna raser i Norge", "https://www.mattilsynet.no/dyr/kjaeledyr/hund/forbudte-hunder-og-hunderaser"] : null });
+    if (hund && L.m) {
+      var kv = ut ? dgr(t, ut) : 9; if (ut && kv < 1) sen(plus(t, 2), "Avmaskningen ska göras minst ett dygn innan ni är framme.");
+      s.push({ k: "mask", d: ut ? tidig(plus(ut, -2), t) : null, rel: "1–5 dygn före", h: "Avmaska mot rävens dvärgbandmask", p: "En veterinär ger medlet och skriver in det i passet, tidigast 120 och senast 24 timmar innan ni är framme. " + (ut && kv >= 2 ? "Två dygn före avresan ger marginal åt båda håll." : "") });
+    }
+    if (L.ut) s.push({ k: "intyg", d: ut ? tidig(plus(ut, -10), t) : null, rel: "Strax före", h: "Skaffa djurhälsointyg", p: "De flesta länder utanför EU vill ha ett intyg från en officiell veterinär utöver passet. Landet bestämmer hur gammalt det får vara, så boka tid när du vet." });
+    s.push({ k: "ut", d: ut, rel: "Avresan", h: "Ni åker", p: nord ? "Ta med passet i original. Reser ni direkt från Sverige väljer ni grön fil i tullen." : gb ? "Res med ett godkänt bolag på en godkänd rutt, ta med passet i original och fyll i försäkran om att " + n + " inte ska säljas." : L.ut ? "Ta med pass och intyg i original. Rabiesvaccinet ska gälla tills ni är hemma, för en veterinär utanför EU får inte skriva i EU-passet." : "Ta med passet i original. Åker ni genom fler länder gäller deras regler också.", l: gb ? ["Godkända rutter", "https://www.gov.uk/bring-pet-to-great-britain/approved-routes"] : null });
+    s.push({ k: "hem", d: hem && ut && hem >= ut ? hem : null, rel: "Hemresan", h: "Hem till Sverige", p: nord ? "Ni behöver inte anmäla " + n + " i tullen när chip och pass är i ordning." : gb || L.ut ? "Flyger ni direkt hem anmäler du " + n + " på Arlanda eller Landvetter. Reser ni via ett annat EU-land anmäler du först där och sedan till Tullverket." : "Anmäl " + n + " till Tullverket på webben innan ni passerar gränsen. Då väljer ni grön fil. Annars väljer ni röd fil och anmäler på plats.", l: nord ? null : ["Anmäl hund eller katt", "https://www.tullverket.se/privat/paresan/tamedparesan/resameddjurellervaxter/resamedhundellerkatt.4.7df61c5915510cfe9e7107ce.html"] });
+    s.forEach(function (x, i) { x.i = i; x.klar = !!(x.auto || r.done[x.k]); });
+    s.sort(function (a, b) { function v(x) { return x.auto || x.nu ? 0 : x.k === "ut" ? 1e14 : x.k === "hem" ? 2e14 : x.d ? +x.d : 1e13; } return v(a) - v(b) || a.i - b.i; });
+    return { L: L, st: st, s: s, ut: ut, hem: hem && ut && hem >= ut ? hem : null, fel: hem && ut && hem < ut, tid: tid, varfor: varfor, klara: s.filter(function (x) { return x.klar; }).length, nasta: s.filter(function (x) { return !x.klar; })[0] };
+  }
+  function tidig(d, t) { return d < t ? t : d; }
+
+  /* ---------- vyn ---------- */
+  var TASS = '<svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="4.600" cy="10.600" rx="2.200" ry="3"/><ellipse cx="9.200" cy="6" rx="2.300" ry="3.200"/><ellipse cx="14.800" cy="6" rx="2.300" ry="3.200"/><ellipse cx="19.400" cy="10.600" rx="2.200" ry="3"/><path d="M12 11c3.300 0 6 3.200 6 5.900 0 2-1.600 3-3.300 3-1.100 0-1.800-.5-2.700-.5s-1.600.5-2.700.5c-1.700 0-3.300-1-3.300-3C6 14.200 8.700 11 12 11z"/></svg>';
+  function svar(p, r, x) {
+    var n = p.name;
+    if (!x) return "<h2>Vart går resan?</h2><p>Välj land och datum, så räknar Tufsa ut vad " + esc(n) + " behöver och när.</p>";
+    if (x.st === 3) return "<h2>Den dagen har redan varit.</h2><p>Välj en ny avresedag.</p>";
+    if (x.st === 2) return "<h2>Den " + dat(x.ut) + " blir för tidigt.</h2><p>" + esc(x.varfor) + " Tidigast den " + dat(x.tid) + " kan " + esc(n) + " resa.</p>" + '<button type="button" class="btn sun" data-act="rkFlytta" data-d="' + T.om.iso(x.tid) + '">Flytta resan till den ' + dat(x.tid) + "</button>";
+    var kv = x.s.filter(function (y) { return !y.klar && y.k !== "ut" && y.k !== "hem"; })[0];
+    if (!kv && x.ut) return "<h2>" + esc(n) + " är redo att resa.</h2><p>Allt före avresan är klart. " + (x.L.ut ? "Trevlig resa!" : "Trevlig resa till " + x.L.n + "!") + "</p>";
+    if (x.st === -1) return "<h2>" + (x.L.ut ? "Börja i god tid." : "Det här krävs i " + x.L.n + ".") + "</h2><p>Välj avresedag, så får du ett datum för varje sak.</p>";
+    var sn = x.s.filter(function (y) { return !y.klar && y.d && y.k !== "ut" && y.k !== "hem"; })[0];
+    return "<h2>" + (x.L.ut ? (x.st === 1 ? "Börja i dag." : "Ni har tid på er.") : x.st === 1 ? "Ni hinner, men det är tajt." : "Ni hinner.") + "</h2><p>" + (x.L.ut && x.st === 1 ? "Det är mindre än fyra månader kvar, och så lång tid kan det ta om landet kräver blodprov. " : "") + (sn ? sn.h + " senast " + dagn(sn.d) + "." : "Nästa steg: " + kv.h.charAt(0).toLowerCase() + kv.h.slice(1) + ".") + "</p>";
+  }
+  function kort(p, r, x) {
+    var tot = x ? x.s.length : 0, till = x ? (x.L.ut ? "Utanför EU" : x.L.n) : "?", redo = x && tot && !x.s.some(function (y) { return !y.klar && y.k !== "ut" && y.k !== "hem"; }) && x.st < 2 && x.ut;
+    return '<div class="rk-kort s' + (x ? x.st < 0 ? "n" : x.st : "n") + (redo ? " redo" : "") + '"><div class="rk-topp"><span class="rk-foto"><img src="' + esc(T.om.face(p)) + '" alt=""></span><div class="rk-namn"><small>Resekort</small><b>' + esc(p.name) + '</b></div><div class="rk-vag"><b>Sverige</b><i aria-hidden="true">' + (x && tot ? x.s.map(function (y) { return '<span class="' + (y.klar ? "pa" : "") + '">' + TASS + "</span>"; }).join("") : "") + "</i><b>" + esc(till) + "</b></div>" +
+      '<dl><div><dt>Avresa</dt><dd>' + (x && x.ut ? kdat(x.ut) : "Välj dag") + "</dd></div><div><dt>Hem</dt><dd>" + (x && x.hem ? kdat(x.hem) : "Valfritt") + "</dd></div><div><dt>Klart</dt><dd>" + (tot ? x.klara + " av " + tot : "–") + "</dd></div></dl>" + (redo ? '<span class="rk-stamp" aria-hidden="true">Redo</span>' : "") + '</div><div class="rk-svar" role="status">' + svar(p, r, x) + (x && x.fel ? '<p class="note">Hemresan ligger före avresan, så den räknas inte.</p>' : "") + "</div></div>";
+  }
+  function lista(p, r, x) {
+    if (!x || !x.s.length) return "";
+    return '<ol class="rk-l">' + x.s.map(function (y) {
+      var d = y.auto ? '<span class="rk-d"><b>' + TASS + "</b></span>" : y.nu ? '<span class="rk-d ord"><b>Nu</b></span>' : y.d ? '<span class="rk-d"><b>' + y.d.getDate() + "</b><small>" + MAN[y.d.getMonth()].slice(0, 3) + "</small></span>" : '<span class="rk-d ord"><b>' + esc(y.rel || "") + "</b></span>";
+      return '<li class="' + (y.klar ? "klar" : "") + '">' + d + "<div><h3>" + esc(y.h) + "</h3><p>" + esc(y.p) + "</p>" + (y.l ? '<a href="' + y.l[1] + '" target="_blank" rel="noopener">' + esc(y.l[0]) + "</a>" : "") + "</div>" + (y.auto ? '<span class="rk-k auto">Klart</span>' : '<button type="button" class="rk-k" data-act="rkKlar" data-k="' + y.k + '" aria-pressed="' + y.klar + '" aria-label="' + esc(y.h) + ': klart">' + (y.klar ? "Klart" : "Bocka av") + "</button>") + "</li>";
+    }).join("") + "</ol>" + (x.ut && x.st < 2 ? '<div class="acts"><button type="button" class="btn pri" data-act="rkKal">Lägg i min kalender</button><button type="button" class="btn ghost" data-act="rkDela">Dela listan</button></div>' : "") +
+      (p.species === "katt" && x.L.m && !x.L.ut ? '<p class="note">Katter behöver inte avmaskas för att komma in i ' + x.L.n + ".</p>" : "");
+  }
+  function intro(p) {
+    return '<div class="rk-tre"><div><b>21 dagar</b><p>går det från rabiessprutan tills ' + esc(p.name) + ' får resa.</p></div><div><b>1–5 dygn</b><p>före framkomst ska hundar avmaskas på väg till Norge, Finland, Irland, Malta och Storbritannien.</p></div><div><b>Ett godkänt chip</b><p>krävs för pass om märkningen gjordes den 22 april 2026 eller senare.</p></div></div>';
+  }
+  function falt(p, r) {
+    var c = chip(p, r), vs = r.vac || "", i0 = T.om.iso(T.om.today());
+    function ch(k, l, v) { return '<div class="chips">' + l.map(function (o) { return '<button type="button" class="chip" data-act="rkVal" data-k="' + k + '" data-v="' + o[0] + '" aria-pressed="' + (v === o[0]) + '">' + o[1] + "</button>"; }).join("") + "</div>"; }
+    return '<div class="rk-f"><div role="group" aria-labelledby="rkF1"><h2 id="rkF1">Vart ska ni?</h2>' + ch("land", SNABB.map(function (k) { return [k, LAND[k].n]; }), r.land) + '<label class="f" for="rkLand"><span class="sr">Fler länder</span><select class="field" id="rkLand" data-ch="rkLand"><option value="">Fler länder</option>' + Object.keys(LAND).filter(function (k) { return SNABB.indexOf(k) < 0; }).map(function (k) { return '<option value="' + k + '"' + (r.land === k ? " selected" : "") + ">" + (k === "ut" ? "Utanför EU" : LAND[k].n) + "</option>"; }).join("") + "</select></label></div>" +
+      '<div role="group" aria-labelledby="rkF2"><h2 id="rkF2">När?</h2><div class="row"><label class="f" for="rkUt">Avresa<input class="field" type="date" id="rkUt" data-ch="rkDat" data-k="ut" min="' + i0 + '" value="' + esc(r.ut || "") + '"></label><label class="f" for="rkHem">Hemresa<input class="field" type="date" id="rkHem" data-ch="rkDat" data-k="hem" min="' + esc(r.ut || i0) + '" value="' + esc(r.hem || "") + '"></label></div></div>' +
+      (r.land === "no" ? '<div class="rk-no"><p>Åker ni direkt mellan Sverige och Norge behövs inget rabiesvaccin. Reser ni genom ett annat land behövs det.</p></div>' : '<div role="group" aria-labelledby="rkF3"><h2 id="rkF3">Har ' + esc(p.name) + " rabiesvaccin?</h2>" + ch("vac", [["nej", "Inte än"], ["ny", "Ja, nyss"], ["ok", "Ja, sedan tidigare"]], vs) + (vs === "ny" ? '<label class="f" for="rkV1">Dagen för sprutan<input class="field" type="date" id="rkV1" data-ch="rkDat" data-k="v1" value="' + esc(r.v1 || "") + '"></label>' : vs === "ok" ? '<label class="f" for="rkG">Gäller till och med, enligt passet<input class="field" type="date" id="rkG" data-ch="rkDat" data-k="g" value="' + esc(r.g || "") + '"></label>' : "") + "</div>") +
+      '<div role="group" aria-labelledby="rkF4"><h2 id="rkF4">Är ' + esc(p.name) + " chipmärkt?</h2>" + ch("chip", [["ja", "Ja"], ["nej", "Nej"]], c) + "</div></div>";
+  }
+  function packa(p) {
+    var kv = p.species === "katt" ? ["selar", "bricka", "skalar", "godis"] : ["koppel", "bricka", "skalar", "godis"], l = [];
+    kv.forEach(function (c) { var q = D.P.filter(function (x) { return (c === "bricka" ? x.kind === "bricka" : x.cat === c) && T.inShop(x.id) && !x.gift && (x.a === "alla" || x.a === p.species) && !T.fit(x, p).no && l.indexOf(x) < 0; })[0]; if (q) l.push(q); });
+    return l.length < 2 ? "" : '<section class="block tight"><div class="head"><div><h2>Bra att ha med på resan</h2></div></div><div class="grid">' + l.map(function (q) { return T.card(q); }).join("") + "</div></section>";
+  }
+  V.resekollen = function () {
+    var p = T.cur(), r = resa(p), x = plan(p, r), fl = T.pets();
+    return '<div class="wrap rk"><header class="page-head"><span class="eyebrow">Resekollen</span><h1>Ska ' + esc(p.name) + ' med utomlands?</h1><p class="lead">Välj land och datum. Tufsa räknar baklänges och visar vad ni behöver göra och när.</p></header>' +
+      (fl.length > 1 ? '<div class="chips lk-pets" role="group" aria-label="Husdjur">' + fl.map(function (q) { return '<button type="button" class="chip" data-act="petSel" data-v="' + esc(q.id) + '" aria-pressed="' + (q.id === p.id) + '">' + esc(q.name) + (q.ex ? " <small>exempel</small>" : "") + "</button>"; }).join("") + "</div>" : "") +
+      '<div class="rk-g"><div id="rkFalt">' + falt(p, r) + '</div><div id="rkKropp">' + kropp(p, r, x) + "</div></div>" + packa(p) +
+      '<p class="note mk-k">Reglerna gäller husdjur som reser med sin ägare och kontrollerades den ' + KOLL + '. Länderna kan ändra dem, så läs myndighetens egen sida innan ni bokar. Källor: <a href="' + (p.species === "katt" ? JV + "katter/resor-och-handel-med-katter-mellan-lander/fora-ut-katter-fran-sverige" : JV + "hundar/resor-och-handel-med-hundar-mellan-lander/fora-ut-hundar-fran-sverige") + '" target="_blank" rel="noopener">Jordbruksverket</a>, <a href="https://www.tullverket.se/privat/paresan/tamedparesan/resameddjurellervaxter/resamedhundellerkatt.4.7df61c5915510cfe9e7107ce.html" target="_blank" rel="noopener">Tullverket</a>, <a href="https://www.norden.org/sv/info-norden/resa-med-hund-eller-katt-till-norge" target="_blank" rel="noopener">Nordiskt samarbete</a>, <a href="https://www.ruokavirasto.fi/sv/teman/import-och-export/eu-lander-norge-och-schweiz/djur/hundar-katter-och-illrar/" target="_blank" rel="noopener">Livsmedelsverket i Finland</a>, <a href="https://www.gov.uk/bring-pet-to-great-britain" target="_blank" rel="noopener">GOV.UK</a>.</p></div>';
+  };
+  function kropp(p, r, x) { return kort(p, r, x) + (x ? lista(p, r, x) + (x.L.l ? '<p class="note">Läs mer hos <a href="' + x.L.l[1] + '" target="_blank" rel="noopener">' + esc(x.L.l[0]) + "</a>.</p>" : "") : intro(p)); }
+  /* bara det som ändras ritas om, så att markören står kvar */
+  function rita(helt) {
+    var p = T.cur(), r = resa(p), b = $("#rkKropp"), f = $("#rkFalt"), a = document.activeElement, sel = a && a.id ? "#" + a.id : a && a.dataset && a.dataset.act ? '[data-act="' + a.dataset.act + '"]' + (a.dataset.k ? '[data-k="' + a.dataset.k + '"]' : "") + (a.dataset.v ? '[data-v="' + a.dataset.v + '"]' : "") : ""; if (!b) return;
+    b.innerHTML = kropp(p, r, plan(p, r)); if (helt && f) f.innerHTML = falt(p, r); var e = sel && $(sel); if (e && e !== document.activeElement) e.focus({ preventScroll: true });
+  }
+  function byt(k, v) { var p = T.cur(), r = resa(p); if (r[k] === v) return; if (k === "land") { delete r.done.mask; delete r.done.ras; delete r.done.land; delete r.done.titer; delete r.done.intyg; delete r.done.ut; delete r.done.hem; } if (k === "vac" || k === "v1" || k === "g") delete r.done.rabies; if (k === "chip") delete r.done.chip; if (k === "ut") { delete r.done.ut; delete r.done.hem; delete r.done.mask; } r[k] = v; spara(p); }
+  ACT.rkVal = function (el) { byt(el.dataset.k, el.dataset.v); rita(true); };
+  ON.rkLand = function (el) { byt("land", el.value || ""); rita(true); };
+  ON.rkDat = function (el) { if (el.value && !T.om.parse(el.value)) return; byt(el.dataset.k, el.value || ""); if (el.dataset.k === "ut") { var h = $("#rkHem"); if (h) h.min = el.value || h.min; } rita(); };
+  ACT.rkFlytta = function (el) { var r = resa(T.cur()), a = T.om.parse(r.ut), b = T.om.parse(r.hem), n = T.om.parse(el.dataset.d); if (a && b && b >= a) byt("hem", T.om.iso(plus(n, dgr(a, b)))); byt("ut", el.dataset.d); rita(true); var h = $(".rk-svar h2"); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); } T.toast("Resan är flyttad till den " + dat(n)); };
+  ACT.rkKlar = function (el) { var p = T.cur(), r = resa(p), k = el.dataset.k, pa = !r.done[k]; if (pa) r.done[k] = 1; else delete r.done[k]; spara(p); rita(); if (pa) { var li = $('.rk-k[data-k="' + k + '"]'); if (li) li.closest("li").classList.add("ny"); } };
+  ACT.rkKal = function () {
+    var p = T.cur(), x = plan(p, resa(p)); if (!x || !x.ut) return;
+    var l = x.s.filter(function (y) { return y.d && !y.auto && !(y.klar && y.k !== "ut" && y.k !== "hem"); }).map(function (y) { return { uid: p.id + "-resa-" + y.k, h: (y.k === "ut" ? p.name + " och du åker till " + x.L.n : y.k === "hem" ? "Hem till Sverige med " + p.name : y.h + " · " + p.name), p: y.p + (y.l ? " " + y.l[1] : ""), day: T.om.iso(y.d) }; });
+    T.kalenderFler("tufsa-resa-" + p.name, p.name + " · resan", l, "Kalenderfilen är sparad med " + l.length + (l.length === 1 ? " dag." : " dagar.") + " Öppna den för att lägga in dem.");
+  };
+  ACT.rkDela = async function () {
+    var p = T.cur(), x = plan(p, resa(p)); if (!x) return;
+    var t = T.gen(p.name) + " resa till " + x.L.n + (x.ut ? ", " + dat(x.ut) + (x.hem ? " till " + dat(x.hem) : "") : "") + "\n\n" + x.s.map(function (y) { return (y.klar ? "✓ " : "– ") + (y.d ? dat(y.d) + ": " : y.nu ? "Nu: " : y.rel && !y.auto ? y.rel + ": " : "") + y.h; }).join("\n");
+    if (navigator.share && matchMedia("(pointer:coarse)").matches) try { await navigator.share({ title: T.gen(p.name) + " resa", text: t }); return; } catch (e) { if (e && e.name === "AbortError") return; }
+    try { await navigator.clipboard.writeText(t); T.toast("Listan är kopierad. Klistra in den var du vill."); } catch (e) { T.modal('<h2>Kopiera listan</h2><textarea class="field" rows="9" readonly>' + esc(t) + "</textarea>"); }
+  };
+
+  /* ---------- ingångar på andra sidor ---------- */
+  T.resaPlan = function (p) { var r = p.ex ? EX[p.id] : p.resa; return r && r.land && r.ut ? plan(p, resa(p)) : null; };
+  T.resaKort = function (bara) {
+    var p = T.cur(), x = T.resaPlan(p), pa = x && x.st < 3; if (bara && !pa) return ""; var y = pa && x.s.filter(function (z) { return !z.klar && z.d; })[0];
+    return '<a class="mk-kn rk-kn" href="#resekollen"><span class="rk-ki" aria-hidden="true">' + TASS + TASS + TASS + "</span><span><b>" + (pa ? esc(T.gen(p.name)) + " resa till " + x.L.n : "Ska " + esc(p.name) + " med utomlands?") + "</b><small>" + (pa ? (x.st === 2 ? "Den " + dat(x.ut) + " blir för tidigt. Se när ni kan åka." : y ? "Nästa: " + (y.k === "ut" ? "avresa" : y.k === "hem" ? "hemresa" : y.h.charAt(0).toLowerCase() + y.h.slice(1)) + " den " + dat(y.d) + "." : "Allt är avbockat.") : "Resekollen visar vad ni behöver göra och när: chip, vaccin, pass och tull.") + "</small></span></a>";
+  };
+  /* till Nosa: vad som gäller för ett land som nämns i frågan */
+  T.resaSvar = function (q, p) {
+    var k = Object.keys(LAND).filter(function (i) { return i !== "ut" && q.indexOf(LAND[i].n.toLowerCase()) >= 0; })[0]; if (!k && /england|skottland|wales|london/.test(q)) k = "gb"; if (!k) return ""; var L = LAND[k], hund = p.species !== "katt", a = ["ID-märkning", "EU-pass"];
+    if (k !== "no") a.splice(1, 0, "vaccin mot rabies minst 21 dagar före resan"); if (hund && L.m) a.push("avmaskning mot rävens dvärgbandmask 1–5 dygn före framkomst");
+    return "Till " + L.n + " behöver " + (p.ex ? (hund ? "hunden" : "katten") : p.name) + " " + a.slice(0, -1).join(", ") + " och " + a[a.length - 1] + "." + (k === "no" ? " Rabiesvaccin behövs inte om ni åker direkt mellan Sverige och Norge." : "") + (hund && L.r ? " Vissa hundraser är förbjudna där." : "") + " Skriv in datumen i Resekollen, så får du veta vad som ska göras när. Kontrollera alltid reglerna hos landets myndighet innan ni bokar.";
+  };
+  T.resekollen = { plan: plan, LAND: LAND };
 })();

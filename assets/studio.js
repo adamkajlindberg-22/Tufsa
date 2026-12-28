@@ -258,7 +258,7 @@
   /* Provrummet: en plats, två sätt. Husdjuret (#provrummet) eller rummet (#provrummet/rummet). */
   V.provrummet = function (arg) {
     var rum = arg === "rummet", c = T.cur(), ph = rum ? null : photo(), h, lead;
-    if (rum) { h = "Se den hemma hos dig."; lead = "Fota platsen, visa ett mått och se bädden eller klösträdet stå där i rätt storlek."; }
+    if (rum) { h = "Se den hemma hos dig."; lead = "Lägg ett A4-papper på golvet, ta en bild och se bädden eller klösträdet stå där i rätt storlek."; }
     else if (noPass(ph)) { h = "Prova på ditt husdjur."; lead = T.passa.kan() ? "Välj plagg och färg, så formas det efter kroppen." : "Välj plagg och färg, och dra det på plats."; }
     else if (!ph.ex) { h = "Prova på " + petOf(ph).name + "."; lead = T.passa.kan() ? "Välj ett plagg, så formas det efter " + petOf(ph).name + ". Storleken räknas från måtten i Djurpasset." : "Välj plagg och dra prickarna på plats, så formar det sig efter " + petOf(ph).name + ". Storleken räknas från måtten i Djurpasset."; }
     else { h = T.isEx() ? "Prova på ditt husdjur." : "Prova på " + c.name + "."; lead = !catalogue(true).length ? "Lägg in ett foto, så är det klart när plaggen finns här." : T.isEx() ? "Byt plagg och färg på " + ph.name + ", eller lägg in ett foto av ditt eget husdjur." : "Lägg in ett foto av " + c.name + ". Så länge visar " + ph.name + " hur plaggen sitter, och storleken gäller " + (sizePet(ph).id === c.id ? c.name : ph.name) + "."; }

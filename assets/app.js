@@ -19,6 +19,7 @@ window.T = (function () {
       if (p.vikt !== undefined) p.vikt = (Array.isArray(p.vikt) ? p.vikt : []).filter(function (x) { return ob(x) && /^\d{4}-\d\d-\d\d$/.test(x.d) && +x.kg > 0 && +x.kg < 150; }).map(function (x) { return { d: x.d, kg: +x.kg }; }).sort(function (a, b) { return a.d < b.d ? -1 : 1; });
       if (p.mat !== undefined) { if (!ob(p.mat)) delete p.mat; else p.mat = { ks: p.mat.ks ? 1 : 0, typ: p.mat.typ === "vat" ? "vat" : "torr", kc: num(p.mat.kc, 370), pase: num(p.mat.pase, 0) }; }
       if (p.mv !== undefined) p.mv = num(p.mv, 0);
+      if (p.resa !== undefined) { if (!ob(p.resa)) delete p.resa; else { ["land", "ut", "hem", "vac", "v1", "g", "chip"].forEach(function (k) { if (typeof p.resa[k] !== "string") delete p.resa[k]; }); if (!ob(p.resa.done)) p.resa.done = {}; } }
       if (p.lek !== undefined) p.lek = (Array.isArray(p.lek) ? p.lek : []).filter(function (x) { return ob(x) && st(x.id) && /^\d{4}-\d\d-\d\d$/.test(x.d); }).map(function (x) { return { id: x.id, d: x.d }; }).slice(-300);
       if (p.lekFav !== undefined) p.lekFav = (Array.isArray(p.lekFav) ? p.lekFav : []).filter(st);
       if (p.farg !== undefined && !/^(sol|persika|hallon|lavendel|himmel|mynta)$/.test(p.farg)) delete p.farg;
@@ -374,7 +375,7 @@ window.T = (function () {
     if (AFTER[view.name] && !$(".nere", main)) AFTER[view.name](view.arg); chrome(); reveal(); merSe(); arc(); document.documentElement.setAttribute("data-klar", "");
   }
   /* Sidhuvudet på varje undersida: ett färgat kort med en stor sol och en produkt som svävar. */
-  var HX = { saknas: [3, "studs-boll"], omsorg: [2, "id-bricka"], modell:[1,"nord-sele"], butik: [0, "stig-sele"], djurpasset: [2, "pet-hund"], nosa: [3, "", "nosa"], kassa: [1], tack: [0, "sten-skal"], kundservice: [2, "knut-rep"], presentkort: [0, "fodelsedagspaket"], villkor: [4, "tassvax"], ordrar: [2], storleksguiden: [1], personligt: [4], pafyllning: [3], sasong: [3], matkollen: [2, "", "matkoll"], promenadkollen: [1, "", "vader"], lek: [0, "", "kort"], start: [0], journal: [0], om: [1], konto: [1], onskelista: [2, "fjader-vippa"], angra: [0, "knut-rep"], lista: [2], rosta: [3] };
+  var HX = { saknas: [3, "studs-boll"], omsorg: [2, "id-bricka"], modell:[1,"nord-sele"], butik: [0, "stig-sele"], djurpasset: [2, "pet-hund"], nosa: [3, "", "nosa"], kassa: [1], tack: [0, "sten-skal"], kundservice: [2, "knut-rep"], presentkort: [0, "fodelsedagspaket"], villkor: [4, "tassvax"], ordrar: [2], storleksguiden: [1], personligt: [4], pafyllning: [3], sasong: [3], matkollen: [2, "", "matkoll"], promenadkollen: [1, "", "vader"], resekollen: [2, "", "resa"], lek: [0, "", "kort"], start: [0], journal: [0], om: [1], konto: [1], onskelista: [2, "fjader-vippa"], angra: [0, "knut-rep"], lista: [2], rosta: [3] };
   var STK = '<svg class="stk" viewBox="0 0 120 120" aria-hidden="true"><defs><path id="stkP" d="M60 60m-43 0a43 43 0 1 1 86 0a43 43 0 1 1-86 0"/></defs><circle cx="60" cy="60" r="58"/><text><textPath href="#stkP" textLength="262" lengthAdjust="spacing">se det på ditt eget husdjur · tufsa · </textPath></text><g transform="translate(43 42) scale(.85)">' + '<ellipse cx="9" cy="17" rx="3.6" ry="4.8" transform="rotate(-24 9 17)"/><ellipse cx="16" cy="9" rx="3.8" ry="5.2" transform="rotate(-8 16 9)"/><ellipse cx="25" cy="9" rx="3.8" ry="5.2" transform="rotate(8 25 9)"/><ellipse cx="32" cy="17" rx="3.6" ry="4.8" transform="rotate(24 32 17)"/><path d="M20.5 18c5.5 0 10 5.6 10 10.2 0 3.6-2.8 5.3-5.6 5.3-2 0-3-1-4.4-1s-2.4 1-4.4 1c-2.8 0-5.6-1.7-5.6-5.3C10.5 23.6 15 18 20.5 18z"/></g></svg>';
   function pet0(p) { return Object.assign({}, p, { photo: null }); }
   function phx(hd, name) {
@@ -383,7 +384,7 @@ window.T = (function () {
     hd.classList.add("phx", "t" + x[0]);
     if (/^(storleksguiden|personligt|pafyllning|sasong|start|ordrar)$/.test(name)) hd.classList.add("phx-v"); /* verktyg: lågt sidhuvud på mobilen */
     if (hd.classList.contains("has-ph")) { hd.insertAdjacentHTML("beforeend", STK); return; }
-    if (/^(djurpasset|omsorg|matkollen|promenadkollen|lek|nosa|kundservice|presentkort|konto|onskelista|angra|lista|rosta)$/.test(name)) hd.classList.add("phx-k");
+    if (/^(djurpasset|omsorg|matkollen|promenadkollen|resekollen|lek|nosa|kundservice|presentkort|konto|onskelista|angra|lista|rosta)$/.test(name)) hd.classList.add("phx-k");
     /* på husdjurets egna sidor är det kundens eget husdjur som syns i solen */
     if (x[2] && window.T.rita) { hd.classList.add("has-art", "ritad"); hd.insertAdjacentHTML("beforeend", '<div class="phx-art" data-tilt="8" aria-hidden="true">' + window.T.rita(x[2]) + "</div>"); return; }
     if (name === "djurpasset" || name === "omsorg" || name === "konto") {

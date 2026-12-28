@@ -153,6 +153,12 @@
     var L = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Tufsa//Pafyllning//SV", "CALSCALE:GREGORIAN", "BEGIN:VEVENT", "UID:" + uid + "@tufsa", "DTSTAMP:" + st, "DTSTART;VALUE=DATE:" + d, "SUMMARY:" + icsEsc(h), "DESCRIPTION:" + icsEsc(p), "RRULE:" + rr, "BEGIN:VALARM", "ACTION:DISPLAY", "DESCRIPTION:" + icsEsc(h), "TRIGGER:PT9H", "END:VALARM", "END:VEVENT", "END:VCALENDAR"];
     saveFile(new Blob([L.map(vik).join("\r\n") + "\r\n"], { type: "text/calendar" }), uid + ".ics", "Kalenderfilen är sparad. Öppna den för att lägga in påminnelsen.");
   };
+  /* flera dagar i samma kalenderfil (används av Resekollen) */
+  T.kalenderFler = function (fil, namn, lista, ok) {
+    var st = new Date().toISOString().replace(/[-:]/g, "").replace(/\.\d+/, ""), L = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Tufsa//Resekollen//SV", "CALSCALE:GREGORIAN", "X-WR-CALNAME:" + icsEsc(namn)];
+    lista.forEach(function (x) { L.push("BEGIN:VEVENT", "UID:" + x.uid + "@tufsa", "DTSTAMP:" + st, "DTSTART;VALUE=DATE:" + x.day.replace(/-/g, ""), "DTEND;VALUE=DATE:" + iso(addDays(parse(x.day), 1)).replace(/-/g, ""), "SUMMARY:" + icsEsc(x.h), "DESCRIPTION:" + icsEsc(x.p), "BEGIN:VALARM", "ACTION:DISPLAY", "DESCRIPTION:" + icsEsc(x.h), "TRIGGER:-PT15H", "END:VALARM", "END:VEVENT"); }); /* påminnelsen kommer klockan 9 dagen före */
+    L.push("END:VCALENDAR"); saveFile(new Blob([L.map(vik).join("\r\n") + "\r\n"], { type: "text/calendar" }), slug(fil) + ".ics", ok);
+  };
   ACT.omIcs = function () { var pet = T.cur(); saveFile(new Blob([ics(pet)], { type: "text/calendar" }), "tufsa-" + slug(pet.name) + "-paminnelser.ics", "Kalenderfilen är sparad. Öppna den för att lägga in påminnelserna."); };
 
   /* ---------- Vaktkortet ---------- */
@@ -318,14 +324,14 @@
     return '<div class="wrap"><header class="page-head"><span class="eyebrow">Omsorg</span><h1>Allt runt omkring ' + esc(pet.name) + '.</h1><p class="lead">Ett kort till den som passar ' + esc(pet.name) + ", koll på vikt och mat, en hälsodagbok, påminnelser i din egen kalender och en efterlysning om det värsta händer.</p></header>" +
       '<div class="tabs">' + T.pets().map(function (p) { return '<button class="chip" data-act="petSel" data-v="' + p.id + '" aria-pressed="' + (p.id === pet.id) + '">' + esc(p.name) + (p.ex ? " <small>exempel</small>" : "") + "</button>"; }).join("") + (ex ? '<a class="chip" href="#djurpasset" data-act="petAdd">+ Lägg till husdjur</a>' : "") + "</div>" +
       '<div class="om-tabs" role="tablist" aria-label="Omsorg">' + TABS.map(function (t, i) { return '<button role="tab" id="omt-' + t[0] + '" class="om-tab t' + i + '" data-act="omTab" data-t="' + t[0] + '" aria-selected="' + (om.tab === t[0]) + '" aria-controls="omBody"><b>' + (t[0] === "borta" ? "Om " + esc(pet.name) + " försvinner" : t[1]) + "</b><small>" + ["Till den som passar " + esc(pet.name), "Kurva och dagsmängd", "Skriv upp, visa veterinären", "Klor, mått, vaccin och mer", "Efterlysning och vad du gör"][i] + "</small></button>"; }).join("") + "</div>" +
-      '<div id="omBody" role="tabpanel" aria-labelledby="omt-' + om.tab + '">' + body(pet) + '</div><div class="block tight"></div></div>';
+      '<div id="omBody" role="tabpanel" aria-labelledby="omt-' + om.tab + '">' + body(pet) + '</div>' + (T.resaKort ? T.resaKort() : "") + '<div class="block tight"></div></div>';
   };
   ACT.omTab = function (el) { om.tab = el.dataset.t; $$(".om-tab").forEach(function (b) { b.setAttribute("aria-selected", b.dataset.t === om.tab); }); var b = $("#omBody"); if (b) { b.setAttribute("aria-labelledby", "omt-" + om.tab); put(b); } var k = nyck(om.tab); T.view().arg = ADRT[om.tab] || null; window.TUFSA_ADR.set(k, true); window.TUFSA_ADR.head(k, T.D); };
   function nyck(t) { return "omsorg" + (ADRT[t] ? "/" + ADRT[t] : ""); }
   ACT.omGo = function (el) { T.go(nyck(el.dataset.t || "vakt")); };
 
   /* används av halsa.js */
-  T.om = { care: care, persist: persist, paint: paint, today: today, iso: iso, parse: parse };
+  T.om = { care: care, face: face, persist: persist, paint: paint, today: today, iso: iso, parse: parse };
 
   /* Små ingångar på andra sidor */
   T.omsorgPanel = function (pet) {
