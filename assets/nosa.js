@@ -412,7 +412,8 @@
     [/var (är|görs|tillverkas|kommer|produceras).*(gjord|tillverk|produkt|ifrån|från|varor)|tillverkas (era|ni|i sverige)|tillverkningsland|made in|i kina|från kina/, function () { return "Lagervarorna skickas från lager inom EU, och porträtten trycks i EU. Tillverkningslandet står inte på produktsidorna än. Vill du veta det för en viss vara mejlar du " + MAIL + ". Materialet står på varje produktsida."; }],
     [/medlem/, function () { return "Du behöver inget medlemskap för att handla. Ett konto är gratis och samlar Djurpass, sparade bilder, önskelista och ordrar." + (T.has("poang") ? " Du får också 1 poäng per 10 kronor, och 500 poäng ger ett porträtt på köpet." : "") + " {{konto}}"; }],
     [/(säkert|tryggt|vågar jag) (att )?(handla|köpa|betala|beställa)|lita på (er|tufsa|sidan)|bluff|seriös/, function () { return (T.live() ? "Ja. Betalningen sker i en krypterad kassa, och Tufsa ser aldrig ditt kortnummer." : "Just nu är butiken en visningsversion, så inga riktiga köp görs och inga pengar dras.") + " Du har 14 dagars ångerrätt, 30 dagars öppet köp och tre års reklamationsrätt. Företagsuppgifter och villkor finns att läsa innan du köper. {{villkor}} {{om}}"; }],
-    [/installera|ladda (ner|ned|hem) (er |tufsa)?app|\bapp(en)?\b.*(iphone|ipad|android|telefon|mobil|dator|hemskärm)|(finns|har ni).* app\b|som app/, function () { return "Ja, Tufsa går att lägga på hemskärmen och fungerar då som en app. På iPhone: öppna sidan i Safari, tryck på Dela och välj Lägg till på hemskärmen. På Android och dator: välj Installera i webbläsarens meny eller i rutan som kommer upp. Du hittar den inte i App Store eller Google Play."; }],
+    [/installera|ladda (ner|ned|hem) (er |tufsa)?app|\bapp(en)?\b.*(iphone|ipad|android|telefon|mobil|dator|hemskärm)|(finns|har ni).* app(en)?\b|som app|app ?store|google play|play store/, function () { return "Ja, Tufsa går att lägga på hemskärmen och fungerar då som en app. På iPhone: öppna sidan i Safari, tryck på Dela och välj Lägg till på hemskärmen. På Android och dator: välj Installera i webbläsarens meny eller i rutan som kommer upp. Du hittar den inte i App Store eller Google Play. På iPhone börjar appen tom: spara dina uppgifter i en fil under Mitt konto först och läs in den i appen."; }],
+    [/(försv|borta|raderat|raderas|tappa|förlora|kvar)[a-zåäö]* .*(djurpass|uppgift|sparat|önskelist|konto|bilder)|(djurpass|uppgifter|önskelista|sparade?)[a-zåäö]* .*(försv|borta|raderats|ligger kvar|finns kvar|tappa)|(appen|hemskärmen).*( tom($| |\?)|inget kvar|finns inte)|(tom|saknas).* i appen/, function () { return "Det du sparar ligger i webbläsaren på just den enheten. Det försvinner om du rensar webbläsaren eller surfar privat. På iPhone, iPad och i Safari raderas det också om du inte öppnar sidan på sju dagar. Lägg Tufsa på hemskärmen, så ligger det kvar. Under Mitt konto kan du spara allt i en fil och läsa in den igen."; }],
     /* kontot och Djurpasset */
     [/(radera|ta(r)?( jag| man)? bort|avsluta|säga upp|stänga).*konto/, function () { return "Öppna Mitt konto, gå till Uppgifter och välj Radera kontot. Då försvinner dina uppgifter, Djurpass, sparade bilder och ordrar. Du kan ladda ner allt först under Villkor, Integritet. {{konto}} {{villkor}}"; }],
     [/(ändra|uppdatera|rätta|byta?|korrigera|lägga in|fylla i|skriva in)\S*( \S+){0,3} (vikt|mått|ålder|födelsedag|allergi|foto|bild|namn)\S*.*(hund|katt|husdjur|valp|djurpass|pass)|(ändra|uppdatera|redigera).*djurpass/, function () { return "Öppna Djurpasset, välj ditt husdjur och tryck på Redigera. Där ändrar du vikt, mått, allergier, födelsedag och foto, och storlekarna i butiken räknas om direkt. Vill du följa vikten över tid finns en kurva under Vikt och mat. {{djurpasset}} {{omsorg/vikt}}"; }],
@@ -643,7 +644,10 @@
   var CATW = { selar: /\bsele|selar|selen\b/, halsband: /halsband/, koppel: /koppel/, tacken: /täcke|jacka|regnjack|vintertäck|tröja|fleece/, reflex: /reflex|lampa|syns/, kattmobler: /klösträd|klätt|kattmöbl|kratsträd|klösmöbel/, baddar: /bädd|säng|liggplats/, skalar: /skål/, leksaker: /leksak|boll\b|bollar|rep\b|vippa|aktiverings/, personligt: /porträtt|poster|mugg/, godis: /godis|tugg|snack/, skotsel: /tassvax|skötsel|bajspås|borste|schampo|klotång|kattsand|kattlåd|tandborst|fästing(?:plock|medel)/, foder: /foder(?!boll|automat|tunna|skål)|hundmat|kattmat|tillskott/, resa: /bilbälte|bilsele|transport|\bbur\b|cykelkorg/, hemma: /grind|kattlucka|koja|balkongnät/, traning: /klicker|visselpipa|träningsgod/ };
   /* de senare kategorierna finns bara när butiken har sådana varor */
   Object.keys(CATW).forEach(function (k) { var r = CATW[k]; if (/^(foder|resa|hemma|traning)$/.test(k)) CATW[k] = { test: function (q) { return r.test(q) && D.P.some(function (p) { return p.cat === k; }); } }; });
-  function norm(s) { return String(s).toLowerCase(); }
+  /* smeknamn läses som hund och katt, annars blir "min kisse" en fråga om att kissa */
+  function norm(s) {
+    return String(s).toLowerCase().replace(/(^|[^a-zåäöé])(?:(kissemiss|kissekatt|kisse|misse|kissemisse)(n|en)?|(vovve|jycke|voffe|voffsing|byracka)(n|en)?)(?=$|[^a-zåäöé])/g, function (m, f, k, kb, h, hb) { return f + (k ? kb ? "katten" : "katt" : hb ? "hunden" : "hund"); });
+  }
   function hasW(q, w) { return new RegExp("(^|[^a-zåäöé])" + w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "(en|ar|er|arna|erna|s)?([^a-zåäöé]|$)").test(q); }
   function namedProduct(q) {
     var best = null, bl = 0;
@@ -886,8 +890,8 @@
   }
 
   /* ---------- panelen som finns på alla sidor ---------- */
-  var panel = document.createElement("aside"), fab = document.createElement("button"), lastFocus = null;
-  panel.className = "nosa"; panel.id = "nosaP"; panel.setAttribute("aria-label", "Nosa, Tufsas AI-assistent"); panel.hidden = true;
+  var panel = document.createElement("div"), fab = document.createElement("button"), lastFocus = null;
+  panel.className = "nosa"; panel.id = "nosaP"; panel.setAttribute("role", "dialog"); panel.setAttribute("aria-label", "Nosa, Tufsas AI-assistent"); panel.hidden = true;
   fab.className = "nosa-fab"; fab.type = "button"; fab.setAttribute("data-act", "nosaOpen"); fab.setAttribute("aria-controls", "nosaP"); fab.setAttribute("aria-expanded", "false");
   fab.innerHTML = '<span class="nosa-av">' + PAW + '</span><span class="nf-t">Fråga Nosa</span>';
   function panelHtml() {
@@ -897,7 +901,7 @@
   function openP() {
     if (T.view().name === "nosa") { var i = $(".nosa-page .nosa-form input"); if (i) i.focus(); return; }
     lastFocus = document.activeElement; T.closeAll();
-    panel.innerHTML = panelHtml(); panel.hidden = false; document.body.classList.add("nosa-open"); fab.setAttribute("aria-expanded", "true");
+    panel.innerHTML = panelHtml(); panel.setAttribute("aria-modal", matchMedia("(max-width:820px)").matches); panel.hidden = false; document.body.classList.add("nosa-open"); fab.setAttribute("aria-expanded", "true");
     draw(); var i2 = $(".nosa-form input", panel); if (i2 && matchMedia("(hover:hover)").matches) i2.focus(); else { var x = $(".nosa-h .ib", panel); if (x) x.focus(); }
   }
   function closeP() {

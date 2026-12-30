@@ -47,6 +47,7 @@ if (w.TS.on) {
     koll(P.filter((p) => p.kind === "foder" && !p.kcal), "Kcal saknas, så dagsmängden kan inte räknas ut (tufsa.kcal)", bor);
     koll(P.filter((p) => ["foder", "tillskott", "pase", "ben", "sack"].includes(p.kind) && !p.variants.some((v) => v.jfr) && !mangd(p)), "Jämförpris saknas (enhetspris på varianten, eller mängden i namnet)", maste);
     koll(P.filter((p) => p.col.length > 1 && p.col.some((k) => k.okand)), "Färgprov saknas, så färgen visas som text (swatch på färgvalet)", bor);
+    koll(P.filter((p) => !p.gc && p.variants.some((v) => !(v.pr > 0))), "Pris 0 kr på minst en variant", maste);
     koll(P.filter((p) => p.low30 && p.low30 > p.pr * 3), "Lägsta pris de senaste 30 dagarna ser fel ut (tufsa.lagsta_pris_30)", maste);
     koll(P.filter((p) => p.m === "Se beskrivningen"), "Material saknas", bor);
     koll(P.filter((p) => !p.d), "Beskrivning saknas", bor);

@@ -88,7 +88,19 @@
     if (!S.addr && d.addr && d.addr.adr) S.addr = d.addr; if (!S.orders.length || !S.points) S.points = Math.max(S.points, d.points);
     if (!S.act && S.pets.length) S.act = S.pets[0].id; T.tidy(S); T.save(); return [nyP.length, nyF.length];
   }
-  function flyttBox() {
+  /* Safari, och alla webbläsare på iPhone, raderar det en sida har sparat när det har gått sju dagar utan besök (webkit.org/tracking-prevention).
+     Ligger Tufsa på hemskärmen gäller det inte, men appen har ett eget lager och börjar tom. */
+  var UA = navigator.userAgent, APP = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true, IOS = /iphone|ipad|ipod/i.test(UA) || (/macintosh/i.test(UA) && navigator.maxTouchPoints > 1),
+    SAF = IOS || (/macintosh/i.test(UA) && /version\/[\d.]+.*safari/i.test(UA) && !/chrome|firefox|edg/i.test(UA));
+  T.iosApp = APP && IOS;
+  function behall() { try { if (S.pets.length && !/firefox/i.test(UA) && navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(function () { }); } catch (e) { } }
+  setTimeout(behall, 3000);
+  T.sparHjalp = function () {
+    if (!SAF || APP || !S.pets.length || cloud.state === "moln") return "";
+    return '<section class="panel stack spar"><h3>Behåll det du har sparat</h3><p>' + (IOS ? "Webbläsaren på iPhone och iPad" : "Safari") + " raderar det du har sparat på en sida om du inte öppnar den på sju dagar. Lägg Tufsa " + (IOS ? "på hemskärmen" : "i Dock") + ', så ligger allt kvar.</p><ol class="spar-l"><li>Spara dina uppgifter i en fil.</li><li>' + (IOS ? "Tryck på <b>Dela</b> och välj <b>Lägg till på hemskärmen</b>." : "Välj <b>Arkiv</b> och <b>Lägg till i Dock</b>.") + '</li><li>Öppna appen, gå till <b>Konto</b> och läs in filen.</li></ol><div class="acts"><button type="button" class="btn sun sm" data-act="rgExport">Spara filen</button></div></section>';
+  };
+  function flyttBox(app) {
+    if (app) return '<section class="panel stack spar"><h3>Har du redan ett Djurpass i webbläsaren?</h3><p>Appen börjar tom. Öppna Tufsa i webbläsaren, gå till <b>Konto</b>, välj <b>Spara filen</b> och läs sedan in den här.</p><div class="acts flytt-in"><label class="btn ghost sm" for="flyttF">Läs in filen<input class="sr" id="flyttF" type="file" accept=".json,application/json" data-ch="flyttF"></label></div></section>';
     return '<details class="fold flytt"><summary>Byter du telefon eller webbläsare?</summary><div class="stack"><p>Spara dina uppgifter i en fil, skicka den till den nya enheten och läs in den där. Djurpass med foto, viktdagbok, vaktkort, önskelista och ordrar följer med. Bilderna från Provrummet laddar du ner under Mina bilder.</p><div class="acts"><button type="button" class="btn ghost sm" data-act="rgExport">1. Spara filen</button><label class="btn ghost sm" for="flyttF">2. Läs in filen<input class="sr" id="flyttF" type="file" accept=".json,application/json" data-ch="flyttF"></label></div><p class="note">Filen innehåller personliga uppgifter. Skicka den bara till dig själv, och radera den när du är klar.</p></div></details>';
   }
   T.flyttBox = flyttBox;
@@ -426,7 +438,7 @@
     if (kt === "djur") {
       var petsH = own.length ? own.map(function (p) { return '<a class="acct-pet" href="#djurpasset" data-act="petGo" data-id="' + esc(p.id) + '">' + T.avatar(p) + "<span><b>" + esc(p.name) + "</b><small>" + esc(T.breedName(p)) + " · " + String(p.weight).replace(".", ",") + " kg" + (T.age(p) ? " · " + esc(T.age(p)) : "") + '</small></span><span class="go">Öppna</span></a>'; }).join("") + '<a class="acct-pet add" href="#djurpasset" data-act="petAdd">Lägg till ett husdjur</a>'
         : '<div class="acct-empty"><p>Du har inget eget Djurpass än. Skapa ett, så visar hela butiken rätt storlek för ditt husdjur.</p><a class="btn pri sm" href="#djurpasset" data-act="petAdd">Skapa Djurpass</a></div>';
-      pane = '<div class="kdjur' + (a && own.length ? "" : " nocard") + '">' + (a && own.length ? '<div class="kd-card">' + T.passCard(c, 9) + '<p class="note pass-hint">' + (T.isEx() ? esc(c.name) + " är ett exempeldjur." : "Kortet går att vända.") + "</p></div>" : "") + '<div class="stack"><section class="panel stack"><h3>Mina husdjur</h3><div class="acct-pets">' + petsH + "</div></section>" + growthPanel(own) + (T.omsorgPanel && (own.length || !a) ? T.omsorgPanel(c) : "") + flyttBox() + "</div></div>";
+      pane = '<div class="kdjur' + (a && own.length ? "" : " nocard") + '">' + (a && own.length ? '<div class="kd-card">' + T.passCard(c, 9) + '<p class="note pass-hint">' + (T.isEx() ? esc(c.name) + " är ett exempeldjur." : "Kortet går att vända.") + "</p></div>" : "") + '<div class="stack"><section class="panel stack"><h3>Mina husdjur</h3><div class="acct-pets">' + petsH + "</div></section>" + growthPanel(own) + (T.omsorgPanel && (own.length || !a) ? T.omsorgPanel(c) : "") + T.sparHjalp() + flyttBox(T.iosApp && !own.length) + "</div></div>";
     } else if (kt === "bilder") pane = (T.bildGalleri ? T.bildGalleri() : "") + looksGrid();
     else if (kt === "fav") pane = favPane();
     else if (kt === "ordrar") pane = ordPane();

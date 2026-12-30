@@ -111,7 +111,7 @@ window.TS = (function () {
   var WEAR = { sele: 1, halsband: 1, bandana: 1, koppel: 1, tacke: 1, regn: 1, kyl: 1, vast: 1, lampa: 1 };
   var ROOM = { badd: 1, klostrad: 1, "klostrad-liten": 1, hylla: 1, skal: 1 };
   var MEAS = [["chest", /bröst|brost|chest|girth/], ["neck", /hals|neck/], ["back", /rygg|back length|\bback\b/], ["weight", /vikt|weight|\bkg\b/]];
-  var COLOPT = /^(färg|farg|colou?r|kulör)$/i, SIZEOPT = /storlek|size|omfång|omfang|girth|circumference|längd|langd|length|vikt|weight/i;
+  var COLOPT = /^\s*(?:välj |main )?(?:färg(?:er|val)?|farg|colou?rs?|kulör)(?:\s*[\/&(].*| name)?\s*$/i, SIZEOPT = /storlek|size|omfång|omfang|girth|circumference|längd|langd|length|vikt|weight/i;
 
   function num(s) { return parseFloat(String(s).replace(",", ".")); }
   function range(v) { var m = /(\d+(?:[.,]\d+)?)\s*[–—-]\s*(\d+(?:[.,]\d+)?)/.exec(v); return m ? [num(m[1]), num(m[2])] : null; }
@@ -171,7 +171,8 @@ window.TS = (function () {
     p.d = br ? kort(br[1], 320) : ""; if (hel.length > p.d.length + 8) { p.dl = st; if (br && p.d === br[1] && st[0] === br) p.dl = st.slice(1); } p.dt = kort(hel, 1500);
     if (sp.vendor && String(sp.vendor).toLowerCase() !== String(api.name || "").toLowerCase()) p.marke = String(sp.vendor).trim();
     /* olika pris på olika varianter: korten visar "från", produktsidan priset på det kunden valt */
-    var vp = variants.map(function (v) { return v.pr; }); if (Math.max.apply(null, vp) > p.pr) p.fr = 1;
+    /* det lägsta priset ska gå att köpa för: varianter som är slut räknas bara om allt är slut */
+    var fin = variants.filter(function (v) { return v.ok; }), vp = (fin.length ? fin : variants).map(function (v) { return v.pr; }); if (vp.length) p.pr = Math.min.apply(null, vp); if (Math.max.apply(null, vp) > p.pr) p.fr = 1;
     if (sp.isGiftCard) p.gc = 1;
     if (STUDIO[id]) { p.studio = STUDIO[id]; p.cat = "personligt"; }
     if (val("tillverkare")) p.maker = val("tillverkare"); if (val("varningar")) p.varn = val("varningar");

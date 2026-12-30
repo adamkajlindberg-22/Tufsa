@@ -13,9 +13,9 @@ window.T = (function () {
   function tidyPet(p) {
     var ob = function (x) { return x && typeof x === "object" && !Array.isArray(x); }, st = function (x) { return typeof x === "string" && x; }, num = function (v, f) { v = +v; return v > 0 && isFinite(v) ? v : f; };
       if (p.species !== "katt") p.species = "hund"; var h = p.species === "hund", l = (h ? window.TA.BREEDS : window.TA.CATS) || {};
-      if (!l[p.breed]) p.breed = h ? "blandras" : "huskatt";
+      if (!Object.prototype.hasOwnProperty.call(l, p.breed)) p.breed = h ? "blandras" : "huskatt";
       p.weight = num(p.weight, h ? 15 : 4.5); p.chest = num(p.chest, h ? 60 : 36); p.neck = num(p.neck, h ? 38 : 22); p.back = num(p.back, h ? 48 : 38);
-      if (!Array.isArray(p.allergy)) p.allergy = []; p.activity = st(p.activity) || "medel"; p.home = st(p.home) || "hus"; if (!st(p.born)) p.born = "";
+      p.allergy = (Array.isArray(p.allergy) ? p.allergy : []).filter(st); p.activity = st(p.activity) || "medel"; p.home = st(p.home) || "hus"; if (!st(p.born) || isNaN(new Date(p.born))) p.born = "";
       if (p.vikt !== undefined) p.vikt = (Array.isArray(p.vikt) ? p.vikt : []).filter(function (x) { return ob(x) && /^\d{4}-\d\d-\d\d$/.test(x.d) && +x.kg > 0 && +x.kg < 150; }).map(function (x) { return { d: x.d, kg: +x.kg }; }).sort(function (a, b) { return a.d < b.d ? -1 : 1; });
       if (p.mat !== undefined) { if (!ob(p.mat)) delete p.mat; else p.mat = { ks: p.mat.ks ? 1 : 0, typ: p.mat.typ === "vat" ? "vat" : "torr", kc: num(p.mat.kc, 370), pase: num(p.mat.pase, 0) }; }
       if (p.mv !== undefined) p.mv = num(p.mv, 0);
@@ -35,11 +35,11 @@ window.T = (function () {
     ["pets", "cart", "fav", "seen", "looks", "subs", "chat", "orders", "watch", "sniff"].forEach(function (k) { if (!Array.isArray(d[k])) d[k] = []; });
     ["fav", "seen", "watch"].forEach(function (k) { d[k] = d[k].filter(st); });
     d.pets = d.pets.filter(function (p) { return ob(p) && st(p.id) && st(p.name); }).map(tidyPet);
-    var item = function (i) { if (!ob(i) || !st(i.id) || !(i.qty > 0)) return false; i.qty = Math.min(99, Math.round(i.qty)) || 1; i.ci = i.ci > 0 ? Math.floor(i.ci) : 0; if (i.val && !ob(i.val)) delete i.val; if (i.gk && !ob(i.gk)) delete i.gk; return true; };
+    var item = function (i) { if (!ob(i) || !st(i.id) || !(i.qty > 0)) return false; i.qty = Math.min(99, Math.round(i.qty)) || 1; i.ci = i.ci > 0 ? Math.floor(i.ci) : 0; if (i.amt !== undefined && !(+i.amt > 0)) { if (i.id === "presentkort") return false; delete i.amt; } if (i.val && !ob(i.val)) delete i.val; if (i.gk && !ob(i.gk)) delete i.gk; if (i.note && !st(i.note)) i.note = null; return true; };
     if (!ob(d.kassa) || !st(d.kassa.id) || !Array.isArray(d.kassa.rader) || !(Date.now() - d.kassa.at < 7 * 864e5)) d.kassa = null;
     d.cart = d.cart.filter(item);
     d.orders = d.orders.filter(function (o) { return ob(o) && st(o.nr) && Array.isArray(o.items); }); d.orders.forEach(function (o) { o.items = o.items.filter(item); o.at = num(o.at, Date.now()); o.total = +o.total || 0; });
-    d.looks = d.looks.filter(function (x) { return ob(x) && st(x.pid); }); d.sniff = d.sniff.filter(function (x) { return ob(x) && st(x.id); }); d.chat = d.chat.filter(ob);
+    d.looks = d.looks.filter(function (x) { return ob(x) && st(x.pid); }); d.sniff = d.sniff.filter(function (x) { return ob(x) && st(x.id); }); d.chat = d.chat.filter(function (x) { return ob(x) && typeof x.t === "string"; });
     d.subs = d.subs.filter(function (x) { return ob(x) && st(x.id) && !isNaN(new Date(x.next)); }); d.subs.forEach(function (x) { x.w = num(x.w, 4); });
     if (!ob(d.acct) || !st(d.acct.mail)) d.acct = null; else if (!st(d.acct.name)) d.acct.name = "Kund";
     if (!ob(d.ort) || !st(d.ort.n) || typeof d.ort.la !== "number" || typeof d.ort.lo !== "number") d.ort = null;
@@ -422,6 +422,11 @@ window.T = (function () {
   var igang = false; /* inget ritas förrän adressen är läst, annars hämtas startsidans bilder i onödan */
   /* tilltalsnamnet som får plats på brickan: hela ord så långt det går */
   function kortNamn(n, max) { n = String(n || "").trim(); if (n.length <= max) return n; var ut = ""; n.split(/(?=[ -])/).some(function (d) { if ((ut + d).length > max) return true; ut += d; }); return ut.trim() || n.slice(0, max); }
+  /* Skärmläsare: rubrikerna får nivåer utan hopp, och ikoner som bara är prydnad läses inte upp */
+  function tyst(rot) { $$("svg:not([role]):not([aria-label]):not([aria-hidden])", rot).forEach(function (s) { s.setAttribute("aria-hidden", "true"); }); }
+  function rubriker() {
+    var st = []; $$("h1,h2,h3,h4,h5", main).filter(function (h) { return h.getClientRects().length && !h.closest('[aria-hidden="true"],[role=button]') && getComputedStyle(h).visibility !== "hidden"; }).forEach(function (h) { var n = +h.tagName.charAt(1); while (st.length && st[st.length - 1][0] >= n) st.pop(); var l = Math.min(6, st.length ? st[st.length - 1][1] + 1 : n === 1 ? 1 : 2); st.push([n, l]); if (l !== n) h.setAttribute("aria-level", l); else if (h.hasAttribute("aria-level")) h.removeAttribute("aria-level"); });
+  }
   function render() {
     if (!igang) return; var fok = view.name + "|" + (view.arg || "") === lastVK ? fokTag(document.body) : null;
     cleanups.forEach(function (f) { f(); }); cleanups = [];
@@ -439,7 +444,7 @@ window.T = (function () {
     if (ph && hd) { hd.classList.add("has-ph"); hd.insertAdjacentHTML("beforeend", '<div class="ph-img">' + limg(ph[0], ph[1]) + "</div>"); }
     if (!vantR) phx(hd, view.name);
     if (window.T.vidare && !vantR && !$(".nere", main)) main.insertAdjacentHTML("beforeend", window.T.vidare(view.name));
-    if (AFTER[view.name] && !$(".nere", main) && (!vantR || view.name === "hem")) AFTER[view.name](view.arg); chrome(); reveal(); merSe(); arc(); document.documentElement.setAttribute("data-klar", ""); fokTill(document.body, fok);
+    if (AFTER[view.name] && !$(".nere", main) && (!vantR || view.name === "hem")) AFTER[view.name](view.arg); chrome(); reveal(); merSe(); arc(); rubriker(); tyst(document.body); document.documentElement.setAttribute("data-klar", ""); fokTill(document.body, fok);
   }
   /* Sidhuvudet på varje undersida: ett färgat kort med en stor sol och en produkt som svävar. */
   var HX = { saknas: [3, "studs-boll"], omsorg: [2, "id-bricka"], modell:[1,"nord-sele"], butik: [0, "stig-sele"], djurpasset: [2, "pet-hund"], nosa: [3, "", "nosa"], kassa: [1], tack: [0, "sten-skal"], kundservice: [2, "knut-rep"], presentkort: [0, "fodelsedagspaket"], villkor: [4, "tassvax"], ordrar: [2], storleksguiden: [1], personligt: [4], pafyllning: [3], sasong: [3], matkollen: [2, "", "matkoll"], promenadkollen: [1, "", "vader"], resekollen: [2, "", "resa"], djurogon: [3, "", "ogon"], lek: [0, "", "kort"], start: [0], journal: [0], om: [1], konto: [1], onskelista: [2, "fjader-vippa"], angra: [0, "knut-rep"], lista: [2], rosta: [3] };
@@ -485,7 +490,8 @@ window.T = (function () {
   }, true);
   /* stängs en ruta och kunden går vidare i samma ögonblick väntar den nya sidan tills rutans plats i historiken är borta. Annars hamnar man på den förra sidan. */
   var bak = { egen: false, till: null };
-  function go(h) { viaLink = true; if (bak.egen) { bak.till = h; return; } if (ADR.key() === h) route(); else if (ADR.path) { ADR.set(h); route(); } else location.hash = h; }
+  /* innan alla skript är inlästa får adressen inte bytas: resten letas då på fel plats. Webbläsaren laddar sidan på vanligt sätt i stället. */
+  function go(h) { if (!igang && ADR.path) { location.assign(ADR.url(h)); return; } viaLink = true; if (bak.egen) { bak.till = h; return; } if (ADR.key() === h) route(); else if (ADR.path) { ADR.set(h); route(); } else location.hash = h; }
   function route() {
     var h = ADR.key(), raw = h; h = ALIAS[h] || h; var name = h, arg = null;
     /* en gammal #-länk eller ett gammalt namn byts mot den riktiga adressen */
@@ -570,13 +576,13 @@ window.T = (function () {
   document.addEventListener("submit", function (e) { var f = e.target.closest("form[data-act]"); if (f) { e.preventDefault(); ACT[f.dataset.act](f, e); } });
   document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeAll(); if ((e.key === "Enter" || e.key === " ") && e.target.matches && e.target.matches("[role=button][data-act]")) { e.preventDefault(); e.target.click(); } if (e.key === "/" && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) { e.preventDefault(); ACT.search(); } });
   /* webbläsarens framåt och bakåt, och länkar som skrivs in för hand */
-  function nav() { if (location.hash !== "#main" && ADR.key() !== here) route(); }
+  function nav() { if (igang && location.hash !== "#main" && ADR.key() !== here) route(); }
   window.addEventListener("hashchange", nav);
   if (ADR.path) {
     window.addEventListener("popstate", nav);
     document.addEventListener("click", function (e) {
       if (e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-      var a = e.target.closest("a[href]"); if (!a || a.target || a.hasAttribute("download")) return;
+      var a = e.target.closest("a[href]"); if (!a || a.target || a.hasAttribute("download") || !igang) return;
       var k = ADR.keyOf(a); if (k) { e.preventDefault(); go(k); }
     });
   }
@@ -643,7 +649,7 @@ window.T = (function () {
     var l = $$("a[href],button,input,select,textarea,summary,[tabindex]", r).filter(function (x) { return !x.disabled && x.tabIndex >= 0 && x.getClientRects().length && getComputedStyle(x).visibility !== "hidden"; }); if (!l.length) return;
     var a = document.activeElement, f = l[0], s = l[l.length - 1]; if (r.contains(a) && a !== (e.shiftKey ? f : s)) return; e.preventDefault(); (e.shiftKey ? s : f).focus();
   });
-  function modal(html, cls) { toastBort(); minns(); drawer.hidden = true; modalEl.innerHTML = '<div class="box ' + (cls || "") + '"><button class="ib x" data-act="close" aria-label="Stäng"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>' + html + "</div>"; scrim.hidden = modalEl.hidden = false; var f = $("input,button:not(.x),a", modalEl); if (f) f.focus(); }
+  function modal(html, cls) { toastBort(); minns(); drawer.hidden = true; modalEl.innerHTML = '<div class="box ' + (cls || "") + '"><button class="ib x" data-act="close" aria-label="Stäng"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>' + html + "</div>"; scrim.hidden = modalEl.hidden = false; tyst(modalEl); var mh = $("h1,h2,h3", modalEl); if (mh) { mh.id = mh.id || "mdH"; modalEl.setAttribute("aria-labelledby", mh.id); modalEl.removeAttribute("aria-label"); } else { modalEl.removeAttribute("aria-labelledby"); modalEl.setAttribute("aria-label", "Ruta"); } var f = $("input,button:not(.x),a", modalEl); if (f) f.focus(); }
   /* en gammal notis hänger inte kvar på nästa sida eller ovanpå ett fönster; en Ångra-knapp får stå tiden ut */
   var toastAt = 0, toastKvar = false;
   function toastBort() { if (toastEl.classList.contains("on") && !toastKvar && Date.now() - toastAt > 500) toastOff(); }
@@ -693,10 +699,13 @@ window.T = (function () {
   function oppetKop() { return S.cart.some(function (i) { var p = prod(i.id); return p && !p.studio && i.id !== "presentkort"; }); }
   /* storleken när kunden inte har valt själv: den första som finns i lager */
   function stdSize(p, ci) { if (!p.sizes || !p.sizes.length) return null; return p.sizes.filter(function (s) { if (!p.ext) return true; var v = TS.variant(p, ci || 0, s, who(p)); return v && v.ok; })[0] || p.sizes[0]; }
+  /* färgen när kunden inte har valt själv: den första som finns i lager i storleken */
+  function ledigCi(p, size) { if (p && p.ext && p.col.length > 1) for (var i = 0; i < p.col.length; i++) { var v = TS.variant(p, i, size || null, who(p)); if (v && v.ok) return i; } return 0; }
   function addCart(id, ci, size, note, quiet, amt, val, gk) {
     if (!inShop(id)) { toast("Det här är en exempelprodukt som inte finns i butiken"); return; }
     /* graverade och tryckta saker behöver en text eller stil: öppna verktyget i stället för att lägga till en tom beställning */
     var sp = prod(id); if (sp && sp.studio && !note) { if (!quiet) { ACT.studioThis({ dataset: { tab: sp.studio, ci: ci || 0, medium: id } }); return; } note = (/^(bricka|skal)$/.test(sp.studio) ? "Text: " : "För ") + (sp.studio === "bricka" ? cur().name.toUpperCase() : cur().name); }
+    if (ci == null) ci = ledigCi(sp, size);
     var auto = sp && !size && sp.sizes && sp.sizes.length && (size = stdSize(sp, ci)), vk = function (v) { return v ? JSON.stringify(v) : ""; };
     if (sp && sp.ext && sp.other && sp.other.length) val = TS.val(sp, ci, size, who(sp), val);
     if (sp && sp.ext && !buyable({ id: id, ci: ci || 0, size: size || null, val: val, amt: amt })) { var har = !sp.soldOut && size && size !== "En storlek"; toast(sp.n + " är slut i lager" + (har ? " i " + size : "") + " just nu", view.name === "produkt" && view.arg === id ? null : function () { go("p-" + id); }, har ? "Se andra storlekar" : "Öppna produkten"); return false; }
@@ -756,7 +765,7 @@ window.T = (function () {
   ACT.cart = function () { if (toastAct) toastOff(); minns(); drawCart(); modalEl.hidden = true; scrim.hidden = drawer.hidden = false; $("button", drawer).focus(); };
   ACT.qty = function (el) { var i = S.cart[+el.dataset.n]; if (!i) return; i.qty = Math.min(99, i.qty + +el.dataset.d); if (i.qty < 1) S.cart.splice(+el.dataset.n, 1); save(); chrome(); drawCart(); if (view.name === "kassa") render(); };
   ACT.fav = function (el) { var id = el.dataset.id, i = S.fav.indexOf(id); if (i >= 0) S.fav.splice(i, 1); else S.fav.push(id); el.setAttribute("aria-pressed", i < 0); save(); chrome(); toast(i < 0 ? "Sparad i " + gen(cur().name) + " önskelista" : "Borttagen ur önskelistan"); };
-  ACT.add = function (el) { addCart(el.dataset.id, +(el.dataset.ci || 0), el.dataset.size || null); };
+  ACT.add = function (el) { addCart(el.dataset.id, el.dataset.ci ? +el.dataset.ci : null, el.dataset.size || null); };
 
   /* ---------- START ---------- */
   var DK = ["gran", "lingon", "hav", "senap"];
@@ -1213,7 +1222,7 @@ window.T = (function () {
   V.produkt = function (id) {
     var p = prod(id), w = who(p), f = fit(p, w), c0 = cur();
     if (S.seen[0] !== id) { S.seen = [id].concat(S.seen.filter(function (x) { return x !== id; })).slice(0, 12); save(); }
-    if (pd.id !== id) pd = { id: id, ci: preCol && preCol.id === id ? preCol.ci : 0, size: f.size || (p.sizes && p.sizes.length === 1 ? p.sizes[0] : null), like: false, v: "first" };
+    if (pd.id !== id) pd = { id: id, ci: preCol && preCol.id === id ? preCol.ci : ledigCi(p, f.size || (p.sizes && p.sizes.length === 1 ? p.sizes[0] : null)), size: f.size || (p.sizes && p.sizes.length === 1 ? p.sizes[0] : null), like: false, v: "first" };
     /* byter kunden husdjur, eller ändrar måtten, gäller den nya storleken */
     var pk = w.id + "|" + (f.size || ""); if (pd.pk && pd.pk !== pk) { pd.size = f.size || (p.sizes && p.sizes.length === 1 ? p.sizes[0] : null); pd.val = null; } pd.pk = pk; pd.sig = varSig(p);
     preCol = null;
@@ -1232,7 +1241,7 @@ window.T = (function () {
     var matk = T.foderKort ? T.foderKort(p, w, f, pd.size, pdPris(p)) : "";
     return '<div class="wrap"><nav class="note" style="padding-top:18px" aria-label="Brödsmulor"><a href="#butik">Butik</a> / <a href="#butik/' + p.cat + '">' + esc((D.CATS.filter(function (k) { return k.id === p.cat; })[0] || { n: "Övrigt" }).n) + '</a></nav><div class="pdp">' + gallery(p, w, c, onPet) +
       '<div class="pdp-info"><div class="stack" style="gap:10px"><span class="eyebrow">' + (p.marke ? '<b class="pd-mk">' + esc(p.marke) + "</b> · " : "") + (p.a === "alla" ? "Hund och katt" : p.a === "hund" ? "Hund" : "Katt") + "</span><h1 style=\"font-size:clamp(30px,4vw,46px)\">" + esc(p.n) + '</h1><p class="price">' + (T.prisHtml ? T.prisHtml(p, pdPris(p), pd.size) : kr(p.pr)) + "</p>" + jfrRad(p, w) + rating(p) + (f.warn ? '<span class="pill warn">' + esc(f.warn) + "</span>" : '<span class="pill ' + (f.no || f.none ? "no" : "ok") + '">' + esc(f.msg) + "</span>") + "</div>" + (p.d ? "<p>" + esc(p.d) + "</p>" : "") + matk +
-      (p.col.length > 1 ? '<div class="stack" style="gap:8px"><b>Färg: ' + esc(c.n) + '</b><div class="dots">' + p.col.map(function (k, i) { return '<button class="dot' + (k.okand ? " txt" : "") + '" style="--c:' + k.hex + '" data-act="pdCol" data-i="' + i + '" aria-pressed="' + (i === pd.ci) + '" aria-label="' + esc(k.n) + '">' + (k.okand ? esc(k.n) : "") + "</button>"; }).join("") + "</div></div>" : "") + (T0().synTips ? T0().synTips(p, pd.ci, w) : "") +
+      (p.col.length > 1 ? '<div class="stack" style="gap:8px"><b>Färg: ' + esc(c.n) + '</b><div class="dots">' + p.col.map(function (k, i) { var vf = p.ext ? TS.variant(p, i, pd.size, w, pd.val) : null, ute = p.ext && !(vf && vf.ok); return '<button class="dot' + (k.okand ? " txt" : "") + (ute ? " out" : "") + '" style="--c:' + k.hex + '" data-act="pdCol" data-i="' + i + '" aria-pressed="' + (i === pd.ci) + '" aria-label="' + esc(k.n) + (ute ? ", slut just nu" : "") + '">' + (k.okand ? esc(k.n) : "") + "</button>"; }).join("") + "</div></div>" : "") + (T0().synTips ? T0().synTips(p, pd.ci, w) : "") +
       (p.sizes && p.sizes.length > 1 ? '<div class="stack" style="gap:8px"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><b id="pdSzN">' + esc(stor1(szLbl(p))) + "</b>" + (p.sz || (p.wear && passform(p)) ? '<a class="linkbtn note" href="#storleksguiden">Osäker? Öppna Storleksguiden</a>' : "") + '</div><div class="chips" id="pdSz" role="group" aria-labelledby="pdSzN">' + p.sizes.map(function (s) { var v = p.ext ? TS.variant(p, pd.ci, s, w, pd.val) : null, out = p.ext && !(v && v.ok); return '<button class="chip' + (out ? " out" : "") + '" data-act="pdSize" data-s="' + esc(s) + '" aria-pressed="' + (pd.size === s) + '">' + esc(s) + (out ? " <small>" + (v ? "slut just nu" : "finns inte") + "</small>" : f.size === s ? " <small>rekommenderad för " + esc(w.name) + "</small>" : "") + "</button>"; }).join("") + "</div>" + (f.annan ? '<p class="note">Har du en ' + p.a + ' också? <a href="#djurpasset" data-act="petAdd">Skapa ett Djurpass</a>, så räknar vi ut storleken.</p>' : "") + "</div>" : "") + valRader(p, w) +
       '<div class="stack" style="gap:10px"><div style="display:flex;gap:10px">' + buyBtn(p, w) + '<button class="fav" style="position:static;border:1.5px solid var(--line);width:48px;height:48px" data-act="fav" data-id="' + id + '" aria-pressed="' + fav + '" aria-label="Spara i önskelistan">' + HEART + '</button><button class="fav pd-dela" data-act="pdDela" data-id="' + id + '" aria-label="Dela ' + esc(p.n) + '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M8 7.5 12 3.5l4 4M6 11.5v7a1.5 1.5 0 0 0 1.5 1.5h9a1.5 1.5 0 0 0 1.5-1.5v-7"/></svg></button></div>' + notifyForm(p, w) + flock(p) + tool + '<a class="askus" href="#nosa" data-act="nosaOpen" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6h14v10H10l-5 4z"/></svg><span>' + (/^(godis|foder)$/.test(p.cat) ? "Undrar du något om innehållet?" : p.sizes || p.dim ? "Osäker på storlek eller material?" : "Undrar du något om produkten?") + ' <b>Fråga Nosa</b>, som svarar direkt.</span></a></div>' +
       '<dl class="kv"><dt>Leverans</dt><dd>' + (p.studio ? "Tillverkas efter beställning inom EU. Framme <b>" + eta(5, 8) + "</b>." : "Framme <b>" + eta(levOf(p)[0], levOf(p)[1]) + "</b> om du beställer " + cutoff() + ". Skickas från " + esc(LV.fran || "lager i EU") + ".") + julNote(p) + "</dd><dt>" + (/^(godis|foder)$/.test(p.cat) || p.sam ? "Innehåll" : "Material") + "</dt><dd>" + (p.ext && p.m === "Se beskrivningen" ? (p.sam ? "Hela listan står längre ner" : "Står i beskrivningen") : esc(p.m)) + "</dd>" + (p.dim ? "<dt>Mått</dt><dd>" + Object.keys(p.dim).map(function (k) { var d = p.dim[k]; return esc(k) + ": " + d[0] + " × " + d[1] + " × " + d[2] + " cm <span style=\"white-space:nowrap\">(b × h × d)</span>"; }).join("<br>") + "</dd>" : "") + "<dt>Byte</dt><dd>" + (p.studio ? "Personliga produkter kan inte ångras, men vi gör om dem om något blivit fel." : passform(p) ? "Fritt storleksbyte första gången." : FORP[p.kind] ? "30 dagars öppet köp på obruten förpackning." : "30 dagars öppet köp.") + "</dd></dl>" +
