@@ -14,7 +14,7 @@
     document.body.appendChild(d);
     d.addEventListener("click", function (ev) {
       var t = ev.target.closest("[data-i]"); if (!t) return;
-      if (t.dataset.i === "go" && deferred) { deferred.prompt(); deferred.userChoice.finally(function () { deferred = null; d.remove(); }); return; }
+      if (t.dataset.i === "go" && deferred) { deferred.prompt(); deferred.userChoice.then(function (v) { if (v && v.outcome === "dismissed") try { localStorage.setItem(KEY, "1"); } catch (e) {} }).finally(function () { deferred = null; d.remove(); }); return; }
       try { localStorage.setItem(KEY, "1"); } catch (e) {}
       d.remove();
     });

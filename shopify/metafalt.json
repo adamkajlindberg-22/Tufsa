@@ -19,17 +19,24 @@
       "sele",
       "halsband",
       "bandana",
+      "munkorg",
+      "gps",
       "koppel",
       "tacke",
       "regn",
       "kyl",
+      "flyt",
+      "skor",
+      "op",
       "vast",
       "lampa",
-      "badd",
       "klostrad",
       "klostrad-liten",
       "hylla",
+      "badd",
       "skal",
+      "automat",
+      "forvaring",
       "boll",
       "rep",
       "vippa",
@@ -40,7 +47,26 @@
       "ben",
       "burk",
       "sack",
+      "lada",
       "rulle",
+      "underlag",
+      "pals",
+      "klo",
+      "tand",
+      "tvatt",
+      "oga",
+      "fasting",
+      "lugn",
+      "foder",
+      "tillskott",
+      "bur",
+      "bil",
+      "grind",
+      "lucka",
+      "nat",
+      "koja",
+      "trappa",
+      "traning",
       "ovrigt"
     ]
   },
@@ -61,7 +87,12 @@
       "leksaker",
       "personligt",
       "godis",
-      "skotsel"
+      "skotsel",
+      "foder",
+      "resa",
+      "hemma",
+      "traning",
+      "ovrigt"
     ]
   },
   {
@@ -146,7 +177,7 @@
     "key": "lagsta_pris_30",
     "name": "Tufsa: lägsta pris 30 dagar",
     "type": "number_decimal",
-    "description": "Vid prissänkning: lägsta pris de 30 dagarna före sänkningen, i kronor. Visas bredvid det nya priset. Töm fältet när kampanjen är slut."
+    "description": "Vid prissänkning: lägsta pris de 30 dagarna före sänkningen, i kronor. Visas bredvid det nya priset. Har storlekarna olika pris skapar ni fältet som JSON i stället, till exempel {\"S\": 449, \"L\": 749}. Töm fältet när kampanjen är slut."
   },
   {
     "key": "tillverkare",
@@ -159,5 +190,35 @@
     "name": "Tufsa: varningar",
     "type": "single_line_text_field",
     "description": "Varningar och säkerhetsinformation på svenska."
+  },
+  {
+    "key": "sammansattning",
+    "name": "Tufsa: sammansättning",
+    "type": "multi_line_text_field",
+    "description": "Foder, tuggben och godis: hela ingrediensförteckningen från förpackningen. Sidan jämför den med allergierna i Djurpasset."
+  },
+  {
+    "key": "analys",
+    "name": "Tufsa: analytiska beståndsdelar",
+    "type": "multi_line_text_field",
+    "description": "Foder och godis: protein, fett, växttråd, aska och tillsatser, som på förpackningen."
+  },
+  {
+    "key": "utfodring",
+    "name": "Tufsa: foderråd",
+    "type": "multi_line_text_field",
+    "description": "Foder och godis: tillverkarens råd om mängd, och om det är helfoder eller kompletteringsfoder."
+  },
+  {
+    "key": "kcal",
+    "name": "Tufsa: kcal per 100 g",
+    "type": "number_decimal",
+    "description": "Foder: energi i kcal per 100 g. Då räknar sidan ut dagsmängd och hur länge förpackningen räcker."
+  },
+  {
+    "key": "leveranstid",
+    "name": "Tufsa: leveranstid",
+    "type": "single_line_text_field",
+    "description": "Vardagar till leverans om varan avviker från den vanliga tiden, till exempel 5-10."
   }
 ]

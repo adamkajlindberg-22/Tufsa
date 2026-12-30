@@ -45,15 +45,49 @@ Alla fält ägs av produkten (PRODUCT) och ska vara läsbara för Storefront API
 | `tufsa.prenumeration` | Sant/falskt | Kan läggas i Påfyllning | `true` |
 | `tufsa.tillverkare` | Enradstext | Tillverkarens namn, postadress och e-post, och ansvarig aktör i EU om tillverkaren finns utanför EU. Krävs enligt EU:s produktsäkerhetsförordning. | `Nordic Pets AB, Storgatan 5, 211 34 Malmö, info@exempel.se` |
 | `tufsa.varningar` | Enradstext | Varningar och säkerhetsinformation på svenska. Tom = en allmän text för kategorin. | `Använd under uppsikt.` |
-| `tufsa.lagsta_pris_30` | Decimaltal | Vid prissänkning: lägsta pris de 30 dagarna före sänkningen. Sidan visar det bredvid det nya priset. Shopifys jämförpris (compare-at) används inte, eftersom prisinformationslagen kräver just det lägsta priset de senaste 30 dagarna. Töm fältet när kampanjen är slut. | `449` |
+| `tufsa.sammansattning` | Flerradstext | Foder, tugg och godis: hela ingrediensförteckningen från förpackningen. Sidan jämför varje ingrediens med allergierna i Djurpasset och varnar själv. | `Lamm 26 %, ris, potatis, lammfett …` |
+| `tufsa.analys` | Flerradstext | Foder, tugg och godis: analytiska beståndsdelar och tillsatser, en grupp per rad. | `Protein 24 %, fett 14 %, växttråd 2,5 %` |
+| `tufsa.utfodring` | Flerradstext | Foderråd från tillverkaren, och om det är helfoder eller kompletteringsfoder. | `Helfoder för vuxna hundar. 10 kg: 150 g per dag.` |
+| `tufsa.kcal` | Decimaltal | Foder: kcal per 100 g. Produktsidan räknar då ut dagsmängden för kundens husdjur, hur länge förpackningen räcker och kostnaden per dag. | `365` |
+| `tufsa.leveranstid` | Enradstext | Vardagar, om varan har en annan leveranstid än den vanliga i `TUFSA_LEVERANS` i `assets/config.js`. | `5-10` |
+| `tufsa.lagsta_pris_30` | Decimaltal, eller JSON per storlek | Vid prissänkning: lägsta pris de 30 dagarna före sänkningen. Sidan visar det bredvid det nya priset. Shopifys jämförpris (compare-at) används inte, eftersom prisinformationslagen kräver just det lägsta priset de senaste 30 dagarna. Har storlekarna olika pris anges lägsta priset per storlek. Töm fältet när kampanjen är slut. | `449` eller `{"S": 449, "L": 749}` |
 
 ### Produkttyper
 
-| Prova på djuret | Prova i rummet | Övrigt |
-|---|---|---|
-| `sele`, `halsband`, `bandana`, `koppel`, `tacke`, `regn`, `kyl`, `vast`, `lampa` | `badd`, `klostrad`, `klostrad-liten`, `hylla`, `skal` | `boll`, `rep`, `vippa`, `matta`, `leksak`, `bricka`, `pase`, `ben`, `burk`, `sack`, `rulle`, `ovrigt` |
+Typen avgör kategori, filtret "Sort" i butiken och hur varan provas. Lämnas fältet tomt gissar sidan ur namnet, produkttypen och taggarna. Gissningen klarar vanliga svenska produktnamn, men fältet är säkrast.
 
-Kategorierna i butiken är i dag `selar`, `halsband`, `koppel`, `tacken`, `reflex`, `kattmobler`, `baddar`, `skalar`, `leksaker`, `personligt`, `godis` och `skotsel`. Varor som inte passar någonstans hamnar under Övrigt, som bara syns när den behövs. En ny kategori, till exempel resa, läggs till i `assets/data.js` och som nytt val i fältet.
+- **Provas på husdjuret:** `sele`, `halsband`, `bandana`, `koppel`, `tacke`, `regn`, `kyl`, `vast`, `lampa`
+- **Provas i rummet:** `badd`, `klostrad`, `klostrad-liten`, `hylla`, `skal`
+
+| Kategori | Typer |
+|---|---|
+| Selar (`selar`) | `sele` selar |
+| Halsband (`halsband`) | `halsband` halsband, `bandana` bandana och halsdukar, `munkorg` grimmor och munkorgar, `gps` gps |
+| Koppel (`koppel`) | `koppel` koppel |
+| Täcken och jackor (`tacken`) | `tacke` täcken och tröjor, `regn` regnkläder, `kyl` kylande, `flyt` flytvästar, `skor` skor och strumpor, `op` efter operation |
+| Reflex och lampor (`reflex`) | `vast` västar och ryggsäckar, `lampa` lampor |
+| Kattmöbler (`kattmobler`) | `klostrad` klösträd och klösbrädor, `klostrad-liten` klösträd och klösbrädor, `hylla` hyllor och hängmattor |
+| Bäddar (`baddar`) | `badd` bäddar, filtar och mattor |
+| Skålar (`skalar`) | `skal` skålar, `automat` automater och fontäner, `forvaring` förvaring och underlägg |
+| Leksaker (`leksaker`) | `boll` bollar, `rep` rep och dragkamp, `vippa` vippor, `matta` slick- och snusmattor, `leksak` övriga leksaker |
+| Personligt (`personligt`) | `bricka` id-brickor |
+| Godis och tugg (`godis`) | `pase` godis, `ben` tugg och ben |
+| Skötsel (`skotsel`) | `burk` tassvård, `sack` kattsand, `lada` kattlådor, `rulle` bajspåsar, `underlag` underlägg och blöjor, `pals` pälsvård, `klo` klovård, `tand` tandvård, `tvatt` tvätt och rengöring, `oga` öron och ögon, `fasting` fästingar, `lugn` lugnande |
+| Foder och tillskott (`foder`) | `foder` foder, `tillskott` tillskott |
+| Resa och bil (`resa`) | `bur` burar och väskor, `bil` bil och cykel |
+| Grindar, luckor och kojor (`hemma`) | `grind` grindar och hagar, `lucka` kattluckor, `nat` balkongnät, `koja` kojor, `trappa` trappor |
+| Träning (`traning`) | `traning` träning |
+| Övrigt (`ovrigt`) | `ovrigt` övrigt |
+
+En kategori syns i menyer och filter först när den har minst en vara. Filtret "Märke" bygger på **Leverantör** (vendor) i Shopify och visas när det finns mer än ett märke.
+
+### Fler val än färg och storlek
+
+Har varan ett tredje alternativ, till exempel `Smak`, får kunden välja det på produktsidan. Är alternativet ett mått, till exempel `Rygglängd`, är det redan ifyllt efter husdjuret.
+
+### Jämförpris
+
+Fyll i **Enhetspris** på varianten i Shopify (Pris, Lägg till enhetspris), så visas pris per kilo, liter eller styck. Är det tomt räknar sidan ut det för foder, godis, tugg, kattsand, påsar och schampo när mängden står i variantens eller varans namn, till exempel `12 kg` eller `24x85 g`.
 
 ### Frilagda bilder
 

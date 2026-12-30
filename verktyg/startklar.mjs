@@ -13,6 +13,8 @@ vm.runInContext(las("assets/shopify.js"), w, { filename: "shopify" });
 const maste = [], bor = [], F = w.TUFSA_FIRMA, S = w.TUFSA_SHOP, tom = (v) => !String(v || "").trim();
 if (tom(S.domain)) maste.push("Shopify: ingen butik är inkopplad (TUFSA_SHOP.domain).");
 if (/^shp(at|ss)_/.test(S.token || "")) maste.push("Shopify: token ser ut som en hemlig Admin-nyckel. Byt till den publika Storefront-nyckeln och återkalla den hemliga.");
+const L = w.TUFSA_LEVERANS || {};
+if (!(L.min >= 1 && L.max >= L.min) || !(L.frakt >= 0) || !(L.fri >= 0)) maste.push("Leverans: frakt eller leveranstid är fel ifylld (TUFSA_LEVERANS).");
 if (tom(F.orgnr)) maste.push("Företaget: organisationsnummer saknas.");
 if (F.exempel || /exempel/i.test(F.adress)) maste.push("Företaget: adressen är ett exempel.");
 if (!F.granskad) maste.push("Villkoren: inte granskade av jurist (TUFSA_FIRMA.granskad).");
@@ -23,6 +25,8 @@ if (tom(w.TUFSA_KLAVIYO.publicKey)) bor.push("Mejl: Klaviyo saknas. Tufsabrevet 
 if (/^pk_/.test(w.TUFSA_KLAVIYO.publicKey || "")) maste.push("Mejl: Klaviyo-nyckeln är privat. Byt till den publika.");
 if (tom(w.TUFSA_GOOGLE.clientId)) bor.push("Inloggning: Google är inte inkopplat, så knappen är dold.");
 
+/* mängden i variantens eller varans namn: "12 kg", "24x85 g", "300 st" */
+const mangd = (p) => [p.n, ...(p.sizes || [])].some((s) => /\d\s*(kg|hg|g|gram|liter|l|dl|cl|ml|st|styck|-?pack)\b/i.test(s));
 if (w.TS.on) {
   await w.TS.ready;
   if (w.TS.error) maste.push("Shopify svarar inte: " + w.TS.error);
@@ -32,10 +36,18 @@ if (w.TS.on) {
     console.log(`${P.length} produkter från ${w.TS.name || S.domain}. ${w.TS.gift ? "Presentkort finns." : "Inget presentkort."}\n`);
     if (w.TS.currency !== "SEK") maste.push("Shopify: butikens valuta är " + w.TS.currency + ", inte SEK.");
     if (w.TS.utanBild.length) maste.push(`Bild saknas, så produkten visas inte alls (${w.TS.utanBild.length}): ${w.TS.utanBild.slice(0, 6).join(", ")}`);
+    if (w.TS.fel.length) maste.push(`Går inte att läsa, så produkten visas inte (${w.TS.fel.length}): ${w.TS.fel.slice(0, 4).join("; ")}`);
+    if (w.TS.truncated) maste.push("Butiken har fler produkter än sidan hämtar. Höj TUFSA_SHOP.maxProducts.");
     koll(P.filter((p) => !(p.pr > 0)), "Pris saknas", maste);
     koll(P.filter((p) => !p.maker), "Tillverkare saknas (tufsa.tillverkare)", maste);
     koll(P.filter((p) => p.wear && p.sizes && p.sizes.length > 1 && !p.sz), "Storlekstabell saknas, så storleken kan inte räknas ut", maste);
-    koll(P.filter((p) => p.cat === "godis" && !p.ing), "Allergener saknas på godis", maste);
+    const AT = ["foder", "tillskott", "pase", "ben"];
+    koll(P.filter((p) => AT.includes(p.kind) && !p.sam), "Innehållsförteckning saknas på foder, godis eller tugg (tufsa.sammansattning)", maste);
+    koll(P.filter((p) => ["foder", "pase"].includes(p.kind) && !p.analys), "Analytiska beståndsdelar saknas (tufsa.analys)", maste);
+    koll(P.filter((p) => p.kind === "foder" && !p.kcal), "Kcal saknas, så dagsmängden kan inte räknas ut (tufsa.kcal)", bor);
+    koll(P.filter((p) => ["foder", "tillskott", "pase", "ben", "sack"].includes(p.kind) && !p.variants.some((v) => v.jfr) && !mangd(p)), "Jämförpris saknas (enhetspris på varianten, eller mängden i namnet)", maste);
+    koll(P.filter((p) => p.col.length > 1 && p.col.some((k) => k.okand)), "Färgprov saknas, så färgen visas som text (swatch på färgvalet)", bor);
+    koll(P.filter((p) => p.low30 && p.low30 > p.pr * 3), "Lägsta pris de senaste 30 dagarna ser fel ut (tufsa.lagsta_pris_30)", maste);
     koll(P.filter((p) => p.m === "Se beskrivningen"), "Material saknas", bor);
     koll(P.filter((p) => !p.d), "Beskrivning saknas", bor);
     koll(P.filter((p) => p.wear && !p.cuts), "Frilagd bild saknas, så plagget inte kan provas på eget foto", bor);

@@ -41,7 +41,8 @@
     if (!pet.rem) pet.rem = {};
     return pet.rem;
   }
-  function persist() { clearTimeout(saveT); saveT = setTimeout(function () { T.save(); }, 400); }
+  function persist() { clearTimeout(saveT); saveT = setTimeout(function () { saveT = 0; T.save(); }, 400); }
+  addEventListener("pagehide", function () { if (saveT) { clearTimeout(saveT); saveT = 0; T.save(); } });
   function gen(n) { return T.gen(n); }
   /* utan foto ritas husdjuret, så att kortet aldrig har en tom ruta */
   function face(pet) { return photo(pet) || "data:image/svg+xml;charset=utf-8," + encodeURIComponent(T.A.pet(pet, { noShadow: 1 }).replace("<svg ", '<svg width="400" height="320" ')); }
@@ -53,14 +54,14 @@
   function parse(s) { if (!s) return null; var p = s.split("-"); var d = new Date(+p[0], +p[1] - 1, +p[2]); return isNaN(d) ? null : d; }
   function addDays(d, n) { var x = new Date(d); x.setDate(x.getDate() + n); return x; }
   function addMonths(d, n) { var x = new Date(d), dag = x.getDate(); x.setDate(1); x.setMonth(x.getMonth() + n); x.setDate(Math.min(dag, new Date(x.getFullYear(), x.getMonth() + 1, 0).getDate())); return x; }
-  function puppy(pet) { if (!pet.born) return false; return (Date.now() - new Date(pet.born)) / (864e5 * 30.44) < 12; }
-  function nice(d) { var t = today(), n = Math.round((d - t) / 864e5); return n === 0 ? "i dag" : n === 1 ? "i morgon" : n < 7 ? "om\u00a0" + n + "\u00a0dagar" : d.getDate() + "\u00a0" + MON[d.getMonth()] + (d.getFullYear() !== t.getFullYear() ? " " + d.getFullYear() : ""); }
+  function puppy(pet) { if (!pet.born) return false; return (Date.now() - new Date(pet.born)) / (864e5 * 30.44) < (pet.species === "hund" && +pet.weight > 25 ? 18 : 12); }
+  function nice(d) { var t = today(), n = Math.round((d - t) / 864e5); return n < 0 ? "nu" : n === 0 ? "i dag" : n === 1 ? "i morgon" : n < 7 ? "om\u00a0" + n + "\u00a0dagar" : d.getDate() + "\u00a0" + MON[d.getMonth()] + (d.getFullYear() !== t.getFullYear() ? " " + d.getFullYear() : ""); }
 
   /* Typer: every = återkommer med fast intervall från startdatum; date = kunden anger datum, yearly upprepar. */
   function defs(pet) {
     var hund = pet.species === "hund", n = pet.name, l = [];
     l.push({ k: "klor", h: "Klipp klorna", p: "Hörs klorna mot golvet är de för långa.", every: [4, "w"], on: 1 });
-    l.push({ k: "mat", h: "Mät om " + n, p: puppy(pet) ? "Valpar växer fort. Nya mått ger rätt storlek på sele och halsband." : "Vikt och mått ändras med åren. Butiken räknar storlek från de senaste måtten.", every: puppy(pet) ? [4, "w"] : [6, "m"], on: 1, link: ["#storleksguiden", "Öppna Storleksguiden"] });
+    l.push({ k: "mat", h: "Mät om " + n, p: puppy(pet) ? (hund ? "Valpar" : "Kattungar") + " växer fort. Nya mått ger rätt storlek på sele och halsband." : "Vikt och mått ändras med åren. Butiken räknar storlek från de senaste måtten.", every: puppy(pet) ? [4, "w"] : [6, "m"], on: 1, link: ["#storleksguiden", "Öppna Storleksguiden"] });
     if (hund) l.push({ k: "sele", h: "Kolla att halsband och sele sitter", p: "Två fingrar ska få plats under bandet. Spännen och sömmar ska vara hela.", every: [1, "m"], on: 1 });
     l.push({ k: "tand", h: "Borsta tänderna", p: "Ett par gånger i veckan räcker långt för de flesta.", every: [1, "w"], on: 0 });
     l.push({ k: "fasting", h: "Fästingsäsongen börjar", p: "Fråga veterinären vilket skydd som passar " + n + ".", fixed: [2, 1], on: hund ? 1 : 0 });
@@ -75,14 +76,15 @@
   function state(pet, d) {
     var r = rems(pet), s = r[d.k];
     if (!s) s = { on: d.on ? 1 : 0 };
+    /* intervallet räknas från dagen då påminnelsen först syntes, annars kommer den aldrig fram */
+    if (d.every && s.on && !s.from) { s.from = iso(today()); r[d.k] = s; if (!pet.ex) persist(); }
     return s;
   }
   function next(pet, d) {
     var s = state(pet, d), t = today();
     if (d.every) {
       var base = parse(s.from) || t, step = d.every[1] === "w" ? function (x, i) { return addDays(x, 7 * d.every[0] * i); } : function (x, i) { return addMonths(x, d.every[0] * i); };
-      var i = 1, x = step(base, 1); while (x < t && i < 500) { i++; x = step(base, i); }
-      return x;
+      return step(base, 1); /* har dagen passerat står den som "nu" tills den bockas av */
     }
     if (d.fixed) { var y = new Date(t.getFullYear(), d.fixed[0], d.fixed[1]); if (y < t) y = new Date(t.getFullYear() + 1, d.fixed[0], d.fixed[1]); return y; }
     if (d.bday) { var b = T.bday(pet); return b ? addDays(t, Math.max(0, b.days - 7)) : null; }
@@ -98,42 +100,60 @@
 
   /* födelsedagen visas som själva dagen, inte som dagen då påminnelsen går en vecka innan */
   function when(x, pet) { if (x.d.bday) { var b = T.bday(pet); if (b) return nice(addDays(today(), b.days)); } return nice(x.at); }
+  function narText(d, at, on) { return every(d) + (at && on ? (at < today() ? " · dags nu" : " · nästa " + nice(at)) : ""); }
+  function radKl(on, at) { return (on ? "on" : "") + (on && at && at <= today() ? " nu" : ""); }
+  function nasta(pet) {
+    var act = active(pet), up = act.slice(0, 3);
+    return "<h3>Nästa på tur</h3>" + (up.length ? '<ol class="om-up">' + up.map(function (x) { return "<li><b>" + esc(x.d.h) + "</b><span>" + when(x, pet) + "</span></li>"; }).join("") + "</ol>" : '<p class="note">Slå på en påminnelse så hamnar den här.</p>') +
+      '<div class="acts"><button class="btn pri" data-act="omIcs"' + (act.length ? "" : " disabled") + '>Lägg i min kalender</button></div><p class="note">Du får en kalenderfil med ' + act.length + " påminnelse" + (act.length === 1 ? "" : "r") + ". Den fungerar i telefonens kalender, Google Kalender och Outlook. Påminnelserna kommer klockan 9 på morgonen.</p>" + (pet.ex ? '<p class="note">' + esc(pet.name) + " är ett exempeldjur. Ändringar sparas bara tills sidan laddas om.</p>" : "");
+  }
   function reminders(pet) {
-    var list = defs(pet), act = active(pet);
-    var up = act.slice(0, 3);
-    return '<div class="om-grid"><div class="stack">' +
-      '<div class="panel stack om-next"><h3>Nästa på tur</h3>' + (up.length ? '<ol class="om-up">' + up.map(function (x) { return '<li><b>' + esc(x.d.h) + "</b><span>" + when(x, pet) + "</span></li>"; }).join("") + "</ol>" : '<p class="note">Slå på en påminnelse så hamnar den här.</p>') +
-      '<div class="acts"><button class="btn pri" data-act="omIcs"' + (act.length ? "" : " disabled") + '>Lägg i min kalender</button></div><p class="note">Du får en kalenderfil med ' + act.length + " påminnelse" + (act.length === 1 ? "" : "r") + ". Den fungerar i telefonens kalender, Google Kalender och Outlook. Påminnelserna kommer klockan 9 på morgonen.</p>" + (pet.ex ? '<p class="note">' + esc(pet.name) + " är ett exempeldjur. Ändringar sparas bara tills sidan laddas om.</p>" : "") + "</div>" +
+    return '<div class="om-grid"><div class="stack"><div class="panel stack om-next" id="omNasta">' + nasta(pet) + "</div>" +
       '<div class="panel stack om-why"><h3>Varför påminnelser i en butik?</h3><p>Vi ser till att mått, halsband och ID-uppgifter hålls aktuella. Det är det som gör att storleken blir rätt och att en upphittare når dig. Vi skickar inga reklamutskick från kalendern.</p></div></div>' +
-      '<ul class="om-list">' + list.map(function (d) {
+      '<ul class="om-list">' + defs(pet).map(function (d) {
         var s = state(pet, d), at = next(pet, d), on = d.date ? s.on !== 0 && !!s.date : !!s.on;
-        return '<li class="' + (on ? "on" : "") + '"><label class="om-sw"><input type="checkbox" data-ch="omRem" data-k="' + d.k + '"' + (on ? " checked" : "") + (d.date && !s.date ? " disabled" : "") + '><span aria-hidden="true"></span><span class="sr">Påminn om ' + esc(d.h) + "</span></label>" +
-          '<div><b>' + esc(d.h) + "</b><p>" + esc(d.p) + "</p>" + (d.link ? '<a class="linkbtn" href="' + d.link[0] + '">' + d.link[1] + "</a>" : "") + "</div>" +
-          '<div class="om-when">' + (d.date ? '<label class="f"><span class="sr">Datum för ' + esc(d.h) + '</span><input type="date" class="field" data-ch="omDate" data-k="' + d.k + '" value="' + esc(s.date || "") + '"></label>' : "") + "<small>" + every(d) + (at && on ? " · nästa " + nice(at) : "") + "</small></div></li>";
+        return '<li data-rad="' + d.k + '" class="' + radKl(on, at) + '"><label class="om-sw"><input type="checkbox" data-ch="omRem" data-k="' + d.k + '"' + (on ? " checked" : "") + (d.date && !s.date ? " disabled" : "") + '><span aria-hidden="true"></span><span class="sr">Påminn om ' + esc(d.h) + "</span></label>" +
+          "<div><b>" + esc(d.h) + "</b><p>" + esc(d.p) + "</p>" + (d.link || d.every ? '<div class="acts om-gor">' + (d.link ? '<a class="linkbtn" href="' + d.link[0] + '">' + d.link[1] + "</a>" : "") + (d.every ? '<button type="button" class="linkbtn" data-act="omKlar" data-k="' + d.k + '"' + (on ? "" : " hidden") + '>Klart i dag<span class="sr">: ' + esc(d.h) + "</span></button>" : "") + "</div>" : "") + "</div>" +
+          '<div class="om-when">' + (d.date ? '<label class="f"><span class="sr">Datum för ' + esc(d.h) + '</span><input type="date" class="field" min="2000-01-01" max="2099-12-31" data-ch="omDate" data-k="' + d.k + '" value="' + esc(s.date || "") + '"></label>' : "") + "<small>" + narText(d, at, on) + "</small></div></li>";
       }).join("") + "</ul></div>";
+  }
+  /* bara raden och listan "Nästa på tur" skrivs om, så att fältet man skriver i aldrig byts ut */
+  function rad(pet, k) {
+    var li = $('.om-list [data-rad="' + k + '"]'), d = defs(pet).filter(function (x) { return x.k === k; })[0], n = $("#omNasta"); if (n) n.innerHTML = nasta(pet); if (!li || !d) return;
+    var s = state(pet, d), at = next(pet, d), on = d.date ? s.on !== 0 && !!s.date : !!s.on, c = $("input[type=checkbox]", li), b = $("[data-act=omKlar]", li);
+    li.className = radKl(on, at); c.checked = on; c.disabled = !!(d.date && !s.date); $(".om-when small", li).textContent = narText(d, at, on); if (b) b.hidden = !on;
   }
   ON.omRem = function (el) {
     var pet = T.cur(), r = rems(pet), d = defs(pet).filter(function (x) { return x.k === el.dataset.k; })[0], s = r[d.k] || {};
-    s.on = el.checked ? 1 : 0; if (el.checked && d.every && !s.from) s.from = iso(today()); r[d.k] = s; persist(); paint();
+    s.on = el.checked ? 1 : 0; if (el.checked && d.every) s.from = iso(today()); r[d.k] = s; persist(); rad(pet, d.k);
   };
   ON.omDate = function (el) {
+    /* medan årtalet skrivs är det 0002, 0020 och 0202: vänta tills det är ett riktigt år */
+    var v = el.value || ""; if (v && (v < "2000" || v > "2100")) return; if (!v && el.validity && el.validity.badInput) return;
     var pet = T.cur(), r = rems(pet), s = r[el.dataset.k] || {};
-    s.date = el.value || ""; if (s.date && s.on === undefined) s.on = 1; if (!s.date) delete s.on; r[el.dataset.k] = s; persist(); paint();
+    s.date = v; if (s.date && s.on === undefined) s.on = 1; if (!s.date) delete s.on; r[el.dataset.k] = s; persist(); rad(pet, el.dataset.k);
   };
-  function paint() { var b = $("#omBody"); if (b) { var y = window.scrollY; put(b); window.scrollTo(0, y); } }
+  ACT.omKlar = function (el) {
+    var pet = T.cur(), k = el.dataset.k, r = rems(pet), s = r[k] || { on: 1 }, f0 = s.from, d = defs(pet).filter(function (x) { return x.k === k; })[0];
+    s.on = 1; s.from = iso(today()); r[k] = s; persist(); rad(pet, k);
+    toast("Klart. Nästa gång är " + nice(next(pet, d)) + ".", function () { s.from = f0; persist(); rad(pet, k); });
+  };
+  function paint() { var b = $("#omBody"); if (b) { var y = window.scrollY, fok = T.fokTag(b); put(b); window.scrollTo(0, y); T.fokTill(b, fok, "h2,h3"); } }
 
   function icsEsc(s) { return String(s).replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\n/g, "\\n"); }
   function ics(pet) {
     var now = new Date(), stamp = now.toISOString().replace(/[-:]/g, "").replace(/\.\d+/, "");
     var L = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Tufsa//Omsorg//SV", "CALSCALE:GREGORIAN", "X-WR-CALNAME:" + icsEsc(pet.name + " · Tufsa")];
     active(pet).forEach(function (x) {
-      var d = x.d, day = iso(x.at).replace(/-/g, ""), rr = null;
-      if (d.every) rr = d.every[1] === "w" ? "FREQ=WEEKLY;INTERVAL=" + d.every[0] : "FREQ=MONTHLY;INTERVAL=" + d.every[0];
-      else if (d.fixed || d.yearly || d.bday) rr = "FREQ=YEARLY";
-      L.push("BEGIN:VEVENT", "UID:" + pet.id + "-" + d.k + "@tufsa", "DTSTAMP:" + stamp, "DTSTART;VALUE=DATE:" + day, "DTEND;VALUE=DATE:" + iso(addDays(x.at, 1)).replace(/-/g, ""),
+      var d = x.d, dag = x.at < today() ? today() : x.at, rr = null, larm = "PT9H";
+      if (d.bday) { dag = addDays(today(), T.bday(pet).days); larm = "-P6DT15H"; } /* själva födelsedagen, med påminnelse en vecka innan klockan 9 */
+      var day = iso(dag).replace(/-/g, ""), nr = dag.getDate();
+      if (d.every) rr = d.every[1] === "w" ? "FREQ=WEEKLY;INTERVAL=" + d.every[0] : "FREQ=MONTHLY;INTERVAL=" + d.every[0] + (nr > 28 ? ";BYMONTHDAY=" + [28, 29, 30, 31].filter(function (q) { return q <= nr; }).join(",") + ";BYSETPOS=-1" : ""); /* den 31:a blir sista dagen i korta månader */
+      else if (d.fixed || d.yearly || d.bday) rr = "FREQ=YEARLY" + (/-02-29$/.test(d.bday ? pet.born : "") ? ";BYMONTH=2;BYMONTHDAY=-1" : "");
+      L.push("BEGIN:VEVENT", "UID:" + pet.id + "-" + d.k + "@tufsa", "DTSTAMP:" + stamp, "DTSTART;VALUE=DATE:" + day, "DTEND;VALUE=DATE:" + iso(addDays(dag, 1)).replace(/-/g, ""),
         "SUMMARY:" + icsEsc(d.h + (d.h.indexOf(pet.name) < 0 ? " · " + pet.name : "")), "DESCRIPTION:" + icsEsc(d.p));
       if (rr) L.push("RRULE:" + rr);
-      L.push("BEGIN:VALARM", "ACTION:DISPLAY", "DESCRIPTION:" + icsEsc(d.h), "TRIGGER:PT9H", "END:VALARM", "END:VEVENT");
+      L.push("BEGIN:VALARM", "ACTION:DISPLAY", "DESCRIPTION:" + icsEsc(d.h), "TRIGGER:" + larm, "END:VALARM", "END:VEVENT");
     });
     L.push("END:VCALENDAR");
     return L.map(vik).join("\r\n") + "\r\n";
@@ -197,8 +217,11 @@
     if (c.fors) L.push("Försäkring: " + c.fors); if (c.chip) L.push("ID-nummer: " + c.chip);
     return L.join("\n");
   }
-  ACT.omVkCopy = async function () { try { await navigator.clipboard.writeText(vaktText(T.cur())); toast("Vaktkortet är kopierat som text"); } catch (e) { toast("Det gick inte att kopiera här"); } };
+  ACT.omVkCopy = async function () { try { await navigator.clipboard.writeText(vaktText(T.cur())); toast("Vaktkortet är kopierat som text"); } catch (e) { visaText("Vaktkortet som text", vaktText(T.cur())); } };
+  /* går det inte att kopiera visas texten, så att den kan markeras */
+  function visaText(h, t) { T.modal("<h2>" + esc(h) + '</h2><p>Markera texten och kopiera den.</p><textarea class="field" rows="10" readonly aria-label="' + esc(h) + '" onfocus="this.select()">' + esc(t) + "</textarea>"); }
   ACT.omPrint = function () {
+    if (om.tab === "borta" && !lpKlar()) return;
     if (om.tab === "dagbok" && $("[data-act=dbAlla]")) ACT.dbAlla($("[data-act=dbAlla]"));
     var id = om.tab === "borta" ? "#lpCard" : om.tab === "dagbok" ? "#dbRap" : "#vkCard", n = $(id); if (!n) return;
     /* bara kortet ligger kvar i flödet, så att en lång dagbok kan gå över flera sidor */
@@ -212,7 +235,8 @@
   /* ---------- Rita kort som bild ---------- */
   function loadImg(src) { return new Promise(function (ok) { if (!src) return ok(null); var i = new Image(); i.crossOrigin = "anonymous"; i.onload = function () { ok(i); }; i.onerror = function () { ok(null); }; i.src = src; }); }
   function wrap(g, text, x, y, w, lh, max) {
-    var words = String(text).split(/\s+/), line = "", n = 0;
+    var words = [], line = "", n = 0;
+    String(text).trim().split(/\s+/).forEach(function (o) { while (g.measureText(o).width > w && o.length > 1) { var k = o.length; while (k > 1 && g.measureText(o.slice(0, k)).width > w) k--; words.push(o.slice(0, k)); o = o.slice(k); } words.push(o); });
     for (var i = 0; i < words.length; i++) {
       var t = line ? line + " " + words[i] : words[i];
       if (g.measureText(t).width > w && line) { g.fillText(line, x, y); y += lh; n++; line = words[i]; if (max && n >= max - 1) { var rest = words.slice(i).join(" "); while (g.measureText(rest + "…").width > w && rest.length) rest = rest.slice(0, -1); g.fillText(rest + (rest.length < words.slice(i).join(" ").length ? "…" : ""), x, y); return y + lh; } }
@@ -227,38 +251,42 @@
     else { g.fillStyle = "#E3D9C5"; g.fillRect(x, y, w, h); }
     g.restore();
   }
+  /* största storleken som ryms på en rad */
+  function rym(g, text, max, w, min, fam, vikt) { var s = max; do { g.font = (vikt || "") + s + "px " + fam; s -= 2; } while (g.measureText(text).width > w && s >= min); return s + 2; }
   var SERIF = '"Young Serif", Georgia, serif', SANS = '"Instrument Sans", system-ui, sans-serif';
   async function vaktPng(pet) {
-    var c = care(pet), W = 1080, H = 1520, cv = document.createElement("canvas"); cv.width = W; cv.height = H; var g = cv.getContext("2d");
+    var c = care(pet), W = 1080, cv = document.createElement("canvas"); cv.width = W; cv.height = 4000; var g = cv.getContext("2d");
     try { await document.fonts.ready; } catch (e) { }
-    g.fillStyle = "#FBF6EC"; g.fillRect(0, 0, W, H);
+    g.fillStyle = "#FBF6EC"; g.fillRect(0, 0, W, 4000);
     g.fillStyle = "#1A4A36"; g.fillRect(0, 0, W, 300);
     var img = await loadImg(face(pet));
     if (photo(pet)) cover(g, img, 64, 64, 172, 172, 86);
-    else { g.save(); g.beginPath(); g.arc(150, 150, 86, 0, 7); g.fillStyle = "#F7BE38"; g.fill(); g.clip(); if (img) g.drawImage(img, 38, 62, 232, 186); g.restore(); };
+    else { g.save(); g.beginPath(); g.arc(150, 150, 86, 0, 7); g.fillStyle = "#F7BE38"; g.fill(); g.clip(); if (img) g.drawImage(img, 38, 62, 232, 186); g.restore(); }
     g.fillStyle = "#F7BE38"; g.font = "600 26px " + SANS; g.fillText("VAKTKORT", 270, 108);
-    g.fillStyle = "#FBF6EC"; g.font = "72px " + SERIF; g.fillText(pet.name, 268, 180);
-    g.font = "28px " + SANS; g.fillStyle = "#B9C9BD"; g.fillText([T.breedName(pet), T.age(pet)].filter(Boolean).join(" · ") + " · " + String(pet.weight).replace(".", ",") + " kg", 270, 228);
+    g.fillStyle = "#FBF6EC"; rym(g, pet.name, 72, W - 268 - 64, 36, SERIF); g.fillText(pet.name, 268, 180);
+    var fakta = [T.breedName(pet), T.age(pet)].filter(Boolean).join(" · ") + " · " + String(pet.weight).replace(".", ",") + " kg"; g.fillStyle = "#B9C9BD"; rym(g, fakta, 28, W - 270 - 64, 18, SANS); g.fillText(fakta, 270, 228);
     var y = 360;
     if (pet.allergy && pet.allergy.length) { g.fillStyle = "#F7DCD1"; g.beginPath(); if (g.roundRect) g.roundRect(64, y - 44, W - 128, 70, 18); else g.rect(64, y - 44, W - 128, 70); g.fill(); g.fillStyle = "#B4372B"; g.font = "600 30px " + SANS; g.fillText("Tål inte " + pet.allergy.join(", "), 92, y); y += 80; }
+    /* hela texten skrivs ut, framför allt medicinerna: kortet blir längre i stället för att något kapas */
     [["mat", "Mat"], ["rutin", "Rutiner"], ["med", "Mediciner"], ["mer", "Bra att veta"]].forEach(function (k) {
       if (!c[k[0]]) return; g.fillStyle = "#56605A"; g.font = "600 24px " + SANS; g.fillText(k[1].toUpperCase(), 64, y); y += 40;
-      g.fillStyle = "#14241C"; g.font = "32px " + SANS; y = wrap(g, c[k[0]], 64, y, W - 128, 44, 3) + 22;
+      g.fillStyle = "#14241C"; g.font = "32px " + SANS; y = wrap(g, c[k[0]], 64, y, W - 128, 44) + 22;
     });
-    var by = Math.max(y + 10, H - 400);
+    var by = Math.max(y + 10, 1100), harTel = c.vet || c.vetTel || c.nod || c.nodTel;
     [["Veterinär", c.vet, c.vetTel], ["Nödkontakt", c.nod, c.nodTel]].forEach(function (b, i) {
       if (!b[1] && !b[2]) return;
-      var x = 64 + i * ((W - 128) / 2 + 12), w = (W - 128) / 2 - 12;
-      g.fillStyle = i ? "#F7BE38" : "#DDE9D6"; g.beginPath(); if (g.roundRect) g.roundRect(x, by, w, 200, 26); else g.rect(x, by, w, 200); g.fill();
-      g.fillStyle = "#14241C"; g.font = "600 24px " + SANS; g.fillText(b[0].toUpperCase(), x + 30, by + 52);
-      g.font = "34px " + SERIF; wrap(g, b[1] || (i ? "Ring" : "Kliniken"), x + 30, by + 100, w - 60, 40, 1);
-      g.font = "600 38px " + SANS; g.fillText(b[2] || "", x + 30, by + 168);
+      var x = 64 + i * ((W - 128) / 2 + 12), w = (W - 128) / 2 - 12, namn = b[1] || (i ? "Ring" : "Kliniken");
+      g.fillStyle = i ? "#F7BE38" : "#DDE9D6"; g.beginPath(); if (g.roundRect) g.roundRect(x, by, w, 220, 26); else g.rect(x, by, w, 220); g.fill();
+      g.fillStyle = "#14241C"; g.font = "600 24px " + SANS; g.fillText(b[0].toUpperCase(), x + 30, by + 50);
+      if (rym(g, namn, 34, w - 60, 26, SERIF) >= 26 && g.measureText(namn).width <= w - 60) g.fillText(namn, x + 30, by + 104); else wrap(g, namn, x + 30, by + 92, w - 60, 32, 2);
+      if (b[2]) { rym(g, b[2], 38, w - 60, 20, SANS, "600 "); g.fillText(b[2], x + 30, by + 186); }
     });
-    g.fillStyle = "#56605A"; g.font = "26px " + SANS; var fy = H - 120;
-    if (c.fors) { g.fillText("Försäkring: " + c.fors, 64, fy); fy += 40; }
-    if (c.chip) g.fillText("ID-nummer: " + c.chip, 64, fy);
+    var fy = harTel ? by + 280 : by + 20; g.fillStyle = "#56605A"; g.font = "26px " + SANS;
+    if (c.fors) fy = wrap(g, "Försäkring: " + c.fors, 64, fy, W - 300, 36); if (c.chip) fy = wrap(g, "ID-nummer: " + c.chip, 64, fy, W - 300, 36);
+    var H = Math.max(1520, fy + 60);
     g.fillStyle = "#1A4A36"; g.font = "40px " + SERIF; g.textAlign = "right"; g.fillText("tufsa", W - 64, H - 70); g.textAlign = "left";
-    return new Promise(function (ok) { cv.toBlob(ok, "image/jpeg", 0.9); });
+    var ut = document.createElement("canvas"); ut.width = W; ut.height = H; ut.getContext("2d").drawImage(cv, 0, 0);
+    return new Promise(function (ok) { ut.toBlob(ok, "image/jpeg", 0.9); });
   }
   ACT.omVkImg = async function (el) { var pet = T.cur(); el.disabled = true; var b = await vaktPng(pet); el.disabled = false; if (b) saveFile(b, "tufsa-vaktkort-" + slug(pet.name) + ".jpg", "Vaktkortet är sparat som bild"); };
 
@@ -266,8 +294,8 @@
   function poster(pet) {
     var c = care(pet), hund = pet.species === "hund";
     return '<article class="lp" id="lpCard" aria-label="Efterlysning för ' + esc(pet.name) + '"><header><span>Borta' + (c.plats ? " från " + esc(c.plats) : "") + '</span><h3>Har du sett ' + esc(pet.name) + "?</h3></header>" +
-      '<div class="lp-img">' + (photo(pet) ? '<img src="' + esc(photo(pet)) + '" alt="">' : "") + "</div>" +
-      '<div class="lp-b"><p class="lp-k">' + esc(c.kann || T.breedName(pet)) + "</p><p>" + esc([T.breedName(pet), T.age(pet), String(pet.weight).replace(".", ",") + " kg"].filter(Boolean).join(" · ")) + "</p>" + (c.nar ? "<p>Försvann " + esc(c.nar) + "</p>" : "") +
+      '<div class="lp-img' + (photo(pet) ? "" : " rit") + '"><img src="' + esc(face(pet)) + '" alt=""></div>' +
+      '<div class="lp-b">' + (c.kann ? '<p class="lp-k">' + esc(c.kann) + "</p>" : "") + "<p" + (c.kann ? "" : ' class="lp-k"') + ">" + esc([T.breedName(pet), T.age(pet), String(pet.weight).replace(".", ",") + " kg"].filter(Boolean).join(" · ")) + "</p>" + (c.nar ? "<p>Försvann " + esc(c.nar) + "</p>" : "") +
       "<p>" + (hund ? "Jaga inte. Ring mig och stanna i närheten om du kan." : "Försök inte fånga " + esc(pet.name) + ". Ring mig och berätta var du såg hen.") + '</p><p class="lp-tel">' + esc(c.tel || c.nodTel || "Ditt telefonnummer") + "</p>" + (c.chip ? '<p class="lp-id">ID-märkt ' + esc(c.chip) + "</p>" : "") + "</div></article>";
   }
   function borta(pet) {
@@ -287,28 +315,35 @@
         var id = "lp-" + f[0];
         return '<label class="f' + (f[3] ? " wide" : "") + '" for="' + id + '">' + esc(f[1]) + (f[3] ? '<textarea class="field" id="' + id + '" rows="2" maxlength="140" data-on="omLp" data-k="' + f[0] + '" placeholder="' + esc(f[2]) + '">' + esc(c[f[0]] || "") + "</textarea>" : '<input class="field" id="' + id + '" maxlength="50"' + (f[4] ? ' type="tel" inputmode="tel"' : "") + ' data-on="omLp" data-k="' + f[0] + '" placeholder="' + esc(f[2]) + '" value="' + esc(c[f[0]] || "") + '">') + "</label>";
       }).join("") + "</form>" +
-      '<div class="panel stack om-prep"><h3>Förbered i dag, det tar fem minuter</h3><ul class="ticks"><li>Ett tydligt foto från sidan. ' + (photo(pet) ? "Fotot från Djurpasset används redan på affischen." : '<a href="#djurpasset">Lägg in ett foto i Djurpasset</a>, så används det på affischen.') + '</li><li>En ID-bricka med ditt telefonnummer. <a href="#personligt" data-act="studioThis" data-tab="bricka">Gravera en här</a>.</li><li>ID-numret på Vaktkortet, så finns det när du behöver det.</li></ul></div></div>' +
+      '<div class="panel stack om-prep"><h3>Förbered i dag, det tar fem minuter</h3><ul class="ticks"><li>Ett tydligt foto från sidan. ' + (photo(pet) ? "Fotot från Djurpasset används redan på affischen." : '<a href="#djurpasset">Lägg in ett foto i Djurpasset</a>, så används det på affischen.') + '</li><li>En ID-bricka med ditt telefonnummer.' + (T.has("personligt") ? ' <a href="#personligt" data-act="studioThis" data-tab="bricka">Gravera en här</a>.' : "") + "</li>" + '<li>ID-numret på Vaktkortet, så finns det när du behöver det.</li></ul></div></div>' +
       '<div class="stack lp-side"><div id="lpWrap">' + poster(pet) + '</div><div class="acts"><button class="btn pri" data-act="omLpImg">Spara affischen</button>' + (shareFiles() ? '<button class="btn ghost" data-act="omLpImg" data-share="1">Dela affischen</button>' : "") + '<button class="btn ghost" data-act="omPrint">Skriv ut</button></div></div></div>';
   }
   ON.omLp = function (el) { var pet = T.cur(); care(pet)[el.dataset.k] = el.value; persist(); var w = $("#lpWrap"); if (w) w.innerHTML = poster(pet); };
+  /* utan telefonnummer går affischen inte att använda */
+  function lpKlar() { var pet = T.cur(), c = care(pet); if (String(c.tel || c.nodTel || "").replace(/\D/g, "").length >= 6) return true; T.felVid($("#lp-tel"), "Skriv ditt telefonnummer, så att den som hittar " + pet.name + " kan ringa dig."); return false; }
   function shareFiles() { try { return !!(navigator.canShare && navigator.canShare({ files: [new File([new Blob(["x"])], "t.jpg", { type: "image/jpeg" })] })); } catch (e) { return false; } }
   async function posterPng(pet) {
     var c = care(pet), hund = pet.species === "hund", W = 1240, H = 1754, cv = document.createElement("canvas"); cv.width = W; cv.height = H; var g = cv.getContext("2d");
     try { await document.fonts.ready; } catch (e) { }
     g.fillStyle = "#FBF6EC"; g.fillRect(0, 0, W, H);
     g.fillStyle = "#B4372B"; g.fillRect(0, 0, W, 300);
-    g.fillStyle = "#FBF6EC"; g.font = "600 40px " + SANS; g.fillText(("Borta" + (c.plats ? " från " + c.plats : "")).toUpperCase(), 80, 110);
-    g.font = "104px " + SERIF; wrap(g, "Har du sett " + pet.name + "?", 80, 230, W - 160, 110, 1);
-    var img = await loadImg(photo(pet)); cover(g, img, 80, 360, W - 160, 760, 40);
-    var y = 1210; g.fillStyle = "#14241C"; g.font = "600 46px " + SANS; y = wrap(g, c.kann || T.breedName(pet), 80, y, W - 160, 58, 2) + 6;
-    g.fillStyle = "#56605A"; g.font = "36px " + SANS; g.fillText([T.breedName(pet), T.age(pet), String(pet.weight).replace(".", ",") + " kg"].filter(Boolean).join(" · ") + (c.nar ? " · försvann " + c.nar : ""), 80, y); y += 58;
-    g.fillStyle = "#14241C"; g.font = "34px " + SANS; wrap(g, hund ? "Jaga inte. Ring mig och stanna i närheten om du kan." : "Försök inte fånga " + pet.name + ". Ring mig och berätta var du såg hen.", 80, y, W - 160, 46, 2);
+    g.fillStyle = "#FBF6EC"; var ovan = ("Borta" + (c.plats ? " från " + c.plats : "")).toUpperCase(); rym(g, ovan, 40, W - 160, 22, SANS, "600 "); g.fillText(ovan, 80, 110);
+    var rubrik = "Har du sett " + pet.name + "?"; rym(g, rubrik, 104, W - 160, 48, SERIF); g.fillText(rubrik, 80, 226);
+    var img = await loadImg(face(pet));
+    if (photo(pet)) cover(g, img, 80, 360, W - 160, 760, 40);
+    else { g.fillStyle = "#F0E7D3"; g.beginPath(); if (g.roundRect) g.roundRect(80, 360, W - 160, 760, 40); else g.rect(80, 360, W - 160, 760); g.fill(); if (img) g.drawImage(img, W / 2 - 440, 390, 880, 704); }
+    var y = 1196, fakta = [T.breedName(pet), T.age(pet), String(pet.weight).replace(".", ",") + " kg"].filter(Boolean).join(" · ");
+    if (c.kann) { g.fillStyle = "#14241C"; g.font = "600 40px " + SANS; y = wrap(g, c.kann, 80, y, W - 160, 50, 3) + 4; }
+    g.fillStyle = c.kann ? "#56605A" : "#14241C"; rym(g, fakta, c.kann ? 34 : 44, W - 160, 24, SANS, c.kann ? "" : "600 "); g.fillText(fakta, 80, y); y += 48;
+    if (c.nar) { g.fillStyle = "#B4372B"; rym(g, "Försvann " + c.nar, 34, W - 160, 22, SANS, "600 "); g.fillText("Försvann " + c.nar, 80, y); y += 50; }
+    g.fillStyle = "#14241C"; g.font = "32px " + SANS; wrap(g, hund ? "Jaga inte. Ring mig och stanna i närheten om du kan." : "Försök inte fånga " + pet.name + ". Ring mig och berätta var du såg hen.", 80, y, W - 160, 42, 2);
     g.fillStyle = "#F7BE38"; g.beginPath(); if (g.roundRect) g.roundRect(80, H - 250, W - 160, 170, 34); else g.rect(80, H - 250, W - 160, 170); g.fill();
-    g.fillStyle = "#14241C"; g.font = "600 30px " + SANS; g.fillText("RING", 130, H - 185); g.font = "84px " + SERIF; g.fillText(c.tel || c.nodTel || "", 130, H - 108);
+    g.fillStyle = "#14241C"; g.font = "600 30px " + SANS; g.fillText("RING", 130, H - 185); var tel = c.tel || c.nodTel || ""; rym(g, tel, 84, W - 260, 30, SERIF); g.fillText(tel, 130, H - 108);
     if (c.chip) { g.font = "26px " + SANS; g.textAlign = "right"; g.fillText("ID-märkt " + c.chip, W - 130, H - 185); g.textAlign = "left"; }
     return new Promise(function (ok) { cv.toBlob(ok, "image/jpeg", 0.9); });
   }
   ACT.omLpImg = async function (el) {
+    if (!lpKlar()) return;
     var pet = T.cur(), name = "efterlysning-" + slug(pet.name) + ".jpg"; el.disabled = true; var b = await posterPng(pet); el.disabled = false; if (!b) return;
     if (el.dataset.share) { try { await navigator.share({ files: [new File([b], name, { type: "image/jpeg" })], title: "Har du sett " + pet.name + "?" }); return; } catch (e) { if (e && e.name === "AbortError") return; } }
     saveFile(b, name, "Affischen är sparad");
@@ -322,7 +357,7 @@
     om.tab = Object.keys(ADRT).filter(function (k) { return ADRT[k] === (arg || ""); })[0] || "vakt";
     var pet = T.cur(), ex = T.isEx();
     return '<div class="wrap"><header class="page-head"><span class="eyebrow">Omsorg</span><h1>Allt runt omkring ' + esc(pet.name) + '.</h1><p class="lead">Ett kort till den som passar ' + esc(pet.name) + ", koll på vikt och mat, en hälsodagbok, påminnelser i din egen kalender och en efterlysning om det värsta händer.</p></header>" +
-      '<div class="tabs">' + T.pets().map(function (p) { return '<button class="chip" data-act="petSel" data-v="' + p.id + '" aria-pressed="' + (p.id === pet.id) + '">' + esc(p.name) + (p.ex ? " <small>exempel</small>" : "") + "</button>"; }).join("") + (ex ? '<a class="chip" href="#djurpasset" data-act="petAdd">+ Lägg till husdjur</a>' : "") + "</div>" +
+      '<div class="tabs">' + T.pets().map(function (p) { return '<button class="chip" data-act="petSel" data-v="' + p.id + '" aria-pressed="' + (p.id === pet.id) + '">' + T.petNamn(p) + "</button>"; }).join("") + (ex ? '<a class="chip" href="#djurpasset" data-act="petAdd">+ Lägg till husdjur</a>' : "") + "</div>" +
       '<div class="om-tabs" role="tablist" aria-label="Omsorg">' + TABS.map(function (t, i) { return '<button role="tab" id="omt-' + t[0] + '" class="om-tab t' + i + '" data-act="omTab" data-t="' + t[0] + '" aria-selected="' + (om.tab === t[0]) + '" aria-controls="omBody"><b>' + (t[0] === "borta" ? "Om " + esc(pet.name) + " försvinner" : t[1]) + "</b><small>" + ["Till den som passar " + esc(pet.name), "Kurva och dagsmängd", "Skriv upp, visa veterinären", "Klor, mått, vaccin och mer", "Efterlysning och vad du gör"][i] + "</small></button>"; }).join("") + "</div>" +
       '<div id="omBody" role="tabpanel" aria-labelledby="omt-' + om.tab + '">' + body(pet) + '</div>' + (T.resaKort ? T.resaKort() : "") + '<div class="block tight"></div></div>';
   };
@@ -331,12 +366,12 @@
   ACT.omGo = function (el) { T.go(nyck(el.dataset.t || "vakt")); };
 
   /* används av halsa.js */
-  T.om = { care: care, face: face, save: saveFile, persist: persist, paint: paint, today: today, iso: iso, parse: parse };
+  T.om = { visaText: visaText, care: care, face: face, save: saveFile, persist: persist, paint: paint, today: today, iso: iso, parse: parse };
 
   /* Små ingångar på andra sidor */
   T.omsorgPanel = function (pet) {
     var a = active(pet), n = a[0];
-    return '<div class="panel stack om-mini"><span class="eyebrow">Omsorg</span><h3>' + (n ? esc(n.d.h) + " " + when(n, pet) : "Påminnelser för " + esc(pet.name)) + '</h3><p class="note">' + (n ? (a.length > 1 ? "Och " + (a.length - 1) + " påminnelse" + (a.length > 2 ? "r" : "") + " till. " : "") + "Lägg dem i din egen kalender med ett klick." : "Klor, mått, vaccin och ID-registret. Lägg dem i din egen kalender.") + '</p><div class="acts"><a class="btn sm ghost" href="#omsorg/vikt">Vikt och mat</a><a class="btn sm ghost" href="#omsorg/dagbok">Hälsodagbok</a><a class="btn sm ghost" href="#omsorg/paminnelser">Påminnelser</a><a class="btn sm ghost" href="#omsorg">Vaktkortet</a><a class="btn sm ghost" href="#omsorg/borta">Om ' + esc(pet.name) + " försvinner</a></div></div>";
+    return '<div class="panel stack om-mini"><span class="eyebrow">Omsorg</span><h3>' + (n ? esc(n.d.h).replace(/-/g, "-\u2060") + " " + when(n, pet) : "Påminnelser för " + esc(pet.name)) + '</h3><p class="note">' + (n ? (a.length > 1 ? "Och " + (a.length - 1) + " påminnelse" + (a.length > 2 ? "r" : "") + " till. " : "") + "Lägg dem i din egen kalender med ett klick." : "Klor, mått, vaccin och ID-registret. Lägg dem i din egen kalender.") + '</p><div class="acts"><a class="btn sm ghost" href="#omsorg/vikt">Vikt och mat</a><a class="btn sm ghost" href="#omsorg/dagbok">Hälsodagbok</a><a class="btn sm ghost" href="#omsorg/paminnelser">Påminnelser</a><a class="btn sm ghost" href="#omsorg">Vaktkortet</a><a class="btn sm ghost" href="#omsorg/borta">Om ' + esc(pet.name) + " försvinner</a></div></div>";
   };
   T.omsorgNext = function (pet, noBday) { var n = active(pet).filter(function (x) { return !(noBday && x.d.bday); })[0]; return n ? { h: n.d.h, when: when(n, pet) } : null; };
 })();

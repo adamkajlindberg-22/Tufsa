@@ -37,7 +37,15 @@
     mjuk: ["Mjukis", "Havre, sand och mjuka pasteller. {n} gillar det ljusa, lugna och ombonade."],
     lingon: ["Lingonhjärta", "Rött och kaxigt. {n} vill synas, och gör det med stil."]
   };
-  var FLAV = [[["baddar", "tacken", "kattmobler"], "som älskar mys"], [["selar", "koppel", "reflex", "halsband"], "med äventyrslust"], [["leksaker", "godis"], "med lekfull nos"], [["personligt", "skotsel", "skalar"], "med sinne för detaljer"]];
+  var STYK = {
+    skog: "Gröna, bruna och rostiga toner. {n} passar lika bra i fönsterkarmen som högst upp i klösträdet, och det mesta håller i många år.",
+    hav: "Blått, isigt och friskt. {n} gillar svala färger som får solfläcken på golvet att lysa.",
+    sol: "Senap, guld och regngult. {n} lyser upp hela vardagsrummet, också i novembermörkret.",
+    natt: "Svart, grått och stilrent. {n} väljer det diskreta som passar till allt.",
+    mjuk: "Havre, sand och mjuka pasteller. {n} gillar det ljusa, lugna och ombonade.",
+    lingon: "Rött och kaxigt. {n} vill synas, och gör det med stil."
+  };
+  var FLAV = [[["baddar", "tacken", "kattmobler", "hemma"], "som älskar mys"], [["selar", "koppel", "reflex", "halsband", "resa", "traning"], "med äventyrslust"], [["leksaker", "godis", "foder"], "med lekfull nos"], [["personligt", "skotsel", "skalar"], "med sinne för detaljer"]];
   var BADGES = [
     ["forsta", "Första nosen", "Ditt första svep", function (s) { return s.sw >= 1; }],
     ["samlare", "Samlaren", "10 sparade favoriter", function (s) { return s.lk >= 10; }],
@@ -60,10 +68,12 @@
   function family(cn) { for (var k in FAM) if (FAM[k].indexOf(cn) >= 0) return k; return ""; }
 
   /* ---------- smak: vad kunden har gillat för den här arten ---------- */
-  function taste(sp) {
+  function mitt(e, c) { return e.sp === c.species && (!e.pet || e.pet === c.id || !S.pets.some(function (p) { return p.id === e.pet; })); }
+  function post(id, ci, v, c, m) { var r = { id: id, ci: ci, v: v, sp: c.species, at: Date.now() }; if (!c.ex) r.pet = c.id; for (var k in m) r[k] = m[k]; return r; }
+  function taste(pet) {
     var cat = {}, col = {}, n = 0;
     S.sniff.forEach(function (e) {
-      if (e.sp !== sp) return; var p = prod(e.id); if (!p) return;
+      if (!mitt(e, pet) || e.a) return; var p = prod(e.id); if (!p) return;
       var w = (e.v === 3 ? 2 : e.v > 0 ? 1 : -0.4) * (e.d ? 0.5 : 1), c = p.col && p.col[e.ci || 0];
       cat[p.cat] = (cat[p.cat] || 0) + w * 2;
       if (c) col[lower(c.n)] = (col[lower(c.n)] || 0) + w;
@@ -76,36 +86,37 @@
     (p.col || []).forEach(function (c, i) { if (i && !T.hasCP(p, i)) return; var s = t.col[lower(c.n)] || 0; if (s > bs) { bs = s; best = i; } });
     return best;
   }
-  function done(sp, before) { var m = {}; S.sniff.forEach(function (e) { if (e.sp === sp && !e.d && (!before || (e.at || 0) < before)) m[e.id] = 1; }); return m; }
+  /* e.a: kortet är tillbaka i leken efter "Sniffa igen" */
+  function done(c, before) { var m = {}; S.sniff.forEach(function (e) { if (mitt(e, c) && !e.d && !e.a && (!before || (e.at || 0) < before)) m[e.id] = 1; }); return m; }
   function pool(c) {
     return D.P.filter(function (p) {
       if (p.gift || p.studio || !T.inShop(p.id)) return false;
-      var f = fit(p, c); return !f.no && !f.warn && !f.none;
+      var f = fit(p, c); return !p.soldOut && !f.no && !f.warn && !f.none;
     });
   }
   function score(p, t, ci) { return (t.cat[p.cat] || 0) + (t.col[lower((p.col[ci] || {}).n)] || 0) + (p.best ? 1 : 0); }
   function freeDeck(c) {
-    c = c || cur(); var t = taste(c.species), seen = done(c.species), day = dayKey();
+    c = c || cur(); var t = taste(c), seen = done(c), day = dayKey();
     return pool(c).filter(function (p) { return !seen[p.id] && (sn.cat === "alla" || p.cat === sn.cat) && priceOk(p); })
       .map(function (p) { var ci = bestColor(p, t); return { p: p, ci: ci, s: score(p, t, ci) + (hash(p.id + day) % 100) / 60 }; })
       .sort(function (a, b) { return b.s - a.s; });
   }
   /* Dagens 10 väljs av det som fanns före i dag: samma tio kort hela dagen, helst sådant kunden inte har sett. */
   function dailyAll(c) {
-    c = c || cur(); var t = taste(c.species), seen = done(c.species, dayStart()), day = dayKey();
+    c = c || cur(); var t = taste(c), seen = done(c, dayStart()), day = dayKey();
     return pool(c).map(function (p) { return { p: p, ci: bestColor(p, t), s: (seen[p.id] ? 1000 : 0) + hash(p.id + day + c.species) % 997 }; })
       .sort(function (a, b) { return a.s - b.s; }).slice(0, 10);
   }
-  function dailySwiped(c) { var m = {}, day = dayKey(), sp = (c || cur()).species; S.sniff.forEach(function (e) { if (e.dd === day && e.sp === sp) m[e.id] = e.v; }); return m; }
+  function dailySwiped(c) { var m = {}, day = dayKey(); c = c || cur(); S.sniff.forEach(function (e) { if (e.dd === day && mitt(e, c)) m[e.id] = e.v; }); return m; }
   function dailyLeft(c) { var sw = dailySwiped(c); return dailyAll(c).filter(function (it) { return sw[it.p.id] === undefined; }); }
   function dailyComplete(c) { var a = dailyAll(c); return a.length > 0 && !dailyLeft(c).length; }
   function matchLeft() {
-    if (!sn.match) return []; var t = taste(cur().species);
+    if (!sn.match) return []; var t = taste(cur());
     return sn.match.ids.map(prod).filter(function (p) { return p && sn.match.res[p.id] === undefined; }).map(function (p) { return { p: p, ci: bestColor(p, t) }; });
   }
   function deck() { return sn.mode === "dag" ? dailyLeft() : sn.mode === "van" ? matchLeft() : freeDeck(); }
   function why(p, ci, c) {
-    var t = taste(c.species), cn = lower((p.col[ci] || {}).n);
+    var t = taste(c), cn = lower((p.col[ci] || {}).n);
     if ((t.col[cn] || 0) >= 1) return "Du har gillat " + cn + " förut";
     if ((t.cat[p.cat] || 0) >= 2) return "Du har sparat fler " + lower(catName(p.cat));
     return "";
@@ -132,14 +143,15 @@
 
   /* ---------- stil: färgfamilj och kategori blir en stilprofil ---------- */
   function styleOf(c) {
-    var t = taste(c.species); if (t.n < 6) return null;
+    var t = taste(c); if (t.n < 6) return null;
     var fs = {}; Object.keys(t.col).forEach(function (k) { var f = family(k); if (f && t.col[k] > 0) fs[f] = (fs[f] || 0) + t.col[k]; });
     var f = Object.keys(fs).sort(function (a, b) { return fs[b] - fs[a]; })[0] || "mjuk";
     var gs = FLAV.map(function (g) { return g[0].reduce(function (a, k) { return a + Math.max(0, t.cat[k] || 0); }, 0); });
     var g = gs.indexOf(Math.max.apply(null, gs));
-    return { key: f, name: STY[f][0], flav: FLAV[g][1], text: STY[f][1].replace("{n}", c.name) };
+    return { key: f, name: STY[f][0], flav: FLAV[g][1], text: (c.species === "katt" ? STYK[f] : STY[f][1]).replace("{n}", c.name) };
   }
-  function likedFor(c, n) { return S.sniff.filter(function (e) { return e.sp === c.species && e.v > 0 && !e.d && prod(e.id); }).slice(-(n || 6)).reverse(); }
+  /* bara sådant som fortfarande gillas: ett senare nej tar bort kortet */
+  function likedFor(c, n) { var sist = {}; S.sniff.forEach(function (e, i) { if (mitt(e, c) && !e.d) sist[e.id] = i; }); return S.sniff.filter(function (e, i) { return mitt(e, c) && e.v > 0 && !e.d && prod(e.id) && sist[e.id] === i; }).slice(-(n || 6)).reverse(); }
 
   /* ---------- länkar för Med en vän ---------- */
   function enc(o) { return btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); }
@@ -152,17 +164,17 @@
   }
   function whoName(m) { return m.who && m.pet ? m.who + " och " + m.pet : m.pet ? T.gen(m.pet) + " familj" : m.who || "Din vän"; }
   function me() { return S.acct && S.acct.name ? String(S.acct.name).trim().split(/\s+/)[0] : ""; }
-  function inviteLink(c) { var ids = likedFor(c, 15).map(function (e) { return e.id; }); return ids.length >= 3 ? window.TUFSA_ADR.abs("sniffa/m=" + enc({ w: me(), p: c.name, i: ids })) : ""; }
+  function inviteLink(c) { var ids = likedFor(c, 15).map(function (e) { return e.id; }); return ids.length >= 3 ? window.TUFSA_ADR.abs("sniffa/m=" + enc({ w: me(), p: c.ex ? "" : c.name, i: ids })) : ""; }
   function keepMatch() { try { if (sn.match) sessionStorage.setItem(MK, JSON.stringify(sn.match)); else sessionStorage.removeItem(MK); } catch (e) { } }
   function readArg(arg) {
     if (!arg) return;
-    var a = String(arg);
+    var a = String(arg); if (/%[0-9a-f]{2}/i.test(a)) try { a = decodeURIComponent(a); } catch (e) { }
     if (a === "dag" || a === "duell" || a === "van" || a === "fri") { sn.mode = a; return; }
     var code = a.slice(2), o = null;
     try { o = clean(dec(code)); } catch (e) { o = null; }
     if (a.indexOf("m=") === 0) { sn.mode = "van"; sn.res = null; if (o) { sn.match = o; keepMatch(); } else toast("Länken gick inte att läsa. Be om en ny."); }
-    else if (a.indexOf("r=") === 0) { sn.mode = "van"; sn.match = null; keepMatch(); sn.res = o; if (!o) toast("Länken gick inte att läsa. Be om en ny."); }
-    window.TUFSA_ADR.set("sniffa", true);
+    else if (a.indexOf("r=") === 0) { sn.mode = "van"; if (o) { sn.match = null; keepMatch(); sn.res = o; } else toast("Länken gick inte att läsa. Be om en ny."); }
+    T.view().arg = null; window.TUFSA_ADR.set(sn.mode === "van" ? "sniffa/van" : "sniffa", true);
   }
 
   /* ---------- kort ---------- */
@@ -177,7 +189,7 @@
       (i ? "" : '<button class="sn-ib" data-act="snInfo" aria-expanded="false" aria-label="Mer om ' + esc(p.n) + '">' + I.info + "</button>") +
       '<div class="sn-b"><span class="sn-cat">' + esc(catName(p.cat)) + "</span><h2>" + esc(p.n) + "</h2>" +
       '<p class="sn-fit">' + line + "</p>" +
-      '<div class="sn-f"><b>' + kr(p.pr) + '</b><span class="minidots" role="img" aria-label="' + p.col.length + (p.col.length === 1 ? " färg" : " färger") + '">' + p.col.slice(0, 5).map(function (x, k) { return '<i style="--c:' + x.hex + '"' + (k === ci ? ' class="on"' : "") + "></i>"; }).join("") + "</span></div>" +
+      '<div class="sn-f"><b>' + kr(p.pr) + '</b><span class="minidots" role="img" aria-label="' + p.col.length + (p.col.length === 1 ? " färg" : " färger") + '">' + p.col.slice(0, 5).map(function (x, k) { return x.okand ? "" : '<i style="--c:' + x.hex + '"' + (k === ci ? ' class="on"' : "") + "></i>"; }).join("") + "</span></div>" +
       (w ? '<p class="sn-why">' + PAWI + "<span>" + esc(w) + "</span></p>" : "") + "</div>" +
       (i ? "" : '<div class="sn-info" hidden><span class="sn-cat">' + esc(catName(p.cat)) + "</span><h3>" + esc(p.n) + "</h3>" + (p.d ? "<p>" + esc(p.d) + "</p>" : "") +
         (p.m ? '<p class="sn-mat"><b>Material</b> ' + esc(p.m) + "</p>" : "") + (size ? '<p class="sn-mat"><b>Storlek</b> ' + esc(size.charAt(0).toUpperCase() + size.slice(1)) + " för " + esc(c.name) + "</p>" : "") +
@@ -204,7 +216,7 @@
   var HEAD = {
     fri: ["Svep fram favoriter.", function (c) { return "Bara sådant som passar " + esc(c.name) + ", i rätt storlek. Höger sparar, vänster hoppar över, uppåt lägger i varukorgen och dubbeltryck betyder Älskar."; }],
     dag: ["Dagens 10.", function (c) { return "Tio kort om dagen, utvalda för " + esc(c.name) + ". Klara dem och håll sviten vid liv. I morgon väntar tio nya."; }],
-    duell: ["Det här eller det här?", function (c) { return "Två produkter, ett val. Vinnaren stannar kvar och möter nästa. Efter sju dueller har " + esc(c.name) + " en mästare."; }],
+    duell: ["Det här eller det här?", function (c) { return "Två produkter, ett val. Vinnaren stannar kvar och möter nästa" + (sn.duel ? ", och efter " + (sn.duel.max === 1 ? "en duell" : (["", "", "två", "tre", "fyra", "fem", "sex", "sju"][sn.duel.max] || sn.duel.max) + " dueller") + " har " + esc(c.name) + " en mästare." : "."); }],
     van: ["Matcha med en vän.", function () { return "Skicka dina favoriter till någon du handlar med. Ni sveper samma kort och ser vad ni båda gillar."; }]
   };
 
@@ -212,8 +224,11 @@
   function emptyHtml(c) {
     var all = pool(c).length, saved = S.fav.filter(function (id) { var p = prod(id); return p && !fit(p, c).no; }).length, filt = sn.cat !== "alla" || sn.price !== "alla";
     return '<div class="sn-empty"><span class="sn-empty-ic">' + PAWI + "</span><h2>" + (all ? "Allt är sniffat." : "Inget att sniffa här än.") + "</h2><p>" +
-      (all ? "Du har gått igenom allt " + (filt ? "i det här urvalet " : "") + "som passar " + esc(c.name) + ". " + (saved ? "Det du sparade finns i önskelistan. Prova en duell medan du väntar på nya produkter." : "Börja om, eller prova en duell.") : "Lägg in " + esc(c.name) + " i Djurpasset, så hittar vi det som passar.") + "</p>" +
-      '<div class="acts">' + (all ? '<button class="btn pri" data-act="snMode" data-v="duell">Starta en duell</button><button class="btn ghost" data-act="snAgain">Sniffa igen</button>' : '<a class="btn pri" href="#djurpasset">Öppna Djurpasset</a>') + "</div></div>";
+      (all ? "Du har gått igenom allt " + (filt ? "i det här urvalet " : "") + "som passar " + esc(c.name) + ". " + (saved ? "Det du sparade finns i önskelistan." + (all > 1 ? " Prova en duell medan du väntar på nya produkter." : "") : all > 1 ? "Börja om, eller prova en duell." : "Vill du se kortet igen väljer du Sniffa igen.") : "Lägg in " + esc(c.name) + " i Djurpasset, så hittar vi det som passar.") + "</p>" +
+      '<div class="acts">' + (all ? (all > 1 ? '<button class="btn pri" data-act="snMode" data-v="duell">Starta en duell</button>' : "") + '<button class="btn ghost" data-act="snAgain">Sniffa igen</button>' : '<a class="btn pri" href="#djurpasset">Öppna Djurpasset</a>') + "</div></div>";
+  }
+  function ensamHtml(c) {
+    var l = pool(c), p = l[0]; return '<div class="sn-empty"><span class="sn-empty-ic">' + PAWI + "</span><h2>En duell behöver två.</h2><p>" + (p ? "Just nu är det bara " + esc(p.n) + " som passar " + esc(c.name) + ". Kom tillbaka när det finns fler." : "Just nu finns det inget som passar " + esc(c.name) + ".") + '</p><div class="acts">' + (p ? '<a class="btn pri" href="#p-' + p.id + '">Se ' + esc(p.n) + "</a>" : '<a class="btn pri" href="#djurpasset">Öppna Djurpasset</a>') + '<a class="btn ghost" href="#butik">Till butiken</a></div></div>';
   }
   function dailyDoneHtml(c) {
     var sw = dailySwiped(c), ids = Object.keys(sw), s = stats();
@@ -265,7 +280,7 @@
         : '<p class="note">Spara minst tre favoriter först. Du har sparat ' + n + ".</p>" + '<div class="acts"><button class="btn pri" data-act="snMode" data-v="fri">Börja sniffa</button></div>') + "</div>";
   }
   function playHtml(c) {
-    if (sn.mode === "duell") { if (!sn.duel) newDuel(c); return sn.duel ? duelHtml(c) : emptyHtml(c); }
+    if (sn.mode === "duell") { if (sn.duel && sn.duel.pet !== c.id) sn.duel = null; if (!sn.duel && !hamtaDuel(c)) newDuel(c); return sn.duel ? duelHtml(c) : ensamHtml(c); }
     if (sn.mode === "van") { if (sn.res) return resHtml(c); if (!sn.match) return inviteScreen(c); if (!matchLeft().length) return matchDoneHtml(c); }
     if (sn.mode === "dag" && dailyComplete(c)) return dailyDoneHtml(c);
     var d = deck(); if (!d.length) return emptyHtml(c);
@@ -296,7 +311,7 @@
 
   /* ---------- sidopanelen ---------- */
   function styleHtml(c) {
-    var st = styleOf(c), n = taste(c.species).n;
+    var st = styleOf(c), n = taste(c).n;
     if (!st) return '<div class="sn-style panel pending"><span class="eyebrow">Stilprofil</span><h3>' + esc(T.gen(c.name)) + " stil</h3><p>Spara " + (6 - n) + (6 - n === 1 ? " favorit till" : " favoriter till") + ", så tar vi fram " + esc(T.gen(c.name)) + ' stil.</p><span class="sn-bar" aria-hidden="true"><i style="width:' + Math.round(n / 6 * 100) + '%"></i></span></div>';
     return '<div class="sn-style panel sty-' + st.key + '"><span class="eyebrow">' + esc(T.gen(c.name)) + " stil</span><h3>" + esc(st.name) + " <em>" + esc(st.flav) + "</em></h3><p>" + esc(st.text) + "</p>" +
       '<div class="acts"><button class="btn sun sm" data-act="snStyleCard">Spara stilkortet</button></div></div>';
@@ -309,7 +324,7 @@
       '<ul class="sn-bl">' + forst.map(li).join("") + '</ul><details class="sn-alla"><summary>Visa alla ' + BADGES.length + ' märken</summary><ul class="sn-bl">' + rest.map(li).join("") + "</ul></details></div>";
   }
   function tasteHtml(c) {
-    var t = taste(c.species);
+    var t = taste(c);
     var top = function (o, n) { return Object.keys(o).filter(function (k) { return o[k] > 0; }).sort(function (a, b) { return o[b] - o[a]; }).slice(0, n); };
     var cats = top(t.cat, 3), cols = top(t.col, 4), liked = likedFor(c, 6);
     if (!liked.length) return '<div class="sn-taste panel"><h3>Din smak</h3><p class="note">Svep några kort, så lär sig Tufsa vad ' + esc(c.name) + " och du gillar. Korten sorteras efter det, och allt du sparar hamnar i önskelistan på din profil.</p></div>";
@@ -355,13 +370,20 @@
     }
   };
   function rerender() { var y = scrollY; T.render(); scrollTo(0, y); }
+  function lage(m) { sn.mode = m; T.view().arg = null; window.TUFSA_ADR.set(m === "fri" ? "sniffa" : "sniffa/" + m, true); }
   ACT.snHint = function () { try { localStorage.setItem(HK, "1"); } catch (e) { } var h = $(".sn-hint"); if (!h) return; var had = h.contains(document.activeElement); h.remove(); var t = $(".sn-card.top"); if (t && had) t.focus({ preventScroll: true }); };
-  ACT.snMode = function (el) { var inTabs = !!el.closest(".sn-modes"); sn.mode = el.dataset.v; if (sn.mode !== "van") sn.res = null; sn.link = ""; rerender(); var f = inTabs ? $(".sn-modes .on") : $(".sn-card.top, .sn-dt, .sn-deck .btn"); if (f) f.focus({ preventScroll: true }); };
-  ACT.snPet = function (el) { S.act = el.dataset.id; save(); sn.duel = null; sn.undo = []; T.chrome(); rerender(); var f = $(".sn-pet.on"); if (f) f.focus({ preventScroll: true }); };
+  ACT.snMode = function (el) { var inTabs = !!el.closest(".sn-modes"); lage(el.dataset.v); if (sn.mode !== "van") sn.res = null; sn.link = ""; rerender(); var f = inTabs ? $(".sn-modes .on") : $(".sn-card.top, .sn-dt, .sn-deck .btn"); if (f) f.focus({ preventScroll: true }); };
+  ACT.snPet = function (el) { S.act = el.dataset.id; save(); sn.duel = null; keepDuel(); sn.undo = []; T.chrome(); rerender(); var f = $(".sn-pet.on"); if (f) f.focus({ preventScroll: true }); };
   ACT.snCat = function (el) { sn.cat = el.dataset.v; $$(".sn-cats:not(.sn-price) .chip").forEach(function (b) { var on = b.dataset.v === sn.cat; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); }); paint(); };
   ACT.snPrice = function (el) { sn.price = el.dataset.v; $$(".sn-price .chip").forEach(function (b) { var on = b.dataset.v === sn.price; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); }); paint(); };
-  ACT.snAgain = function () { var sp = cur().species; S.sniff = S.sniff.filter(function (e) { return !(e.sp === sp && e.v < 0 && !e.d && (sn.cat === "alla" || (prod(e.id) || {}).cat === sn.cat)); }); save(); sn.undo = []; paint(); toast("Korten du hoppade över är tillbaka"); };
-  ACT.snReset = function () { var sp = cur().species; S.sniff = S.sniff.filter(function (e) { return e.sp !== sp; }); save(); sn.undo = []; sn.duel = null; paint(); toast("Smaken är nollställd. Önskelistan är kvar."); };
+  ACT.snAgain = function () {
+    var c = cur(), n = 0; S.sniff.forEach(function (e) { if (mitt(e, c) && e.v < 0 && !e.d && !e.a && (sn.cat === "alla" || (prod(e.id) || {}).cat === sn.cat)) { e.a = 1; n++; } });
+    save(); sn.undo = []; paint(); toast(n ? "Korten du hoppade över är tillbaka" : "Du har inte hoppat över några kort här. Det du sparade finns i önskelistan.");
+  };
+  ACT.snReset = function () {
+    var c = cur(), old = S.sniff.slice(), mina = S.sniff.filter(function (e) { return mitt(e, c); }); if (!mina.length) return;
+    S.sniff = S.sniff.filter(function (e) { return !mitt(e, c); }); save(); sn.undo = []; sn.duel = null; keepDuel(); paint(); toast("Smaken är nollställd. Önskelistan är kvar.", function () { S.sniff = old; save(); if (T.view().name === "sniffa") paint(); });
+  };
 
   /* ---------- svep ---------- */
   function burst(v) {
@@ -379,12 +401,13 @@
   }
   function commit(v, card) {
     var id = card.dataset.id, ci = +card.dataset.ci || 0, p = prod(id), c = cur(), before = earned();
-    var rec = { id: id, ci: ci, v: v, sp: c.species, at: Date.now() }, u = { rec: rec };
+    if (v === 2) { var f = fit(p, c); if (T.addCart(id, ci, f.size || null, null, true) === false) return; }
+    var rec = post(id, ci, v, c), u = { rec: rec };
     if (sn.mode === "dag") rec.dd = dayKey();
     if (sn.mode === "van" && sn.match) { rec.m = 1; sn.match.res[id] = v; keepMatch(); u.match = 1; }
     if ((v === 1 || v === 3) && S.fav.indexOf(id) < 0) { S.fav.push(id); u.fav = 1; }
     if (v === 3 && S.watch.indexOf(id) < 0) { S.watch.push(id); u.watch = 1; }
-    if (v === 2) { var f = fit(p, c); T.addCart(id, ci, f.size || null, null, true); u.cart = { id: id, ci: ci, size: f.size || null }; }
+    if (v === 2) u.cart = { id: id, ci: ci, size: f.size || null };
     S.sniff.push(rec); if (S.sniff.length > MAXLOG) S.sniff = S.sniff.slice(-MAXLOG);
     sn.undo.push(u); if (sn.undo.length > 20) sn.undo.shift();
     save(); T.chrome(); buzz(v); if (v === 1 || v === 3) burst(v);
@@ -464,31 +487,41 @@
 
   /* ---------- duell: vinnaren stannar kvar ---------- */
   function newDuel(c) {
-    var t = taste(c.species), seen = done(c.species);
+    var t = taste(c), seen = done(c);
     var l = pool(c).map(function (p) { var ci = bestColor(p, t); return { p: p, ci: ci, s: score(p, t, ci) * 0.5 + (seen[p.id] ? 0 : 1.5) + Math.random() * 3 }; }).sort(function (a, b) { return b.s - a.s; });
-    if (l.length < 2) { sn.duel = null; return; }
-    sn.duel = { a: l[0], b: l[1], q: l.slice(2, ROUND + 1), n: 0, max: Math.min(ROUND, l.length - 1), champ: "", w: 0, end: false };
+    if (l.length < 2) { sn.duel = null; keepDuel(); return; }
+    sn.duel = { pet: c.id, a: l[0], b: l[1], q: l.slice(2), n: 0, max: Math.min(ROUND, l.length - 1), champ: "", w: 0, end: false }; keepDuel();
+  }
+  /* duellen ligger kvar om sidan laddas om */
+  function keepDuel() { try { var d = sn.duel, k = function (x) { return [x.p.id, x.ci]; }; if (d) sessionStorage.setItem("tufsa-duell", JSON.stringify({ pet: d.pet, a: k(d.a), b: k(d.b), q: d.q.map(k), n: d.n, max: d.max, champ: d.champ, w: d.w, end: d.end })); else sessionStorage.removeItem("tufsa-duell"); } catch (e) { } }
+  function hamtaDuel(c) {
+    try {
+      var o = JSON.parse(sessionStorage.getItem("tufsa-duell") || "null"); if (!o || o.pet !== c.id || !Array.isArray(o.q)) return false; var ok = {}; pool(c).forEach(function (p) { ok[p.id] = p; });
+      var k = function (x) { return ok[x[0]] ? { p: ok[x[0]], ci: +x[1] || 0, s: 0 } : null; }, a = k(o.a), b = k(o.b); if (!a || !b) return false;
+      sn.duel = { pet: o.pet, a: a, b: b, q: o.q.map(k).filter(Boolean), n: +o.n || 0, max: +o.max || 1, champ: o.champ === "a" || o.champ === "b" ? o.champ : "", w: +o.w || 0, end: !!o.end && !!o.champ }; return true;
+    } catch (e) { return false; }
   }
   function pick(side) {
     var d = sn.duel; if (!d || d.end || sn.busy) return;
     var c = cur(), lose = side === "a" ? "b" : "a", W = d[side], L = d[lose], before = earned(), now = Date.now();
-    S.sniff.push({ id: W.p.id, ci: W.ci, v: 1, d: 1, sp: c.species, at: now }, { id: L.p.id, ci: L.ci, v: -1, d: 1, sp: c.species, at: now });
+    S.sniff.push(post(W.p.id, W.ci, 1, c, { d: 1, at: now }), post(L.p.id, L.ci, -1, c, { d: 1, at: now }));
     if (S.sniff.length > MAXLOG) S.sniff = S.sniff.slice(-MAXLOG);
     save(); buzz(1);
     d.w = d.champ === side ? d.w + 1 : 1; d.champ = side; d.n++;
     var live = $("#snLive"); if (live) live.textContent = W.p.n + " vann över " + L.p.n;
     badgeToast(before);
     var nxt = d.q.shift();
-    var go = function () { sn.busy = false; if (d.n >= d.max || !nxt) d.end = true; else d[lose] = nxt; var had = document.activeElement && document.activeElement.closest && document.activeElement.closest(".sn-play"); paint(); var f = $(".sn-dt") || $(".sn-final .btn"); if (f && had) f.focus({ preventScroll: true }); };
+    var go = function () { sn.busy = false; if (d.n >= d.max || !nxt) d.end = true; else d[lose] = nxt; keepDuel(); var had = document.activeElement && document.activeElement.closest && document.activeElement.closest(".sn-play"); paint(); var f = $(".sn-dt") || $(".sn-final .btn"); if (f && had) f.focus({ preventScroll: true }); };
     var tile = $('.sn-dt[data-side="' + lose + '"]'), win = $('.sn-dt[data-side="' + side + '"]');
     if (calm() || !tile || !tile.animate) { go(); return; }
     sn.busy = true; win.classList.add("won"); tile.animate([{ transform: "none", opacity: 1 }, { transform: "translateY(30px) scale(.9) rotate(" + (lose === "a" ? -6 : 6) + "deg)", opacity: 0 }], { duration: 300, easing: "ease-in", fill: "forwards" }).onfinish = go;
   }
   ACT.snPick = function (el) { pick(el.dataset.side); };
-  ACT.snSwap = function () { var d = sn.duel; if (!d || d.end) return; var a = d.q.shift(), b = d.q.shift(); if (!a || !b) newDuel(cur()); else { d.a = a; d.b = b; d.champ = ""; d.w = 0; } paint(); var f = $(".sn-swap"); if (f) f.focus({ preventScroll: true }); };
+  ACT.snSwap = function () { var d = sn.duel; if (!d || d.end) return; if (d.q.length < 2) { toast("Det finns inga fler att byta till."); return; } /* de två som valdes bort läggs sist, så att alla ronder blir av */
+    d.q.push(d.a, d.b); d.a = d.q.shift(); d.b = d.q.shift(); d.champ = ""; d.w = 0; keepDuel(); paint(); var f = $(".sn-swap"); if (f) f.focus({ preventScroll: true }); };
   ACT.snDuelNew = function () { newDuel(cur()); paint(); var f = $(".sn-dt"); if (f) f.focus({ preventScroll: true }); };
   ACT.snSave = function (el) { var id = el.dataset.id; if (S.fav.indexOf(id) < 0) { S.fav.push(id); save(); T.chrome(); } el.textContent = "Sparad i önskelistan"; toast((prod(id) || {}).n + " är sparad i önskelistan"); };
-  ACT.snCartId = function (el) { var id = el.dataset.id, p = prod(id), f = fit(p, cur()); T.addCart(id, +el.dataset.ci || 0, f.size || null, null, true); T.chrome(); toast(p.n + " ligger i varukorgen" + (f.size && f.size !== "En storlek" ? ", storlek " + f.size : "")); };
+  ACT.snCartId = function (el) { var id = el.dataset.id, p = prod(id), f = fit(p, cur()); if (T.addCart(id, +el.dataset.ci || 0, f.size || null, null, true) === false) return; T.chrome(); toast(p.n + " ligger i varukorgen" + (f.size && f.size !== "En storlek" ? ", storlek " + f.size : "")); };
 
   /* ---------- med en vän ---------- */
   async function shareLink(url, title, text) {
@@ -497,18 +530,18 @@
     sn.link = url; paint();
     toast(ok ? "Länken är kopierad. Klistra in den i ett meddelande." : "Kopiera länken nedan och skicka den.");
   }
-  ACT.snInvite = function () { var c = cur(), url = inviteLink(c); if (!url) return; shareLink(url, "Sniffa med mig", "Svep mina favoriter för " + c.name + " på Tufsa, så ser vi vad vi båda gillar."); };
+  ACT.snInvite = function () { var c = cur(), url = inviteLink(c); if (!url) return; shareLink(url, "Sniffa med mig", "Svep mina favoriter " + (c.ex ? "" : "för " + c.name + " ") + "på Tufsa, så ser vi vad vi båda gillar."); };
   ACT.snReply = function () {
     var m = sn.match; if (!m) return; var ids = m.ids.filter(function (id) { return m.res[id] > 0; });
     if (!ids.length) { toast("Du gillade inget av korten, så det finns inget att skicka."); return; }
-    var url = window.TUFSA_ADR.abs("sniffa/r=" + enc({ w: me(), p: cur().name, i: ids }));
+    var url = window.TUFSA_ADR.abs("sniffa/r=" + enc({ w: me(), p: cur().ex ? "" : cur().name, i: ids }));
     shareLink(url, "Det här gillar jag också", "Jag gillar " + ids.length + " av dina favoriter på Tufsa.");
   };
-  ACT.snMatchEnd = function () { sn.match = null; sn.link = ""; keepMatch(); sn.mode = "fri"; rerender(); };
-  ACT.snResEnd = function () { sn.res = null; sn.mode = "fri"; rerender(); };
+  ACT.snMatchEnd = function () { sn.match = null; sn.link = ""; keepMatch(); lage("fri"); rerender(); };
+  ACT.snResEnd = function () { sn.res = null; lage("fri"); rerender(); };
   ACT.snResCart = function () {
     var r = sn.res; if (!r) return; var c = cur(), mine = r.ids.filter(function (id) { return S.fav.indexOf(id) >= 0; }), l = mine.length ? mine : r.ids, n = 0;
-    l.forEach(function (id) { var p = prod(id), f = fit(p, c); if (!f.no) { T.addCart(id, 0, f.size || null, null, true); n++; } });
+    l.forEach(function (id) { var p = prod(id), f = fit(p, c); if (!f.no && T.addCart(id, 0, f.size || null, null, true) !== false) n++; });
     T.chrome(); toast(n ? n + (n === 1 ? " produkt ligger" : " produkter ligger") + " i varukorgen" : "Inget av det finns i " + T.gen(c.name) + " storlek");
   };
 
@@ -553,7 +586,9 @@
   document.addEventListener("keydown", function (e) {
     if (T.view().name !== "sniffa" || e.altKey || e.ctrlKey || e.metaKey || !$("#modal").hidden || document.body.classList.contains("nosa-open")) return;
     var t = e.target; if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.tagName === "SELECT" || (t.closest && t.closest(".sn-cats, .sn-modes, .sn-pets, .acts, .sn-side, .sn-info")))) return;
-    var k = e.key;
+    var k = e.key, spel = !!(t && t.closest && t.closest(".sn-play")), fri = !t || t === document.body || t.id === "main", syns = function () { var r = $("#snDeck"), y = r && r.getBoundingClientRect(); return y && y.bottom > 80 && y.top < innerHeight - 80; };
+    /* upp och ner skrollar sidan som vanligt tills man står på kortet, och en nedtryckt tangent sveper bara en gång */
+    if (/^Arrow/.test(k) && (e.repeat || !(spel || (fri && (k === "ArrowLeft" || k === "ArrowRight") && syns())))) { if (e.repeat && spel) e.preventDefault(); return; }
     if (sn.mode === "duell" && sn.duel && !sn.duel.end) { if (k === "ArrowLeft") { e.preventDefault(); pick("a"); } else if (k === "ArrowRight") { e.preventDefault(); pick("b"); } return; }
     var card = $(".sn-card.top");
     if (card && (k === "Enter" || k === " ") && t === card) { e.preventDefault(); toggleInfo(card); return; }

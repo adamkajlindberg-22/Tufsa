@@ -11,6 +11,12 @@
     ["lampa", "ljus belysning blinkljus ficklampa led"], ["reflexvast", "varselvast syns reflex morker"], ["tassvax", "tassalva tassbalsam potatossa tassar trampdynor salva"], ["godis", "snacks beloning kex"], ["tuggben", "ben tugg marben"], ["leksak", "leksaker leka leksaken"], ["boll", "foderboll aktiveringsleksak hjarngympa"], ["slickmatta", "slickis slowfeeder"],
     ["bricka", "adresslapp adressbricka namnbricka namnskylt brickan idbricka skylt"], ["gravera", "gravyr graverat"], ["portratt", "tavla poster konst foto bild canvas"], ["mugg", "kopp"], ["present", "julklapp julklappar julafton jul gava fodelsedag presenttips"], ["fodelsedagspaket", "fodelsedag kalas fest"], ["kattsand", "stro sand kattlada kattoa"], ["pingla", "klocka bjallra"], ["kylvast", "svalka sommar varme hetta"], ["kattvippa", "vippa spo fiskespo jakt"], ["halsband", "krage"], ["sele", "selar brostsele antidrag drar kattvast"], ["lader", "skinn"]
   ].forEach(function (r) { r[1].split(" ").forEach(function (w) { w = platt(w); (SYN[w] = SYN[w] || []).push(r[0]); }); });
+  /* vardagsord för sorter som bara finns i ett större sortiment. Gäller när butiken har minst en sådan vara. */
+  var SORTORD = {};
+  Object.entries({ foder: "foder torrfoder vatfoder hundmat kattmat mat valpfoder kattfoder hundfoder blotmat", tillskott: "tillskott vitaminer omega laxolja leder glukosamin", bur: "bur transportbur resebur flygbur hundbur kattbur transportvaska barvaska", bil: "bilbalte bilsele bilbur bilskydd bilramp ramp cykelkorg", grind: "grind hundgrind trappgrind hage valphage kompostgrind", lucka: "kattlucka hundlucka lucka", nat: "balkongnat kattnat nat", koja: "hundkoja kattkoja koja", trappa: "hundtrappa trappa", traning: "traning klicker visselpipa apport dummy agility godisvaska", lada: "kattlada kattoa kattoalett sandlada", underlag: "kissunderlag valpunderlag underlagg bloja blojor tikskydd", klo: "klotang klosax klofil kloklippare klippare", tand: "tandborste tandkram tandvard tander", pals: "borste karda kam palsvard underull furminator trimsax", tvatt: "schampo shampoo balsam badrock handduk tvatt urinlukt flackborttagare", oga: "oronrengoring ogonrengoring oron", fasting: "fasting fastingar fastingplockare fastingmedel fastinghalsband loppor", lugn: "lugnande feromon smallradd", skor: "skor tossor tasskydd strumpor", op: "krage halskrage tratt body operation", flyt: "flytvast livvast simvast", munkorg: "munkorg nosgrimma grimma", gps: "gps tracker sparare", automat: "foderautomat vattenfontan fontan automat", forvaring: "fodertunna foderburk matunderlagg" }).forEach(function (e) { e[1].split(" ").forEach(function (w) { (SORTORD[w] = SORTORD[w] || []).push(e[0]); }); });
+  var SORTSTAM = null;
+  function sortord(w) { if (!SORTSTAM) { SORTSTAM = {}; Object.keys(SORTORD).forEach(function (k) { if (k.length > 4) SORTSTAM[stam(k)] = SORTORD[k]; }); } return SORTORD[w] || SORTORD[stam(w)] || (w.length > 5 && SORTSTAM[stam(w)]) || []; }
+  function synord(w) { var l = sortord(w).filter(function (k) { return D.P.some(function (p) { return p.kind === k; }); }); if (!l.length) l = SYN[w] || SYN[stam(w)] || []; return l.length ? l : null; }
   /* färgen kunden bad om, som plats i produktens färglista */
   T.fargord = COLW;
   function fargI(p, t) { var ci = 0; t.ord.some(function (w) { var m = w.match(FAR); if (!m) return false; return (p.col || []).some(function (c, i) { if (platt(c.n + " " + (COLW[c.n] || "")).split(" ").indexOf(m[1]) < 0) return false; ci = i; return true; }); }); return ci; }
@@ -23,7 +29,7 @@
     ["lek", "Leklådan: lekar och aktivering", "lek leka lekar leklåda aktivera aktivering aktivitet hitta på uttråkad tricks träna nosarbete regnig dag inomhus roligt ensam ensamhet separationsångest"],
     ["omsorg/vikt", "Vikt och mat", "vikt viktkurva våg väga foder fodermängd kalori kcal gram påse övervikt banta"], ["omsorg", "Omsorg: vaktkort och påminnelser", "vaktkort hundvakt kattvakt djurvakt påminnelse kalender vaccin vaccination avmaskning hundpassning"],
     ["omsorg/borta", "Om husdjuret försvinner", "efterlysning borta försvunnen försvunnit borttappad rymt sprungit"], ["personligt", "Gör det personligt", "gravyr id-bricka namnskål porträtt födelsedag present"], ["nosa", "Nosa, AI-assistenten", "fråga råd tips chatt ai hjälp veterinär ensam ensamhet separationsångest"],
-    ["butik", "Hela butiken", "butik butiken sortiment nyheter nytt alla produkter"], ["villkor/foretag", "Företaget", "org nr orgnr organisationsnummer företag företaget adress bolag"], ["kundservice", "Appen på hemskärmen", "app appen installera ladda ner hemskärm iphone android telefon"], ["kundservice", "Kundservice", "hjälp kontakt kontakta mejl mail e-post support telefon ringa nummer öppettider reklamation klagomål"], ["ordrar", "Ordrar och byten", "order beställning spåra spårning paket paketet mitt leverans försändelse kvitto byta byte storlek returetikett"], ["angra", "Ångra köp", "ångra ångerrätt retur returnera returer öppet köp pengarna tillbaka ångerblankett"],
+    ["butik", "Hela butiken", "butik butiken sortiment nyheter nytt alla produkter"], ["villkor/foretag", "Företaget", "org nr orgnr organisationsnummer företag företaget adress bolag"], ["kundservice", "Appen på hemskärmen", "app appen installera ladda ner hemskärm iphone android telefon"], ["kundservice", "Kundservice", "hjälp kontakt kontakta mejl mail e-post support telefon telefonnummer ringa nummer öppettider reklamation klagomål"], ["ordrar", "Ordrar och byten", "order beställning spåra spårning paket paketet mitt leverans försändelse kvitto byta byte storlek returetikett"], ["angra", "Ångra köp", "ångra ångerrätt retur returnera returer öppet köp pengarna tillbaka ångerblankett"],
     ["pafyllning", "Påfyllning", "prenumeration prenumerera godis bajspåsar kattsand automatiskt abonnemang"], ["sasong", "Säsongskalendern", "säsong vinter sommar månad kalender"], ["start", "Valpstart", "valp kattunge ny första startpaket valppaket"], ["presentkort", "Presentkort", "present gåva julklapp"], ["kassa", "Varukorg och kassa", "kassa kassan kundvagn varukorg varukorgen betala checka ut"], ["konto", "Mitt konto", "konto logga in inloggning registrera medlem medlemskap poäng tufspoäng bonus rabatt rabattkod uppgifter"], ["onskelista", "Önskelista", "önskelista favoriter sparat bevaka prissänkning rea rean"],
     ["villkor", "Villkor och frakt", "köp leverans leveranstid frakt fraktkostnad betalning betala klarna swish faktura kort delbetalning garanti moms"], ["villkor", "Integritet och cookies", "integritet gdpr personuppgifter cookies radera"], ["om", "Om Tufsa", "om oss företaget vilka svenskt"], ["tillganglighet", "Tillgänglighet", "skärmläsare tangentbord kontrast"], ["journal", "Alla guider", "journalen guider råd tips blogg"]
   ];
@@ -54,15 +60,15 @@
   }
   function fel(q, w) { var m = q.length > 7 ? 2 : q.length > 3 ? 1 : 0; if (!m || w.length < 4) return 0; var d = avst(q, w, m); if (d > m && q.length > 5 && w.length > q.length) d = avst(q, w.slice(0, q.length), 1); return d <= m ? 4 - d : 0; }
 
-  var reg = null, regP = null, regN = -1;
+  var reg = null, regP = null, regF = null, regN = -1;
   function register() {
-    if (reg && regP === D.P && regN === D.P.length) return reg;
+    if (reg && regP === D.P && regF === D.P[0] && regN === D.P.length) return reg;
     var kn = {}; D.CATS.forEach(function (k) { kn[k.id] = k.n; });
-    regP = D.P; regN = D.P.length;
+    regP = D.P; regF = D.P[0]; regN = D.P.length;
     reg = D.P.map(function (p) {
       var o = {}, las = function (t, v) { platt(t).split(" ").forEach(function (w) { if (w.length > 1 && !(o[w] >= v)) o[w] = v; }); };
-      las(p.n, 3); las(p.kind, 2.5); las(kn[p.cat], 2.5); (p.t || []).forEach(function (t) { las(t, 2); });
-      (p.col || []).forEach(function (c) { las(c.n + " " + (COLW[c.n] || ""), 2); }); las(p.m, 1); las(p.d, .8);
+      var nd = String(p.n).split(/ (?:med|och|för|till|utan) /i); las(nd[0], 3); las(nd.slice(1).join(" "), 1.8); las(p.kind, 2.5); las(kn[p.cat], 2.5); (p.t || []).forEach(function (t) { las(t, 2); });
+      (p.col || []).forEach(function (c) { las(c.n + " " + (COLW[c.n] || ""), 2); }); las(p.m, 1); las(p.dt || p.d, .8); if (p.ext) { las(p.marke, 3); las((D.SORT || {})[p.kind], 2); }
       return { p: p, o: o };
     });
     return reg;
@@ -75,10 +81,16 @@
     s = s.replace(/\b(\d{2,5})\s*(?:-|–|till)\s*(\d{2,5})\s*(kr|kronor|:-)/, function (m, a, b) { r.lo = +a; r.hi = +b; return " "; });
     s = s.replace(/(under|max|högst|upp till|billigare än|mindre än)\s*(\d{2,5})(\s*(kr|kronor|:-))?/, function (m, k, a) { r.hi = +a; return " "; });
     s = s.replace(/(över|minst|dyrare än|mer än)\s*(\d{2,5})\s*(kr|kronor|:-)/, function (m, k, a) { r.lo = +a; return " "; });
-    s = s.replace(/billig(a|t|ast|aste|are)?(?=\s)/, function () { r.sort = "low"; return " "; });
+    /* "halsband 40 cm": måttet blir en storlek i stället för ett sökord */
+    s = s.replace(/ (\d{1,3})(?:[.,](\d))?\s*(cm|centimeter|m|meter|mm)(?= )/, function (m, a, b, e) { var v = +(a + "." + (b || 0)); if (/^mm/.test(e)) return m; r.cm = /^m/.test(e) ? v * 100 : v; return " "; });
+    /* "utan kyckling", "kycklingfritt": det som står efter utan ska bort, inte fram */
+    r.utan = []; var MAT = "kyckling|nöt|nötkött|lamm|lax|fisk|vete|spannmål|ägg|majs|soja|gris|fläsk|anka|kalkon|mjölk|laktos|gluten|socker|ris|vilt|ren";
+    s = s.replace(new RegExp(" (?:utan|ej|inte|fri från|fritt från) (" + MAT + ")(?: (?:och|eller) (" + MAT + "))?(?= )", "g"), function (m, a, b) { r.utan.push(a); if (b) r.utan.push(b); return " "; });
+    s = s.replace(/ (kyckling|nöt|lamm|fisk|ägg|soja|gris|mjölk|laktos|spannmål|gluten|majs|vete)s?fri(tt|a)?(?= )/g, function (m, a) { r.utan.push(a); return " "; }).replace(/ utan (?=[a-zåäö])/g, " ");
+    s = s.replace(/ kat(?=(sele|sand|lada|låda|bur|träd|hylla|leksak|mat|säng|bädd|skål))/g, " katt").replace(/billig(a|t|ast|aste|are)?(?=\s)/, function () { r.sort = "low"; return " "; });
     r.ras = A.rasIText(s); var rw = {}; if (r.ras) { r.sp = r.ras.sp; [r.ras.b.n].concat(r.ras.b.a || []).forEach(function (n) { platt(n).split(" ").forEach(function (w) { rw[stam(w)] = 1; }); }); }
-    s = s.replace(/ (?:storlek|stl\.?) (xxs|xs|s|m|l|xl|xxl)(?= )| (xxs|xs|m|l|xl|xxl)(?= )/, function (m, a, b) { var z = (a || b).toUpperCase(); if (!D.P.some(function (p) { return harStl(p, z); })) return m; r.stl = z; return " "; });
-    platt(s).split(" ").forEach(function (w) { if (!w || STOPP.test(w) || rw[stam(w)]) return; if (DJUR[w]) { r.sp = DJUR[w]; if (/^valp|^kattung/.test(w)) r.unge = w; return; } r.ord.push(w); });
+    s = s.replace(/ (?:storlek|stl\.?) (xxs|xs|s|m|l|xl|xxl)(?= )| (xxs|xs|m|l|xl|xxl)(?= )/, function (m, a, b) { var z = (a || b).toUpperCase(); if (!D.P.some(function (p) { return harStl(p, z); })) { r.xStl = z; return " "; } r.stl = z; return " "; });
+    platt(s).split(" ").forEach(function (w) { if (!w || STOPP.test(w) || rw[stam(w)]) return; if (DJUR[w]) { r.sp = DJUR[w]; if (/^valp|^kattung/.test(w)) r.unge = w; return; } r.ord.push(w.replace(/([dt])ret$/, "$1er")); });
     return r;
   }
   /* poäng för ett sökord mot alla poster. Stavfel provas bara när ordet annars inte finns. */
@@ -88,7 +100,7 @@
     var ihop = function (a, b) { return a ? a.map(function (v, i) { return Math.max(v, b[i]); }) : b; };
     if (VADER[w]) return { s: poster.map(function (x) { return x.p && x.p.cat === "tacken" && !x.o.regnjacka && !x.o.kylvast ? 25 : 0; }), sp: "", n: 25 };
     ut = kor(f, m ? function (a, b) { return a === b ? 10 : 0; } : SAKNAS[w] ? strikt : lika, 1);
-    var sy = SYN[w] || SYN[stam(w)]; if (sy) ut = ihop(ut, kor(sy, function (a, b) { return a === b ? 10 : stam(a) === stam(b) ? 9 : 0; }, 1.05));
+    var sy = synord(w); if (sy) ut = ihop(ut, kor(sy, function (a, b) { return a === b ? 10 : stam(a) === stam(b) ? 9 : 0; }, 1.05));
     var de = w.match(/^(hund|katt|valp)([a-z]{3,})$/), sp = "";
     if (de && bast < 20) [de[2], de[2].replace(/^s/, "")].some(function (rest) { if (rest.length < 3) return false; var a2 = kor([rest], SAKNAS[rest] || SAKNAS[w] ? strikt : function (a, b) { var v = lika(a, b); return v >= 7 ? v : 0; }, 1, 2); if (SYN[rest]) a2 = ihop(a2, kor(SYN[rest], function (a, b) { return a === b ? 10 : stam(a) === stam(b) ? 9 : 0; }, 1)); if (!Math.max.apply(0, a2.concat(0))) return false; ut = ihop(ut, a2); sp = de[1] === "katt" ? "katt" : "hund"; return true; });
     if (de && bast < 20) { var rest = de[2], a2 = kor([rest], SAKNAS[rest] || SAKNAS[w] ? strikt : lika, 1); if (SYN[rest]) a2 = ihop(a2, kor(SYN[rest], function (a, b) { return a === b ? 10 : stam(a) === stam(b) ? 9 : 0; }, 1)); if (Math.max.apply(0, a2.concat(0))) { ut = ihop(ut, a2); sp = de[1] === "katt" ? "katt" : "hund"; } }
@@ -101,14 +113,21 @@
     var t = typeof q === "string" ? tolka(q) : q, R = register(), sp = t.sp, alla = R.map(function () { return 0; }), antal = R.map(function () { return 0; }), giltiga = 0;
     t.ord.forEach(function (w) { var h = traffa(w, R); if (h.sp && !sp) sp = h.sp; if (h.n) giltiga++; h.s.forEach(function (v, i) { if (v) { alla[i] += v; antal[i]++; } }); });
     if (t.unge) R.forEach(function (x, i) { if (x.o[platt(t.unge).replace(/en$/, "")] || (t.unge.indexOf("valp") === 0 && x.o.valp)) alla[i] += 12; });
-    var ram = function (x) { var p = x.p; return (!lista || lista.indexOf(p) >= 0) && (!sp || p.a === "alla" || p.a === sp) && (!t.stl || harStl(p, t.stl)) && (t.lo == null || p.pr >= t.lo) && (t.hi == null || p.pr <= t.hi); };
+    /* måttet mot varje produkts egen storlekstabell */
+    var iMatt = function (p) { if (!t.cm || t.cm > 140 || !(p.wear || /halsband|selar|tacken/.test(p.cat))) return ""; var f = T.fit(p, { name: "", species: p.a === "katt" ? "katt" : "hund", breed: p.a === "katt" ? "huskatt" : "blandras", chest: t.cm, neck: t.cm, back: t.cm, weight: 15, allergy: [] }); return f && f.size && !f.none ? f.size : ""; };
+    var harUtan = function (p) { return t.utan.some(function (a) { var ing = String(p.sam || ""), txt = T.utanOrd ? T.utanOrd((p.n + " . " + (p.sam ? "" : (p.d || "") + " . " + (p.m || "") + " . " + (p.t || []).join(" . "))).toLowerCase()) : ""; return (ing && T.innehall ? T.innehall(ing, { species: "hund", allergy: [a === "nötkött" ? "nöt" : a === "lax" ? "fisk" : a === "vete" || a === "gluten" || a === "majs" ? "spannmål" : a], name: "" }).tal.length > 0 || T.utanOrd(ing.toLowerCase()).indexOf(a) >= 0 : false) || txt.indexOf(a) >= 0; }); };
+    var ram = function (x) { var p = x.p; if (t.utan.length && harUtan(p)) return false; return (!lista || lista.indexOf(p) >= 0) && (!sp || p.a === "alla" || p.a === sp) && (!t.stl || harStl(p, t.stl)) && (t.lo == null || p.pr >= t.lo) && (t.hi == null || p.pr <= t.hi); };
     var tom = !t.ord.length, filter = sp || t.stl || t.lo != null || t.hi != null || t.sort, valj = function (n) { return R.map(function (x, i) { return [x.p, alla[i], antal[i], x]; }).filter(function (r) { return ram(r[3]) && (tom ? filter && (!t.unge || r[1]) : r[2] >= n); }); };
-    var ut = valj(t.ord.length), nara = false;
+    var ut = valj(t.ord.length), nara = false, stlSaknas = "";
+    if (!ut.length && t.unge) { var ung = t.unge; t.unge = ""; ut = valj(t.ord.length); t.unge = ung; }
+    /* storleken finns inte: visa varorna ändå och säg det */
+    if (!ut.length && t.stl) { stlSaknas = t.stl; t.stl = ""; ut = valj(t.ord.length); if (!ut.length) stlSaknas = ""; }
+    if (t.cm) { var pm = ut.filter(function (r) { return iMatt(r[0]); }); if (pm.length) { ut = pm; t.mz = {}; pm.forEach(function (r) { t.mz[r[0].id] = iMatt(r[0]); }); } }
     if (!ut.length && giltiga && t.ord.length > 1) { ut = valj(Math.max(1, giltiga)).filter(function (r) { return r[1] >= 16; }); if (!ut.length) ut = valj(1).filter(function (r) { return r[1] >= 18; }); nara = !!ut.length; }
     /* har något en riktig träff i namnet visas inte sådant som bara nämner ordet i förbifarten */
     var topp = Math.max.apply(0, ut.map(function (r) { return r[1]; }).concat(0)); if (!tom && !t.sort) ut = ut.filter(function (r) { return r[1] >= topp * .6; });
     ut.sort(function (a, b) { return t.sort === "low" ? a[0].pr - b[0].pr : b[1] - a[1] || (b[0].best || 0) - (a[0].best || 0); });
-    return { p: ut.map(function (r) { return r[0]; }), nara: nara, t: t, sp: sp, topp: tom ? 99 : topp / t.ord.length };
+    return { p: ut.map(function (r) { return r[0]; }), nara: nara, t: t, sp: sp, stlSaknas: stlSaknas || t.xStl || "", topp: tom ? 99 : topp / t.ord.length };
   }
   var sreg = null, sregP = null;
   function sidreg() {
@@ -124,7 +143,7 @@
     return R.map(function (x, i) { return [x, s[i], n[i]]; }).filter(function (r) { return r[1] >= 14 && r[2] >= Math.ceil(ord.length / 2); }).sort(function (a, b) { return b[2] - a[2] || b[1] - a[1]; }).slice(0, 3).map(function (r) { return r[0]; });
   }
   T.sokP = produkter;
-  function saknad(t) { var x = null; t.ord.some(function (w) { return (x = SAKNAS[w] || SAKNAS[stam(w)] || SAKNAS[w.replace(/^(hund|katt)/, "")] || SAKNAS[stam(w.replace(/^(hund|katt)/, ""))]); }); return x; }
+  function saknad(t) { var x = null; t.ord.some(function (w) { return !sortord(w).some(function (k) { return D.P.some(function (p) { return p.kind === k; }); }) && (x = SAKNAS[w] || SAKNAS[stam(w)] || SAKNAS[w.replace(/^(hund|katt)/, "")] || SAKNAS[stam(w.replace(/^(hund|katt)/, ""))]); }); return x; }
   T.sokSaknas = function (q) { var r = produkter(q); return r.topp < 20 || r.nara ? saknad(r.t) : null; };
   T.sokSidor = function (q) { return sidor(tolka(q)).map(function (g) { return g.h; }); };
   T.sokIds = function (q, lista) { var o = {}; produkter(q, lista).p.forEach(function (p, i) { o[p.id] = i + 1; }); return o; };
@@ -153,7 +172,7 @@
   function rubrik(t) { return '<h3 class="s-h">' + t + "</h3>"; }
   function kortSvar(q, t) {
     var l = q.toLowerCase(), fraga = /\?\s*$|^(hur|vad|var|när|varför|kan|får|vilken|vilket|vilka|behöver|måste|ska|är|tål|min|mitt)\s/.test(l) && /\s/.test(l.trim()), ren = function (x) { return x.replace(/\s*(\[\[|\{\{)[^\]}]*(\]\]|\}\})/g, "").replace(/\s+([.,])/g, "$1").split("\n")[0].trim(); };
-    var sp = t.sp || T.cur().species, mk = T.matkoll && ((/(får|kan|tål|farlig|giftig)/.test(l) && T.matkoll(l, sp)) || (t.ord.length === 1 && !D.P.some(function (p) { return (p.col || []).some(function (c) { return platt(c.n) === t.ord[0]; }); }) && T.matkollL.some(function (x) { return x[8] !== "h" && x[2].split(" ").some(function (w) { return platt(w) === t.ord[0]; }); }) && T.matkoll(l, sp)));
+    var sp = t.sp || T.cur().species, mk = T.matkoll && !t.utan.length && !(!fraga && /(^|\s)(hund|katt)?(godis|snacks|tuggben|tugg)(\s|$)/.test(l)) && ((/(får|kan|tål|farlig|giftig)/.test(l) && T.matkoll(l, sp)) || (t.ord.length === 1 && !D.P.some(function (p) { return (p.col || []).some(function (c) { return platt(c.n) === t.ord[0]; }); }) && T.matkollL.some(function (x) { return x[8] !== "h" && x[2].split(" ").some(function (w) { return platt(w) === t.ord[0]; }); }) && T.matkoll(l, sp)));
     if (mk) return { k: "Matkollen", x: ren(mk.t), h: "matkollen", l: "Öppna Matkollen", a: mk.a, sak: !fraga, fraga: fraga };
     if (fraga && T.nosaLocal) { var n = T.nosaLocal(q); if (n && n.t && !n.plain) { var x = ren(n.t); if (x.length > 260) x = x.slice(0, 260).replace(/\s\S*$/, "") + " …"; return { k: "Nosa svarar", x: x, a: n.alert, nosa: 1 }; } return { k: "Fråga Nosa", x: "Det här vill Nosa gärna titta närmare på.", nosa: 1 }; }
     if (t.ras) { var b = t.ras.b, h = t.ras.sp === "hund", s = [T.sizeOf(h ? "chest" : "catchest", b.ch), T.sizeOf(h ? "neck" : "catneck", b.nk)]; return { k: b.n, x: "En vuxen " + b.n.toLowerCase() + " väger ofta runt " + String(b.w).replace(".", ",") + " kg." + (s[0] ? " Det brukar bli storlek " + s[0] + " i selar och täcken" + (s[1] && s[1] !== "En storlek" ? " och " + s[1] + " i halsband" : "") + "." : "") + " Mät gärna innan du köper.", h: "storleksguiden", l: "Så mäter du" }; }
@@ -162,16 +181,20 @@
   ON.searchQ = function (el) { T.snart("sok", function () { if (el.isConnected) sokSkriv(el); }); };
   function sokSkriv(el) {
     var q = el.value.trim(); if (platt(q).length < 2) { $("#sres").innerHTML = forslag(); $("#sqN").textContent = ""; return; }
-    var r = produkter(q), t = r.t, sv = kortSvar(q, t), lang = /\?\s*$/.test(q) || (sv && sv.nosa), pg = sidor(t), tot, visa, ut = "", sak = null;
-    if (r.topp < 10 && pg.length || r.topp < 5) r.p = []; /* ordet nämns bara i en beskrivning, sidan är det rätta svaret */
+    /* är något fel med husdjuret kommer rådet om veterinären före allt annat */
+    var la = T.nosaLarm ? T.nosaLarm(q) : 0;
+    if (la === 2) { $("#sres").innerHTML = '<div class="s-svar s-akut"><b>Ring veterinären nu.</b><p>Det här kan vara akut, så vänta inte för att se om det går över. På kvällar, nätter och helger ringer du ett djursjukhus med akutmottagning.</p><button type="button" class="linkbtn" data-act="nosaAskQ" data-q="' + esc(q) + '">Läs mer hos Nosa</button></div>'; $("#sqN").textContent = "Ring veterinären nu."; return; }
+    var r = produkter(q), t = r.t, sv = la ? { k: "Fråga veterinären", x: "Är husdjuret sjukt eller har ont ska en veterinär bedöma det. Ring din veterinär, en digital veterinärtjänst eller närmaste djursjukhus.", a: 1, nosa: 1 } : kortSvar(q, t), lang = /\?\s*$/.test(q) || (sv && sv.nosa), pg = sidor(t), tot, visa, ut = "", sak = null;
+    if (r.topp < 10 && pg.length || r.topp < 5 || /spåra|(mitt|min|mina) (paket|order|ordrar|beställning|köp)|paketet/.test(q.toLowerCase())) r.p = []; /* ordet nämns bara i en beskrivning, sidan är det rätta svaret */
     tot = r.p.length; visa = r.p.slice(0, lang ? 3 : 6);
     if ((lang && r.nara) || (sv && sv.a && sv.fraga) || (sv && sv.k === "Matkollen" && sv.fraga)) visa = [];
     if (r.topp < 20 || r.nara) sak = saknad(t);
     var fi = {}; visa.forEach(function (p) { fi[p.id] = fargI(p, t); });
     if (sak) { r.p = visa = []; tot = 0; if (sv && sv.sak) sv = null; }
     var svar = sv ? '<div class="s-svar' + (sv.a ? " s-akut" : "") + '"><b>' + esc(sv.k) + "</b><p>" + esc(sv.x) + "</p>" + (sv.h ? '<a href="#' + sv.h + '">' + esc(sv.l) + "</a>" : '<button type="button" class="linkbtn" data-act="nosaAskQ" data-q="' + esc(q) + '">Fråga vidare i chatten</button>') + "</div>" : "";
-    var prod = visa.length ? rubrik(r.nara ? "Närmaste träffar" : "Produkter") + visa.map(function (p) { return '<a class="pick" href="#p-' + p.id + '"' + (fi[p.id] ? ' data-id="' + p.id + '" data-ci="' + fi[p.id] + '"' : "") + '><span class="th">' + T.thumb(p, 0, fi[p.id]) + "</span><span><b>" + esc(p.n) + "</b><small>" + esc(T.fit(p, T.who(p)).msg) + "</small></span><b>" + kr(p.pr) + "</b></a>"; }).join("") + (tot > visa.length && !r.nara ? '<button type="button" class="btn ghost sm s-alla" data-act="sokAlla">Visa alla ' + tot + " i butiken</button>" : "") : "";
+    var prod = visa.length ? rubrik(r.nara ? "Närmaste träffar" : "Produkter") + visa.map(function (p) { return '<a class="pick" href="#p-' + p.id + '"' + (fi[p.id] ? ' data-id="' + p.id + '" data-ci="' + fi[p.id] + '"' : "") + '><span class="th">' + T.thumb(p, 0, fi[p.id]) + "</span><span><b>" + esc(p.n) + "</b><small>" + esc(t.mz && t.mz[p.id] ? (t.mz[p.id] === "En storlek" ? "En storlek passar " : "Storlek " + t.mz[p.id] + " passar ") + String(t.cm).replace(".", ",") + " cm" : T.fit(p, T.who(p)).msg) + "</small></span><b>" + kr(p.pr) + "</b></a>"; }).join("") + (tot > visa.length && !r.nara ? '<button type="button" class="btn ghost sm s-alla" data-act="sokAlla">Visa alla ' + tot + " i butiken</button>" : "") : "";
     var lank = pg.length ? rubrik("Sidor och guider") + '<div class="s-links">' + pg.map(function (g) { return '<a class="pick s-pg" href="#' + g.h + '"><span><b>' + esc(g.n) + "</b></span></a>"; }).join("") + "</div>" : "";
+    if (r.stlSaknas && tot) ut += '<p class="s-tom">Inget i storlek ' + esc(r.stlSaknas) + ". De här finns i andra storlekar.</p>";
     if (sak) ut += '<p class="s-tom">Vi säljer inte ' + esc(sak) + " just nu.</p>";
     ut += sv && sv.sak ? prod + svar + lank : svar + (pg.length && t.ord.length && !tot || r.nara ? lank + prod : prod + lank);
     if (!sv && !tot && !pg.length && !sak) ut = '<p class="s-tom">Inga träffar på ”' + esc(q) + "”.</p>";

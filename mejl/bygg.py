@@ -180,13 +180,15 @@ def pimg(t, pid): return f"{t.img}p-{pid}.jpg"
 
 
 # ---------- Shopify ----------
+# Kundens egen text (gravyr, namn, form) är egenskaper på raden i Shopify. De som börjar med _ är interna och visas inte.
+EGET = "{% for p in line.properties %}{% assign forsta = p.first | slice: 0 %}{% if p.last != blank and forsta != '_' %}{{ p.first }}: {{ p.last }}, {% endif %}{% endfor %}"
 def orderbekraftelse(t):
     ex = [("stig-sele", "Senap / M", 1), ("id-bricka", "Guld, gravyr: Doris", 1), ("lax-godis", "", 2)]
     sub = sum(PROD[i]["pr"] * q for i, _, q in ex)
     def li(i):
         if i is None:
             return item("{{ line | img_url: '240x240', crop: 'center' }}", "{% if line.product.title %}{{ line.product.title }}{% else %}{{ line.title }}{% endif %}",
-                        "{% if line.variant.title != 'Default Title' %}{{ line.variant.title }}, {% endif %}{{ line.quantity }} st",
+                        "{% if line.variant.title != 'Default Title' %}{{ line.variant.title }}, {% endif %}" + EGET + "{{ line.quantity }} st",
                         "{{ line.final_line_price | money }}")
         return item(pimg(t, i[0]), esc(PROD[i[0]]["n"]), (esc(i[1]) + ", " if i[1] else "") + f"{i[2]} st", kr(PROD[i[0]]["pr"] * i[2]))
     lines = t.loop("{% for line in subtotal_line_items %}", "{% endfor %}", ex, li)
@@ -194,12 +196,12 @@ def orderbekraftelse(t):
     tot = totals([("Delsumma", t.x("{{ subtotal_price | money }}", kr(sub))), ("Frakt", t.x("{{ shipping_price | money }}", "0 kr"))], ("Totalt", t.x("{{ total_price | money_with_currency }}", kr(sub)), "Varav moms " + t.x("{{ tax_price | money }}", kr(sub * 0.2))))
     tot = tot.replace('<tr><td style="padding:14px 0 0', rabatt + '<tr><td style="padding:14px 0 0', 1)
     hej = t.raw("{% if customer.first_name %}Tack, {{ customer.first_name }}.{% else %}Tack för din beställning.{% endif %}", "Tack, Elin.")
-    adr = t.raw("{{ shipping_address.name }}<br>{{ shipping_address.address1 }}<br>{{ shipping_address.zip }} {{ shipping_address.city }}", "Elin Berg<br>Granvägen 4<br>123 45 Stockholm")
+    adr = t.raw("{% if shipping_address %}{{ shipping_address.name }}<br>{{ shipping_address.address1 }}{% if shipping_address.address2 != blank %}<br>{{ shipping_address.address2 }}{% endif %}<br>{{ shipping_address.zip }} {{ shipping_address.city }}{% else %}Skickas via mejl{% endif %}", "Elin Berg<br>Granvägen 4<br>123 45 Stockholm")
     lev = t.raw("{% if shipping_method %}{{ shipping_method.title }}{% else %}Leverans till ombud{% endif %}", "PostNord ombud")
     return hero(t, "l-paket", "Labrador som nosar i ett öppnat paket med en sele") + \
         intro("Order " + t.x("{{ order_name }}", "#1042"), hej, "Vi har fått din beställning och packar den med omsorg. Du får ett nytt mejl med spårningslänk när paketet lämnar lagret.") + \
         button("Följ din order", t.x("{{ order_status_url }}", SITE + "#ordrar")) + paw(t) + items(lines, "Din beställning") + tot + \
-        two(label("Leveransadress") + adr, label("Leveranssätt") + lev + "<br>2–4 vardagar") + \
+        two(label("Leveransadress") + adr, label("Leveranssätt") + lev + "<br>Lagervaror 2–4 vardagar, personliga produkter 5–8") + \
         box(h2("Passar det inte?") + p(f'Första storleksbytet är gratis, och du startar det själv under <a href="{SITE}#ordrar" style="color:{C["brand"]}">Ordrar och byten</a>. Du har också 14 dagars ångerrätt och 30 dagars öppet köp. <a href="{SITE}#angra" style="color:{C["brand"]}">Ångra köp</a>.', 15, align="left", pad="0")) + signoff(t)
 
 def skickad(t):
@@ -213,14 +215,14 @@ def skickad(t):
     bolag = t.x("{{ fulfillment.tracking_company | default: 'Fraktbolaget' }}", "PostNord")
     nr = t.raw("{% if fulfillment.tracking_numbers.size > 0 %}Spårningsnummer " + "{{ fulfillment.tracking_numbers.first }}" + "{% endif %}", "Spårningsnummer 00370712345678901")
     return hero(t, "l-leverans", "Katt som sitter vid ytterdörren bredvid ett paket") + \
-        intro("Order " + t.x("{{ order_name }}", "#1042"), "Paketet är på väg.", bolag + " har ditt paket. Det brukar komma fram inom 2–4 vardagar, och du får ett sms när det går att hämta.") + \
+        intro("Order " + t.x("{{ order_name }}", "#1042"), "Paketet är på väg.", bolag + " har ditt paket. Fraktbolaget säger till när det går att hämta eller är på väg till dörren.") + \
         row(p(nr, 13.5, pad="0 0 6px"), pad="0 48px") + button("Spåra paketet", url, pad="10px 48px 36px") + paw(t) + items(lines, "I paketet") + \
         box(h2("Medan du väntar") + p(f'Lägg in måtten i <a href="{SITE}#djurpasset" style="color:{C["brand"]}">Djurpasset</a> om du inte redan har gjort det. Då ser du direkt om nästa sele, täcke eller bädd passar.', 15, align="left", pad="0")) + signoff(t)
 
 def levererad(t):
     return hero(t, "hem-garanti", "Person som provar en grön sele på en whippet") + \
         intro("Order " + t.x("{{ order_name }}", "#1042"), "Framme. Passar det?", "Paketet har kommit fram. Prova i lugn och ro inomhus, gärna med en godisbit till hands.") + \
-        ticks(t, [("Två fingrar.", "Två fingrar ska få plats under selen eller halsbandet, varken mer eller mindre."), ("Röra sig fritt.", "Låt husdjuret gå, sätta sig och skaka på sig. Inget ska skava under armarna."), ("Byt om det behövs.", "Sitter något inte som det ska byter du storlek med två tryck. Första bytet är gratis.")]) + \
+        ticks(t, [("Två fingrar.", "Två fingrar ska få plats under selen eller halsbandet, varken mer eller mindre."), ("Röra sig fritt.", "Låt husdjuret gå, sätta sig och skaka på sig. Inget ska skava bakom frambenen."), ("Byt om det behövs.", "Sitter något inte som det ska byter du storlek med två tryck. Första bytet är gratis.")]) + \
         button("Byt storlek", SITE + "#ordrar", alt=("Visa din order", t.x("{{ order_status_url }}", SITE + "#ordrar"))) + signoff(t)
 
 def aterbetalning(t):
@@ -256,7 +258,7 @@ def konto_valkommen(t):
         button("Skapa Djurpasset", SITE + "#djurpasset") + signoff(t)
 
 def konto_aktivera(t):
-    return intro("Ett steg kvar", "Aktivera ditt konto.", "Vi har skapat ett konto åt dig hos Tufsa. Tryck på knappen och välj ett lösenord, så är du klar.", pad_top=52) + \
+    return intro("Ett steg kvar", "Aktivera ditt konto.", "Vi har skapat ett konto åt dig hos Tufsa. Tryck på knappen, så är du klar.", pad_top=52) + \
         button("Aktivera kontot", t.x("{{ customer.account_activation_url }}", SITE + "#konto")) + \
         row(p("Har du inte bett om ett konto kan du bortse från det här mejlet. Inget händer om du inte trycker på knappen.", 13.5, pad="0 0 32px"), pad="0 48px") + signoff(t)
 
@@ -275,12 +277,12 @@ def valkommen_1(t):
         intro("Välkommen", "Fint att du är här" + t.raw(FN, ", Elin") + ".", "Tufsa är butiken där du ser selen, täcket eller bädden på ditt eget husdjur innan du köper. Så här kommer du igång.") + \
         ticks(t, [("Gör ett Djurpass.", "Ras, vikt och mått, en gång. Sedan visar hela butiken rätt storlek."), ("Prova i Provrummet.", "Lägg in ett foto och se plagget på ditt husdjur, eller bädden i ditt vardagsrum."), ("Fråga Nosa.", "Vår assistent svarar på allt från storlekar till kost och klor, dygnet runt.")]) + \
         button("Skapa Djurpasset", SITE + "#djurpasset") + paw(t) + \
-        row(p("Vi lovar en sak: första storleksbytet är alltid gratis. Passar det inte, gör vi om det.", 15, C["ink"], pad="0 0 8px", extra=f"font-family:{SERIF};font-size:18px;line-height:1.45"), pad="0 48px") + signoff(t)
+        row(p("Vi lovar en sak: passar inte storleken är första bytet gratis.", 15, C["ink"], pad="0 0 8px", extra=f"font-family:{SERIF};font-size:18px;line-height:1.45"), pad="0 48px") + signoff(t)
 
 def valkommen_2(t):
     return hero(t, "hem-matt", "Händer som mäter en grå katts halsomfång med måttband") + \
         intro("Två minuter med måttbandet", "Rätt storlek från början.", "De flesta byten beror på en centimeter hit eller dit. Så här mäter du, och så hjälper Djurpasset dig resten av vägen.") + \
-        ticks(t, [("Bröstomfång.", "Runt den bredaste delen av bröstkorgen, strax bakom frambenen."), ("Halsomfång.", "Där halsbandet sitter. Lägg till två fingrar så att det inte blir för tajt."), ("Ryggens längd.", "Från nacken till svansroten, för täcken och regnjackor.")]) + \
+        ticks(t, [("Bröstomfång.", "Runt den bredaste delen av bröstkorgen, strax bakom frambenen."), ("Halsomfång.", "Där halsbandet sitter. Lägg till två fingrar så att det inte blir för tajt."), ("Ryggens längd.", "Från skulderbladen, där halsen slutar, till svansroten. För täcken och regnjackor.")]) + \
         button("Lägg in måtten", SITE + "#djurpasset", alt=("Läs hela storleksguiden", SITE + "#storleksguiden")) + signoff(t)
 
 def valkommen_3(t):
@@ -312,8 +314,8 @@ def prisfall(t):
 def tillbaka(t):
     pid = "tur-kattsele"
     return row(f'<a href="{t.raw("{{ event.URL }}", SITE + "#p-" + pid)}"><img src="{t.raw("{{ event.ImageURL }}", pimg(t, pid))}" width="576" alt="" style="display:block;width:100%;max-width:576px;height:auto;border:0;border-radius:20px;background:{C["soft"]}"></a>', pad="12px 12px 0", cls="") + \
-        intro("Tillbaka i lager", "Nu finns den i rätt storlek.", t.x("{{ event.ProductName }}", PROD[pid]["n"]) + " i storlek " + t.x("{{ event.Size }}", "S") + " är tillbaka. Du bad oss säga till, och de brukar ta slut fort.") + \
-        button("Köp innan den tar slut", t.raw("{{ event.URL }}", SITE + "#p-" + pid)) + signoff(t)
+        intro("Tillbaka i lager", "Nu finns den i rätt storlek.", t.x("{{ event.ProductName }}", PROD[pid]["n"]) + " i storlek " + t.x("{{ event.Size }}", "S") + " är tillbaka. Du bad oss säga till när den fanns igen.") + \
+        button("Se produkten", t.raw("{{ event.URL }}", SITE + "#p-" + pid)) + signoff(t)
 
 def pafyllning(t):
     ex = [("klump-kattsand", "10 l", 2), ("tonfisk-kattgodis", "60 g", 3)]
@@ -335,10 +337,11 @@ def anger(t):
             return item("{{ item.ImageURL }}", "{{ item.ProductName }}", "{{ item.Quantity }} st", "")
         return item(pimg(t, i[0]), esc(PROD[i[0]]["n"]), esc(i[1]) + f", {i[2]} st", "")
     lines = t.loop("{% for item in event.Items %}", "{% endfor %}", ex, li)
-    return intro("Order " + t.x("{{ event.OrderNumber }}", "#1045"), "Vi har fått ditt ångermeddelande.", "Här är din bekräftelse. Skicka tillbaka varorna senast " + f'<b style="color:{C["ink"]}">' + t.x("{{ event.ReturnBy }}", "2 januari 2027") + "</b>, så betalar vi tillbaka inom 14 dagar från i dag.", pad_top=52) + \
+    return intro("Order " + t.x("{{ event.OrderNumber }}", "#1045"), "Vi har fått ditt ångermeddelande.", "Du skickade det " + t.x("{{ event.Sent }}", "19 december 2026 kl. 14.05") + ". Skicka tillbaka varorna senast " + f'<b style="color:{C["ink"]}">' + t.x("{{ event.ReturnBy }}", "2 januari 2027") + "</b>. Pengarna kommer inom 14 dagar, men vi får vänta tills varorna är hos oss.", pad_top=52) + \
         paw(t, pad="12px 48px 28px") + items(lines, "Det här ångrar du") + \
-        button("Hämta returetiketten", t.raw("{{ event.ReturnLabelURL }}", SITE + "#ordrar")) + \
-        box(h2("Så går returen till") + p("Packa varorna, gärna i originalförpackningen. Lämna paketet hos närmaste ombud med returetiketten. Vi mejlar när pengarna är på väg.", 15, align="left", pad="0")) + signoff(t)
+        box(h2("Så går returen till") + p("Packa varorna, gärna i originalförpackningen, och skriv ordernumret på en lapp i paketet. Skicka till:", 15, align="left", pad="0 0 8px") + p("<b>Tufsa AB, retur</b><br>" + t.x("{{ event.ReturnAddress }}", "Exempelgatan 1, 111 11 Stockholm"), 15, C["ink"], align="left", pad="0 0 8px") + p("Returfrakten betalar du själv. Spara kvittot tills pengarna har kommit. Vi mejlar när de är på väg.", 15, align="left", pad="0")) + \
+        t.raw("{% if event.Text %}" + box(h2("Det du skrev") + p("{{ event.Text }}", 13.5, align="left", pad="0", extra="white-space:pre-line")) + "{% endif %}", "") + \
+        button("Läs mer om ångerrätten", SITE + "#villkor/anger", pad="0 48px 36px") + signoff(t)
 
 def fodelsedag(t):
     namn = t.raw("{{ person|lookup:'Husdjur namn'|default:'ditt husdjur' }}", "Doris")
@@ -360,7 +363,7 @@ def nytt(t):
 def saknar(t):
     return hero(t, "l-regn", "Hund i gul regnjacka på en blöt skogsväg") + \
         intro("Det var ett tag sedan", "Vi saknar er" + t.raw(FN, ", Elin") + ".", "Mycket har hänt sedan sist. Här är det nyaste, och lite som gör vardagen enklare för " + t.raw("{{ person|lookup:'Husdjur namn'|default:'ditt husdjur' }}", "Doris") + ".") + \
-        ticks(t, [("Nya produkter.", "Vintertäcken, reflexer och mjuka bäddar i rätt storlek."), ("Provrummet.", "Byt plagg och färg innan du bestämmer dig."), ("Påfyllning.", "Godis och kattsand som kommer av sig själv, utan bindningstid.")]) + \
+        ticks(t, [("Nya produkter.", "Vintertäcken, reflexer och mjuka bäddar i rätt storlek."), ("Provrummet.", "Byt plagg och färg innan du bestämmer dig."), ("Matkollen.", "Se på en sekund om ditt husdjur får äta det du håller i handen.")]) + \
         button("Se vad som är nytt", SITE + "#butik") + signoff(t)
 
 
@@ -381,7 +384,7 @@ MAILS = [
     ("prisfall", "klaviyo", "marknad", prisfall, "{{ event.ProductName }} har blivit billigare", "Nord Y-sele har blivit billigare", "En produkt du bevakar har sänkt pris.", "Prisfall. När en bevakad produkt sänks i pris."),
     ("tillbaka-i-lager", "klaviyo", "service", tillbaka, "Tillbaka i lager: {{ event.ProductName }}", "Tillbaka i lager: Tur kattsele", "Storleken du väntat på finns igen.", "Tillbaka i lager. När en bevakad storlek fylls på."),
     ("pafyllning", "klaviyo", "service", pafyllning, "Din påfyllning skickas {{ event.DeliveryDate }}", "Din påfyllning skickas tisdag 22 december", "Ändra, pausa eller hoppa över.", "Påfyllning. Tre dagar före varje leverans."),
-    ("anger-bekraftelse", "klaviyo", "service", anger, "Vi har fått ditt ångermeddelande ({{ event.OrderNumber }})", "Vi har fått ditt ångermeddelande (#1045)", "Här är din bekräftelse och returetikett.", "Ångerbekräftelse. När kunden skickar ångerblanketten."),
+    ("anger-bekraftelse", "klaviyo", "service", anger, "Vi har fått ditt ångermeddelande ({{ event.OrderNumber }})", "Vi har fått ditt ångermeddelande (#1045)", "Här är din bekräftelse och returadressen.", "Ångerbekräftelse. När kunden skickar ångerblanketten."),
     ("fodelsedag", "klaviyo", "marknad", fodelsedag, "Grattis {{ person|lookup:'Husdjur namn'|default:'' }}!", "Grattis Doris!", "Det ska firas.", "Födelsedag. På husdjurets födelsedag enligt Djurpasset."),
     ("nytt-for-ditt-husdjur", "klaviyo", "marknad", nytt, "Nytt i vinter, i rätt storlek", "Nytt i vinter, i rätt storlek", "Varmt, synligt och mysigt.", "Kampanjmall. Nyheter som passar husdjuret, ett eller två brev i månaden."),
     ("vi-saknar-dig", "klaviyo", "marknad", saknar, "Vi saknar er{% if first_name %}, {{ first_name }}{% endif %}", "Vi saknar er, Elin", "Det här är nytt sedan sist.", "Vi saknar dig. 90 dagar efter senaste köpet."),

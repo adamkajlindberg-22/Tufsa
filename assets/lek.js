@@ -88,7 +88,7 @@
   function dra(c) {
     var l = pool(c, lk.tid, lk.typ), nu = lk.kort && lk.kort.id, g = mina(c).lek, gr = om.iso(new Date(Date.now() - 10 * DAG));
     var ny = l.filter(function (x) { return x.id !== nu && lk.sett.indexOf(x.id) < 0; });
-    if (!ny.length) { lk.sett = []; ny = l.filter(function (x) { return x.id !== nu; }); }
+    if (!ny.length) { lk.sett = []; ny = l.filter(function (x) { return x.id !== nu; }); if (nu && l.length) toast(l.length === 1 ? "Det här är det enda kortet som passar valen. Välj mer tid eller en annan sort för fler." : "Du har sett alla " + l.length + " kort som passar valen. Nu börjar leken om."); }
     if (!ny.length) ny = l;
     var ogjort = ny.filter(function (x) { return !g.some(function (y) { return y.id === x.id && y.d >= gr; }); });
     if (ogjort.length) ny = ogjort;
@@ -336,7 +336,7 @@
   ACT.doVisa = function () { var l = st.lek, t = $(".do-traff"); if (!l || l.vantar || !t) return; l.vantar = 1; t.classList.add("hint"); setTimeout(function () { if (st.lek === l && $("#doPlan")) vidare(1); }, 1400); };
 
   function varor(c) {
-    var m = mark(c), sp = c.species, l = D.P.filter(function (p) { return p.cat === "leksaker" && p.kind !== "matta" && (p.a === "alla" || p.a === sp) && p.col && p.col.length && T.inShop(p.id); }).map(function (p) { var i = bast(m, sp, p.col.map(function (k) { return [k.n, k.hex]; })); return { p: p, i: i, v: synlig(p.col[i].hex, m, sp) }; }).filter(function (x) { return x.v >= 18; }).sort(function (a, b) { return b.v - a.v; }).slice(0, 4);
+    var m = mark(c), sp = c.species, l = D.P.filter(function (p) { return p.cat === "leksaker" && p.kind !== "matta" && (p.a === "alla" || p.a === sp) && p.col && p.col.length && !p.soldOut && !p.col.some(function (k) { return k.okand; }) && T.inShop(p.id); }).map(function (p) { var i = bast(m, sp, p.col.map(function (k) { return [k.n, k.hex]; })); return { p: p, i: i, v: synlig(p.col[i].hex, m, sp) }; }).filter(function (x) { return x.v >= 18; }).sort(function (a, b) { return b.v - a.v; }).slice(0, 4);
     return l.length ? '<section class="do-v"><h2>Leksaker ' + esc(c.name) + " ser " + MARK[m][1] + '.</h2><div class="do-vg">' + l.map(function (x) { var k = x.p.col[x.i]; return '<a class="do-vk" href="#p-' + x.p.id + '" data-act="cardCol" data-id="' + x.p.id + '" data-ci="' + x.i + '"><span class="th">' + T.thumb(x.p, 0, x.i) + '</span><b>' + esc(x.p.n) + '</b><small><i style="--c:' + k.hex + '"></i>' + esc(k.n) + " " + ORD[niva(x.v)] + "</small></a>"; }).join("") + "</div></section>" : "";
   }
   var KALL = [["dvm360, syn hos hund och katt", "https://www.dvm360.com/view/vision-in-dogs-and-cats"], ["Neitz med flera, hundens färgseende", "https://www.cambridge.org/core/product/5A30E35A384D10B6A2B46B01C896D3D5"], ["Clark och Clark, kattens färgseende", "https://pubmed.ncbi.nlm.nih.gov/27720709/"]];
@@ -374,7 +374,7 @@
 
   /* på produktsidan: hur leksakens färg syns för husdjuret, och bilden med dess ögon */
   T.synTips = function (p, ci, w) {
-    if (p.cat !== "leksaker" || p.kind === "matta" || !p.col || !p.col[ci] || !p.col[ci].hex) return "";
+    if (p.cat !== "leksaker" || p.kind === "matta" || !p.col || !p.col[ci] || !p.col[ci].hex || p.col.some(function (k) { return k.okand; })) return "";
     var sp = w.species, m = sp === "katt" ? "golv" : "gras", v = niva(synlig(p.col[ci].hex, m, sp)), bi = bast(m, sp, p.col.map(function (k) { return [k.n, k.hex]; })), bv = niva(synlig(p.col[bi].hex, m, sp)), k = p.col[ci];
     return '<div class="do-tip n' + v + '"><span class="do-par" aria-hidden="true"><i style="--c:' + k.hex + '"></i><i style="--c:' + hex(k.hex, sp) + '"></i></span><div><b>' + esc(k.n) + " " + ORD[v] + " för " + esc(w.name) + " " + MARK[m][1] + ".</b>" + (bi !== ci && bv > v ? " " + esc(p.col[bi].n) + " " + ORD[bv] + "." : "") + '<div class="acts"><button type="button" class="linkbtn" data-act="pdOgon" data-sp="' + sp + '" aria-pressed="false">' + OGA + "Se bilden som " + esc(w.name) + '</button><a class="linkbtn" href="#djurogon">Mer i Djurögon</a></div></div></div>';
   };

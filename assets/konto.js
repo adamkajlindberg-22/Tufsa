@@ -14,8 +14,9 @@
   addEventListener("storage", function (e) { if (e.key !== SK) return; try { shots = (JSON.parse(e.newValue || "[]") || []).filter(function (x) { return x && IMGRE.test(x.img || ""); }); } catch (x) { return; } if (T.view().name === "konto") paint(); });
   T.shotsWipe = function () { shots = []; keepShots(); if (cloud.state === "moln" && cloud.sure) setTimeout(sync, 300); };
   function keepShots() {
-    try { localStorage.setItem(SK, JSON.stringify(shots)); }
-    catch (e) { try { localStorage.setItem(SK, JSON.stringify(shots.slice(0, 3))); } catch (e2) { } }
+    /* ryms inte alla sparas så många som går, nyast först. Svaret är hur många som ligger kvar i webbläsaren. */
+    for (var n = shots.length; n >= 0; n--) try { localStorage.setItem(SK, JSON.stringify(shots.slice(0, n))); return n; } catch (e) { }
+    return 0;
   }
   function sig() { return JSON.stringify([KEYS.map(function (k) { return S[k]; }), S.acct && [S.acct.name, S.acct.mail, S.acct.news]], function (k, v) { return k === "photo" || k === "photoAt" || k === "photoSe" || k === "model" ? undefined : v; }); }
   function payload() {
@@ -47,6 +48,8 @@
     var ph = photos(); KEYS.forEach(function (k) { S[k] = val(d, k); }); putPhotos(ph);
     S.acct = cleanAcct(d.acct, d.at); S.mail = S.acct.mail; lastSig = sig(); T.save(); paint(); T.render();
   }
+  /* alla svep behålls i tidsordning, för svit, märken och dueller räknas ur dem */
+  function nyaste(l) { var o = {}; return l.filter(function (e) { var k = [e.sp, e.id, e.at, e.v].join(); return e && !o[k] && (o[k] = 1); }).sort(function (a, b) { return (a.at || 0) - (b.at || 0); }).slice(-600); }
   /* vid inloggning: lägg ihop kontots innehåll med det som gjorts på den här enheten som gäst */
   function merge(d) {
     var ph = photos(), loc = {}; KEYS.forEach(function (k) { loc[k] = S[k]; });
@@ -57,7 +60,8 @@
     loc.orders.forEach(function (o) { if (!S.orders.some(function (q) { return q.nr === o.nr; })) S.orders.unshift(o); });
     loc.looks.forEach(function (l) { if (!S.looks.some(function (q) { return q.pet === l.pet && q.pid === l.pid && q.ci === l.ci; })) S.looks.push(l); });
     loc.subs.forEach(function (s) { if (!S.subs.some(function (q) { return q.id === s.id; })) S.subs.push(s); });
-    S.points = Math.max(S.points, loc.points || 0); if (!S.act || !S.pets.some(function (p) { return p.id === S.act; })) S.act = loc.act;
+    S.sniff = nyaste(S.sniff.concat(loc.sniff || []));
+    S.points = S.points + (loc.points || 0); if (!S.act || !S.pets.some(function (p) { return p.id === S.act; })) S.act = loc.act;
     putPhotos(ph); T.fotoStad(S.pets, 1); S.acct = cleanAcct(d.acct, d.at); S.mail = S.acct.mail; lastSig = ""; T.save();
   }
   /* Läser in filen från "Ladda ner mina uppgifter". Det som redan finns här vinner över filen. */
@@ -80,7 +84,7 @@
     d.orders.forEach(function (o) { if (!S.orders.some(function (q) { return q.nr === o.nr; })) S.orders.push(o); });
     d.looks.forEach(function (l) { if (!S.looks.some(function (q) { return q.pet === l.pet && q.pid === l.pid && q.ci === l.ci; })) S.looks.push(l); });
     d.subs.forEach(function (s) { if (!S.subs.some(function (q) { return q.id === s.id; })) S.subs.push(s); });
-    d.sniff.forEach(function (s) { if (!S.sniff.some(function (q) { return q.id === s.id && q.sp === s.sp; })) S.sniff.push(s); });
+    S.sniff = nyaste(S.sniff.concat(d.sniff));
     if (!S.addr && d.addr && d.addr.adr) S.addr = d.addr; if (!S.orders.length || !S.points) S.points = Math.max(S.points, d.points);
     if (!S.act && S.pets.length) S.act = S.pets[0].id; T.tidy(S); T.save(); return [nyP.length, nyF.length];
   }
@@ -252,8 +256,12 @@
   }
   /* annat som hör till en person: omröstningar, senaste sökningar, bocklistor, ångerärenden och brevet */
   var EGET = ["tufsa-rost", "tufsa-sok", "tufsa-guider", "tufsa-anger", "tufsa-brev", "tufsa-vakt", "tufsa-kom"];
-  function egetUndan() { if (!S.acct) return; EGET.forEach(function (k) { try { var v = localStorage.getItem(k); if (v !== null) { localStorage.setItem(k + "-" + S.acct.since, v); localStorage.removeItem(k); } } catch (e) { } }); }
-  function egetTillbaka() { if (!S.acct) return; EGET.forEach(function (k) { try { var n = k + "-" + S.acct.since, v = localStorage.getItem(n); if (v !== null) { if (localStorage.getItem(k) === null) localStorage.setItem(k, v); localStorage.removeItem(n); } } catch (e) { } }); }
+  var EG = ["cart", "chat", "seen", "ort"], EK = "tufsa-eget";
+  function egetUndan() { if (!S.acct) return; try { var o = {}; EG.forEach(function (k) { o[k] = S[k]; }); localStorage.setItem(EK + "-" + S.acct.since, JSON.stringify(o)); } catch (e) { } EGET.forEach(function (k) { try { var v = localStorage.getItem(k); if (v !== null) { localStorage.setItem(k + "-" + S.acct.since, v); localStorage.removeItem(k); } } catch (e) { } }); }
+  function egetTillbaka() {
+    if (!S.acct) return; var ek = EK + "-" + S.acct.since;
+    try { var o = JSON.parse(localStorage.getItem(ek) || "null"); localStorage.removeItem(ek); if (o) { EG.forEach(function (k) { if (k === "cart") { if (Array.isArray(o.cart)) S.cart = S.cart.concat(o.cart.filter(function (x) { return !S.cart.some(function (y) { return JSON.stringify(Object.assign({}, x, { qty: 0 })) === JSON.stringify(Object.assign({}, y, { qty: 0 })); }); })); } else if (Array.isArray(S[k]) ? !S[k].length : !S[k]) S[k] = o[k]; }); T.tidy(S); T.save(); T.chrome(); } } catch (e) { }
+    EGET.forEach(function (k) { try { var n = k + "-" + S.acct.since, v = localStorage.getItem(n); if (v !== null) { if (localStorage.getItem(k) === null) localStorage.setItem(k, v); localStorage.removeItem(n); } } catch (e) { } }); }
   /* finns kontot redan (på en annan enhet eller sedan förra inloggningen) hämtas det, annars skapas det */
   async function enter(fresh) {
     busy(true); await Promise.race([ensureCloud(), wait(8000)]);
@@ -270,7 +278,7 @@
     done("Välkommen, " + S.acct.name + ". Kontot är skapat.");
   }
   ACT.acctOpen = function () { sheet(); };
-  ACT.acctCreate = function (f) { if (!$("#akV", f).checked) { toast("Godkänn villkoren först"); return; } enter({ name: $("#akN", f).value.trim(), mail: $("#akM", f).value.trim(), news: $("#akNy", f).checked, since: Date.now() }); };
+  ACT.acctCreate = function (f) { if (!$("#akV", f).checked) { toast("Godkänn villkoren först"); return; } return enter({ name: $("#akN", f).value.trim(), mail: $("#akM", f).value.trim(), news: $("#akNy", f).checked, since: Date.now() }); };
   ACT.acctLogin = function () { sheetIn(); };
   ACT.acctInGo = async function (f) {
     var mail = $("#akM", f).value.trim(); busy(true); await Promise.race([ensureCloud(), wait(8000)]);
@@ -278,8 +286,8 @@
     S.mail = mail; enter(null);
   };
   function wipe() {
-    S.acct = null; S.mail = ""; S.notifyMail = ""; S.pets = []; S.act = null; S.fav = []; S.looks = []; S.subs = []; S.orders = []; S.points = 0; S.watch = []; S.addr = null; S.sniff = []; S.seen = []; S.chat = []; S.notifyMail = ""; lastSig = "";
-    T.save(); paint(); if (T.studioLas) T.studioLas(1);
+    S.acct = null; S.mail = ""; S.notifyMail = ""; S.pets = []; S.act = null; S.fav = []; S.looks = []; S.subs = []; S.orders = []; S.points = 0; S.watch = []; S.addr = null; S.sniff = []; S.seen = []; S.chat = []; S.cart = []; S.ort = null; S.kassa = null; lastSig = ""; if (T.passUt) T.passUt();
+    T.save(); paint(); T.chrome(); if (T.studioLas) T.studioLas(1);
   }
   ACT.acctOut = async function () {
     clearTimeout(timer); if (T.studioUt) T.studioUt();
@@ -294,11 +302,12 @@
       try { var q = await limit(col().get(), 10000); for (var i = 0; i < q.docs.length; i++) await col().doc(q.docs[i].id).delete(); await ref().delete(); } catch (e) { fail(e); toast("Det gick inte att nå kontot. Försök igen om en stund."); return; }
     }
     valvSatt(S.acct && S.acct.mail, null);
-    EGET.forEach(function (k) { try { localStorage.removeItem(k); } catch (e) { } });
+    EGET.concat(S.acct ? [EK + "-" + S.acct.since] : []).forEach(function (k) { try { localStorage.removeItem(k); } catch (e) { } });
     shots = []; keepShots(); if (T.studioWipe) T.studioWipe(); cloud.sure = cloud.state === "moln"; wipe(); T.closeAll(); toast("Kontot och allt innehåll är raderat"); T.go("hem");
   };
   ACT.acctSave = function (f) {
     var n = $("#koN", f).value.trim(), m = $("#koM", f).value.trim(); if (!n || !m) { toast("Fyll i namn och e-post"); return; }
+    if (cloud.state !== "moln" && m.toLowerCase() !== String(S.acct.mail).toLowerCase() && vault(m)) { T.felVid($("#koM", f), "Det finns redan ett konto med den e-posten här. Logga ut och logga in på det i stället."); return; }
     S.acct.name = n.slice(0, 40); S.acct.mail = m.slice(0, 120); S.acct.news = $("#koNy", f).checked; S.mail = S.acct.mail; T.save(); paint(); T.render(); toast("Uppgifterna är sparade");
   };
 
@@ -310,7 +319,8 @@
     if (!S.acct) return false;
     var s = { id: "b" + Date.now().toString(36) + Math.floor(Math.random() * 1e6).toString(36), img: x.img, pid: x.pid, ci: x.ci || 0, sz: x.sz || null, cm: x.cm || 0, at: Date.now(), more: more(x.more) };
     if (!IMGRE.test(s.img)) return false;
-    shots.unshift(s); var out = shots.splice(MAXB); keepShots();
+    if (shots.length >= MAXB) { toast("Du har " + MAXB + " sparade rumsbilder. Ta bort en i Mina bilder först, eller ladda ner den här.", T.visaBilder, "Mina bilder"); return null; }
+    shots.unshift(s); var out = [], fick = keepShots(); if (fick < shots.length && !(cloud.state === "moln" && cloud.sure)) { shots.shift(); keepShots(); toast("Webbläsarens lagring är full. Ta bort några bilder i Mina bilder först.", T.visaBilder, "Mina bilder"); return null; }
     if (cloud.state === "moln" && cloud.sure) {
       col().doc(s.id).set(bare(s)).then(function () { s.up = 1; keepShots(); }, fail);
       out.forEach(function (o) { if (o.up) col().doc(o.id).delete().catch(fail); });
@@ -330,7 +340,7 @@
   function growth(p) {
     if (!p || !p.born) return null; var m = Math.floor((Date.now() - new Date(p.born)) / (864e5 * 30.44)), lim = p.species === "hund" ? (+p.weight > 25 ? 18 : 12) : 12;
     if (m < 0 || m >= lim) return null; var n = new Date(Date.now() + 28 * 864e5);
-    return { m: m, next: n.getDate() + " " + T.D.MONTHS[n.getMonth()].toLowerCase(), txt: p.name + " är " + (m < 1 ? "under en månad" : m + " månader") + " och växer fortfarande. Mät " + (p.species === "hund" ? "bröstomfånget" : "kroppen") + " var fjärde vecka, så byter du till nästa storlek i tid." };
+    return { m: m, next: n.getDate() + " " + T.D.MONTHS[n.getMonth()].toLowerCase(), txt: p.name + " är " + (m < 1 ? "under en månad" : m === 1 ? "en månad" : m + " månader") + " och växer fortfarande. Mät " + (p.species === "hund" ? "bröstomfånget" : "kroppen") + " var fjärde vecka, så byter du till nästa storlek i tid." };
   }
   T.visaBilder = function () {
     kt = "bilder"; if (T.view().name === "konto") T.render(); else T.go("konto");
@@ -364,6 +374,7 @@
   var STAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/></svg>';
   function favPane() {
     var favs = S.fav.map(prod).filter(Boolean), c = T.cur(), loved = {};
+    if (!favs.length && S.fav.length && window.TS && TS.down) return '<div class="panel acct-empty"><div><h3>Butiken svarar inte just nu.</h3><p>' + (S.fav.length === 1 ? "Produkten du har sparat finns" : "Dina " + S.fav.length + " sparade produkter finns") + ' kvar och visas igen när butiken svarar.</p></div><div class="acts"><button class="btn pri" data-act="reload">Försök igen</button></div></div>';
     if (!favs.length) return '<div class="panel acct-empty"><div><h3>Önskelistan är tom.</h3><p>Tryck på hjärtat på en produkt eller svep höger i Sniffa, så sparas den här. Bevaka den, så säger vi till när priset sjunker.</p></div><div class="acts"><a class="btn pri" href="#sniffa">Börja sniffa</a><a class="btn ghost" href="#butik">Till butiken</a></div></div>';
     (S.sniff || []).forEach(function (e) { if (e.v === 3) loved[e.id] = 1; });
     var l = favs.slice().reverse();
@@ -430,7 +441,7 @@
     var l = [].slice.call(t.parentNode.children), i = l.indexOf(t), n = e.key === "ArrowRight" ? i + 1 : e.key === "ArrowLeft" ? i - 1 : e.key === "Home" ? 0 : e.key === "End" ? l.length - 1 : -2;
     if (n === -2) return; e.preventDefault(); n = (n + l.length) % l.length; l[n].click();
   });
-  ACT.petGo = function (el) { S.act = el.dataset.id; T.save(); T.go("djurpasset"); };
+  ACT.petGo = function (el) { T.passUt(); S.act = el.dataset.id; T.save(); T.go("djurpasset"); };
 
   T.acct = {
     isIn: function () { return !!S.acct; },

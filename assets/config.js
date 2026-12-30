@@ -25,10 +25,11 @@ window.TUFSA_SHOP = { domain: "", token: "", apiVersion: "2026-07", country: "SE
 window.TUFSA_SOK = { adress: "https://adamkajlindberg-22.github.io/Tufsa/", visa: false };
 
 /* Företagsuppgifterna som visas i sidfoten, villkoren och ångerblanketten. Krävs enligt e-handelslagen.
+   retur: adressen dit returer skickas. Tom = samma som adress. Står i bekräftelsen när någon ångrar ett köp.
    exempel: true visar att adressen är ett exempel. Sätt false när de riktiga uppgifterna är ifyllda.
    kundsida: adressen till Shopifys kundkonton om den skiljer sig från <butik>.myshopify.com/account. Tomt = den.
    granskad: true när en jurist har läst villkoren. Då försvinner raden om utkast. */
-window.TUFSA_FIRMA = { namn: "Tufsa AB", orgnr: "", adress: "Exempelgatan 1, 111 11 Stockholm", epost: "support@tufs.se", exempel: true, granskad: false };
+window.TUFSA_FIRMA = { namn: "Tufsa AB", orgnr: "", adress: "Exempelgatan 1, 111 11 Stockholm", retur: "", epost: "support@tufs.se", exempel: true, granskad: false };
 
 /* Statistik eller annonsmätning. Står on på false visas ingen samtyckesruta och inget mäts.
    Slås det på visas rutan, och mätskript får bara starta när T.consent() är sant (händelsen "tufsa-samtycke"). */
@@ -39,6 +40,11 @@ window.TUFSA_STATS = { on: false };
    poang: true när ett poängprogram är inkopplat. Annars nämns inga poäng.
    Presentkort och Gör det personligt visas av sig själva när produkterna finns i Shopify. */
 window.TUFSA_TJANSTER = { pafyllning: false, poang: false };
+
+/* Frakt och leveranstid som visas på sidan. Ska stämma med fraktzonen i Shopify och med leverantörerna.
+   frakt: kronor till ombud. fri: gränsen för fri frakt. min och max: leveranstid för lagervaror i vardagar.
+   En vara med annan leveranstid får fältet tufsa.leveranstid i Shopify, t.ex. 5-10. fran: varifrån varorna skickas. */
+window.TUFSA_LEVERANS = { frakt: 49, fri: 499, min: 2, max: 4, fran: "lager i EU" };
 
 /* Klaviyo: Tufsabrevet och de automatiska mejlen (välkomstserie, prisfall, ångerbekräftelse med mera).
    publicKey: den publika nyckeln (site ID, sex tecken) från Klaviyo, Inställningar > API-nycklar. Den är gjord för att synas i webbläsaren.

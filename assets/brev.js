@@ -104,15 +104,17 @@
   /* kontot: kryssar man i nyhetsbrevet där anmäls e-posten också */
   var save0 = ACT.acctSave;
   if (save0) ACT.acctSave = function (f) {
-    var had = S.acct && S.acct.news; save0(f);
-    if (S.acct && S.acct.news && !had) { keep({ mail: S.acct.mail.toLowerCase(), sp: spDefault().length ? spDefault() : ["hund", "katt"], at: Date.now(), ok: false, src: "konto" }); subscribe(S.acct.mail, spDefault(), "Tufsa: Mitt konto"); paintFoot(); }
+    var had = S.acct && S.acct.news, gml = brev(); save0(f);
+    var bytt = S.acct && S.acct.news && gml && gml.mail !== S.acct.mail.toLowerCase();
+    if (S.acct && S.acct.news && (!had || !gml || bytt)) { keep({ mail: S.acct.mail.toLowerCase(), sp: spDefault().length ? spDefault() : ["hund", "katt"], at: Date.now(), ok: false, src: "konto" }); subscribe(S.acct.mail, spDefault(), "Tufsa: Mitt konto"); paintFoot(); if (bytt) toast("Tufsabrevet går nu till " + S.acct.mail + ". Avsluta det till den gamla adressen med länken längst ner i brevet."); }
     if (S.acct && !S.acct.news && had) { var b = brev(); if (b && b.src === "konto") keep(null); paintFoot(); }
   };
   var create0 = ACT.acctCreate;
   if (create0) ACT.acctCreate = function (f) {
     var news = $("#akNy", f) && $("#akNy", f).checked, m = $("#akM", f) && $("#akM", f).value.trim();
-    create0(f);
-    if (news && m && S.acct) { keep({ mail: m.toLowerCase(), sp: spDefault().length ? spDefault() : ["hund", "katt"], at: Date.now(), ok: false, src: "konto" }); subscribe(m, spDefault(), "Tufsa: nytt konto"); paintFoot(); }
+    return Promise.resolve(create0(f)).then(function () {
+    if (news && m && S.acct && S.acct.mail.toLowerCase() === m.toLowerCase()) { S.acct.news = true; T.save(); keep({ mail: m.toLowerCase(), sp: spDefault().length ? spDefault() : ["hund", "katt"], at: Date.now(), ok: false, src: "konto" }); subscribe(m, spDefault(), "Tufsa: nytt konto"); paintFoot(); }
+    });
   };
 
   paintFoot();

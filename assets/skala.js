@@ -40,6 +40,8 @@
   }
 
   /* ---------- husdjurets mått på storleksskalan ---------- */
+  /* heter storleken redan "40–52 cm" skrivs måttet en gång */
+  function zon(s, r, u) { var m = /^([\d.,\s–—-]+)\s*(cm|kg)$/i.exec(s), tal = sv(r[0]) + "–" + sv(r[1]); return m ? '<b class="tal">' + esc(m[1].trim().replace(/\s*[—-]\s*/, "–")) + "</b><small>" + esc(m[2]) + "</small>" : "<b" + (s.length > 4 ? ' class="tal"' : "") + ">" + esc(s) + "</b><small>" + tal + "</small>"; }
   function skalan(p, w, vald, f) {
     var k = p.sz === "chest" && w.species === "katt" ? "catchest" : p.sz, t = D.SIZES[k], lista = p.sizes || [];
     if (!t || lista.length < 2 || !lista.every(function (s) { return t[s]; })) return "";
@@ -47,13 +49,15 @@
     if (!v) return "";
     var i = lista.indexOf(f.size), txt;
     if (i < 0) return '<h2>' + esc(gen(w.name)) + ' mått</h2><p>' + sv(v) + " " + u + " " + vad + ' ligger utanför den här varans storlekar. <a href="#storleksguiden">Mät en gång till</a> eller välj en annan vara.</p>';
+    /* många storlekar: visa de närmaste, så att skalan får plats på telefonen */
+    if (lista.length > 5) { var fr = Math.min(Math.max(0, i - 2), lista.length - 5); lista = lista.slice(fr, fr + 5); i -= fr; }
     var r = t[lista[i]], pos = (i + Math.min(0.94, Math.max(0.06, (v - r[0]) / (r[1] - r[0])))) / lista.length * 100, upp = lista[i + 1], ner = lista[i - 1], nara = u === "kg" ? 1 : 2;
     if (vald && vald !== f.size) txt = "Du har valt " + esc(vald) + ", men " + esc(gen(w.name)) + " mått ligger i <b>" + esc(f.size) + "</b>.";
     else if (upp && r[1] - v <= nara) txt = "Nära gränsen till " + esc(upp) + ". Välj " + esc(upp) + " om " + esc(w.name) + " växer eller har tjock päls.";
     else if (ner && v - r[0] <= 1) txt = "Nära gränsen till " + esc(ner) + ", men " + esc(f.size) + " ger bäst plats.";
     else txt = "Inom storlek " + esc(f.size) + ", med plats att justera åt båda hållen.";
     if (u === "kg" && !vald) txt = "";
-    return "<h2>" + esc(w.name) + ": " + sv(v) + " " + u + (vad ? " " + vad : "") + '</h2><div class="sk-b" style="--n:' + lista.length + '"><span class="sk-m" style="left:' + pos.toFixed(1) + '%">' + T.avatar(w) + "</span>" + lista.map(function (s) { return '<span class="sk-z' + (s === f.size ? " on" : "") + (s === vald ? " vald" : "") + '"><b>' + esc(s) + "</b><small>" + t[s][0] + "–" + t[s][1] + "</small></span>"; }).join("") + "</div><p>" + txt + "</p>";
+    return "<h2>" + esc(w.name) + ": " + sv(v) + " " + u + (vad ? " " + vad : "") + '</h2><div class="sk-b" style="--n:' + lista.length + '"><span class="sk-m" style="left:' + pos.toFixed(1) + '%">' + T.avatar(w) + "</span>" + lista.map(function (s) { return '<span class="sk-z' + (s === f.size ? " on" : "") + (s === vald ? " vald" : "") + '">' + zon(s, t[s], u) + "</span>"; }).join("") + "</div><p>" + txt + "</p>";
   }
 
   T.skala = function (p, w, vald, ci, f) {

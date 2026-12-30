@@ -129,7 +129,8 @@ window.TUFSA_ADR = (function () {
     var o = meta(k, D); document.title = title(o); if (!path) return o;
     var full = function (x) { return location.origin + base + pathOf(x); };
     var put = function (sel, at, v) { var e = document.head.querySelector(sel); if (e) e.setAttribute(at, v); };
-    put('meta[name="description"]', "content", o.d); put('link[rel="canonical"]', "href", full(o.canon || "hem"));
+    /* en sida som inte finns pekar aldrig ut startsidan som sin original */
+    put('meta[name="description"]', "content", o.d); put('link[rel="canonical"]', "href", full(o.canon || (o.hide ? k : "hem")));
     put('meta[name="robots"]', "content", open() && !o.hide ? "index,follow,max-image-preview:large" : "noindex,follow");
     var s = document.getElementById("ld"), j = ld(o, D, full, function (u) { return /^https?:/.test(u) ? u : location.origin + base + u; });
     if (s) s.textContent = j ? JSON.stringify(j).replace(/</g, "\\u003c") : "";

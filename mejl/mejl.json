@@ -124,7 +124,7 @@
   "typ": "service",
   "amne": "Vi har fått ditt ångermeddelande (#1045)",
   "amnesrad_i_mallen": "Vi har fått ditt ångermeddelande ({{ event.OrderNumber }})",
-  "forhandstext": "Här är din bekräftelse och returetikett.",
+  "forhandstext": "Här är din bekräftelse och returadressen.",
   "nar": "Ångerbekräftelse. När kunden skickar ångerblanketten."
  },
  "fodelsedag": {

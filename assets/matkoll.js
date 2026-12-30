@@ -9,28 +9,28 @@
   var KATTGRONT = "Inte giftigt, men katten är köttätare och behöver det inte.";
   /* [id, namn, sökord, hund, katt, text, text till katt, allergi] */
   var L = [
-    ["choklad", "Choklad och kakao", "choklad kakao nougat nutella brownie chokladboll praliner geisha", "a", "a", "Innehåller teobromin, som påverkar hjärtat och nerverna. Mörk choklad och kakao är farligast."],
-    ["druvor", "Vindruvor och russin", "vindruva vindruvor druva druvor russin korinter sultanrussin lussekatt lussebulle", "a", "a", "Kan ge livshotande njurskador. Det finns ingen säker gräns, även enstaka druvor och russin har gett förgiftning."],
-    ["xylitol", "Xylitol (björksocker)", "xylitol björksocker tuggummi halstablett halstabletter sockerfritt tandkräm sötningsmedel", "a", "a", "Sänker blodsockret snabbt. Tre tuggummin kan räcka för att förgifta en hund på tio kilo. Ge en portion kolhydratrik mat, till exempel vitt bröd, och ring direkt."],
-    ["lok", "Lök och vitlök", "lök vitlök purjolök gräslök rödlök schalottenlök salladslök löksås lökpulver ramslök", "a", "a", "Alla lökar skadar de röda blodkropparna, både råa, torkade och tillagade. Symtomen kan komma först efter flera dagar."],
-    ["alkohol", "Alkohol", "alkohol öl vin sprit glögg cider", "a", "a", "Tas upp snabbt i kroppen och kan ge andningssvårigheter och kramper."],
+    ["choklad", "Choklad och kakao", "choklad kakao nougat nutella brownie chokladboll praliner geisha påskägg", "a", "a", "Innehåller teobromin, som påverkar hjärtat och nerverna. Mörk choklad och kakao är farligast."],
+    ["druvor", "Vindruvor och russin", "vindruva vindruvor druva druvor russin korinter sultanrussin druvsaft vindruvsjuice vindruvssaft lussekatt lussebulle", "a", "a", "Kan ge livshotande njurskador. Det finns ingen säker gräns, även enstaka druvor och russin har gett förgiftning."],
+    ["xylitol", "Xylitol (björksocker)", "xylitol björksocker tuggummi halstablett halstabletter sockerfri sockerfritt sockerfria tandkräm sötningsmedel", "a", "a", "Sänker blodsockret snabbt. Tre tuggummin kan räcka för att förgifta en hund på tio kilo. Ge en portion kolhydratrik mat, till exempel vitt bröd, och ring direkt."],
+    ["lok", "Lök och vitlök", "lök vitlök purjolök gräslök rödlök schalottenlök schalotten salladslök löksås lökpulver ramslök pesto aioli tzatziki chimichurri bearnaise bearnaisesås", "a", "a", "Alla lökar skadar de röda blodkropparna, både råa, torkade och tillagade. Symtomen kan komma först efter flera dagar."],
+    ["alkohol", "Alkohol", "alkohol öl lättöl folköl starköl vin rödvin vitvin rosévin sprit handsprit glögg cider rom vodka whisky whiskey gin likör snaps nubbe konjak tequila champagne prosecco cava mousserande punsch", "a", "a", "Tas upp snabbt i kroppen och kan ge andningssvårigheter och kramper."],
     ["koffein", "Kaffe, te och energidryck", "kaffe te koffein energidryck espresso kaffesump cola", "a", "a", "Koffein verkar på samma sätt som chokladens teobromin och kan ge hjärtrusning och kramper."],
     ["deg", "Jäsdeg", "deg jäsdeg bulldeg pizzadeg jäst bröddeg", "a", "a", "Fortsätter att jäsa i magen. Det ger gaser och bildar alkohol, och kan i värsta fall leda till magomvridning."],
     ["macadamia", "Macadamianötter och bittermandel", "macadamia macadamianöt macadamianötter bittermandel", "a", "a", "Små mängder räcker för en allvarlig förgiftning."],
     ["svamp", "Vild svamp", "svamp flugsvamp kantarell kantareller karljohan", "a", "a", "Svamp som är giftig för oss är också giftig för husdjur. Ta med en bit eller en bild av svampen."],
-    ["medicin", "Medicin för människor", "medicin alvedon ipren paracetamol ibuprofen treo tablett värktablett värktabletter penicillin", "a", "a", "Vanliga värktabletter kan vara livsfarliga. Ge bara läkemedel som veterinären har ordinerat.", "", "", "h"],
+    ["medicin", "Medicin för människor", "medicin piller p-piller alvedon panodil ipren paracetamol ibuprofen naproxen pronaxen voltaren diklofenak treo magnecyl aspirin bamyl tablett tabletter värktablett värktabletter penicillin antibiotika sömntablett sömntabletter p-piller nässpray", "a", "a", "Vanliga värktabletter kan vara livsfarliga. Ge bara läkemedel som veterinären har ordinerat.", "", "", "h"],
     ["snus", "Snus och nikotin", "snus nikotin cigarett tobak fimp vape", "a", "a", "Nikotin är giftigt, och en del snus innehåller dessutom xylitol.", "", "", "h"],
     ["liljor", "Liljor", "lilja liljor bukett buketter snittblommor", "a", "a", "Flera liljor är giftiga. Ring veterinären om någon del av växten är uppäten.", "Äkta liljor kan ge akut njursvikt hos katter. Även pollen och vattnet i vasen är farligt. Ha dem inte hemma.", "", "v"],
-    ["julvaxter", "Tulpaner, narcisser och julväxter", "tulpan tulpaner narciss narcisser påsklilja påskliljor pingstlilja hyacint hyacinter julstjärna julstjärnor amaryllis mistel julros", "a", "a", "Alla är giftiga, och hos lökväxter sitter mest gift i själva löken. Ta med namnet eller en bild på växten.", "", "", "v"],
+    ["julvaxter", "Tulpaner, narcisser, snödroppar och julväxter", "tulpan tulpaner narciss narcisser påsklilja påskliljor pingstlilja hyacint hyacinter snödroppe snödroppar julstjärna julstjärnor amaryllis mistel julros", "a", "a", "Alla är giftiga, och hos lökväxter sitter mest gift i själva löken. Ta med namnet eller en bild på växten.", "", "", "v"],
     ["alger", "Vatten med blågröna alger", "alger algblomning blågröna sjövatten badvatten", "a", "a", "Kan vara mycket giftigt och verka inom minuter. Låt inte husdjuret bada eller dricka vid algblomning.", "", "", "h"],
     ["kastanj", "Ekollon och kastanjer", "ekollon kastanj kastanjer", "a", "a", "Kan fastna i tarmen och innehåller ämnen som är giftiga för husdjur.", "", "", "v"],
-    ["ben", "Kokta ben och revben", "ben revben kycklingben kotlettben fläskben grillben skinkben", "n", "n", "Benen splittras och kan skada tarmen eller orsaka stopp. Har det redan hänt: ring veterinären och fråga."],
-    ["skinka", "Julskinka, bacon och annat fett", "skinka julskinka bacon fläsk fett svål grillat prinskorv", "n", "n", "Mycket fett kan ge inflammation i bukspottkörteln, och skinka är dessutom salt."],
-    ["kottbullar", "Köttbullar och färdigmat", "köttbullar köttbulle pannbiff hamburgare kebab pizza lasagne sås gryta färdigmat falafel hummus taco tacos", "n", "n", "Innehåller nästan alltid lök, salt och kryddor. Läs på förpackningen: är det lök i, ring veterinären.", null, "nöt"],
+    ["ben", "Kokta ben och revben", "ben benen revben kycklingben kotlettben fläskben grillben skinkben kycklingvinge kycklingvingar kycklingklubba kycklingklubbor", "n", "n", "Benen splittras och kan skada tarmen eller orsaka stopp. Har det redan hänt: ring veterinären och fråga."],
+    ["skinka", "Julskinka, bacon och annat fett", "skinka julskinka bacon fläsk fett svål hud skinn kycklinghud kycklingskinn laxskinn grillat prinskorv", "n", "n", "Mycket fett kan ge inflammation i bukspottkörteln, och skinka är dessutom salt."],
+    ["kottbullar", "Köttbullar och färdigmat", "köttbullar köttbulle pannbiff hamburgare kebab pizza lasagne sås soppa gryta färdigmat falafel hummus taco tacos nudlar pytt", "n", "n", "Innehåller nästan alltid lök, salt och kryddor. Läs på förpackningen: är det lök i, ring veterinären.", null, "nöt"],
     ["avokado", "Avokado", "avokado guacamole", "n", "n", "Farligast för fåglar och hästar. Hos hund och katt kan fettet ge ont i magen och kärnan fastna i tarmen."],
     ["notter", "Nötter", "nötter nöt valnöt valnötter cashew hasselnöt pistage jordnöt jordnötter pekannöt paranöt mandel mandlar", "n", "n", "Mycket fett, och hårda skal kan fastna i tarmen. Macadamia och bittermandel är direkt giftiga."],
     ["chips", "Chips och salta snacks", "chips snacks salt ostbågar saltpinnar popcorn", "n", "n", "För mycket salt ger törst och kräkningar, och i stora mängder kramper. Smaksatta sorter innehåller ofta lök."],
-    ["godis", "Godis, glass och kakor", "godis glass kaka kakor kex bulle kanelbulle tårta semla muffins våffla pannkaka marsipan pepparkaka pepparkakor socker sylt sirap marmelad lakrits", "n", "n", "Socker och fett gör ingen nytta. Kontrollera alltid om det finns choklad, russin eller xylitol i."],
+    ["godis", "Godis, glass och kakor", "godis glass kaka kakor kex bulle kanelbulle tårta semla muffins våffla pannkaka marsipan pepparkaka pepparkakor socker sylt sirap marmelad lakrits hallonbåt hallonbåtar gelehallon lösgodis skumgodis kola karamell tablettask", "n", "n", "Socker och fett gör ingen nytta. Kontrollera alltid om det finns choklad, russin eller xylitol i."],
     ["ramat", "Rått kött och råa ägg", "rått råa rå köttfärs färs tartar råbiff färskfoder sushi", "n", "n", "Kan innehålla salmonella och andra bakterier som även du kan bli sjuk av. Vill du ge färskfoder, planera det med veterinären."],
     ["karnor", "Körsbär, plommon och persika", "körsbär plommon persika nektarin aprikos kärna kärnor fruktkärna", "n", "n", "Kärnorna kan fastna i tarmen och är skadliga om de tuggas sönder."],
     ["mjolk", "Mjölk och grädde", "mjölk grädde fil filmjölk gräddfil laktos", "l", "l", "Många får lös mage av laktosen. Vatten är alltid bättre.", "Många vuxna katter får lös mage av laktosen. Vatten är alltid bättre."],
@@ -47,8 +47,8 @@
     ["kattmat", "Kattmat", "kattmat kattfoder", "l", "j", "Inte farligt, men för fett och energirikt för att ges varje dag.", "Precis vad katten ska ha."],
     ["hundmat", "Hundmat", "hundmat hundfoder", "j", "n", "Precis vad hunden ska ha.", "En tugga är inte farlig, men hundmat saknar taurin i den mängd en katt behöver."],
     ["banan", "Banan", "banan", "l", "l", "Några skivor går bra. Banan innehåller mycket socker, så håll det till ibland.", KATTGRONT],
-    ["applen", "Äpple och päron", "äpple äpplen päron äppelmos", "j", "l", "Bra som knaprigt godis. Ta bort kärnhuset först.", KATTGRONT],
-    ["bar", "Blåbär, jordgubbar och hallon", "blåbär jordgubbe jordgubbar hallon bär lingon", "j", "l", "Några bär är ett bra och kalorisnålt godis.", KATTGRONT],
+    ["applen", "Äpple och päron", "äpple äpplen äppel päron äppelmos", "j", "l", "Bra som knaprigt godis. Ta bort kärnhuset först.", KATTGRONT],
+    ["bar", "Blåbär, jordgubbar och hallon", "blåbär jordgubbe jordgubbar hallon bär lingon björnbär hjortron vinbär krusbär smultron", "j", "l", "Några bär är ett bra och kalorisnålt godis.", KATTGRONT],
     ["melon", "Vattenmelon", "melon vattenmelon", "j", "l", "Svalkande på sommaren. Ta bort kärnor och skal.", KATTGRONT],
     ["morot", "Morot", "morot morötter", "j", "l", "Ett av de bästa grönsaksgodisen. Skär i bitar som inte kan fastna i halsen.", KATTGRONT],
     ["gurka", "Gurka", "gurka", "j", "l", "Nästan bara vatten, så den passar när hunden ska gå ner i vikt. Inte inlagd gurka.", KATTGRONT],
@@ -56,7 +56,8 @@
     ["broccoli", "Broccoli", "broccoli blomkål", "l", "l", "Små mängder, helst kokt. Mycket broccoli kan ge ont i magen.", KATTGRONT],
     ["pumpa", "Pumpa och sötpotatis", "pumpa sötpotatis squash zucchini", "j", "l", "Kokt och utan kryddor.", KATTGRONT],
     ["kyckling", "Kokt kyckling", "kyckling höna kalkon kycklingfilé", "j", "j", "Kokt, utan ben, skinn och kryddor.", null, "kyckling"],
-    ["kott", "Kokt nötkött", "nötkött oxfilé biff kött kalv vilt älg", "j", "j", "Genomstekt eller kokt, utan salt, kryddor och lök.", null, "nöt"],
+    ["kott", "Kokt nötkött", "nötkött oxfilé biff kött kalv kalvkött entrecote ryggbiff rostbiff högrev", "j", "j", "Genomstekt eller kokt, utan salt, kryddor och lök.", null, "nöt"],
+    ["viltkott", "Kokt lamm, gris och vilt", "lamm lammkött gris griskött fläskfilé fläskkött vilt viltkött älg älgkött hjort hjortkött rådjur renkött kanin vildsvin", "j", "j", "Magert kött som är genomstekt eller kokt, utan salt, kryddor och ben. Gris och vildsvin får aldrig ges rått."],
     ["fisk", "Kokt fisk", "fisk lax torsk sej räkor räka strömming makrill kolja", "j", "j", "Kokt, utan ben och kryddor.", null, "fisk"],
     ["agg", "Kokt ägg", "ägg äggröra omelett", "j", "j", "Ett kokt ägg ibland är bra protein. Inte rått."],
     ["ris", "Kokt ris", "ris risgryn havregryn havregrynsgröt gröt", "j", "l", "Milt för magen. Koka utan salt.", "Inte farligt, men ger ingen näring en katt behöver.", "spannmål"],
@@ -65,7 +66,9 @@
     ["sallad", "Sallad", "sallad sallat isbergssallad romansallad ruccola", "j", "l", "Mest vatten. Bara bladen, utan dressing och lök.", KATTGRONT, "", ""],
     ["spenat", "Spenat och grönkål", "spenat grönkål mangold", "l", "l", "Små mängder går bra. Mycket oxalsyra i bladen gör att husdjur med njur- eller blåsbesvär ska avstå.", KATTGRONT, "", ""],
     ["kal", "Vitkål och brysselkål", "vitkål rödkål kål brysselkål savoykål surkål", "l", "l", "Lite och helst kokt. Mycket kål ger gaser.", KATTGRONT, "", ""],
-    ["majs", "Majs", "majs majskorn majskolv majskolvar", "l", "l", "Några osaltade korn går bra. Ge aldrig en majskolv: den fastnar lätt i tarmen.", "Några osaltade korn är inte farliga. Aldrig majskolv, den fastnar i tarmen.", "spannmål", ""],
+    ["majs", "Majs", "majs majskorn", "l", "l", "Några osaltade korn går bra. Ge aldrig en majskolv: den fastnar lätt i tarmen.", "Några osaltade korn är inte farliga. Aldrig majskolv, den fastnar i tarmen.", "spannmål", ""],
+    ["majskolv", "Majskolv", "majskolv majskolvar", "a", "a", "Kolven bryts inte ner i magen och fastnar lätt i tarmen. Har husdjuret svalt en bit ringer du veterinären, även om det verkar må bra.", "", "spannmål", ""],
+    ["grontomat", "Gröna tomater", "gröntomat gröntomater", "n", "n", "Omogna tomater, blad och stjälkar innehåller ämnen som kan ge kräkningar och slöhet. Mogen tomat går bra i små bitar.", "", "", ""],
     ["baljvaxter", "Kikärter, linser och kidneybönor", "kikärter kikärtor linser lins kidneybönor sojabönor", "l", "l", "Bara kokta, sköljda och utan lök och kryddor. Råa bönor kan vara giftiga.", KATTGRONT, "", ""],
     ["rotsaker", "Rödbeta, palsternacka och kålrot", "rödbeta rödbetor palsternacka palsternackor kålrot rotselleri rädisa rädisor majrova", "l", "l", "Små bitar, gärna kokta, utan smör och kryddor. Rödbeta kan färga kisset rött.", KATTGRONT, "", ""],
     ["selleri", "Selleri", "selleri blekselleri stjälkselleri", "l", "l", "Skär i små bitar, för de långa trådarna är svåra att svälja.", KATTGRONT, "", ""],
@@ -77,7 +80,8 @@
     ["dadlar", "Dadlar och fikon", "dadel dadlar fikon katrinplommon", "n", "n", "Mycket socker, och kärnan kan fastna i tarmen. Torkad frukt säljs ofta blandad med russin, som är giftigt.", "", "", ""],
     ["kokos", "Kokos", "kokos kokosnöt kokosflingor", "l", "n", "Lite naturellt fruktkött går bra. Fettet kan ge lös mage, och skalet är farligt att svälja.", "Fett som en katt inte behöver. Mycket kan ge lös mage.", "", ""],
     ["smor", "Smör, margarin och matolja", "smör margarin matolja olivolja rapsolja kokosolja ister", "n", "n", "Rent fett. För mycket kan ge ont i magen och inflammation i bukspottkörteln.", "", "", ""],
-    ["tillskott", "Fiskolja och tillskott", "fiskolja laxolja tillskott vitaminer vitamin omega", "l", "l", "Bara tillskott som är gjorda för husdjur, i den mängd som står på förpackningen. I ett helfoder finns redan det som behövs.", "", "", ""],
+    ["fiskolja", "Fiskolja", "fiskolja laxolja torskleverolja krillolja omega", "l", "l", "Bara olja som är gjord för husdjur, i den mängd som står på flaskan. För mycket ger lös mage.", "", "fisk", ""],
+    ["tillskott", "Tillskott och vitaminer", "tillskott kosttillskott vitaminer vitamin", "l", "l", "Bara tillskott som är gjorda för husdjur, i den mängd som står på förpackningen. I ett helfoder finns redan det som behövs.", "", "", ""],
     ["aggskal", "Äggskal", "äggskal", "n", "n", "Vassa bitar som kan skava, och ett helfoder innehåller redan kalk så det räcker.", "", "", ""],
     ["blodpudding", "Blodpudding", "blodpudding palt", "n", "n", "Innehåller mjöl, socker och salt, och ibland lök.", "", "", ""],
     ["rapotatis", "Rå potatis", "råpotatis potatisskal", "n", "n", "Rå och grön potatis innehåller solanin, som är giftigt. Koka den först.", "", "", ""],
@@ -86,11 +90,11 @@
     ["honung", "Honung", "honung", "l", "n", "En liten klick skadar inte en vuxen, frisk hund. Det är nästan bara socker, så det finns ingen anledning att ge det ofta. Aldrig till valpar.", "Nästan bara socker, som en katt inte behöver.", "", ""],
     ["fron", "Solrosfrön och linfrön", "solrosfrö solrosfrön linfrö linfrön pumpafrön chiafrön", "l", "l", "Några få, osaltade och utan skal.", "", "", ""],
     ["lask", "Läsk, saft och juice", "läsk saft juice lemonad", "n", "n", "Bara socker och kolsyra. Lightsorter kan innehålla sötningsmedel, och cola innehåller koffein.", "", "", ""],
-    ["saser", "Soja, senap och buljong", "soja sojasås senap majonnäs majonäs dressing buljong buljongtärning", "n", "n", "Salt och starkt, och buljong innehåller ofta lök. Är det lök i ringer du veterinären.", "", "", ""],
+    ["saser", "Soja, senap och buljong", "soja sojasås saltgurka ättiksgurka smörgåsgurka bostongurka pickles senap majonnäs majonäs dressing buljong buljongtärning", "n", "n", "Salt och starkt, och buljong innehåller ofta lök. Är det lök i ringer du veterinären.", "", "", ""],
     ["djurgodis", "Hundgodis och kattgodis", "hundgodis kattgodis tuggben", "j", "j", "Gjort för husdjur. Välj rätt sort, så stämmer storleken och innehållet. Räkna in godiset i dagsmängden.", "Gjort för husdjur. Välj kattgodis till katten och räkna in det i dagsmängden.", "", ""],
     /* v = växter. Nivån kommer från ASPCA:s listor för hund och katt. */
     ["vaxter", "Blommor och krukväxter", "blomma blommor växt växter krukväxt krukväxter krukblomma", "a", "a", "Många är giftiga och andra helt ofarliga. Sök på växtens namn. Vet du inte vad den heter, så ta en bild och ring veterinären om husdjuret har ätit av den.", "", "", "v"],
-    ["monstera", "Monstera, gullranka och dieffenbachia", "monstera gullranka gullrankor filodendron philodendron epipremnum scindapsus dieffenbachia rosenkalla anthurium flamingoblomma rumskalla calla elefantöra alocasia caladium aglaonema", "a", "a", "Innehåller kristaller som bränner i munnen. Husdjuret dreglar, kräks och får svårt att svälja.", "", "", "v"],
+    ["monstera", "Monstera, gullranka och dieffenbachia", "monstera gullranka gullrankor filodendron philodendron epipremnum scindapsus dieffenbachia rosenkalla anthurium flamingoblomma rumskalla calla elefantöra alocasia caladium aglaonema zamioculcas garderobsblomma", "a", "a", "Innehåller kristaller som bränner i munnen. Husdjuret dreglar, kräks och får svårt att svälja.", "", "", "v"],
     ["fredskalla", "Fredskalla", "fredskalla fredskallor fredslilja spathiphyllum", "a", "a", "Bränner i munnen och ger dregling och kräkningar. Den är ingen äkta lilja, men giftig ändå.", "", "", "v"],
     ["svarmorstunga", "Svärmorstunga", "svärmorstunga svärmorstungor sansevieria", "a", "a", "Kan ge illamående, kräkningar och diarré.", "", "", "v"],
     ["draktrad", "Drakträd och yuccapalm", "drakträd dracaena yucca yuccapalm yuccapalmer palm palmer", "a", "a", "Kan ge kräkningar, ibland med blod, dregling och slöhet. Flera andra palmer är ofarliga.", "", "", "v"],
@@ -113,7 +117,9 @@
     ["murgrona", "Murgröna", "murgröna hedera", "a", "a", "Kan ge kräkningar, ont i magen, dregling och diarré.", "", "", "v"],
     ["lavendel", "Lavendel", "lavendel", "a", "a", "Kan ge illamående, kräkningar och sämre aptit.", "", "", "v"],
     ["riddarsporre", "Riddarsporre", "riddarsporre", "a", "a", "Kan ge muskelsvaghet, kramper och i värsta fall hjärtstillestånd.", "", "", "v"],
-    ["pion", "Pion, klematis, iris och primula", "pion pioner klematis clematis iris primula smörblomma smörblommor funkia", "a", "a", "Kan ge dregling, kräkningar och diarré.", "", "", "v"],
+    ["pion", "Pion, klematis, iris och primula", "pion pioner klematis clematis iris primula smörblomma smörblommor vitsippa vitsippor blåsippa blåsippor gulsippa funkia", "a", "a", "Kan ge dregling, kräkningar och diarré.", "", "", "v"],
+    ["guldregn", "Guldregn", "guldregn", "a", "a", "Hela trädet är giftigt, och fröna i skidorna är värst. Ring veterinären direkt.", "", "", "v"],
+    ["luktart", "Luktärt", "luktärt luktärter", "n", "n", "Uppgifterna går isär om hur giftig den är. Håll den undan, och låt inte husdjuret äta fröna.", "", "", "v"],
     ["buxbom", "Buxbom och liguster", "buxbom liguster", "a", "a", "Kan ge kräkningar och diarré.", "", "", "v"],
     ["tomatplanta", "Tomatplanta och potatisblast", "tomatplanta tomatplantor tomatblad potatisblast", "a", "a", "Blad och stjälkar innehåller solanin. Kan ge dregling, kräkningar, diarré och svaghet.", "", "", "v"],
     ["rabarber", "Rabarber", "rabarber rabarberblad", "a", "a", "Bladen är farligast. De kan skada njurarna och ge skakningar och dregling.", "", "", "v"],
@@ -141,6 +147,7 @@
     ["inkalilja", "Inkalilja (alstroemeria)", "inkalilja inkaliljor alstroemeria alstromeria", "j", "j", "Ingen äkta lilja, och ASPCA räknar den som ofarlig. Den säljs ofta i samma bukett som äkta liljor, så kontrollera hela buketten.", "", "", "v"],
     ["orter", "Basilika, rosmarin och dill", "basilika rosmarin dill koriander citronmeliss", "j", "j", "Står som ofarliga i ASPCA:s listor för både hund och katt.", "", "", "v"],
     /* h = farligt i hemmet och ute */
+    ["lim", "Lim", "lim trälim superlim byggfog fogskum", "a", "a", "En del trälim och monteringslim sväller i magen och blir till en hård klump. Få inte husdjuret att kräkas, och ge varken mat eller vatten innan du har pratat med veterinären.", "", "", "h"],
     ["glykol", "Glykol och kylarvätska", "glykol kylarvätska spolarvätska frostskyddsvätska", "a", "a", "Smakar sött och är livsfarligt även i liten mängd. Njurarna kan ta skada som inte går att bota innan symtomen syns, så ring direkt.", "", "", "h"],
     ["rattgift", "Råttgift och musgift", "råttgift musgift råttbete", "a", "a", "Råttgift kan ge inre blödningar först efter flera dagar. Musgift kan ge kramper inom minuter till timmar. Ta med förpackningen.", "", "", "h"],
     ["snigelgift", "Snigelgift", "snigelgift snigelmedel snigelkorn", "a", "a", "Kan ge skakningar och kramper. Ta med förpackningen, för medlen är olika giftiga.", "", "", "h"],
@@ -168,7 +175,7 @@
   function niv(x, n, i) { return x[8] === "h" && n === "a" ? "Farligt" : (x[8] ? NV : NIV)[n][i]; }
   var SORT = [["", "Mat"], ["v", "Växter"], ["h", "I hemmet"]];
   /* uttryck som betyder något annat än orden var för sig */
-  var FRAS = [[/(äpple|äpplen|äpplet|päron)( \S+){0,1} (kärnor|kärnhus|kärna)/g, "äppelkärnor"], [/(rå|råa|grön|gröna) potatis(ar)?/g, "råpotatis"], [/aloe vera/g, "aloevera"], [/flitig(a)? lisa/g, "petunia"], [/tea ?tree( olja)?/g, "teträolja"], [/fästing(medel|droppar) (för|till) hund(ar)?/g, "permetrin"]];
+  var FRAS = [[/(äpple|äpplen|äpplet|päron)( \S+){0,1} (kärnor|kärnhus|kärna)/g, "äppelkärnor"], [/(rå|råa|grön|gröna) potatis(ar)?/g, "råpotatis"], [/(gröna?|omog(en|na|et)) tomat(er)?/g, "gröntomat"], [/majs kolv(ar)?/g, "majskolv"], [/rött vin/g, "rödvin"], [/vitt vin/g, "vitvin"], [/(ren|renens) kött/g, "renkött"], [/aloe vera/g, "aloevera"], [/flitig(a)? lisa/g, "petunia"], [/tea ?tree( olja)?/g, "teträolja"], [/fästing(medel|droppar) (för|till) hund(ar)?/g, "permetrin"]];
   var mk = { q: "", id: "", sp: "", so: "" };
   function ico(n) { return '<svg class="mk-i" viewBox="0 0 24 24" aria-hidden="true">' + NIV[n][2] + "</svg>"; }
   function norm(s) { return String(s || "").toLowerCase().normalize("NFC").replace(/[^a-zåäöéü\s-]/g, " ").replace(/\s+/g, " ").trim(); }
@@ -177,44 +184,63 @@
     while (i < a.length && j < b.length) { if (a[i] === b[j]) { i++; j++; continue; } if (++f > 1) return false; if (a.length > b.length) i++; else if (b.length > a.length) j++; else { i++; j++; } }
     return f + (a.length - i) + (b.length - j) <= 1;
   }
-  var FYLL = /^(får|kan|min|mitt|hund|hunden|hundar|katt|katten|katter|valp|valpen|äta|äter|ätit|ät|åt|en|ett|och|med|på|i|av|är|det|farligt|giftigt|giftig|för|lite|litet|bit|the|har|ge|jag|som|om|tål|dricka|dricker|druckit|ha|den|han|hon|hen|kattunge|kattungen)$/;
-  function traff(x, ord, hela) {
-    var bra = 0;
+  /* ord som inte är mat. Allt annat som inte finns i listan räknas som okänt, och då säger Matkollen aldrig ja. */
+  var FYLL = new RegExp("^(" + ("får få fått kan kunna min mitt mina din ditt er vår vårt sin sitt hund hunden hundar hundens katt katten katter kattens valp valpen valpar kattunge kattungen kattungar husdjur husdjuret djur djuret äta äter ätit ät åt en ett och eller med på i av är det de dem den denna detta dessa där här farligt farlig farliga giftigt giftig giftiga ofarligt ofarlig skadligt skadlig nyttigt nyttig bra dåligt okej ok för till från om vid lite litet liten lilla små stor stort stora mycket mängd mängder många hur vad vilken vilka när ofta varje dag dagen dagligen kväll kvällen morgon morgonen frukost lunch middag ibland någon något några bit bitar biten skiva skivor klyfta klyftor bitvis tesked matsked gram kilo burk paket påse portion the har haft ha ge ger gett jag vi man ni du mig oss som så att men inte utan bara tål tåla dricka dricker druckit drack smaka smakar smakat testa prova provat slicka slickat slicka svälja svalt svalde tugga tuggat tuggar råkade råkat stoppade tog tagit kolla nyss precis nu idag igår sen sedan också även alltså kanske gärna vill vilja borde ska skulle bli blir vara var varit han hon hen hans hennes deras kokt kokta kokad kokade stekt stekta grillad grillade ugnsbakad bakad rostad rostade ångad ångkokt färsk färska färskt fryst frysta tinad torkad torkade torkat mogen mogna moget skalad skalade hackad hackade riven rivet mosad mosade finhackad naturell naturella naturligt osaltad osaltade osaltat okryddad okryddade okryddat saltad saltat salta kryddad kryddat varm varma varmt kall kalla kallt vanlig vanliga vanligt ekologisk ekologiska svensk svenska hel hela helt halv halva mager magert magra fet fett tillagad genomstekt kärnfri kärnfria benfri benfritt hans hemma hemgjord mat maten sort sorts typ blad blomma gammal gamla ny extra in upp ur ner under efter före innan godis").split(" ").filter(function (o, i, a) { return a.indexOf(o) === i && !/^(fett|salt|salta|blomma|godis)$/.test(o); }).join("|") + "|[a-zåäöéü]{4,}fri(tt|a)?)$");
+  var BOJ = /^(e?n|e?t|e?r|ar|or|s|a|e|na|erna|arna|orna|ens|ets|ars|ers|ors|ns|ts)$/, BIT = /(bit|bitar|biten|skiva|skivor|klyfta|klyftor|filé|filéer|bröst|mos|puré)$/;
+  function lika(o, k) { return o === k || (k.length > 1 && o.indexOf(k) === 0 && BOJ.test(o.slice(k.length))); }
+  /* 5 samma ord, 4.5 böjt, 4 sista ledet i en sammansättning ("köttben" är ett ben, inte kött), 3 innehåller något farligt, 1.5 början på ett ord, 1 stavfel */
+  function traff(x, ord, hela, sp) {
+    var bra = 0, kort2 = ord.replace(BIT, ""), farlig = ORD[art(x, sp)] === 0;
     x[2].split(" ").forEach(function (k) {
+      var i = ord.lastIndexOf(k);
       if (k === ord) bra = Math.max(bra, 5);
-      else if (!hela && ord.length > 1 && k.indexOf(ord) === 0) bra = Math.max(bra, 3.5);
-      else if (k.length > 3 && ord.indexOf(k) === 0 && ord.length - k.length <= 3) bra = Math.max(bra, 4);
-      else if (k.length > 2 && ORD[x[3]] === 0 && ord.length > k.length && ord.indexOf(k) >= 0 && (k.length > 4 || /lök$/.test(ord))) bra = Math.max(bra, 3);
-      else if (ord.length > 4 && k.length > 4 && nara(ord, k)) bra = Math.max(bra, 2);
+      else if (lika(ord, k) || (kort2.length > 2 && kort2 !== ord && lika(kort2, k))) bra = Math.max(bra, 4.5);
+      else if (k.length > 2 && i > 2 && !/^(bär|ägg|vilt|ris|ost)$/.test(k) && (i + k.length === ord.length || BOJ.test(ord.slice(i + k.length)))) bra = Math.max(bra, 4);
+      else if (farlig && i >= 0 && (k.length > 4 || k === "lök" || k === "kakao")) bra = Math.max(bra, 3);
+      else if (!hela && ord.length > 1 && k.indexOf(ord) === 0) bra = Math.max(bra, 1.5);
+      else if (ord.length > 4 && k.length > 4 && nara(ord, k)) bra = Math.max(bra, 1);
     });
     return bra;
   }
-  /* Alla livsmedel som nämns i frågan, det farligaste först. */
+  /* Alla livsmedel som nämns i frågan, det farligaste först. ut.ok är orden som inte finns i listan, ut.gissa betyder att inget ord stämde helt. */
   function sok(q, sp, hela) {
-    var ut = [], pg = {}, i = sp === "katt" ? 4 : 3;
-    FRAS.reduce(function (s, f) { return s.replace(f[0], f[1]); }, norm(q)).split(/[\s-]+/).filter(function (o) { return o && !FYLL.test(o); }).forEach(function (o) {
-      var l = L.map(function (x) { return [x, traff(x, o, hela)]; }).filter(function (r) { return r[1]; }), topp = Math.max.apply(0, l.map(function (r) { return r[1]; }).concat(0));
-      l.forEach(function (r) { pg[r[0][0]] = Math.max(pg[r[0][0]] || 0, r[1]); if ((topp < 5 || r[1] === 5 || (ORD[r[0][i]] === 0 && r[1] === 4)) && ut.indexOf(r[0]) < 0) ut.push(r[0]); });
+    var ut = [], pg = {}, i = sp === "katt" ? 4 : 3, s = FRAS.reduce(function (s, f) { return s.replace(f[0], f[1]); }, norm(q)).replace(/(^| )utan [a-zåäöéü-]+( (och|eller) [a-zåäöéü-]+)*/g, " "), max = 0; ut.ok = [];
+    s.split(/[\s-]+/).filter(function (o) { return o && (!FYLL.test(o) || /^sockerfri/.test(o)); }).forEach(function (o) {
+      var l = L.map(function (x) { return [x, traff(x, o, hela, sp)]; }).filter(function (r) { return r[1]; }), topp = Math.max.apply(0, l.map(function (r) { return r[1]; }).concat(0));
+      if (topp < 3) { if (o.length > 1) ut.ok.push(o); } if (topp > max) max = topp;
+      l.forEach(function (r) { pg[r[0][0]] = Math.max(pg[r[0][0]] || 0, r[1]); if ((r[1] === topp || topp < 3 || (topp < 4.5 && ORD[r[0][i]] === 0 && r[1] >= 3)) && ut.indexOf(r[0]) < 0) ut.push(r[0]); });
     });
-    return ut.sort(function (a, b) { return ORD[a[i]] - ORD[b[i]] || pg[b[0]] - pg[a[0]]; });
+    if (max >= 3) for (var j = ut.length - 1; j >= 0; j--) if (pg[ut[j][0]] < 3) ut.splice(j, 1);
+    ut.sort(function (a, b) { return ORD[a[i]] - ORD[b[i]] || pg[b[0]] - pg[a[0]]; }); ut.gissa = ut.length > 0 && max < 3; if (ut.gissa) ut.sort(function (a, b) { return pg[b[0]] - pg[a[0]]; });
+    return ut;
+  }
+  /* svaret som Matkollen, startsidan och Nosa delar */
+  function bedom(q, c, hela) {
+    var l = sok(q, c.species, hela), x = l[0], n = x && art(x, c.species), al = x && allergi(x, c, q), okand = x && !l.gissa && l.ok.length && ORD[n] > 1;
+    return { l: l, x: x, n: n, al: al && n !== "a" ? al : "", nn: al && ORD[n] > 1 ? "n" : n, ok: l.ok, okand: !!okand, gissa: l.gissa };
   }
   function art(x, sp) { return x[sp === "katt" ? 4 : 3]; }
   function txt(x, sp) { return sp === "katt" && x[6] ? x[6] : x[5]; }
   function djur() { var c = T.cur(); if (mk.act !== c.id) { mk.act = c.id; mk.sp = ""; } return mk.sp && mk.sp !== c.species ? T.petFor(mk.sp) : c; }
-  function allergi(x, c) { return x[7] && (c.allergy || []).indexOf(x[7]) >= 0; }
+  /* antingen det raden säger, eller det som står i frågan ("kycklinglever") */
+  function allergi(x, c, q) { var a = c.allergy || []; if (x[7] && a.indexOf(x[7]) >= 0) return x[7]; if (x[8] || !q) return ""; var t = rensa(norm(q)); return a.filter(function (y) { return TAL[y] && TAL[y][0].test(t); })[0] || ""; }
   function akut(c, x) {
     var k = c.care || {}, tel = !c.ex && k.vetTel ? String(k.vetTel).replace(/[^\d+]/g, "") : "";
     return '<div class="mk-akut"><b>Har ' + esc(c.name) + (x[8] === "v" ? " ätit av växten" : x[8] === "h" ? " fått i sig det" : " redan ätit det") + '? Gör så här nu</b><ol><li>Ring veterinären eller närmaste djursjukhus. Vänta inte på symtom.</li><li>Berätta vad ' + esc(c.name) + " har ätit, hur mycket och när." + (c.ex ? "" : " Säg att " + esc(c.name) + " väger <b>" + String(c.weight).replace(".", ",") + " kg</b>.") + '</li><li>Försök inte framkalla kräkning hemma. Det kan göra skadan värre.</li></ol><div class="acts">' +
       (tel ? '<a class="btn pri" href="tel:' + esc(tel) + '">Ring ' + esc(k.vet || "veterinären") + "</a>" : c.ex ? "" : '<a class="btn ghost" href="#omsorg">Spara veterinärens nummer</a>') + "</div></div>";
   }
-  function kort(x, c) {
-    var sp = c.species, n = art(x, sp), al = allergi(x, c) && n !== "a", nn = al && ORD[n] > 1 ? "n" : n;
+  function kort(x, c, q) {
+    var sp = c.species, n = art(x, sp), av = allergi(x, c, q), al = av && n !== "a", nn = al && ORD[n] > 1 ? "n" : n;
     return '<article class="mk-kort mk-' + nn + '"><header>' + ico(nn) + "<div><small>" + esc(x[1]) + "</small><h2>" + (al && nn !== n ? "Inte till " + esc(c.name) : niv(x, nn, 0)) + "</h2></div></header>" +
-      (al ? '<p class="mk-al"><b>' + esc(c.name) + " tål inte " + esc(x[7]) + "</b> enligt Djurpasset.</p>" : "") + "<p>" + esc(txt(x, sp)) + "</p>" + (nn === "a" ? akut(c, x) : !x[8] && (nn === "l" || nn === "j") ? '<p class="note">Allt extra ska rymmas i dagsmängden, högst en tiondel. <a href="#omsorg/vikt">Räkna ut dagsmängden</a></p>' : "") + "</article>";
+      (al ? '<p class="mk-al"><b>' + esc(c.name) + " tål inte " + esc(av) + "</b> enligt Djurpasset.</p>" : "") + "<p>" + esc(txt(x, sp)) + "</p>" + (nn === "a" ? akut(c, x) : !x[8] && (nn === "l" || nn === "j") ? '<p class="note">Allt extra ska rymmas i dagsmängden, högst en tiondel. <a href="#omsorg/vikt">Räkna ut dagsmängden</a></p>' : "") + "</article>";
   }
   function svar() {
     var c = djur(), sp = c.species, q = mk.q.trim(), l = mk.id ? L.filter(function (x) { return x[0] === mk.id; }) : q.length > 1 ? sok(q, sp) : [];
-    if (l.length) return kort(l[0], c) + (l.length > 1 ? '<div class="mk-mer"><span class="note">Fler träffar</span>' + l.slice(1, 7).map(function (x) { return rad(x, sp); }).join("") + "</div>" : "");
+    if (l.gissa) return '<article class="mk-kort mk-0"><h2>Menar du något av de här?</h2><div class="mk-mer">' + l.slice(0, 7).map(function (x) { return rad(x, sp); }).join("") + "</div></article>";
+    var ok = l.ok && l.ok.length ? "”" + l.ok.slice(0, 3).map(esc).join("”, ”") + "”" : "";
+    /* finns något i rätten som vi inte känner till blir svaret aldrig ja */
+    if (l.length && ok && ORD[art(l[0], sp)] > 1) return '<article class="mk-kort mk-0"><h2>' + ok + ' finns inte i listan.</h2><p>Resten går bra var för sig, men ge inte rätten förrän du vet vad som är i den. Lök, vitlök och russin göms ofta i sås och röror.</p><div class="mk-mer">' + l.slice(0, 7).map(function (x) { return rad(x, sp); }).join("") + '</div><div class="acts"><button class="btn pri" data-act="mkNosa">Fråga Nosa</button></div></article>';
+    if (l.length) return kort(l[0], c, mk.id ? "" : q) + (ok ? '<p class="note mk-ok">' + ok + " finns inte i listan.</p>" : "") + (l.length > 1 ? '<div class="mk-mer"><span class="note">Fler träffar</span>' + l.slice(1, 7).map(function (x) { return rad(x, sp); }).join("") + "</div>" : "");
     if (q.length > 1) return '<article class="mk-kort mk-0"><h2>”' + esc(q) + '” finns inte i listan.</h2><p>Ge det inte förrän du vet. Har ' + esc(c.name) + ' redan ätit det och mår dåligt ringer du veterinären direkt.</p><div class="acts"><button class="btn pri" data-act="mkNosa">Fråga Nosa</button></div></article>';
     return "";
   }
@@ -246,16 +272,23 @@
 
   /* Till Nosa: svaret på "får hunden äta X?" ur samma lista. */
   T.matkoll = function (q, sp) {
-    var l = sok(q, sp, true); if (!l.length) return null;
-    var x = l[0], n = art(x, sp), c = T.petFor(sp), vem = sp === "katt" ? "katter" : "hundar", al = allergi(x, c);
-    return { a: n === "a", t: (x[8] ? x[1] + ": " + { a: (x[8] === "v" ? "giftigt" : "farligt") + " för " + vem + ".", n: "håll det undan från " + vem + ".", l: "lite går bra för " + vem + ".", j: "ofarligt för " + vem + "." }[n] : x[1] + " till " + vem + ": " + { a: "Nej, det är farligt.", n: "Nej, ge inte det.", l: "Ja, lite går bra.", j: "Ja, det går bra." }[n]) + " " + txt(x, sp) + (al ? " " + c.name + " tål inte " + x[7] + " enligt Djurpasset." : "") + (n === "a" ? " Har det redan hänt: ring veterinären eller djursjukhuset direkt, vänta inte på symtom." : "") };
+    var c = T.petFor(sp), b = bedom(q, c, true); if (!b.l.length) return null;
+    var x = b.x, n = b.n, vem = sp === "katt" ? "katter" : "hundar", al = b.al, qn = " " + norm(q) + " ";
+    /* "fisk med pesto": bara det som står som tillbehör räknas som okänt här, för en fråga i en chatt har många andra ord */
+    var med = b.ok.filter(function (o) { return qn.indexOf(" med " + o + " ") >= 0 || new RegExp(" (med|och|,) [a-zåäöéü]+ och " + o + " $").test(qn); });
+    if (med.length && ORD[n] > 1) return { a: false, t: "Jag känner inte till ”" + med.join("”, ”") + "”, så ge det inte förrän du vet vad som är i. " + x[1] + " för sig " + (n === "j" ? "går bra" : "går bra i liten mängd") + " till " + vem + "." + (al ? " Men " + c.name + " tål inte " + al + " enligt Djurpasset." : "") };
+    if (b.gissa && ORD[n] > 0) return { a: false, t: "Menar du " + x[1].charAt(0).toLowerCase() + x[1].slice(1) + "? Då är svaret: " + { n: "ge inte det.", l: "lite går bra.", j: "ja, det går bra." }[n] + " " + txt(x, sp) };
+    if (al && ORD[n] > 1) return { a: false, t: x[1] + " till " + c.name + ": Nej. " + c.name + " tål inte " + al + " enligt Djurpasset." };
+    return { a: n === "a", t: (x[8] ? x[1] + ": " + { a: (x[8] === "v" ? "giftigt" : "farligt") + " för " + vem + ".", n: "håll det undan från " + vem + ".", l: "lite går bra för " + vem + ".", j: "ofarligt för " + vem + "." }[n] : x[1] + " till " + vem + ": " + { a: "Nej, det är farligt.", n: "Nej, ge inte det.", l: "Ja, lite går bra.", j: "Ja, det går bra." }[n]) + " " + txt(x, sp) + (al ? " " + c.name + " tål inte " + al + " enligt Djurpasset." : "") + (n === "a" ? " Har det redan hänt: ring veterinären eller djursjukhuset direkt, vänta inte på symtom." : "") };
   };
   T.matkollKort = function () { return '<a class="mk-kn" href="#matkollen"><span class="mk-kn-i" aria-hidden="true">' + ico("j") + ico("a") + "</span><span><b>Får " + esc(T.cur().name) + " äta det?</b><small>Sök bland " + L.length + ' livsmedel, växter och annat i hemmet.</small></span></a><a class="mk-kn mk-kn2" href="#matkollen/innehall"><span class="mk-kn-i" aria-hidden="true"><svg class="mk-i" viewBox="0 0 24 24"><path d="M7 4h10v16H7zM10 8.5h4M10 12h4M10 15.5h2.5"/></svg></span><span><b>Passar maten ' + esc(T.cur().name) + "?</b><small>Klistra in innehållet från foderpåsen, så markeras det som inte passar.</small></span></a>"; };
   /* kort svar på startsidan; samma fråga ligger kvar när kunden öppnar Matkollen */
   T.matkollSnabb = function (q) {
-    var c = djur(), l = sok(q, c.species); mk.q = q; mk.id = "";
+    var c = djur(), b = bedom(q, c), l = b.l; mk.q = q; mk.id = "";
+    if (b.gissa) return '<div class="vd-s mk-0"><div><b>Menar du</b><div class="chips">' + l.slice(0, 4).map(function (x) { return '<button type="button" class="chip" data-act="vdPop" data-v="' + esc(x[2].split(" ")[0]) + '">' + esc(x[1]) + "</button>"; }).join("") + "</div></div></div>";
+    if (b.okand) return '<div class="vd-s mk-0"><div><b>”' + esc(b.ok[0]) + '” finns inte i listan.</b><p>Ge det inte förrän du vet vad som är i. <a href="#nosa" data-act="mkNosa">Fråga Nosa</a></p></div></div>';
     if (!l.length) return '<div class="vd-s mk-0"><div><b>”' + esc(q.trim()) + '” finns inte i listan.</b><p>Ge det inte förrän du vet. <a href="#nosa" data-act="mkNosa">Fråga Nosa</a></p></div></div>';
-    var x = l[0], n = art(x, c.species), al = allergi(x, c) && n !== "a", nn = al && ORD[n] > 1 ? "n" : n;
+    var x = b.x, n = b.n, al = b.al, nn = b.nn;
     return '<div class="vd-s mk-' + nn + '">' + ico(nn) + "<div><b>" + esc(x[1]) + ": " + (nn === "a" ? (x[8] === "v" ? "giftigt" : "farligt") : al && nn !== n ? "inte till " + esc(c.name) : niv(x, nn, 0).charAt(0).toLowerCase() + niv(x, nn, 0).slice(1)) + "</b><p>" + esc(txt(x, c.species)) + (nn === "a" ? " Har det redan hänt ringer du veterinären direkt." : "") + "</p></div></div>";
   };
   T.matkollL = L;
@@ -265,37 +298,40 @@
      [id, sort, nivå, hund, katt, uttryck, text]. sort: fara = ge inte, tal = det husdjuret inte tål, dolt = kan innehålla det, obs = bra att veta.
      Uttrycken prövas på en ingrediens i taget, så att "jordnöt" inte blir nöt och "spannmålsfri" inte blir spannmål. */
   var FARA = [
-    ["xylitol", /xylitol|björksocker|birkesukker|\be ?967\b/, "sänker blodsockret snabbt och är livsfarligt för hundar även i små mängder."],
-    ["lok", /lök(?!s?fri)|\blök|løk|\bløg|hvidløg|onion|garlic|\bleek\b|chives/, "skadar de röda blodkropparna. Pulver är starkare än färsk lök."],
-    ["druvor", /russin|vindruv|druvextrakt|druvkärn|korint|raisin|\bgrape|rosin/, "kan ge njurskador, och ingen säker mängd är känd."],
-    ["choklad", /choklad|kakao|cocoa|chocolate|sjokolade/, "innehåller teobromin, som påverkar hjärtat."],
-    ["koffein", /koffein|kaffe|guarana|caffeine|coffee/, "verkar på hjärtat på samma sätt som choklad."],
+    ["xylitol", /xylit|björksocker|birkesukker|birkenzucker|(?:^|[^a-z0-9])e[ -]?967(?![0-9])/, "sänker blodsockret snabbt och är livsfarligt för hundar även i små mängder."],
+    ["lok", /lök(?!s?fri)|schalott|\bpurjo|løk|\bløg|hvidløg|onion|garlic|\bleeks?\b|chives|shallot|allium|zwiebel|knoblauch|sipuli|\bporree/, "skadar de röda blodkropparna. Pulver är starkare än färsk lök."],
+    ["druvor", /russin|vindruv|druvextrakt|druvkärn|korint|raisin|\bgrapes?(?!fr)|(?:^|[^y])rosin|rosine|weintraube|sultan/, "kan ge njurskador, och ingen säker mängd är känd."],
+    ["choklad", /choklad|kakao|cocoa|\bcacao|chocolate|s[jc]h?okolade|suklaa|teobromin|theobromin/, "innehåller teobromin, som påverkar hjärtat."],
+    ["koffein", /koffein|kaffe|guarana|caffeine|coffee|\bmatcha|grönt te\b|green tea/, "verkar på hjärtat på samma sätt som choklad."],
     ["macadamia", /macadamia|bittermandel/, "är giftigt redan i små mängder."],
     ["alkohol", /\balkohol|\betanol|\bethanol|\bjäsdeg/, "ska inte finnas i mat till husdjur."]
   ];
-  var KATTFARA = [["propylenglykol", /propylenglykol|propylene ?glycol|\be ?1520\b/, "skadar kattens röda blodkroppar."]];
+  var KATTFARA = [["propylenglykol", /propylenglykol|propylene ?glycol|(?:^|[^a-z0-9])e[ -]?1520(?![0-9])/, "skadar kattens röda blodkroppar."]];
   var OBS = [
     [/\bsocker|\bsirap|karamell|glukos|\bsukker|\bsugar|syrup|sackaros|dextros/, "Socker gör ingen nytta och sliter på tänderna."],
     [/(?:hassel|val|pecan|cashew|pistage)nöt|\bnötter|peanut|jordnöt|mandel/, "Nötter är feta. Kontrollera att de är osaltade och aldrig macadamia."],
     [/avokado|avocado/, "Avokado är omdiskuterat. Fråga veterinären om husdjuret har känslig mage."]
   ];
   /* vad varje allergi heter på påsen, och samlingsnamn som kan dölja den */
+  var VAGT = "animalisk|djurprotein|animal(?:iskt)? protein|\\bkött\\b|\\bköttfärs|köttmjöl|köttprotein|\\bbuljong|\\bmeat|hydrolyserat (?:animal|protein|lever)|\\blever\\b|\\binälvor";
   var TAL = {
-    "kyckling": [/kyckling|\bhöns|\bhöna|\btupp|fjäderfä|fjærkre|kylling|chicken|poultry|broiler/, /kalkon|\banka|\bfågel|animalisk|\bkött och|köttmjöl|\bbuljong|turkey|\bduck\b|meat and animal|hydrolyserat (?:animal|protein|lever)/],
-    "nöt": [/\bnöt(?:kött|kreatur|talg|lever|lung|hjärt|fett|protein|buljong|mage|våm|skinn|hud|ben|färs|njur|köttmjöl|)(?![a-zåäö]*ter)|\box(?:e|en|kött|filé|hud|svans|lever|märg)?(?![a-zåäöé])|\bkalv|\bbiff|\btalg|\bbeef|bovin|\bveal|\bokse|storfe|\brind/, /animalisk|\bkött och|köttmjöl|gelatin|\bbuljong|\bmjölk|vassle|\bost\b|ostpulver|kasein|meat and animal|\bmilk|\bwhey/],
-    "fisk": [/fisk|\blax|torsk|\bsej\b|sill\b|\bsill|strömming|makrill|ansjovis|öring|sardin|vitling|\bfish|salmon|\btuna|herring|\blaks|\bcod\b/, /animalisk|omega.?3|marin|\bkrill|räk|skaldjur|\balgolja/],
-    "spannmål": [/spannmål|\bvete|vete(?:mjöl|kli|gluten|stärkelse|)\b|\bkorn(?!blom)|(?:hel|full)korn|\bråg|\bhavre|\bmajs|\bris(?:gryn|mjöl|protein|kli|stärkelse|)\b|(?:bryggeri?|bruten|bryggar)ris\b|\bspelt|\bdinkel|\bhirs|\bdurra|sorghum|\bmalt|\bwheat|\bbarley|\boats?\b|\brye\b|\bcorn\b|\bmaize|\brice\b|\bcereal|\bhvede|\bhvete|\bbyg\b|\bbygg/, /\bstärkelse|\bmjöl\b|vegetabilisk|\bbageri|\bgluten|växtprotein/]
+    "kyckling": [/kyckling|\bhöns|\bhöna|\btupp|fjäderfä|fjærkre|kylling|chicken|poultry|broiler|geflügel|huhn|hähnchen/, new RegExp("kalkon|\\banka\\b|ankkött|\\bgås|fågel|turkey|\\bduck\\b|" + VAGT)],
+    "nöt": [/\bnöt(?:kött|kreatur|talg|lever|lung|hjärt|fett|protein|buljong|mage|våm|skinn|hud|ben|färs|njur|köttmjöl|)(?![a-zåäö]*ter)|\box(?:e|en|kött|filé|hud|svans|lever|märg)?(?![a-zåäöé])|\bkalv|biff|entrecote|entrecôte|högrev|\btalg|\bbeef|bovin|\bveal|\bokse|storfe|\brind/, new RegExp("gelatin|mjölk|vassle|\\bost\\b|ostpulver|kasein|\\bgrädde|yoghurt|kvarg|laktos|\\bmilk|\\bwhey|cheese|casein|" + VAGT)],
+    "fisk": [/fisk|\blax|torsk|\bsej\b|sill\b|\bsill|strömming|makrill|ansjovis|öring|sardin|vitling|\bkolja|gädda|\babborre|\bgös\b|\btunga\b|bergtunga|flundra|rödspätta|\bspätta|\bsik\b|\blodda|röding|regnbåge|tilapia|pangasius|\bhoki\b|kummel|\bål\b|\blubb|havskatt|menhaden|\btrout|haddock|pollock|mackerel|anchov|sardine|\bfish|salmon|\btuna|herring|\blaks|\bcod\b/, /animalisk|djurprotein|omega.?3|marin|\bkrill|räk|skaldjur|musslor|\balgolja|meat and animal/],
+    "spannmål": [/spannmål|\bvete|vete(?:mjöl|kli|gluten|stärkelse|)\b|bulgur|couscous|semolina|mannagryn|\bpasta|makaron|nudlar|\bbröd|ströbröd|skorp|kamut|triticale|\bteff\b|havregryn|havremjöl|müsli|(?:jasmin|basmati|full|brun|vit)ris\b|risflingor|riskak|\bkorn(?!blom)|(?:hel|full)korn|\bråg|\bhavre|\bmajs|\bris(?:gryn|mjöl|protein|kli|stärkelse|)\b|(?:bryggeri?|bruten|bryggar)ris\b|\bspelt|\bdinkel|\bhirs|\bdurra|sorghum|\bmalt|\bwheat|\bbarley|\boats?\b|\brye\b|\bcorn\b|\bmaize|\brice\b|\bcereal|\bhvede|\bhvete|\bbyg\b|\bbygg/, /\bstärkelse|\bmjöl\b|vegetabilisk|\bbageri|\bgluten|växtprotein/]
   };
-  function delar(s) { return String(s || "").replace(/\s+/g, " ").split(/([,;•·\n()[\]]|\.(?=\s|$)|:\s)/); }
+  function delar(s) { return String(s || "").replace(/(\d),(?=\d)/g, "$1\uE000").replace(/\s+/g, " ").split(/([,;•·\n()[\]]|\.(?=\s|$)|:\s)/).map(function (d) { return d && d.replace(/\uE000/g, ","); }); }
+  /* bara det som står efter "utan" eller "fri från" tas bort, så att "kyckling utan tillsatser" fortfarande är kyckling */
+  function rensa(t) { return t.replace(/bovete(?:mjöl|kli|gryn)?|grapefru[ki]t/g, " ").replace(/(?:^|[\s(])(?:utan|fri(?:tt|a)? från|helt utan|free (?:from|of)|without|no|inga?|inget)\s+(?:(?!\bmen\b|\binnehåller\b|\bmed\b).)*/g, " ").replace(/[a-zåäöéæø]+[ -]?(?:fri(?:tt|a)?|free)(?![a-zåäö])/g, " "); }
   function utan(d) { return /fri(?:tt|a)?\s*$|\bfri(?:tt)? från|\butan\b|\bno\b|\bfree\b|\binga?\b/.test(d); }
   function innehall(s, c) {
     var ut = { d: [], fara: [], tal: [], dolt: [], obs: [], n: 0, forst: "" }, al = (c.allergy || []).filter(function (a) { return TAL[a]; }), sett = {};
     function lagg(l, o) { var k = l + o.t + (o.a || o.id || ""); if (!sett[k]) { sett[k] = 1; ut[l].push(o); } }
     delar(s).forEach(function (d) {
       if (!d) return; var t = d.toLowerCase().normalize("NFC"), ren = d.trim().replace(/\s*\d+([.,]\d+)?\s*%/, "").replace(/^[-–*\s]+|[-–*\s]+$/g, ""), k = "";
-      if (!/[a-zåäöéæø]{2}/.test(t)) { ut.d.push([d, ""]); return; }
-      if (!/^(innehåll|ingredienser|ingredients|sammansättning|composition|innehållsförteckning)\s*$/.test(t.trim())) { ut.n++; if (!ut.forst && !utan(t)) ut.forst = ren; }
-      if (!utan(t)) {
+      if (!/[a-zåäöéæø]{2}|e[ -]?\d{3}/.test(t)) { ut.d.push([d, ""]); return; }
+      if (!/^(innehåll|ingredienser|ingredients|sammansättning|composition|innehållsförteckning)\s*$/.test(t.trim())) { ut.n++; if (!ut.forst && !utan(t) && !/^\s*e[ -]?\d{3}/.test(t)) ut.forst = ren; }
+      t = rensa(t); if (/[a-zåäöéæø]{2}|e[ -]?\d{3}/.test(t)) {
         FARA.concat(c.species === "katt" ? KATTFARA : []).forEach(function (f) { if (f[1].test(t)) { k = "a"; lagg("fara", { t: ren, id: f[0], x: f[2] }); } });
         al.forEach(function (a) { if (TAL[a][0].test(t)) { k = k || "t"; lagg("tal", { t: ren, a: a }); } });
         if (!k) al.forEach(function (a) { if (TAL[a][1].test(t)) { k = "d"; lagg("dolt", { t: ren, a: a }); } });
@@ -305,7 +341,7 @@
     });
     ut.niva = ut.fara.length ? "a" : ut.tal.length ? "n" : ut.dolt.length ? "l" : ut.n > 1 ? "j" : ""; return ut;
   }
-  T.innehall = innehall;
+  T.innehall = innehall; T.utanOrd = rensa;
   var EXEMPEL = { hund: "Färsk kyckling 26 %, ris, majs, kycklingfett, kött och animaliska biprodukter, betmassa, laxolja 1 %, mineraler, vitlökspulver", katt: "Lax 30 %, animaliskt protein, majsgluten, kycklingfett, ärtor, betmassa, jäst, mineraler, taurin" };
   function stor(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
   function uppr(l) { return l.length < 2 ? l.join("") : l.slice(0, -1).join(", ") + " och " + l[l.length - 1]; }
@@ -456,7 +492,13 @@
   }
   var NORM = [-2, -2, 1, 6, 11, 16, 18, 17, 12, 7, 3, 0];
   function egetVader() { var o = S.ort || { la: 59.33, lo: 18.07 }; if (pk.t == null) pk.t = NORM[new Date().getMonth()]; return { ts: Date.now(), t: pk.t, v: pk.v, by: pk.v * 1.5, n: pk.n, a: 0, k: pk.n === "r" ? 19 : pk.n === "s" ? 26 : 4, m: pk.m == null ? solhojd(o.la, o.lo, Date.now()) < -3 : pk.m }; }
-  function harData() { return !pk.egen && S.ort && pk.d && pk.ort === S.ort.n + S.ort.la; }
+  /* står sidan öppen länge försvinner timmarna som har varit, så att "just nu" alltid är nu */
+  function farsk() {
+    if (!pk.d) return; var g = Date.now() - 36e5, n = pk.d.filter(function (x) { return x.ts > g; }), bort = pk.d.length - n.length; if (!bort) return;
+    pk.d = n.length > 6 ? n : null; pk.h = Math.max(0, pk.h - bort);
+  }
+  function iOrt(n) { return /^där du är$/i.test(n) ? "där du är" : "i " + n; }
+  function harData() { farsk(); return !pk.egen && S.ort && pk.d && pk.ort === S.ort.n + S.ort.la; }
   function nuVader() { return harData() ? pk.d[Math.min(pk.h, pk.d.length - 1)] : egetVader(); }
   function bast(c) { /* skönaste timmen mellan sex och tio det närmaste dygnet */
     if (!harData()) return -1; var b = -1, bp = 1e9;
@@ -480,7 +522,7 @@
   /* ---------- sidan ---------- */
   function svar(c) {
     var w = nuVader(), d = dom(c, w), pl = plagg(c, d), o = S.ort, hd = harData(), n = esc(c.name);
-    return '<article class="pk-kort n' + d.n + (d.typ === "varm" ? " varm" : "") + '"><div class="pk-txt"><p class="pk-vad"><span class="pk-ic">' + ico(w) + "</span><b>" + gr(w.t) + "</b><span>" + (hd ? esc(ORD[w.k] || "") + " i " + esc(o.n) + ", " + (pk.h ? (dag(w.ts) === dag(Date.now()) ? "i dag kl. " : "i morgon kl. ") + kl(w.ts) : "just nu") : pk.rort || pk.egen ? "Inställt av dig" : "Vanligt i " + T.D.MONTHS[new Date().getMonth()].toLowerCase() + ". Välj ort för dagens väder.") + "</span></p><h2>" + esc(rubrik(c, d)) + "</h2><p>" + varfor(c, d) + "</p>" +
+    return '<article class="pk-kort n' + d.n + (d.typ === "varm" ? " varm" : "") + '"><div class="pk-txt"><p class="pk-vad"><span class="pk-ic">' + ico(w) + "</span><b>" + gr(w.t) + "</b><span>" + (hd ? esc(ORD[w.k] || "") + " " + esc(iOrt(o.n)) + ", " + (pk.h ? (dag(w.ts) === dag(Date.now()) ? "i dag kl. " : "i morgon kl. ") + kl(w.ts) : "just nu") : pk.rort || pk.egen ? "Inställt av dig" : "Vanligt i " + T.D.MONTHS[new Date().getMonth()].toLowerCase() + ". Välj ort för dagens väder.") + "</span></p><h2>" + esc(rubrik(c, d)) + "</h2><p>" + varfor(c, d) + "</p>" +
       '<ul class="pk-rad">' + rad(c, d, hd ? solTxt(o, w.ts) : "").map(function (x) { return "<li><span>" + x + "</span></li>"; }).join("") + "</ul></div>" + scen(c, d, pl) + "</article>" +
       (pl.length ? '<section class="pk-pl" aria-label="Till promenaden"><h3>' + (c.species === "katt" ? "Till " + n : "Ta med i dag") + '</h3><div class="pk-pg">' + pl.map(function (q) { return '<a class="pk-p" href="#p-' + q.p.id + '"><span class="pk-pi">' + (T.cut(q.p, 0) ? '<img src="' + T.cut(q.p, 0) + '" alt="" loading="lazy">' : T.thumb(q.p)) + "</span><span><b>" + esc(q.p.n) + "</b><small>" + (q.har ? "Du har den redan" : T.pris(q.p) + (q.s && q.p.sizes ? " · storlek " + esc(q.s) : "")) + "</small></span></a>"; }).join("") + "</div></section>" : "");
   }
@@ -501,7 +543,7 @@
   }
   function kropp(c) {
     var visaEget = pk.egen || pk.fel, laddar = S.ort && !pk.egen && !harData() && !pk.fel;
-    return (laddar ? '<div class="pk-kort pk-lad" role="status"><p>Hämtar vädret i ' + esc(S.ort.n) + "…</p></div>" : (pk.fel && !pk.egen ? '<p class="pk-fel" role="status">Prognosen gick inte att hämta just nu. Ställ in vädret själv, så får du samma råd. <button type="button" class="linkbtn" data-act="pkIgen">Försök igen</button></p>' : "") + (visaEget ? eget() : "") + '<div id="pkSvar" aria-live="polite">' + svar(c) + "</div>" + timmar(c));
+    return (laddar ? '<div class="pk-kort pk-lad" role="status"><p>Hämtar vädret ' + esc(iOrt(S.ort.n)) + "…</p></div>" : (pk.fel && !pk.egen ? '<p class="pk-fel" role="status">Prognosen gick inte att hämta just nu. Ställ in vädret själv, så får du samma råd. <button type="button" class="linkbtn" data-act="pkIgen">Försök igen</button></p>' : "") + (visaEget ? eget() : "") + '<div id="pkSvar" aria-live="polite">' + svar(c) + "</div>" + timmar(c));
   }
   V.promenadkollen = function () {
     var c = T.cur(), n = esc(c.name), katt = c.species === "katt", p0 = pals(c), fl = S.pets.length > 1 ? S.pets : [];
@@ -513,6 +555,7 @@
       '<p class="note mk-k">Råden är vägledande. Du känner ' + n + ' bäst, och är du osäker frågar du veterinären. Väder: <a href="https://www.smhi.se/data" target="_blank" rel="noopener">SMHI</a>, <a href="https://creativecommons.org/licenses/by/4.0/deed.sv" target="_blank" rel="noopener">CC BY 4.0</a>. Råd om kyla och värme från ' + KALLA.map(function (k) { return '<a href="' + k[1] + '" target="_blank" rel="noopener">' + k[0] + "</a>"; }).join(", ") + ".</p></div>";
   };
   AFTER.promenadkollen = function () { if (S.ort && !pk.egen && !harData() && !pk.fel) hamta(function () { if (T.view().name === "promenadkollen") rita(); }); visaVald(); };
+  document.addEventListener("visibilitychange", function () { if (!document.hidden && T.view().name === "promenadkollen" && S.ort && !pk.egen) { if (!harData() || sparat(S.ort) === null) hamta(function () { if (T.view().name === "promenadkollen") rita(); }); else rita(); } });
   function visaVald() { var t = $(".pk-t[aria-pressed=true]"), l = $(".pk-tl"); if (t && l) l.scrollLeft = Math.max(0, t.offsetLeft - l.clientWidth / 2 + t.offsetWidth / 2); }
   function rita() { var b = $("#pkKropp"), a = document.activeElement, sel = a && b && b.contains(a) ? a.id ? "#" + a.id : a.dataset.act ? '[data-act="' + a.dataset.act + '"]' + (a.dataset.i ? '[data-i="' + a.dataset.i + '"]' : "") + (a.dataset.k ? '[data-k="' + a.dataset.k + '"][data-v="' + a.dataset.v + '"]' : "") : "" : "", l = $(".pk-tl"), sl = l ? l.scrollLeft : 0; if (!b) return; b.innerHTML = kropp(T.cur()); l = $(".pk-tl"); if (l) l.scrollLeft = sl; var x = sel && $(sel, b); if (x) x.focus({ preventScroll: true }); }
   function satt(o) { S.ort = o; pk.egen = false; pk.fel = 0; pk.h = 0; pk.d = null; T.save(); T.render(); }
@@ -531,7 +574,7 @@
   ACT.pkPet = function (el) { S.act = el.dataset.id; T.save(); T.render(); };
 
   /* ---------- ingångar på andra sidor ---------- */
-  function kortrad(c) { if (!harData()) return null; var w = pk.d[0], d = dom(c, w); var h = rubrik(c, d).replace(/\.$/, ""); return { h: c.name + " i dag: " + h.charAt(0).toLowerCase() + h.slice(1), p: gr(w.t) + " och " + (ORD[w.k] || "").toLowerCase() + " i " + S.ort.n + ".", n: d.n, w: w }; }
+  function kortrad(c) { if (!harData()) return null; var w = pk.d[0], d = dom(c, w); var h = rubrik(c, d).replace(/\.$/, ""); return { h: c.name + " i dag: " + h.charAt(0).toLowerCase() + h.slice(1), p: gr(w.t) + " och " + (ORD[w.k] || "").toLowerCase() + " " + iOrt(S.ort.n) + ".", n: d.n, w: w }; }
   function radHtml(c) { var r = kortrad(c), n = esc(c.name); return '<span class="pk-ki" aria-hidden="true">' + ico(r ? r.w : { k: 3, n: "", m: 0 }) + "</span><span><b>" + (r ? esc(r.h) : c.species === "katt" ? "Ska " + n + " ut i dag?" : "Behöver " + n + " täcke i dag?") + "</b><small>" + (r ? esc(r.p) + " Se hela dygnet i Promenadkollen." : "Promenadkollen väger vädret mot " + esc(T.gen(c.name)) + " päls, storlek och ålder.") + "</small></span>"; }
   T.promenadKort = function () { var c = T.cur(); setTimeout(function () { if (S.ort && !harData() && !pk.fel) hamta(function () { var k = $(".pk-kn"); if (k) { k.innerHTML = radHtml(T.cur()); var r = kortrad(T.cur()); if (r) k.classList.add("n" + r.n); } }); }, 0); var r = kortrad(c); return '<a class="mk-kn pk-kn' + (r ? " n" + r.n : "") + '" href="#promenadkollen">' + radHtml(c) + "</a>"; };
   /* till Nosa: råd för en temperatur som nämns i frågan */
@@ -550,6 +593,8 @@
     no: { n: "Norge", m: 1, r: 1, l: ["Mattilsynet", "https://www.mattilsynet.no/dyr/kjaeledyr/reise-med-kjaeledyr"] }, dk: { n: "Danmark", r: 1 }, fi: { n: "Finland", m: 1, l: ["Livsmedelsverket i Finland", "https://www.ruokavirasto.fi/sv/teman/import-och-export/eu-lander-norge-och-schweiz/djur/hundar-katter-och-illrar/inforsel-av-hundar-katter-och-illrar-fran-eu-lander-till-finland/"] },
     de: { n: "Tyskland" }, es: { n: "Spanien" }, gb: { n: "Storbritannien", m: 1, l: ["GOV.UK", "https://www.gov.uk/bring-pet-to-great-britain"] },
     be: { n: "Belgien" }, bg: { n: "Bulgarien" }, cy: { n: "Cypern" }, ee: { n: "Estland" }, fr: { n: "Frankrike" }, gr: { n: "Grekland" }, ie: { n: "Irland", m: 1 }, it: { n: "Italien" }, hr: { n: "Kroatien" }, lv: { n: "Lettland" }, lt: { n: "Litauen" }, lu: { n: "Luxemburg" }, mt: { n: "Malta", m: 1 }, nl: { n: "Nederländerna" }, pl: { n: "Polen" }, pt: { n: "Portugal" }, ro: { n: "Rumänien" }, sk: { n: "Slovakien" }, si: { n: "Slovenien" }, cz: { n: "Tjeckien" }, hu: { n: "Ungern" }, at: { n: "Österrike" },
+    ni: { n: "Nordirland", m: 1, l: ["DAERA i Nordirland", "https://www.daera-ni.gov.uk/articles/travelling-pets"] }, ch: { n: "Schweiz", ku: 1, l: ["Schweiz veterinärmyndighet BLV", "https://www.blv.admin.ch/en/travelling-with-dogs-cats-and-ferrets"] },
+    is: { n: "Island", ut: 1, is: 1, l: ["Islands livsmedels- och veterinärmyndighet Mast", "https://www.mast.is/en/import-export/import-of-live-animals/frequently-asked-questions"] },
     ut: { n: "ett land utanför EU", ut: 1 }
   }, SNABB = ["no", "dk", "fi", "de", "es", "gb"], EX = {};
   var MAN = ["januari", "februari", "mars", "april", "maj", "juni", "juli", "augusti", "september", "oktober", "november", "december"], DAG = ["söndag", "måndag", "tisdag", "onsdag", "torsdag", "fredag", "lördag"];
@@ -568,31 +613,38 @@
     function sen(d, x) { if (!tid || d > tid) { tid = d; varfor = x; } st = 2; }
     if (ut && ut < t) return { L: L, st: 3, s: [], ut: ut, hem: hem };
     var vd = null; /* sista dagen för rabiessprutan */
-    if (L.ut) {
+    if (L.is) {
+      s.push({ k: "land", nu: 1, h: "Sök tillstånd att ta in " + n + " på Island", p: "Island har egna krav: tillstånd i förväg, vaccinationer, prover och minst 14 dygns karantän på en godkänd station. Ett EU-pass räcker inte. Räkna med flera månader.", l: L.l });
+      if (ut && dgr(t, ut) < 120 && !r.done.land) sen(plus(t, 120), "Tillstånd, vaccinationer och prover till Island tar flera månader.");
+    } else if (L.ut) {
       s.push({ k: "land", nu: 1, h: "Fråga landets veterinärmyndighet", p: "Varje land bestämmer sina egna regler. Be om dem skriftligt och fråga om de godtar Jordbruksverkets hälsointyg.", l: ["Myndigheter i andra länder", JV + "hundar/resor-och-handel-med-hundar-mellan-lander/fora-ut-hundar-fran-sverige/veterinarmyndigheter"] });
       s.push({ k: "titer", nu: 1, h: "Kolla vad som krävs för att komma hem", p: "För vissa länder måste ett blodprov visa skydd mot rabies. Är det inte klart före resan kan " + n + " få vänta i upp till fyra månader innan ni får åka hem.", l: ["Jordbruksverkets reseguide", JV + "reseguide-for-hundar-och-katter"] });
       if (ut && dgr(t, ut) < 120) st = 1;
     }
     if (!nord) {
       if (vs === "ok" && g && g < t) vs = "ut";
+      /* en spruta som gavs innan chippet satt räknas inte */
+      var ch0 = chip(p, r) === "nej", chD = T.om.parse(r.chipD); if (ch0 && (vs === "ok" || (vs === "ny" && !(r.done.chip && (!v1 || !chD || v1 >= chD))))) vs = "utanchip";
       if (vs === "ny" && v1 && v12 && v1 < v12) { vs = "ung"; }
       if (vs === "ok" && g) {
-        if (slut && g < slut) s.push({ k: "rabies", d: ut && ut <= g ? plus(ut, -1) : g, h: "Fyll på rabiesvaccinet", p: "Det gäller till den " + dat(g) + " och räcker inte hela resan. Fyll på senast den dagen, så slipper ni vänta 21 dagar på nytt." });
+        if (slut && g < slut) s.push({ k: "rabies", d: tidig(ut && ut <= g ? plus(ut, -1) : g, t), h: "Fyll på rabiesvaccinet", p: "Det gäller till den " + dat(g) + " och räcker inte hela resan. Fyll på senast den dagen, så slipper ni vänta 21 dagar på nytt." });
         else s.push({ k: "rabies", auto: 1, h: "Rabiesvaccinet gäller", p: "Till och med den " + dat(g) + ". Det räcker hela resan." });
       } else if (vs === "ny" && v1) {
         var fr = plus(v1, 21); if (ut && ut < fr) sen(fr, "Efter rabiessprutan väntar ni 21 dagar.");
-        s.push({ k: "rabies", auto: 1, h: "Rabiesvaccinet gäller från den " + dat(fr), p: "21 dagar efter sprutan. Fick " + n + " två sprutor räknar du från den andra." });
+        if (v1 > t) s.push({ k: "rabies", d: v1, h: "Ta rabiessprutan", p: "Vaccinet gäller 21 dagar senare, från den " + dat(fr) + ". Får " + n + " två sprutor räknar du från den andra." });
+        else s.push({ k: "rabies", auto: 1, h: "Rabiesvaccinet gäller från den " + dat(fr), p: "21 dagar efter sprutan. Fick " + n + " två sprutor räknar du från den andra." });
       } else {
         var forst = v12 && v12 > t ? v12 : t; if (ut) { vd = plus(ut, -21); if (vd < forst) { sen(plus(forst, 21), v12 && v12 > t ? n + " måste vara tolv veckor för att få rabiesvaccin, och sedan väntar ni 21 dagar." : "Efter rabiessprutan väntar ni 21 dagar."); vd = forst; } else if (dgr(t, vd) <= 7 && st < 1) st = 1; }
-        s.push({ k: "rabies", d: vd, rel: "Minst 21 dagar före", h: "Vaccinera mot rabies", p: (vs === "ut" ? "Det gamla vaccinet har gått ut, så det räknas som en ny grundvaccination. " : vs === "ung" ? "Sprutan gavs före tolv veckors ålder och räknas inte. " : "") + "Vänta 21 dagar innan ni reser. En del vaccin ges i två sprutor, och då räknas dagarna från den andra. Boka därför i god tid." });
+        s.push({ k: "rabies", d: vd, rel: "Minst 21 dagar före", h: "Vaccinera mot rabies", p: (vs === "ut" ? "Det gamla vaccinet har gått ut, så det räknas som en ny grundvaccination. " : vs === "ung" ? "Sprutan gavs före tolv veckors ålder och räknas inte. " : vs === "utanchip" ? "Sprutan gavs innan chippet satt och räknas därför inte. " : "") + "Vänta 21 dagar innan ni reser. En del vaccin ges i två sprutor, och då räknas dagarna från den andra. Boka därför i god tid." });
       }
     }
     if (chip(p, r) === "nej") s.unshift({ k: "chip", d: vd || (ut ? tidig(plus(ut, -14), t) : null), rel: nord ? "Före passet" : "Före rabiessprutan", h: "ID-märk med ett godkänt chip", p: (nord ? "" : "Chippet måste sitta innan rabiessprutan ges, annars räknas inte vaccinet. ") + "Ett chip som sätts i dag ska vara godkänt av Jordbruksverket för att " + n + " ska få ett pass.", l: ["Listan med godkända chip", JV + "nya-forflyttningskrav-for-hundar-katter-och-illrar"] });
     s.push({ k: "pass", d: vd || (ut ? tidig(plus(ut, -14), t) : null), rel: nord ? "I god tid" : "Samma besök", h: "Skaffa EU-pass", p: "Bara en veterinär kan skriva passet. " + (nord ? "" : "Ta det vid samma besök som vaccinet. ") + "Ditt namn, din adress och din underskrift måste stå i det. Har " + n + " redan ett EU-pass gäller det fortfarande." });
+    if (hund && L.ku) s.push({ k: "ras", nu: 1, h: "Kolla reglerna om öron och svans", p: "Schweiz har särskilda regler för hundar med kuperade öron eller kort svans.", l: L.l });
     if (hund && L.r) s.push({ k: "ras", nu: 1, h: "Kolla att rasen är tillåten i " + L.n, p: L.n + " förbjuder vissa hundraser och blandningar av dem.", l: nord ? ["Förbjudna raser i Norge", "https://www.mattilsynet.no/dyr/kjaeledyr/hund/forbudte-hunder-og-hunderaser"] : null });
     if (hund && L.m) {
-      var kv = ut ? dgr(t, ut) : 9; if (ut && kv < 1) sen(plus(t, 2), "Avmaskningen ska göras minst ett dygn innan ni är framme.");
-      s.push({ k: "mask", d: ut ? tidig(plus(ut, -2), t) : null, rel: "1–5 dygn före", h: "Avmaska mot rävens dvärgbandmask", p: "En veterinär ger medlet och skriver in det i passet, tidigast 120 och senast 24 timmar innan ni är framme. " + (ut && kv >= 2 ? "Två dygn före avresan ger marginal åt båda håll." : "") });
+      var kv = ut ? dgr(t, ut) : 9, md = r.done.mask && T.om.parse(r.maskD), gl = md && ut && dgr(md, ut) > 5; if (gl) delete r.done.mask; if (ut && kv < 1 && !r.done.mask) sen(plus(t, 2), "Avmaskningen ska göras minst ett dygn innan ni är framme.");
+      s.push({ k: "mask", d: ut ? tidig(plus(ut, -2), t) : null, rel: "1–5 dygn före", h: "Avmaska mot rävens dvärgbandmask", p: "En veterinär ger medlet och skriver in det i passet, tidigast 120 och senast 24 timmar innan ni är framme. " + (gl ? "Den förra behandlingen är för gammal för den här resan. " : "") + (ut && kv >= 2 ? "Två dygn före avresan ger marginal åt båda håll." : "") });
     }
     if (L.ut) s.push({ k: "intyg", d: ut ? tidig(plus(ut, -10), t) : null, rel: "Strax före", h: "Skaffa djurhälsointyg", p: "De flesta länder utanför EU vill ha ett intyg från en officiell veterinär utöver passet. Landet bestämmer hur gammalt det får vara, så boka tid när du vet." });
     s.push({ k: "ut", d: ut, rel: "Avresan", h: "Ni åker", p: nord ? "Ta med passet i original. Reser ni direkt från Sverige väljer ni grön fil i tullen." : gb ? "Res med ett godkänt bolag på en godkänd rutt, ta med passet i original och fyll i försäkran om att " + n + " inte ska säljas." : L.ut ? "Ta med pass och intyg i original. Rabiesvaccinet ska gälla tills ni är hemma, för en veterinär utanför EU får inte skriva i EU-passet." : "Ta med passet i original. Åker ni genom fler länder gäller deras regler också.", l: gb ? ["Godkända rutter", "https://www.gov.uk/bring-pet-to-great-britain/approved-routes"] : null });
@@ -617,7 +669,7 @@
     return "<h2>" + (x.L.ut ? (x.st === 1 ? "Börja i dag." : "Ni har tid på er.") : x.st === 1 ? "Ni hinner, men det är tajt." : "Ni hinner.") + "</h2><p>" + (x.L.ut && x.st === 1 ? "Det är mindre än fyra månader kvar, och så lång tid kan det ta om landet kräver blodprov. " : "") + (sn ? sn.h + " senast " + dagn(sn.d) + "." : "Nästa steg: " + kv.h.charAt(0).toLowerCase() + kv.h.slice(1) + ".") + "</p>";
   }
   function kort(p, r, x) {
-    var tot = x ? x.s.length : 0, till = x ? (x.L.ut ? "Utanför EU" : x.L.n) : "?", redo = x && tot && !x.s.some(function (y) { return !y.klar && y.k !== "ut" && y.k !== "hem"; }) && x.st < 2 && x.ut;
+    var tot = x ? x.s.length : 0, till = x ? (x.L.ut && !x.L.is ? "Utanför EU" : x.L.n) : "?", redo = x && tot && !x.s.some(function (y) { return !y.klar && y.k !== "ut" && y.k !== "hem"; }) && x.st < 2 && x.ut;
     return '<div class="rk-kort s' + (x ? x.st < 0 ? "n" : x.st : "n") + (redo ? " redo" : "") + '"><div class="rk-topp"><span class="rk-foto"><img src="' + esc(T.om.face(p)) + '" alt=""></span><div class="rk-namn"><small>Resekort</small><b>' + esc(p.name) + '</b></div><div class="rk-vag"><b>Sverige</b><i aria-hidden="true">' + (x && tot ? x.s.map(function (y) { return '<span class="' + (y.klar ? "pa" : "") + '">' + TASS + "</span>"; }).join("") : "") + "</i><b>" + esc(till) + "</b></div>" +
       '<dl><div><dt>Avresa</dt><dd>' + (x && x.ut ? kdat(x.ut) : "Välj dag") + "</dd></div><div><dt>Hem</dt><dd>" + (x && x.hem ? kdat(x.hem) : "Valfritt") + "</dd></div><div><dt>Klart</dt><dd>" + (tot ? x.klara + " av " + tot : "–") + "</dd></div></dl>" + (redo ? '<span class="rk-stamp" aria-hidden="true">Redo</span>' : "") + '</div><div class="rk-svar" role="status">' + svar(p, r, x) + (x && x.fel ? '<p class="note">Hemresan ligger före avresan, så den räknas inte.</p>' : "") + "</div></div>";
   }
@@ -648,7 +700,7 @@
   V.resekollen = function () {
     var p = T.cur(), r = resa(p), x = plan(p, r), fl = T.pets();
     return '<div class="wrap rk"><header class="page-head"><span class="eyebrow">Resekollen</span><h1>Ska ' + esc(p.name) + ' med utomlands?</h1><p class="lead">Välj land och datum. Tufsa räknar baklänges och visar vad ni behöver göra och när.</p></header>' +
-      (fl.length > 1 ? '<div class="chips lk-pets" role="group" aria-label="Husdjur">' + fl.map(function (q) { return '<button type="button" class="chip" data-act="petSel" data-v="' + esc(q.id) + '" aria-pressed="' + (q.id === p.id) + '">' + esc(q.name) + (q.ex ? " <small>exempel</small>" : "") + "</button>"; }).join("") + "</div>" : "") +
+      (fl.length > 1 ? '<div class="chips lk-pets" role="group" aria-label="Husdjur">' + fl.map(function (q) { return '<button type="button" class="chip" data-act="petSel" data-v="' + esc(q.id) + '" aria-pressed="' + (q.id === p.id) + '">' + T.petNamn(q) + "</button>"; }).join("") + "</div>" : "") +
       '<div class="rk-g"><div id="rkFalt">' + falt(p, r) + '</div><div id="rkKropp">' + kropp(p, r, x) + "</div></div>" + packa(p) +
       '<p class="note mk-k">Reglerna gäller husdjur som reser med sin ägare och kontrollerades den ' + KOLL + '. Länderna kan ändra dem, så läs myndighetens egen sida innan ni bokar. Källor: <a href="' + (p.species === "katt" ? JV + "katter/resor-och-handel-med-katter-mellan-lander/fora-ut-katter-fran-sverige" : JV + "hundar/resor-och-handel-med-hundar-mellan-lander/fora-ut-hundar-fran-sverige") + '" target="_blank" rel="noopener">Jordbruksverket</a>, <a href="https://www.tullverket.se/privat/paresan/tamedparesan/resameddjurellervaxter/resamedhundellerkatt.4.7df61c5915510cfe9e7107ce.html" target="_blank" rel="noopener">Tullverket</a>, <a href="https://www.norden.org/sv/info-norden/resa-med-hund-eller-katt-till-norge" target="_blank" rel="noopener">Nordiskt samarbete</a>, <a href="https://www.ruokavirasto.fi/sv/teman/import-och-export/eu-lander-norge-och-schweiz/djur/hundar-katter-och-illrar/" target="_blank" rel="noopener">Livsmedelsverket i Finland</a>, <a href="https://www.gov.uk/bring-pet-to-great-britain" target="_blank" rel="noopener">GOV.UK</a>.</p></div>';
   };
@@ -663,7 +715,11 @@
   ON.rkLand = function (el) { byt("land", el.value || ""); rita(true); };
   ON.rkDat = function (el) { if (el.value && !T.om.parse(el.value)) return; byt(el.dataset.k, el.value || ""); if (el.dataset.k === "ut") { var h = $("#rkHem"); if (h) h.min = el.value || h.min; } rita(); };
   ACT.rkFlytta = function (el) { var r = resa(T.cur()), a = T.om.parse(r.ut), b = T.om.parse(r.hem), n = T.om.parse(el.dataset.d); if (a && b && b >= a) byt("hem", T.om.iso(plus(n, dgr(a, b)))); byt("ut", el.dataset.d); rita(true); var h = $(".rk-svar h2"); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); } T.toast("Resan är flyttad till den " + dat(n)); };
-  ACT.rkKlar = function (el) { var p = T.cur(), r = resa(p), k = el.dataset.k, pa = !r.done[k]; if (pa) r.done[k] = 1; else delete r.done[k]; spara(p); rita(); if (pa) { var li = $('.rk-k[data-k="' + k + '"]'); if (li) li.closest("li").classList.add("ny"); } };
+  ACT.rkKlar = function (el) { var p = T.cur(), r = resa(p), k = el.dataset.k, pa = !r.done[k], idag = T.om.iso(T.om.today()); if (pa) r.done[k] = 1; else delete r.done[k];
+    /* det som bockas av får dagens datum, så att uträkningen stämmer även när ni öppnar listan nästa vecka */
+    if (k === "rabies" && pa) { r.vac = "ny"; r.v1 = idag; delete r.done.rabies; } if (k === "chip") { if (pa) r.chipD = idag; else delete r.chipD; } if (k === "mask") { if (pa) r.maskD = idag; else delete r.maskD; }
+    if (k === "mask" && pa && T.om.parse(r.ut) && dgr(T.om.today(), T.om.parse(r.ut)) > 5) { delete r.done.mask; delete r.maskD; T.toast("Behandlingen får vara högst fem dygn gammal när ni är framme. Bocka av när den är gjord närmare resan."); }
+    spara(p); rita(k === "rabies"); if (k === "rabies" && pa) T.toast("Sprutan är inskriven med dagens datum. Ändra dagen ovanför om den togs tidigare."); if (pa) { var li = $('.rk-k[data-k="' + k + '"]'); if (li) li.closest("li").classList.add("ny"); } };
   ACT.rkKal = function () {
     var p = T.cur(), x = plan(p, resa(p)); if (!x || !x.ut) return;
     var l = x.s.filter(function (y) { return y.d && !y.auto && !(y.klar && y.k !== "ut" && y.k !== "hem"); }).map(function (y) { return { uid: p.id + "-resa-" + y.k, h: (y.k === "ut" ? p.name + " och du åker till " + x.L.n : y.k === "hem" ? "Hem till Sverige med " + p.name : y.h + " · " + p.name), p: y.p + (y.l ? " " + y.l[1] : ""), day: T.om.iso(y.d) }; });
@@ -683,8 +739,12 @@
     return '<a class="mk-kn rk-kn" href="#resekollen"><span class="rk-ki" aria-hidden="true">' + TASS + TASS + TASS + "</span><span><b>" + (pa ? esc(T.gen(p.name)) + " resa till " + x.L.n : "Ska " + esc(p.name) + " med utomlands?") + "</b><small>" + (pa ? (x.st === 2 ? "Den " + dat(x.ut) + " blir för tidigt. Se när ni kan åka." : y ? "Nästa: " + (y.k === "ut" ? "avresa" : y.k === "hem" ? "hemresa" : y.h.charAt(0).toLowerCase() + y.h.slice(1)) + " den " + dat(y.d) + "." : "Allt är avbockat.") : "Resekollen visar vad ni behöver göra och när: chip, vaccin, pass och tull.") + "</small></span></a>";
   };
   /* till Nosa: vad som gäller för ett land som nämns i frågan */
+  var ORTER = [[/england|skottland|wales|london|edinburgh/, "gb"], [/belfast/, "ni"], [/holland|amsterdam/, "nl"], [/åland|mariehamn|helsingfors/, "fi"], [/köpenhamn|bornholm|jylland/, "dk"], [/oslo|bergen|trondheim/, "no"], [/mallorca|kanarie|gran canaria|teneriffa|lanzarote|barcelona/, "es"], [/kreta|rhodos|korfu|aten(?![a-zåäö])/, "gr"], [/dublin/, "ie"], [/reykjavik/, "is"], [/paris|korsika/, "fr"], [/sicilien|sardinien/, "it"], [/usa|kanada|thailand|turkiet|serbien|bosnien|montenegro|albanien|ukraina|ryssland|marocko|dubai|egypten|australien/, "ut"]];
   T.resaSvar = function (q, p) {
-    var k = Object.keys(LAND).filter(function (i) { return i !== "ut" && q.indexOf(LAND[i].n.toLowerCase()) >= 0; })[0]; if (!k && /england|skottland|wales|london/.test(q)) k = "gb"; if (!k) return ""; var L = LAND[k], hund = p.species !== "katt", a = ["ID-märkning", "EU-pass"];
+    var k = Object.keys(LAND).filter(function (i) { return i !== "ut" && q.indexOf(LAND[i].n.toLowerCase()) >= 0; }).sort(function (a, b) { return LAND[b].n.length - LAND[a].n.length; })[0];
+    ORTER.forEach(function (o) { if (!k && o[0].test(q)) k = o[1]; }); if (!k) return "";
+    if (LAND[k].is) return "Till Island krävs tillstånd i förväg, vaccinationer, prover och minst 14 dygns karantän. Ett EU-pass räcker inte. Räkna med flera månader, och kontrollera reglerna hos Mast på mast.is innan ni bokar.";
+    if (LAND[k].ut) return "Länder utanför EU bestämmer sina egna regler, och för att komma hem kan ett blodprov mot rabies krävas. Börja minst fyra månader före. Öppna Resekollen och välj Utanför EU, så ser du vad som ska göras i vilken ordning."; var L = LAND[k], hund = p.species !== "katt", a = ["ID-märkning", "EU-pass"];
     if (k !== "no") a.splice(1, 0, "vaccin mot rabies minst 21 dagar före resan"); if (hund && L.m) a.push("avmaskning mot rävens dvärgbandmask 1–5 dygn före framkomst");
     return "Till " + L.n + " behöver " + (p.ex ? (hund ? "hunden" : "katten") : p.name) + " " + a.slice(0, -1).join(", ") + " och " + a[a.length - 1] + "." + (k === "no" ? " Rabiesvaccin behövs inte om ni åker direkt mellan Sverige och Norge." : "") + (hund && L.r ? " Vissa hundraser är förbjudna där." : "") + " Skriv in datumen i Resekollen, så får du veta vad som ska göras när. Kontrollera alltid reglerna hos landets myndighet innan ni bokar.";
   };

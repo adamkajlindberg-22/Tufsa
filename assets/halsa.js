@@ -34,7 +34,7 @@
   function forvantad(W, am) { var tau = W >= 25 ? 4.2 : W >= 10 ? 3.4 : 2.6, g = 0.38 + 0.62 * (1 - Math.exp(-am / tau)); return W * g * g * g; }
 
   function viktPanel(pet) {
-    var l = logg(pet), sist = l[l.length - 1], forr = l[l.length - 2], b = A.ras(pet.species, pet.breed), kg = sist ? sist.kg : pet.weight, n = esc(pet.name), am = manader(pet), valp = pet.species === "hund" && am != null && am < vuxen(b.w);
+    var l = logg(pet), sist = l[l.length - 1], forr = l[l.length - 2], b = A.ras(pet.species, pet.breed), kg = sist ? sist.kg : pet.weight, n = esc(pet.name), am = manader(pet), valp = pet.species === "hund" && pet.breed !== "blandras" && am != null && am < vuxen(b.w); /* en blandras har ingen riktkurva */
     var diff = sist && forr ? Math.round((sist.kg - forr.kg) * 100) / 100 : null, mv = pet.mv || 0, skev = mv && Math.abs(kg - mv) / mv >= 0.08;
     return '<section class="panel stack vi" aria-labelledby="viH"><div class="vi-top"><div><h2 id="viH">' + esc(gen(pet.name)) + ' vikt</h2><p class="vi-num"><b>' + sv(kg) + "</b> kg</p></div>" +
       '<p class="vi-d">' + (diff == null ? "Från Djurpasset" : (diff === 0 ? "Oförändrad" : (diff > 0 ? "+" : "−") + sv(Math.abs(diff), 2) + " kg") + " sedan " + dt(forr.d)) + "</p></div>" +
@@ -48,27 +48,28 @@
   }
   ACT.viktLagg = function () {
     var pet = T.cur(), kg = num($("#viKg").value), d = $("#viD").value || idag(), max = pet.species === "katt" ? 20 : 120;
-    if (!(kg >= 0.05 && kg <= max)) { toast("Skriv vikten i kilo, till exempel " + sv(pet.weight)); $("#viKg").focus(); return; }
-    if (!om.parse(d) || d > idag()) { toast("Välj ett datum som har varit"); return; }
+    if (!(kg >= 0.05 && kg <= max)) { T.felVid($("#viKg"), "Skriv vikten i kilo, till exempel " + sv(pet.weight) + "."); return; }
+    if (!om.parse(d) || d > idag() || d < "1990") { T.felVid($("#viD"), "Välj ett datum som har varit."); return; }
+    var l0 = logg(pet); if (!pet.ex && !l0.length) pet.v0 = pet.weight; /* tas första vägningen bort gäller vikten från Djurpasset igen */
     spar(pet, kg, d); efter(pet); toast("Vikten är sparad");
   };
   ACT.viktBort = function (el) {
     var pet = T.cur(), l = logg(pet), i = l.map(function (x) { return x.d; }).indexOf(el.dataset.d); if (i < 0) return; var x = l.splice(i, 1)[0]; efter(pet);
     toast("Vägningen är borttagen", function () { l.push(x); l.sort(function (a, b) { return a.d < b.d ? -1 : 1; }); efter(pet); });
   };
-  function efter(pet) { var l = logg(pet); if (l.length && !pet.ex) pet.weight = l[l.length - 1].kg; om.persist(); om.paint(); T.chrome(); }
+  function efter(pet) { var l = logg(pet); if (!pet.ex && (l.length || pet.v0)) pet.weight = l.length ? l[l.length - 1].kg : pet.v0; om.persist(); om.paint(); T.chrome(); }
 
   /* ---------- kurvan ---------- */
   function rita() {
     var box = $("#viPlot"); if (!box) return; var pet = T.cur(), l = logg(pet), W = Math.max(260, Math.round(box.clientWidth)), H = W < 460 ? 210 : 240, L = 38, R = 14, To = 16, B = 28; if (l.length < 2) return;
-    var b = A.ras(pet.species, pet.breed), x0 = +om.parse(l[0].d), x1 = +om.parse(l[l.length - 1].d), am = manader(pet), hund = pet.species === "hund", vaxer = hund && am != null && manader(pet, x0) < vuxen(b.w) && manader(pet, x0) > 1.5;
+    var b = A.ras(pet.species, pet.breed), x0 = +om.parse(l[0].d), x1 = +om.parse(l[l.length - 1].d), am = manader(pet), hund = pet.species === "hund" && pet.breed !== "blandras", vaxer = hund && am != null && manader(pet, x0) < vuxen(b.w) && manader(pet, x0) > 1.5;
     var kv = []; if (vaxer) for (var i = 0; i <= 24; i++) { var tt = x0 + (x1 - x0) * i / 24; kv.push([tt, forvantad(b.w, manader(pet, tt))]); }
-    var v = l.map(function (p) { return p.kg; }).concat(kv.map(function (p) { return p[1]; })), lo = Math.min.apply(null, v), hi = Math.max.apply(null, v), sp = Math.max(hi - lo, hi * 0.08), visRas = !vaxer && b.w > lo - sp * 1.2 && b.w < hi + sp * 1.2; if (visRas) { lo = Math.min(lo, b.w); hi = Math.max(hi, b.w); sp = Math.max(hi - lo, sp); }
+    var v = l.map(function (p) { return p.kg; }).concat(kv.map(function (p) { return p[1]; })), lo = Math.min.apply(null, v), hi = Math.max.apply(null, v), sp = Math.max(hi - lo, hi * 0.08), visRas = !vaxer && pet.breed !== "blandras" && b.w > lo - sp * 1.2 && b.w < hi + sp * 1.2; if (visRas) { lo = Math.min(lo, b.w); hi = Math.max(hi, b.w); sp = Math.max(hi - lo, sp); }
     var st = [0.1, 0.2, 0.5, 1, 2, 5, 10, 20].filter(function (s) { return sp * 1.3 / s <= 4.5; })[0] || 20; lo = Math.max(0, Math.floor((lo - sp * 0.12) / st) * st); hi = Math.ceil((hi + sp * 0.12) / st) * st;
     var X = function (t) { return L + (t - x0) / (x1 - x0) * (W - L - R); }, Y = function (k) { return To + (hi - k) / (hi - lo) * (H - To - B); }, r = function (n) { return Math.round(n * 10) / 10; }, P = l.map(function (p) { return [r(X(+om.parse(p.d))), r(Y(p.kg))]; });
     var s = ""; for (var k = lo; k <= hi + st / 100; k += st) s += '<line class="g" x1="' + L + '" x2="' + (W - R) + '" y1="' + r(Y(k)) + '" y2="' + r(Y(k)) + '"/><text x="' + (L - 8) + '" y="' + r(Y(k) + 4) + '" text-anchor="end">' + sv(k) + "</text>";
     s += '<text x="' + L + '" y="' + (H - 7) + '">' + dt(l[0].d) + '</text><text x="' + (W - R) + '" y="' + (H - 7) + '" text-anchor="end">' + dt(l[l.length - 1].d) + "</text>";
-    if (visRas) { var ry = r(Y(b.w)); s += '<line class="ref" x1="' + L + '" x2="' + (W - R) + '" y1="' + ry + '" y2="' + ry + '"/><text class="rt" x="' + (L + 6) + '" y="' + (ry + 20 < H - B ? ry + 17 : ry - 8) + '">Riktvärde för rasen, ' + sv(b.w) + " kg</text>"; }
+    if (visRas) { var ry = r(Y(b.w)); s += '<line class="ref" x1="' + L + '" x2="' + (W - R) + '" y1="' + ry + '" y2="' + ry + '"/><text class="rt" x="' + (L + 6) + '" y="' + (ry + 20 < H - B ? ry + 17 : ry - 8) + '">' + (pet.breed === "huskatt" ? "Vanligt för huskatter, " : "Riktvärde för rasen, ") + sv(b.w) + " kg</text>"; }
     if (kv.length) { s += '<polyline class="ref" points="' + kv.map(function (p) { return r(X(p[0])) + "," + r(Y(p[1])); }).join(" ") + '"/>'; var m = kv[14]; s += '<text class="rt" x="' + r(X(m[0])) + '" y="' + r(Y(m[1]) + 20) + '">Uppskattad tillväxt</text>'; }
     s += '<polyline class="ln" points="' + P.map(function (p) { return p.join(","); }).join(" ") + '"/>' + P.map(function (p, i) { return P.length <= 24 || i === P.length - 1 ? '<circle class="pt" cx="' + p[0] + '" cy="' + p[1] + '" r="' + (i === P.length - 1 ? 6 : 4.5) + '"/>' : ""; }).join("") + '<g class="hv" hidden><line y1="' + To + '" y2="' + (H - B) + '"/><circle r="7"/></g>';
     box.innerHTML = '<svg width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + " " + H + '" role="img" tabindex="0" aria-label="' + esc("Viktkurva för " + pet.name + ": " + sv(l[0].kg) + " kg " + dt(l[0].d) + ", " + sv(l[l.length - 1].kg) + " kg " + dt(l[l.length - 1].d) + ". Alla vägningar finns i listan under.") + '">' + s + '</svg><div class="vi-tip" hidden></div>';
@@ -84,9 +85,10 @@
   T.halsaMount = rita;
 
   /* ---------- maten ---------- */
+  function ksStd(p) { return p.species === "katt" ? 1 : 0; }
   function mat(pet) {
     if (pet.ex) { if (!MT[pet.id]) MT[pet.id] = { ks: 1, typ: "torr", kc: 370, pase: 12 }; return MT[pet.id]; }
-    if (!pet.mat || typeof pet.mat !== "object") pet.mat = { ks: 0, typ: "torr", kc: 370, pase: 0 };
+    if (!pet.mat || typeof pet.mat !== "object") pet.mat = { ks: ksStd(pet), typ: "torr", kc: 370, pase: 0 };
     return pet.mat;
   }
   function faktor(pet, m) {
@@ -101,8 +103,26 @@
   }
   /* svaret i Nosa när AI-modellen inte är tillgänglig */
   T.matSvar = function (p) {
-    var r = rakna(Object.assign({}, p, { ex: 0, mat: { ks: p.mat ? p.mat.ks : 1, typ: "torr", kc: 370, pase: 0 } })), n = p.namn || p.name;
-    return n + " på " + sv(p.weight) + " kg behöver ungefär " + sv(r.lo) + "–" + sv(r.hi) + " kcal om dagen. Med ett vanligt torrfoder (runt 370 kcal per 100 g) blir det cirka " + r.g + " g per dag, delat på " + r.mal + " mål. Godiset ska rymmas i det. Det är ett startvärde: följ vikten och justera, och fråga veterinären om vikten ändras utan att du vet varför. Räkna med ditt eget foder här: {{omsorg/vikt}}";
+    var r = rakna(Object.assign({}, p, { ex: 0, mat: { ks: p.mat ? p.mat.ks : ksStd(p), typ: "torr", kc: 370, pase: 0 } })), n = p.namn || p.name;
+    return n + " på " + sv(p.weight) + " kg behöver ungefär " + sv(r.lo) + "–" + sv(r.hi) + " kcal om dagen. Med ett vanligt torrfoder (runt 370 kcal per 100 g) blir det cirka " + r.g + " g per dag, delat på " + r.mal + " mål" + (r.unge ? "" : ", räknat på " + "en " + ((p.mat ? p.mat.ks : ksStd(p)) ? "kastrerad " : "okastrerad ") + p.species) + ". Godiset ska rymmas i det. Det är ett startvärde: följ vikten och justera, och fråga veterinären om vikten ändras utan att du vet varför. Räkna med ditt eget foder här: {{omsorg/vikt}}";
+  };
+  /* på fodrets produktsida: vad husdjuret behöver, hur länge förpackningen räcker och vad det kostar om dagen */
+  function foderR(p, w, size) { var m = T.mangd(size) || T.mangd(p.n), kg = m && m[1] === "kg" ? m[0] : 0; return [rakna(Object.assign({}, w, { ex: 0, mat: { ks: mat(w).ks, typ: p.kcal < 200 ? "vat" : "torr", kc: p.kcal, pase: kg } })), kg]; }
+  T.foderGram = function (w) { return rakna(Object.assign({}, w, { ex: 0, mat: { ks: mat(w).ks, typ: "torr", kc: 370, pase: 0 } })).g; };
+  T.foderDagar = function (p, w, size) { return p.kind === "foder" && p.kcal && w && w.weight ? foderR(p, w, size)[0].dagar : 0; };
+  T.foderKort = function (p, w, f, size, pris) {
+    if (!w || f.no || f.annan) return ""; var n = esc(w.name), l = [], al = w.allergy || [];
+    if (p.kind === "foder" && p.kcal && w.weight) {
+      var x = foderR(p, w, size), r = x[0]; l.push("<li><b>Ungefär " + sv(r.g) + " g om dagen</b><span>" + n + " väger " + sv(w.weight) + " kg och behöver " + sv(r.lo) + "–" + sv(r.hi) + " kcal.</span></li>");
+      if (r.dagar) l.push("<li><b>Räcker i " + r.dagar + (r.dagar === 1 ? " dag" : " dagar") + "</b><span>" + (pris ? "Det blir ungefär " + T.kr(Math.round(pris / r.dagar * 10) / 10) + " om dagen." : "Räknat på " + sv(x[1], 2) + " kg.") + "</span></li>");
+      else if (p.sizes && p.sizes.length > 1 && !size) l.push("<li><b>Hur länge räcker det?</b><span>Välj förpackning, så räknar vi.</span></li>");
+    }
+    if (p.sam && T.innehall) {
+      var i = T.innehall(p.sam, w), d = i.dolt[0];
+      if (i.niva === "l" && d) l.push('<li class="obs"><b>Fråga tillverkaren om ' + esc(d.a) + "</b><span>" + esc(d.t.charAt(0).toUpperCase() + d.t.slice(1)) + " är ett samlingsnamn som kan innehålla det.</span></li>");
+      else if (al.length && i.niva !== "a" && i.niva !== "n") l.push("<li><b>Fritt från det " + n + " inte tål</b><span>Vi har jämfört innehållet med Djurpasset: " + esc(al.join(", ")) + ".</span></li>");
+    }
+    return l.length ? '<div class="fk"><ul>' + l.join("") + "</ul>" + (p.kind === "foder" && p.kcal ? '<p class="note">Ett startvärde. <a href="#omsorg/vikt">Räkna noggrannare</a> med aktivitet och kastrering.</p>' : "") + "</div>" : "";
   };
   function matUt(pet) {
     var m = mat(pet), r = rakna(pet), sort = m.typ === "vat" ? "våtfoder" : "torrfoder", slut = "";
@@ -148,7 +168,7 @@
     var sp = o.s ? "katt" : "hund", c = {}; CK.forEach(function (k, i) { c[k] = typeof o.c[i] === "string" ? o.c[i].slice(0, 240) : ""; });
     return { name: o.n.slice(0, 20), species: sp, breed: (sp === "katt" ? A.CATS : A.BREEDS)[o.r] ? o.r : sp === "katt" ? "huskatt" : "blandras", coat: /^#[0-9a-f]{6}$/i.test(o.f) ? o.f : "", born: /^\d{4}-\d\d-\d\d$/.test(o.b) ? o.b : "", weight: +o.w > 0 && +o.w < 150 ? +o.w : 0, allergy: Array.isArray(o.a) ? o.a.filter(function (x) { return typeof x === "string"; }).map(function (x) { return x.slice(0, 20); }).slice(0, 6) : [], c: c };
   }
-  function gjort(k) { try { var j = JSON.parse(localStorage.getItem(VL) || "{}"); return j.k === k && j.d === idag() && j.g ? j.g : {}; } catch (e) { return {}; } }
+  function gjort(k) { try { var j = JSON.parse(localStorage.getItem(VL) || "{}"); return j.d !== idag() ? {} : j.l && j.l[k] || (j.k === k && j.g) || {}; } catch (e) { return {}; } }
   function nyckel(p) { return p.name + p.species + p.breed; }
   var vp = null;
   function att(p) { var h = p.species === "hund", l = [["mat1", "Mat på morgonen"], [h ? "ute" : "lada", h ? "Promenader" : "Kattlådan"], ["vatten", "Friskt vatten"], ["mat2", "Mat på kvällen"]]; if (p.c.med && !/^(inga|inget|nej)\b/i.test(p.c.med)) l.push(["med", "Medicin, enligt kortet"]); return l; }
@@ -164,7 +184,7 @@
       '<p class="note vl-f">Uppgifterna ligger i länken och skickas inte till Tufsa. Det du bockar av sparas bara här och börjar om i morgon.</p></div>';
   };
   function vlN(a, b, p) { return a === b ? "Allt är gjort. " + esc(p.name) + " är nöjd." : a + " av " + b + " gjort. Listan börjar om i morgon."; }
-  ON.vaktBock = function (el) { if (!vp) return; var k = nyckel(vp), g = gjort(k); if (el.checked) g[el.dataset.k] = 1; else delete g[el.dataset.k]; try { localStorage.setItem(VL, JSON.stringify({ k: k, d: idag(), g: g })); } catch (e) { } var l = att(vp), e2 = $("#vlN"); if (e2) e2.textContent = vlN(l.filter(function (x) { return g[x[0]]; }).length, l.length, { name: vp.name }).replace(/&amp;/g, "&"); };
+  ON.vaktBock = function (el) { if (!vp) return; var k = nyckel(vp), g = gjort(k); if (el.checked) g[el.dataset.k] = 1; else delete g[el.dataset.k]; try { var j0 = {}; try { j0 = JSON.parse(localStorage.getItem(VL) || "{}"); } catch (e) { } var l0 = j0.d === idag() && j0.l || {}; l0[k] = g; localStorage.setItem(VL, JSON.stringify({ d: idag(), l: l0 })); } catch (e) { } var l = att(vp), e2 = $("#vlN"); if (e2) e2.textContent = vlN(l.filter(function (x) { return g[x[0]]; }).length, l.length, { name: vp.name }).replace(/&amp;/g, "&"); };
 })();
 
 /* ---------- Hälsodagboken: det veterinären frågar om ----------
@@ -173,7 +193,7 @@
   "use strict";
   var $ = T.$, $$ = T.$$, esc = T.esc, ACT = T.ACT, om = T.om, toast = T.toast, gen = T.gen, TMP = {}, DAG = 864e5;
   var TYP = [["krak", "Kräkning", 1], ["mage", "Lös mage", 1], ["klada", "Klåda", 1], ["halta", "Hälta", 1], ["mat", "Äter dåligt", 1], ["trott", "Trött", 1], ["med", "Medicin", 0], ["vet", "Veterinärbesök", 0], ["vacc", "Vaccin", 0], ["and", "Andning i vila", 0], ["annat", "Annat", 0]];
-  var MON = ["januari", "februari", "mars", "april", "maj", "juni", "juli", "augusti", "september", "oktober", "november", "december"], st = { t: "", alla: false };
+  var MON = ["januari", "februari", "mars", "april", "maj", "juni", "juli", "augusti", "september", "oktober", "november", "december"], st = { t: "", alla: false, n: "", d: "", pet: "" };
   function typ(k) { return TYP.filter(function (x) { return x[0] === k; })[0] || TYP[10]; }
   function idag() { return om.iso(om.today()); }
   function sedan(d) { return Math.round((om.today() - om.parse(d)) / DAG); }
@@ -227,11 +247,14 @@
   ACT.anTryck = function (el) { if (an.l !== "gar") return; an.n++; $("#anN").textContent = an.n; if (navigator.vibrate) try { navigator.vibrate(8); } catch (e) { } el.classList.remove("ny"); void el.offsetWidth; el.classList.add("ny"); };
   ACT.anStopp = function () { clearInterval(an.ur); an.l = ""; anRita("[data-act=anBorja]"); };
   ACT.anSpar = function () { var pet = T.cur(), v = an.n * (60 / TID), x = { id: "d" + Date.now().toString(36), d: idag(), t: "and", n: v + " andetag i minuten.", v: v }; if (!an.n) { toast("Inga andetag räknade än"); return; } lista(pet).push(x); an.l = ""; an.n = 0; efter(); toast("Andningen är sparad i dagboken", function () { ut(pet, x.id); efter(); }); };
+  /* det som är halvskrivet ligger kvar när sidan ritas om, men följer inte med till ett annat husdjur */
+  T.ON.dbUt = function (el) { st[el.id === "dbD" ? "d" : "n"] = el.value; };
   T.dagbok = function (pet) {
+    if (st.pet !== pet.id) st = { t: "", alla: false, n: "", d: "", pet: pet.id };
     var l = sorterad(pet), vr = vetrad(pet), n = esc(pet.name), m = monster(pet), r = rakna(pet, 90), vis = st.alla ? l : l.slice(0, 8), man = "";
     return '<div class="om-grid db"><div class="stack"><form class="panel stack db-form" data-act="dbSpar" novalidate><h2>Vad har hänt?</h2><p class="note">Skriv upp det när det händer. Nästa gång veterinären frågar hur länge och hur ofta har du svaret.</p>' +
       '<div class="chips db-typ" role="group" aria-label="Vad det gäller">' + TYP.filter(function (x) { return x[0] !== "and"; }).map(function (x) { return '<button type="button" class="chip" data-act="dbTyp" data-v="' + x[0] + '" aria-pressed="' + (st.t === x[0]) + '">' + x[1] + "</button>"; }).join("") + "</div>" +
-      '<label class="f" for="dbD">Datum<input class="field" type="date" id="dbD" max="' + idag() + '" value="' + idag() + '"></label><label class="f" for="dbN">Anteckning, om du vill<textarea class="field" id="dbN" rows="3" maxlength="300" placeholder="Till exempel när på dygnet, hur länge och vad ' + n + ' åt innan"></textarea></label>' +
+      '<label class="f" for="dbD">Datum<input class="field" type="date" id="dbD" data-ch="dbUt" min="1990-01-01" max="' + idag() + '" value="' + esc(st.d || idag()) + '"></label><label class="f" for="dbN">Anteckning, om du vill<textarea class="field" id="dbN" data-on="dbUt" rows="3" maxlength="300" placeholder="Till exempel när på dygnet, hur länge och vad ' + n + ' åt innan">' + esc(st.n) + '</textarea></label>' +
       '<button type="submit" class="btn pri">Spara i dagboken</button>' + (pet.ex ? '<p class="note">' + n + " är ett exempeldjur. Ändringar sparas bara tills sidan laddas om.</p>" : "") + "</form>" + anPanel(pet) + "</div>" +
       '<div class="stack"><section class="panel stack db-rap" id="dbRap" aria-labelledby="dbH"><div><h2 id="dbH">' + esc(gen(pet.name)) + ' hälsodagbok</h2><p class="note">' + esc(grund(pet)) + "</p></div>" + (vr.length ? '<dl class="db-vet">' + vr.map(function (x) { return "<div><dt>" + x[0] + "</dt><dd>" + esc(x[1]) + "</dd></div>"; }).join("") + "</dl>" : "") +
       (m ? '<div class="db-m ' + m[0] + '" role="status"><b>' + esc(m[1]) + "</b><p>" + esc(m[2]) + "</p></div>" : "") +
@@ -243,8 +266,8 @@
   ACT.dbSpar = function () {
     var pet = T.cur(), d = $("#dbD").value || idag(), n = $("#dbN").value.trim().slice(0, 300);
     if (!st.t) { if (n) st.t = "annat"; else { toast("Välj vad som har hänt"); var f = $("[data-act=dbTyp]"); if (f) f.focus(); return; } }
-    if (!om.parse(d) || d > idag()) { toast("Välj ett datum som har varit"); $("#dbD").focus(); return; }
-    var x = { id: "d" + Date.now().toString(36), d: d, t: st.t, n: n }; lista(pet).push(x); st.t = ""; efter(); toast(typ(x.t)[1] + " är sparat i dagboken", function () { ut(pet, x.id); efter(); });
+    if (!om.parse(d) || d > idag() || d < "1990") { T.felVid($("#dbD"), "Välj ett datum som har varit."); return; }
+    var x = { id: "d" + Date.now().toString(36), d: d, t: st.t, n: n }; lista(pet).push(x); st.t = st.n = st.d = ""; efter(); toast(typ(x.t)[1] + " är sparat i dagboken", function () { ut(pet, x.id); efter(); });
   };
   function ut(pet, id) { var l = lista(pet), i = l.map(function (x) { return x.id; }).indexOf(id); return i < 0 ? null : l.splice(i, 1)[0]; }
   function efter() { om.persist(); om.paint(); }
@@ -253,7 +276,7 @@
   ACT.dbDela = async function () {
     var t = text(T.cur());
     if (navigator.share) { try { await navigator.share({ title: gen(T.cur().name) + " hälsodagbok", text: t }); return; } catch (e) { if (e && e.name === "AbortError") return; } }
-    try { await navigator.clipboard.writeText(t); toast("Dagboken är kopierad som text"); } catch (e) { toast("Det gick inte att kopiera här. Skriv ut den i stället."); }
+    try { await navigator.clipboard.writeText(t); toast("Dagboken är kopierad som text"); } catch (e) { om.visaText("Hälsodagboken som text", t); }
   };
   T.dagbokMonster = monster;
 })();

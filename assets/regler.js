@@ -23,10 +23,14 @@
   /* ---------- pris: sänkta priser visar lägsta pris de senaste 30 dagarna ---------- */
   /* p.low30 är det lägsta pris produkten haft de 30 dagarna före sänkningen (prisinformationslagen 7 a §).
      Utan det visas bara priset, aldrig ett överstruket jämförpris. */
-  function sankt(p) { return p && p.low30 && p.low30 > p.pr; }
-  T.prisHtml = function (p, v) {
-    if (!sankt(p)) return v ? kr(v) : T.pris(p);
-    return '<span class="pr-now">' + (v ? kr(v) : T.pris(p)) + '</span><span class="pr-low">Lägsta pris de senaste 30 dagarna: ' + kr(p.low30) + "</span>";
+  /* lägsta pris för just den storlek som visas; är det okänt för storleken visas bara priset */
+  function sankt(p, v, sz) {
+    var pr = p && (v || p.pr), l = !p ? 0 : p.lows && sz && p.lows[sz] ? p.lows[sz] : !p.fr || !v || v === p.pr ? p.low30 : 0;
+    return l > pr ? l : 0;
+  }
+  T.prisHtml = function (p, v, sz) {
+    var l = sankt(p, v, sz); if (!l) return v ? kr(v) : T.pris(p);
+    return '<span class="pr-now">' + (v ? kr(v) : T.pris(p)) + '</span><span class="pr-low">Lägsta pris de senaste 30 dagarna: ' + kr(l) + "</span>";
   };
   T.prisKort = function (p) { return sankt(p) ? '<span class="pr-sale" title="Sänkt. Lägsta pris de senaste 30 dagarna: ' + kr(p.low30) + '">' + T.pris(p) + "</span>" : T.pris(p); };
   T.prisEx = function () { return '<span class="pd-ex"><b>399 kr</b> <span>lägsta pris de senaste 30 dagarna: 449 kr</span></span>'; };
@@ -38,7 +42,7 @@
     return [
       ["foretag", "Företaget", "<p>Tufsa drivs av " + firmaRad() + "</p><p>Frågor om köp, retur och dina uppgifter mejlar du till " + esc(f.epost) + ". Vi svarar inom ett dygn på vardagar.</p>"],
       ["kop", "Köp och betalning", "<p>Priser anges i kronor inklusive moms. Frakten visas innan du betalar, och priset i kassan är det du betalar. Du betalar med Swish, Klarna eller kort. Avtalet ingås när du får orderbekräftelsen.</p>"],
-      ["leverans", "Leverans", "<p>Vi levererar bara till adresser i Sverige. Lagervaror skickas från lager inom EU och levereras inom 2–4 vardagar. Personliga produkter tillverkas efter beställning och levereras inom 5–8 vardagar. Frakt kostar " + kr(T.SHIP) + " och är fri över " + kr(T.FREE) + ". Blir en leverans försenad hör vi av oss, och du kan häva köpet om den dröjer mer än 30 dagar.</p>"],
+      ["leverans", "Leverans", "<p>Vi levererar bara till adresser i Sverige. Lagervaror skickas från lager inom EU och levereras inom " + T.LEVT + " vardagar, om inget annat står vid varan. Personliga produkter tillverkas efter beställning och levereras inom 5–8 vardagar. Frakt kostar " + kr(T.SHIP) + " och är fri över " + kr(T.FREE) + ". Blir en leverans försenad hör vi av oss, och du kan häva köpet om den dröjer mer än 30 dagar.</p>"],
       ["anger", "Ångerrätt och öppet köp", "<p>Du har 14 dagars ångerrätt från dagen du tog emot varan. Hos oss har du dessutom 30 dagars öppet köp på oanvända varor.</p><ul class=\"ticks\"><li>Ångra köpet med <a href=\"#angra\">ångerblanketten</a>, eller mejla " + esc(f.epost) + ". Det räcker att du tydligt skriver att du ångrar köpet.</li><li>Skicka tillbaka varan inom 14 dagar från att du meddelat oss. Returfrakten betalar du, utom vid första storleksbytet.</li><li>Vi betalar tillbaka inom 14 dagar från att vi fått ditt meddelande, men får vänta tills varan är tillbaka hos oss. Pengarna kommer på samma sätt som du betalade.</li><li>Du får undersöka varan som i en butik. Har den använts mer än så kan vi dra av för värdeminskningen.</li></ul><p><b>Undantag:</b> produkter som tillverkats efter dina anvisningar, som graverade ID-brickor, namnskålar och porträtt, omfattas inte av ångerrätten. Godis och tugg i förseglad förpackning kan inte returneras om förseglingen är bruten, av hygienskäl.</p><div class=\"acts\"><a class=\"btn pri sm\" href=\"#angra\">Öppna ångerblanketten</a></div>"],
       ["garanti", "Passformsgaranti", "<p>Första storleksbytet per produkt är kostnadsfritt, och vi skickar returetiketten. Varan ska vara oanvänd utomhus och fri från hår så långt det går.</p>"],
       T.has("pafyllning") && ["pafyllning", "Påfyllning", "<p>Påfyllning har ingen bindningstid. Du pausar, hoppar över eller avslutar med ett klick under Mitt konto eller i påminnelsemejlet, som skickas tre dagar före varje leverans.</p>"],
@@ -109,22 +113,22 @@
     var items = o.items.map(function (it, i) {
       var p = prod(it.id); if (!p) return "";
       var pers = personlig(p), done = it.ang;
-      return '<label class="rg-it' + (pers ? " no" : "") + '"><input type="checkbox" data-i="' + i + '"' + (pers || done ? " disabled" : ag.sel[i] ? " checked" : "") + '><span class="th">' + T.thumbI(p, it) + "</span><span><b>" + it.qty + " × " + esc(p.n) + "</b><small>" + (done ? "Ånger skickad " + dstr(done) : pers ? "Tillverkad efter dina anvisningar. Omfattas inte av ångerrätten." : p.cat === "godis" ? "Kan bara returneras med obruten försegling." : kr(p.pr * it.qty)) + "</small></span></label>";
+      return '<label class="rg-it' + (pers ? " no" : "") + '"><input type="checkbox" data-i="' + i + '"' + (pers || done ? " disabled" : ag.sel[i] ? " checked" : "") + '><span class="th">' + T.thumbI(p, it) + "</span><span><b>" + it.qty + " × " + esc(p.n) + "</b><small>" + (done ? "Ånger skickad " + dstr(done) : pers ? "Tillverkad efter dina anvisningar. Omfattas inte av ångerrätten." : p.cat === "godis" ? "Kan bara returneras med obruten försegling." : kr(T.price(it) * it.qty)) + "</small></span></label>";
     }).join("");
-    var sent = ag.sent ? '<section class="panel stack rg-sent" role="status"><span class="eyebrow">Skickat</span><h2>Vi har fått ditt ångermeddelande.</h2><p>Du får en bekräftelse till ' + esc(ag.sent.mail) + ' med returetikett och adress. Skicka tillbaka varorna inom 14 dagar. Vi betalar tillbaka inom 14 dagar från i dag.</p><p class="note">Visningsversion: inget skickades. I den riktiga butiken kommer bekräftelsen via e-post.</p><div class="acts"><a class="btn pri sm" href="#ordrar">Till mina ordrar</a><button class="btn ghost sm" data-act="rgPrint">Skriv ut kvittot</button></div></section>' : "";
+    var sent = ag.sent ? '<section class="panel stack rg-sent" role="status"><span class="eyebrow">Skickat</span><h2>Vi har fått ditt ångermeddelande.</h2><p>Du får en bekräftelse till ' + esc(ag.sent.mail) + ' med returadressen. Skicka tillbaka varorna inom 14 dagar. Returfrakten betalar du själv. Pengarna kommer inom 14 dagar från i dag, men vi får vänta tills varorna är tillbaka hos oss.</p>' + (ag.sent.p ? "<p>" + ag.sent.p + " tufspoäng är dragna för varorna du lämnar tillbaka.</p>" : "") + '<p class="note">Visningsversion: inget skickades. I den riktiga butiken kommer bekräftelsen via e-post.</p><div class="acts"><a class="btn pri sm" href="#ordrar">Till mina ordrar</a><button class="btn ghost sm" data-act="rgPrint">Skriv ut kvittot</button></div></section>' : "";
     return '<div class="wrap rg"><header class="page-head"><span class="eyebrow">Ångerblankett</span><h1>Ångra ett köp.</h1><p class="lead">Fyll i blanketten och skicka den till oss. Du behöver inte ange något skäl.</p>' + (o.ex ? '<p class="ex-note">Det här är en exempelorder. Gör ett provköp i kassan, så kan du prova att ångra det här.</p>' : "") + "</header>" + sent +
       '<div class="rg-two"><form class="panel stack rg-form" data-act="rgSend" novalidate>' +
       '<p class="rg-to">Till: ' + firmaRad() + "</p>" +
       "<p>Jag meddelar härmed att jag frånträder mitt avtal om köp av följande varor:</p>" +
       (l.length > 1 ? '<label class="f" for="rgO">Order<select class="field" id="rgO" data-ch="rgOrder">' + l.map(function (x) { return '<option value="' + esc(x.nr) + '"' + (x.nr === o.nr ? " selected" : "") + ">" + esc(x.nr) + ", " + dstr(x.at) + "</option>"; }).join("") + "</select></label>" : '<p class="note">Order ' + esc(o.nr) + ", beställd " + dstr(o.at) + ".</p>") +
       '<fieldset class="rg-items"><legend>Varor jag ångrar</legend>' + items + "</fieldset>" +
-      (days > 16 ? '<p class="note">Det har gått mer än 14 dagar sedan leveransen, så ångerfristen kan ha gått ut. Oanvända varor kan du ändå lämna tillbaka med 30 dagars öppet köp.</p>' : "") +
+      (days > 35 ? '<p class="note">Det har gått mer än 30 dagar sedan leveransen, så både ångerfristen och det öppna köpet har troligen gått ut. Är det fel på varan har du tre år på dig att reklamera. Mejla då ' + esc(f.epost) + ".</p>" : days > 16 ? '<p class="note">Det har gått mer än 14 dagar sedan leveransen, så ångerfristen kan ha gått ut. Oanvända varor kan du ändå lämna tillbaka med 30 dagars öppet köp.</p>' : "") +
       '<div class="row"><label class="f" for="rgB">Beställd den<input class="field" id="rgB" type="date" max="' + iso(Date.now()) + '" value="' + iso(o.at) + '" required></label><label class="f" for="rgM">Mottagen den' + (days < 2 ? ", om du har fått den" : "") + '<input class="field" id="rgM" type="date" max="' + iso(Date.now()) + '" value="' + (days < 2 ? "" : iso(o.at + 2 * 864e5)) + '"' + (days < 2 ? "" : " required") + "></label>"+'</div>' +
       '<div class="row"><label class="f" for="rgN">Ditt namn<input class="field" id="rgN" required maxlength="80" autocomplete="name" value="' + esc(a.name || ag.who.n || "") + '"></label><label class="f" for="rgE">E-post<input class="field" id="rgE" type="email" required maxlength="120" autocomplete="email" value="' + esc(a.mail || S.mail || ag.who.e || "") + '"></label></div>' +
       '<label class="f" for="rgA">Din adress<input class="field" id="rgA" required maxlength="160" autocomplete="street-address" value="' + esc(ad.adr ? ad.adr + ", " + ad.post + " " + ad.ort : ag.who.a || "") + '"></label>' +
       '<label class="f" for="rgW">Vill du berätta varför? Frivilligt<textarea class="field" id="rgW" rows="2" maxlength="400"></textarea></label>' +
       '<p class="note">Datum: ' + dstr(Date.now()) + ". Du kan också mejla " + esc(f.epost) + " eller skriva ut blanketten och skicka den med posten.</p>" +
-      '<div class="acts"><button class="btn pri">Skicka ångermeddelandet</button><button type="button" class="btn ghost" data-act="rgPrint">Skriv ut blanketten</button></div></form>' +
+      '<div class="acts"><button class="btn pri">Bekräfta ånger</button><button type="button" class="btn ghost" data-act="rgPrint">Skriv ut blanketten</button></div></form>' +
       '<aside class="stack rg-side"><div class="panel stack tint-sun"><h3>Bara fel storlek?</h3><p>Första storleksbytet är gratis, och du slipper betala returfrakten.</p><a class="btn pri sm" href="#ordrar">Byt storlek i stället</a></div>' +
       '<div class="panel stack tint-sage"><h3>Så går det till</h3><ol class="rg-ol"><li>Skicka blanketten. Du får en bekräftelse via e-post.</li><li>Skicka tillbaka varan inom 14 dagar.</li><li>Pengarna kommer tillbaka på samma sätt som du betalade.</li></ol><p class="note">Läs mer om ångerrätt, returfrakt och undantag i <a href="#villkor/anger">villkoren</a>.</p></div></aside></div><div class="block tight"></div></div>';
   };
@@ -140,11 +144,13 @@
     if (!pick.length) { var c = $(".rg-items input:not(:disabled)", fm); if (c) c.focus(); toast("Kryssa i vilka varor du ångrar"); return; }
     var now = Date.now(), mail = $("#rgE", fm).value.trim();
     pick.forEach(function (i) { if (o.items[i]) o.items[i].ang = now; });
-    if (!o.ex) T.save();
+    /* poängen för varor som lämnas tillbaka dras av, som det står i villkoren */
+    var summa = pick.reduce(function (a, i) { var it = o.items[i]; return a + (it && it.id !== "presentkort" && prod(it.id) ? T.price(it) * it.qty : 0); }, 0), drag = o.ex || !T.has("poang") ? 0 : Math.min(S.points, Math.round(summa / 10));
+    if (!o.ex) { S.points -= drag; T.save(); }
     try { var log = JSON.parse(localStorage.getItem(AK) || "[]"); log.push({ nr: o.nr, at: now, items: pick }); localStorage.setItem(AK, JSON.stringify(log.slice(-20))); } catch (e) { }
     ag.who = { n: $("#rgN", fm).value.trim(), e: mail, a: $("#rgA", fm).value.trim() };
-    if (T.track) T.track("Ångrade köp", { OrderNumber: o.nr, ReturnLabelURL: window.TUFSA_ADR.abs("ordrar"), ReturnBy: new Date(now + 14 * 864e5).toLocaleDateString("sv-SE", { day: "numeric", month: "long", year: "numeric" }), Items: pick.map(function (i) { var it = o.items[i], p = prod(it.id); return { ProductName: p ? p.n : it.id, Quantity: it.qty, ImageURL: p ? new URL(T.psrc(p, it.ci || 0), location.href).href : "" }; }) }, { service: true, mail: mail });
-    ag.sent = { mail: mail }; ag.sel = {}; T.render(); window.scrollTo(0, 0);
+    if (T.track) T.track("Ångrade köp", { OrderNumber: o.nr, OrderURL: window.TUFSA_ADR.abs("ordrar"), ReturnAddress: (window.TUFSA_FIRMA || {}).retur || (window.TUFSA_FIRMA || {}).adress || "", Sent: new Date(now).toLocaleString("sv-SE", { day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit" }), ReturnBy: new Date(now + 14 * 864e5).toLocaleDateString("sv-SE", { day: "numeric", month: "long", year: "numeric" }), Items: pick.map(function (i) { var it = o.items[i], p = prod(it.id); return { ProductName: p ? p.n : it.id, Quantity: it.qty, ImageURL: p ? new URL(T.psrc(p, it.ci || 0), location.href).href : "" }; }) }, { service: true, mail: mail });
+    ag.sent = { mail: mail, p: S.acct ? drag : 0 }; ag.sel = {}; T.render(); window.scrollTo(0, 0);
     var s = $(".rg-sent"); if (s) { s.setAttribute("tabindex", "-1"); s.focus(); }
     toast("Ångermeddelandet är skickat");
   };

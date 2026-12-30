@@ -17,19 +17,21 @@
 
   /* ---------- avsändaren: länken ---------- */
   function wishLink() {
-    var c = T.cur();
-    var items = S.fav.map(prod).filter(function (p) { return p && !p.gift && T.inShop(p.id) && !T.fit(p, c).no; }).slice(0, 30)
-      .map(function (p) { var f = T.fit(p, c); return [p.id, ciOf(p.id), f.size || ""]; });
+    var c = T.cur(), alla = S.fav.map(prod).filter(function (p) { return p && !p.gift && T.inShop(p.id); });
+    /* varje vara får storleken för det husdjur den passar; det någon inte tål följer inte med */
+    var ok = alla.filter(function (p) { return !/allergisk/.test(T.fit(p, T.who(p)).warn || ""); }), items = ok.slice(-30).reverse().map(function (p) { return [p.id, ciOf(p.id), T.fit(p, T.who(p)).size || ""]; });
+    wishLink.bort = alla.length - ok.length; wishLink.fler = ok.length - items.length;
     return items.length ? window.TUFSA_ADR.abs("lista/" + enc({ w: me(), p: c.name, s: c.species, i: items })) : "";
   }
-  T.wishBox = function () { return link ? '<label class="sn-link wish-link"><span class="sr">Länk till önskelistan</span><input readonly value="' + esc(link) + '" onfocus="this.select()"></label>' : ""; };
+  T.wishBox = function () { if (link) link = wishLink(); return link ? '<label class="sn-link wish-link"><span class="sr">Länk till önskelistan</span><input readonly value="' + esc(link) + '" onfocus="this.select()"></label>' : ""; };
   ACT.wishShare = async function () {
     var url = wishLink(), c = T.cur();
-    if (!url) { toast("Inget i önskelistan finns i " + T.gen(c.name) + " storlek att dela"); return; }
+    if (!url) { toast(S.fav.length ? "Inget i önskelistan går att dela just nu" : "Spara något i önskelistan först"); return; }
+    var kvar = wishLink.bort ? " " + (wishLink.bort === 1 ? "En sak" : wishLink.bort + " saker") + " som husdjuret inte tål är inte med." : wishLink.fler ? " De 30 senaste är med." : "";
     if (navigator.share) { try { await navigator.share({ title: T.gen(c.name) + " önskelista", text: "Här är " + T.gen(c.name) + " önskelista på Tufsa. Storlekarna är redan valda.", url: url }); return; } catch (e) { if (e && e.name === "AbortError") return; } }
     var ok = false; try { await navigator.clipboard.writeText(url); ok = true; } catch (e) { }
     link = url; T.render(); var i = $(".wish-link input"); if (i) i.focus();
-    toast(ok ? "Länken är kopierad. Skicka den till familj och vänner." : "Kopiera länken och skicka den.");
+    toast((ok ? "Länken är kopierad. Skicka den till familj och vänner." : "Kopiera länken och skicka den.") + kvar);
   };
 
   /* ---------- mottagaren: listan ---------- */
@@ -37,7 +39,7 @@
     if (!o || !Array.isArray(o.i)) return null;
     var seen = {}, items = o.i.filter(function (x) { return Array.isArray(x) && typeof x[0] === "string" && prod(x[0]) && !prod(x[0]).gift && !seen[x[0]] && (seen[x[0]] = 1); }).slice(0, 30)
       .map(function (x) { var p = prod(x[0]), ci = Math.max(0, Math.min((p.col || []).length - 1, Math.floor(+x[1] || 0))); return { p: p, ci: ci, size: typeof x[2] === "string" ? x[2].slice(0, 24) : "" }; });
-    if (!items.length) return null;
+    if (!items.length) return Object.keys(o.i).length ? { slut: 1 } : null;
     return { who: String(o.w || "").slice(0, 30), pet: String(o.p || "").slice(0, 30) || "husdjuret", items: items };
   }
   /* mottagaren ser husdjurets namn på brickan och skålen, och en vara ur listan i sidhuvudet */
@@ -49,13 +51,14 @@
   V.lista = function (arg) {
     var o = null; try { o = clean(dec(arg || "")); } catch (e) { o = null; }
     list = o; key = hash(String(arg || ""));
+    if (o && o.slut) { list = null; return '<div class="wrap"><header class="page-head"><span class="eyebrow">Önskelista</span><h1>Sakerna på listan säljs inte längre.</h1><p class="lead">Be om en ny länk, eller ge ett ' + (T.has("presentkort") ? "presentkort, så väljer de själva" : "något annat ur butiken") + '.</p><div class="acts">' + (T.has("presentkort") ? '<a class="btn pri" href="#presentkort">Ge ett presentkort</a>' : "") + '<a class="btn ghost" href="#butik">Till butiken</a></div></header></div>'; }
     if (!o) return '<div class="wrap"><header class="page-head bruten"><span class="eyebrow">Önskelista</span><h1>Länken gick inte att läsa.</h1><p class="lead">Be om en ny länk, eller titta runt i butiken så länge.</p><div class="acts"><a class="btn pri" href="#butik">Till butiken</a></div></header></div>';
     var g = gifts(), n = o.items.filter(function (it) { return g[key + ":" + it.p.id]; }).length, pg = esc(T.gen(o.pet));
     return '<div class="wrap lista"' + graverat(o) + '><header class="page-head"' + huvud(o) + '><span class="eyebrow">Önskelista</span><h1>' + pg + " önskelista.</h1>" +
       '<p class="lead">' + (o.who ? esc(o.who) + " har sparat" : "Här är") + " det " + esc(o.pet) + " önskar sig. Storleken är redan vald efter " + pg + " mått, så det passar.</p>" +
       (n ? '<p class="gl-count">' + n + (n === 1 ? " sak" : " saker") + " köper du redan</p>" : "") + "</header>" +
       '<div class="gl-grid">' + o.items.map(function (it, i) {
-        var p = it.p, on = !!g[key + ":" + p.id], col = p.col[it.ci], meta = [p.col.length > 1 && col ? col.n : "", it.size && it.size !== "En storlek" ? "storlek " + it.size : it.size ? "en storlek" : ""].filter(Boolean).join(", ");
+        var p = it.p, on = !!g[key + ":" + p.id], col = p.col[it.ci], meta = [p.col.length > 1 && col ? col.n : "", it.size && it.size !== "En storlek" ? T.szLbl(p) + " " + it.size : it.size ? "en storlek" : ""].filter(Boolean).join(", ");
         return '<article class="gl-item' + (on ? " on" : "") + '"><a class="gl-img" href="#p-' + p.id + '" style="--tint:' + TINT[i % 5] + '" aria-label="' + esc(p.n) + '"><img src="' + T.psrc(p, it.ci) + '" alt="" loading="lazy">' + (on ? '<span class="gl-badge">Du köper den här</span>' : "") + "</a>" +
           '<div class="gl-b"><small>' + esc(catName(p.cat)) + "</small><h2>" + esc(p.n) + "</h2>" + (meta ? "<p>" + esc(meta.charAt(0).toUpperCase() + meta.slice(1)) + "</p>" : "") + "<b>" + kr(p.pr) + "</b>" +
           '<div class="acts">' + (on ? '<button class="btn ghost sm" data-act="glUndo" data-i="' + i + '">Ångra</button>' : '<button class="btn sun sm" data-act="glBuy" data-i="' + i + '">Köp som present</button>') + "</div></div></article>";
@@ -77,7 +80,7 @@
     if (c) { c.qty--; if (c.qty <= 0) S.cart.splice(S.cart.indexOf(c), 1); T.save(); }
     setGift(key + ":" + it.p.id, 0); T.chrome();
     var y = scrollY; T.render(); scrollTo(0, y); var b = $('[data-act="glBuy"][data-i="' + el.dataset.i + '"]'); if (b) b.focus({ preventScroll: true });
-    toast(it.p.n + " är borttagen ur varukorgen");
+    toast(c ? it.p.n + " är borttagen ur varukorgen" : "Markeringen är borttagen");
   };
 
   /* ---------- Låt familjen rösta ----------

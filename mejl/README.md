@@ -100,13 +100,17 @@ Händelser (Klaviyos client-API, med den publika nyckeln):
 | `Bevakar produkt` | Kunden bevakar en produkt i önskelistan | `ProductID`, `ProductName`, `Price`, `Low30`, `ImageURL`, `URL`, `Size`, `Color` |
 | `Älskar produkt` | Kunden älskar en produkt i Sniffa | Samma som ovan |
 | `Uppdaterade Djurpasset` | Djurpasset ändras | Husdjurets uppgifter, se nedan |
-| `Ångrade köp` | Kunden skickar ångerblanketten | `OrderNumber`, `Items` (`ProductName`, `Quantity`, `ImageURL`), `ReturnBy`, `ReturnLabelURL` |
+| `Ångrade köp` | Kunden skickar ångerblanketten | `OrderNumber`, `Items` (`ProductName`, `Quantity`, `ImageURL`), `ReturnBy`, `ReturnAddress`, `Sent` (dag och klockslag), `OrderURL`. I den riktiga butiken också `Text` (allt kunden skrev), `Name`, `Address`, `Received` och `SentAt` |
 
 Profilens egenskaper: `Husdjur namn`, `Art`, `Ras`, `Husdjur födelsedag`, `Bröstomfång`,
 `Halsomfång` och `Tufsabrevet om` (hund, katt eller båda).
 
-`ReturnLabelURL` pekar i dag på sidan Ordrar och byten. När ni har ett fraktavtal, till exempel med
-returer i Shopify, byter ni den mot länken till den riktiga returetiketten.
+`ReturnAddress` hämtas från `retur` i `assets/config.js`, eller från `adress` om `retur` är tom. Kunden betalar
+returfrakten själv vid ånger, så mejlet innehåller adressen och ingen returetikett.
+
+**Ångermejlet är en lagstadgad bekräftelse.** Det ska innehålla det kunden skrev och när det skickades
+(`Text` och `Sent`), och det måste gå ut direkt. Lägg också till en intern avisering i samma flöde i Klaviyo
+(Send internal alert) till support@tufs.se, annars märker ni inte att någon har ångrat ett köp.
 
 ## 4. Samtycke
 
