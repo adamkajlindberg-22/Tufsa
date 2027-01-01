@@ -155,29 +155,47 @@
   function enc(o) { return btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); }
   function dec(s) { s = String(s).replace(/-/g, "+").replace(/_/g, "/"); while (s.length % 4) s += "="; return JSON.parse(decodeURIComponent(escape(atob(s)))); }
   var CK = ["mat", "rutin", "med", "mer", "vet", "vetTel", "nod", "nodTel", "fors", "chip"], VL = "tufsa-vakt";
-  function lank(pet) { var c = om.care(pet); return window.TUFSA_ADR.abs("vakt/" + enc({ n: pet.name, s: pet.species === "katt" ? 1 : 0, r: pet.breed, f: pet.coat || "", b: pet.born || "", w: pet.weight, a: pet.allergy || [], c: CK.map(function (k) { return c[k] || ""; }) })); }
-  ACT.vaktLank = async function () {
-    var pet = T.cur(), url = lank(pet), c = om.care(pet); if (!CK.some(function (k) { return c[k]; })) { toast("Fyll i minst en uppgift först, till exempel maten"); return; }
-    if (navigator.share) { try { await navigator.share({ title: "Vaktkort för " + pet.name, text: "Här är allt du behöver veta om " + pet.name + ".", url: url }); return; } catch (e) { if (e && e.name === "AbortError") return; } }
-    try { await navigator.clipboard.writeText(url); toast("Länken är kopierad. Skicka den till den som passar " + pet.name + "."); }
+  function paket(pet) { var c = om.care(pet); return { n: pet.name, s: pet.species === "katt" ? 1 : 0, r: pet.breed, f: pet.coat || "", b: pet.born || "", w: pet.weight, a: pet.allergy || [], c: CK.map(function (k) { return c[k] || ""; }) }; }
+  function lank(l) { return window.TUFSA_ADR.abs("vakt/" + enc(l.length > 1 ? l.map(paket) : paket(l[0]))); }
+  function harKort(pet) { var c = om.care(pet); return CK.some(function (k) { return c[k]; }); }
+  function och(l) { return l.length < 2 ? l.join("") : l.slice(0, -1).join(", ") + " och " + l[l.length - 1]; }
+  /* har kunden flera husdjur passar oftast samma person alla: då får alla kort plats i en länk */
+  ACT.vaktLank = function () {
+    var pet = T.cur(), alla = T.S.pets; if (!harKort(pet)) { toast("Fyll i minst en uppgift först, till exempel maten"); return; }
+    if (pet.ex || alla.length < 2) return skicka([pet]);
+    T.modal('<h2>Vem ska passas?</h2><p>Alla du kryssar i hamnar i samma länk.</p><div class="vf-l">' + alla.map(function (p) { var h = harKort(p); return '<label class="check vf-r"><input type="checkbox" name="vf" value="' + esc(p.id) + '"' + (h ? " checked" : "") + ">" + T.avatar(p) + "<span><b>" + T.petNamn(p) + "</b><small>" + (h ? "Vaktkortet är ifyllt" : "Inget ifyllt än, bara uppgifterna i Djurpasset") + "</small></span></label>"; }).join("") + '</div><div class="acts"><button type="button" class="btn pri" data-act="vaktSkicka">Skicka länken</button><button type="button" class="btn ghost" data-act="close">Avbryt</button></div>', "vf");
+  };
+  ACT.vaktSkicka = function () {
+    var v = $$('#modal [name="vf"]:checked').map(function (x) { return x.value; }), l = T.S.pets.filter(function (p) { return v.indexOf(p.id) >= 0; }); if (!l.length) { toast("Kryssa i minst ett husdjur"); return; }
+    skicka(l, 1);
+  };
+  async function skicka(l, ruta) {
+    var url = lank(l), namn = och(l.map(function (p) { return p.name; }));
+    if (navigator.share) { try { await navigator.share({ title: "Vaktkort för " + namn, text: "Här är allt du behöver veta om " + namn + ".", url: url }); if (ruta) T.closeAll(); return; } catch (e) { if (e && e.name === "AbortError") return; } }
+    try { await navigator.clipboard.writeText(url); if (ruta) T.closeAll(); toast("Länken är kopierad. Skicka den till den som passar " + namn + "."); }
     catch (e) { T.modal('<h2>Länk till vaktkortet</h2><p>Markera och kopiera länken.</p><input class="field" readonly value="' + esc(url) + '" aria-label="Länk till vaktkortet" onfocus="this.select()">'); }
   };
-  ACT.vaktSe = function () { T.go("vakt/" + lank(T.cur()).split("vakt/").pop()); };
-  function las(arg) {
-    var o; try { o = dec(arg); } catch (e) { return null; } if (!o || typeof o.n !== "string" || !o.n.trim() || !Array.isArray(o.c)) return null;
+  ACT.vaktSe = function () { T.go("vakt/" + lank([T.cur()]).split("vakt/").pop()); };
+  function lasAlla(arg) { var o; try { o = dec(arg); } catch (e) { return []; } return (Array.isArray(o) ? o.slice(0, 12) : [o]).map(las).filter(Boolean); }
+  function las(o) {
+    if (!o || typeof o.n !== "string" || !o.n.trim() || !Array.isArray(o.c)) return null;
     var sp = o.s ? "katt" : "hund", c = {}; CK.forEach(function (k, i) { c[k] = typeof o.c[i] === "string" ? o.c[i].slice(0, 240) : ""; });
     return { name: o.n.slice(0, 20), species: sp, breed: (sp === "katt" ? A.CATS : A.BREEDS)[o.r] ? o.r : sp === "katt" ? "huskatt" : "blandras", coat: /^#[0-9a-f]{6}$/i.test(o.f) ? o.f : "", born: /^\d{4}-\d\d-\d\d$/.test(o.b) ? o.b : "", weight: +o.w > 0 && +o.w < 150 ? +o.w : 0, allergy: Array.isArray(o.a) ? o.a.filter(function (x) { return typeof x === "string"; }).map(function (x) { return x.slice(0, 20); }).slice(0, 6) : [], c: c };
   }
   function gjort(k) { try { var j = JSON.parse(localStorage.getItem(VL) || "{}"); return j.d !== idag() ? {} : j.l && j.l[k] || (j.k === k && j.g) || {}; } catch (e) { return {}; } }
   function nyckel(p) { return p.name + p.species + p.breed; }
-  var vp = null;
+  var vp = null, vi = { arg: "", i: 0 };
+  ACT.vaktByt = function (el) { vi.i = +el.dataset.id || 0; var y = scrollY; T.render(); scrollTo(0, y); var b = $('.pr-b[data-id="' + vi.i + '"]'); if (b) b.focus({ preventScroll: true }); };
+  /* numren brukar bara stå på det ena kortet. Vakten ska se dem oavsett vem hen tittar på. */
+  function numren(p, l) { [["nod", "nodTel"], ["vet", "vetTel"]].forEach(function (k) { if (p.c[k[0]] || p.c[k[1]]) return; var q = l.filter(function (x) { return x.c[k[0]] || x.c[k[1]]; })[0]; if (q) k.forEach(function (x) { p.c[x] = q.c[x]; }); }); return p; }
   function att(p) { var h = p.species === "hund", l = [["mat1", "Mat på morgonen"], [h ? "ute" : "lada", h ? "Promenader" : "Kattlådan"], ["vatten", "Friskt vatten"], ["mat2", "Mat på kvällen"]]; if (p.c.med && !/^(inga|inget|nej)\b/i.test(p.c.med)) l.push(["med", "Medicin, enligt kortet"]); return l; }
   function ring(namn, tel, t, cls) { var r = tel.replace(/[^0-9+]/g, ""); return namn || r ? '<div class="vl-r ' + cls + '"><small>' + t + "</small><b>" + esc(namn || t) + "</b>" + (r.length > 4 ? '<a class="btn pri wide" href="tel:' + esc(r) + '">Ring ' + esc(tel) + "</a>" : "") + "</div>" : ""; }
   V.vakt = function (arg) {
-    var p = vp = las(arg || "");
+    if (vi.arg !== arg) vi = { arg: arg, i: 0 }; var alla = lasAlla(arg || ""), p = vp = alla.length ? numren(alla[vi.i] || alla[0], alla) : null;
     if (!p) return '<div class="wrap"><header class="page-head bruten"><span class="eyebrow">Vaktkort</span><h1>Länken gick inte att läsa.</h1><p class="lead">Be om en ny länk. Ibland klipps långa länkar av när de skickas.</p><div class="acts"><a class="btn pri" href="#hem">Till startsidan</a></div></header></div>';
     var n = esc(p.name), g = gjort(nyckel(p)), l = att(p), nr = l.filter(function (x) { return g[x[0]]; }).length, rad = function (k, h) { return p.c[k] ? '<div class="vk-row"><dt>' + h + "</dt><dd>" + esc(p.c[k]) + "</dd></div>" : ""; };
     return '<div class="wrap vl"><header class="vl-h"><span class="vl-av">' + A.pet({ species: p.species, breed: p.breed, coat: p.coat }, { noShadow: 1 }) + '</span><div><span class="eyebrow">Vaktkort</span><h1>Du passar ' + n + ".</h1><p>" + [A.ras(p.species, p.breed).n, p.born ? T.age(p) : "", p.weight ? sv(p.weight) + "\u00a0kg" : ""].filter(Boolean).map(esc).join(", ") + "</p></div></header>" +
+      (alla.length > 1 ? '<div class="pr-rad lk-pets" role="group" aria-label="Du passar ' + esc(och(alla.map(function (x) { return x.name; }))) + '">' + alla.map(function (x, i) { var k = att(x), d = gjort(nyckel(x)), kl = k.every(function (y) { return d[y[0]]; }); return '<button type="button" class="pr-b" data-act="vaktByt" data-id="' + i + '" aria-pressed="' + (x === p) + '">' + T.avatar({ species: x.species, breed: x.breed, coat: x.coat, name: x.name }) + "<span>" + esc(x.name) + (kl ? " <small>klart i dag</small>" : "") + "</span></button>"; }).join("") + "</div>" : "") +
       (p.allergy.length ? '<p class="vk-al vl-al">Tål inte ' + esc(p.allergy.join(", ")) + ".</p>" : "") +
       '<div class="vl-g"><section class="panel vl-i"><h2>Bra att veta</h2><dl class="vk-dl">' + (rad("mat", "Mat") + rad("rutin", "Rutiner") + rad("med", "Mediciner") + rad("mer", "Övrigt") || '<p class="note">Inget är ifyllt här än.</p>') + (p.c.fors ? rad("fors", "Försäkring") : "") + (p.c.chip ? rad("chip", "ID-nummer") : "") + "</dl></section>" +
       '<div class="stack"><section class="panel vl-b"><h2>I dag</h2><ul>' + l.map(function (x) { return '<li><label><input type="checkbox" data-ch="vaktBock" data-k="' + x[0] + '"' + (g[x[0]] ? " checked" : "") + "><span>" + x[1] + "</span></label></li>"; }).join("") + '</ul><p class="note" id="vlN" aria-live="polite">' + vlN(nr, l.length, p) + "</p></section>" + ring(p.c.nod, p.c.nodTel, "Nödkontakt", "t0") + ring(p.c.vet, p.c.vetTel, "Veterinär", "t1") + "</div></div>" +
@@ -193,7 +211,7 @@
   "use strict";
   var $ = T.$, $$ = T.$$, esc = T.esc, ACT = T.ACT, om = T.om, toast = T.toast, gen = T.gen, TMP = {}, DAG = 864e5;
   var TYP = [["krak", "Kräkning", 1], ["mage", "Lös mage", 1], ["klada", "Klåda", 1], ["halta", "Hälta", 1], ["mat", "Äter dåligt", 1], ["trott", "Trött", 1], ["med", "Medicin", 0], ["vet", "Veterinärbesök", 0], ["vacc", "Vaccin", 0], ["and", "Andning i vila", 0], ["annat", "Annat", 0]];
-  var MON = ["januari", "februari", "mars", "april", "maj", "juni", "juli", "augusti", "september", "oktober", "november", "december"], st = { t: "", alla: false, n: "", d: "", pet: "" };
+  var MON = ["januari", "februari", "mars", "april", "maj", "juni", "juli", "augusti", "september", "oktober", "november", "december"], st = { t: "", alla: false, n: "", d: "", pet: "", id: "" };
   function typ(k) { return TYP.filter(function (x) { return x[0] === k; })[0] || TYP[10]; }
   function idag() { return om.iso(om.today()); }
   function sedan(d) { return Math.round((om.today() - om.parse(d)) / DAG); }
@@ -250,16 +268,16 @@
   /* det som är halvskrivet ligger kvar när sidan ritas om, men följer inte med till ett annat husdjur */
   T.ON.dbUt = function (el) { st[el.id === "dbD" ? "d" : "n"] = el.value; };
   T.dagbok = function (pet) {
-    if (st.pet !== pet.id) st = { t: "", alla: false, n: "", d: "", pet: pet.id };
+    if (st.pet !== pet.id) st = { t: "", alla: false, n: "", d: "", pet: pet.id, id: "" }; if (st.id && !lista(pet).some(function (x) { return x.id === st.id; })) st.id = st.t = st.n = st.d = "";
     var l = sorterad(pet), vr = vetrad(pet), n = esc(pet.name), m = monster(pet), r = rakna(pet, 90), vis = st.alla ? l : l.slice(0, 8), man = "";
-    return '<div class="om-grid db"><div class="stack"><form class="panel stack db-form" data-act="dbSpar" novalidate><h2>Vad har hänt?</h2><p class="note">Skriv upp det när det händer. Nästa gång veterinären frågar hur länge och hur ofta har du svaret.</p>' +
+    return '<div class="om-grid db"><div class="stack"><form class="panel stack db-form" data-act="dbSpar" novalidate>' + (st.id ? "<h2>Ändra anteckningen</h2>" : '<h2>Vad har hänt?</h2><p class="note">Skriv upp det när det händer. Nästa gång veterinären frågar hur länge och hur ofta har du svaret.</p>') +
       '<div class="chips db-typ" role="group" aria-label="Vad det gäller">' + TYP.filter(function (x) { return x[0] !== "and"; }).map(function (x) { return '<button type="button" class="chip" data-act="dbTyp" data-v="' + x[0] + '" aria-pressed="' + (st.t === x[0]) + '">' + x[1] + "</button>"; }).join("") + "</div>" +
       '<label class="f" for="dbD">Datum<input class="field" type="date" id="dbD" data-ch="dbUt" min="1990-01-01" max="' + idag() + '" value="' + esc(st.d || idag()) + '"></label><label class="f" for="dbN">Anteckning, om du vill<textarea class="field" id="dbN" data-on="dbUt" rows="3" maxlength="300" placeholder="Till exempel när på dygnet, hur länge och vad ' + n + ' åt innan">' + esc(st.n) + '</textarea></label>' +
-      '<button type="submit" class="btn pri">Spara i dagboken</button>' + (pet.ex ? '<p class="note">' + n + " är ett exempeldjur. Ändringar sparas bara tills sidan laddas om.</p>" : "") + "</form>" + anPanel(pet) + "</div>" +
+      (st.id ? '<div class="acts"><button type="submit" class="btn pri">Spara ändringen</button><button type="button" class="btn ghost" data-act="dbAvbryt">Avbryt</button></div>' : '<button type="submit" class="btn pri">Spara i dagboken</button>') + (pet.ex ? '<p class="note">' + n + " är ett exempeldjur. Ändringar sparas bara tills sidan laddas om.</p>" : "") + "</form>" + anPanel(pet) + "</div>" +
       '<div class="stack"><section class="panel stack db-rap" id="dbRap" aria-labelledby="dbH"><div><h2 id="dbH">' + esc(gen(pet.name)) + ' hälsodagbok</h2><p class="note">' + esc(grund(pet)) + "</p></div>" + (vr.length ? '<dl class="db-vet">' + vr.map(function (x) { return "<div><dt>" + x[0] + "</dt><dd>" + esc(x[1]) + "</dd></div>"; }).join("") + "</dl>" : "") +
       (m ? '<div class="db-m ' + m[0] + '" role="status"><b>' + esc(m[1]) + "</b><p>" + esc(m[2]) + "</p></div>" : "") +
       (l.length ? '<div class="db-ax" aria-hidden="true"><p><span>90 dagar sedan</span><span>i dag</span></p>' + TYP.filter(function (x) { return r[x[0]]; }).map(function (x) { return "<div><b>" + x[1] + '</b><span class="db-l' + (x[2] ? "" : " h") + '">' + l.filter(function (y) { return y.t === x[0] && sedan(y.d) <= 90; }).map(function (y) { return '<i style="left:' + (100 - sedan(y.d) / 90 * 100).toFixed(1) + '%"></i>'; }).join("") + "</span><small>" + r[x[0]] + "</small></div>"; }).join("") + "</div>" +
-        '<ol class="db-lista">' + vis.map(function (x) { return '<li><span class="db-p' + (typ(x.t)[2] ? "" : " h") + '"></span><div><b>' + typ(x.t)[1] + "</b><time datetime=\"" + x.d + '">' + datum(x.d) + "</time>" + (x.n ? "<p>" + esc(x.n) + "</p>" : "") + '</div><button type="button" class="linkbtn" data-act="dbBort" data-id="' + esc(x.id) + '" aria-label="Ta bort ' + typ(x.t)[1].toLowerCase() + " " + datum(x.d).toLowerCase() + '">Ta bort</button></li>'; }).join("") + "</ol>" + (l.length > vis.length ? '<button type="button" class="btn ghost sm" data-act="dbAlla">Visa alla ' + l.length + "</button>" : "") : '<p class="db-tom">Dagboken är tom. Välj vad som har hänt, så hamnar det här.</p>') + "</section>" +
+        '<ol class="db-lista">' + vis.map(function (x) { return '<li><span class="db-p' + (typ(x.t)[2] ? "" : " h") + '"></span><div><b>' + typ(x.t)[1] + "</b><time datetime=\"" + x.d + '">' + datum(x.d) + "</time>" + (x.n ? "<p>" + esc(x.n) + "</p>" : "") + '</div><span class="db-kn">' + (x.t === "and" ? "" : '<button type="button" class="linkbtn" data-act="dbAndra" data-id="' + esc(x.id) + '" aria-label="Ändra ' + typ(x.t)[1].toLowerCase() + " " + datum(x.d).toLowerCase() + '">Ändra</button>') + '<button type="button" class="linkbtn" data-act="dbBort" data-id="' + esc(x.id) + '" aria-label="Ta bort ' + typ(x.t)[1].toLowerCase() + " " + datum(x.d).toLowerCase() + '">Ta bort</button></span></li>'; }).join("") + "</ol>" + (l.length > vis.length ? '<button type="button" class="btn ghost sm" data-act="dbAlla">Visa alla ' + l.length + "</button>" : "") : '<p class="db-tom">Dagboken är tom. Välj vad som har hänt, så hamnar det här.</p>') + "</section>" +
       (l.length ? '<div class="acts"><button type="button" class="btn pri" data-act="dbDela">' + (navigator.share ? "Dela med veterinären" : "Kopiera till veterinären") + '</button><button type="button" class="btn ghost" data-act="omPrint">Skriv ut</button></div>' : "") + '<p class="note">Dagboken ersätter inte veterinären. Är ' + n + " tydligt sjuk eller har ont ringer du direkt.</p></div></div>";
   };
   ACT.dbTyp = function (el) { st.t = st.t === el.dataset.v ? "" : el.dataset.v; $$("[data-act=dbTyp]").forEach(function (b) { b.setAttribute("aria-pressed", b.dataset.v === st.t); }); };
@@ -267,8 +285,15 @@
     var pet = T.cur(), d = $("#dbD").value || idag(), n = $("#dbN").value.trim().slice(0, 300);
     if (!st.t) { if (n) st.t = "annat"; else { toast("Välj vad som har hänt"); var f = $("[data-act=dbTyp]"); if (f) f.focus(); return; } }
     if (!om.parse(d) || d > idag() || d < "1990") { T.felVid($("#dbD"), "Välj ett datum som har varit."); return; }
+    var g = st.id && lista(pet).filter(function (x) { return x.id === st.id; })[0];
+    if (g) { var f0 = { d: g.d, t: g.t, n: g.n }; g.d = d; g.t = st.t; g.n = n; st.id = st.t = st.n = st.d = ""; efter(); toast("Ändringen är sparad", function () { Object.assign(g, f0); efter(); }); return; }
     var x = { id: "d" + Date.now().toString(36), d: d, t: st.t, n: n }; lista(pet).push(x); st.t = st.n = st.d = ""; efter(); toast(typ(x.t)[1] + " är sparat i dagboken", function () { ut(pet, x.id); efter(); });
   };
+  ACT.dbAndra = function (el) {
+    var x = lista(T.cur()).filter(function (y) { return y.id === el.dataset.id; })[0]; if (!x) return; st.id = x.id; st.t = x.t; st.d = x.d; st.n = x.n || ""; om.paint();
+    var f = $(".db-form"), n = $("#dbN"); if (f && (f.getBoundingClientRect().top < 70 || f.getBoundingClientRect().bottom > innerHeight)) scrollTo({ top: Math.max(0, scrollY + f.getBoundingClientRect().top - 90), behavior: "smooth" }); if (n) { n.focus({ preventScroll: true }); n.setSelectionRange(n.value.length, n.value.length); }
+  };
+  ACT.dbAvbryt = function () { st.id = st.t = st.n = st.d = ""; om.paint(); };
   function ut(pet, id) { var l = lista(pet), i = l.map(function (x) { return x.id; }).indexOf(id); return i < 0 ? null : l.splice(i, 1)[0]; }
   function efter() { om.persist(); om.paint(); }
   ACT.dbBort = function (el) { var pet = T.cur(), x = ut(pet, el.dataset.id); if (!x) return; efter(); toast("Anteckningen är borttagen", function () { lista(pet).push(x); efter(); }); };

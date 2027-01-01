@@ -8,14 +8,20 @@
   var IMGRE = /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/;
   var cloud = { db: null, uid: null, state: "vantar", sure: false, busy: false, err: false, n: 0 };
   var shots = [], after = null, timer = null, pushing = false, again = false, lastSig = "";
-  try { shots = (JSON.parse(localStorage.getItem(SK) || "[]") || []).filter(function (x) { return x && IMGRE.test(x.img || ""); }); } catch (e) { shots = []; }
+  function shotLas(raw) { try { return (JSON.parse(raw || "[]") || []).filter(function (x) { return x && IMGRE.test(x.img || ""); }); } catch (e) { return []; } }
+  function shotRa() { try { return localStorage.getItem(SK); } catch (e) { return undefined; } }
+  var shotSist = shotRa(); shots = shotLas(shotSist);
+  /* bilder som sparats eller tagits bort i en annan flik, även om den här har vilat under tiden */
+  function shotFatt() { var nu = shotRa(); if (nu === undefined || nu === shotSist) return false; shots = T.vagIhop(shotLas(shotSist), shotLas(nu), shots); shotSist = nu; return true; }
 
   /* bilder som sparas i en annan flik */
-  addEventListener("storage", function (e) { if (e.key !== SK) return; try { shots = (JSON.parse(e.newValue || "[]") || []).filter(function (x) { return x && IMGRE.test(x.img || ""); }); } catch (x) { return; } if (T.view().name === "konto") paint(); });
+  function shotVakna() { if (shotFatt() && T.view().name === "konto") paint(); }
+  addEventListener("storage", function (e) { if (e.key === SK || e.key === null) shotVakna(); }); addEventListener("pageshow", function (e) { if (e.persisted) shotVakna(); }); document.addEventListener("visibilitychange", function () { if (!document.hidden) shotVakna(); });
   T.shotsWipe = function () { shots = []; keepShots(); if (cloud.state === "moln" && cloud.sure) setTimeout(sync, 300); };
   function keepShots() {
+    shotFatt();
     /* ryms inte alla sparas så många som går, nyast först. Svaret är hur många som ligger kvar i webbläsaren. */
-    for (var n = shots.length; n >= 0; n--) try { localStorage.setItem(SK, JSON.stringify(shots.slice(0, n))); return n; } catch (e) { }
+    for (var n = shots.length; n >= 0; n--) try { var r = JSON.stringify(shots.slice(0, n)); localStorage.setItem(SK, r); shotSist = r; return n; } catch (e) { }
     return 0;
   }
   function sig() { return JSON.stringify([KEYS.map(function (k) { return S[k]; }), S.acct && [S.acct.name, S.acct.mail, S.acct.news]], function (k, v) { return k === "photo" || k === "photoAt" || k === "photoSe" || k === "model" ? undefined : v; }); }
@@ -46,7 +52,7 @@
   /* ersätt det lokala med det som finns på kontot (det är nyare) */
   function adopt(d) {
     var ph = photos(); KEYS.forEach(function (k) { S[k] = val(d, k); }); putPhotos(ph);
-    S.acct = cleanAcct(d.acct, d.at); S.mail = S.acct.mail; lastSig = sig(); T.save(); paint(); T.render();
+    S.acct = cleanAcct(d.acct, d.at); S.mail = S.acct.mail; lastSig = sig(); T.save(); paint(); T.visaNytt();
   }
   /* alla svep behålls i tidsordning, för svit, märken och dueller räknas ur dem */
   function nyaste(l) { var o = {}; return l.filter(function (e) { var k = [e.sp, e.id, e.at, e.v].join(); return e && !o[k] && (o[k] = 1); }).sort(function (a, b) { return (a.at || 0) - (b.at || 0); }).slice(-600); }
@@ -135,17 +141,35 @@
     return cloudP;
   }
   async function read() { var s = await limit(ref().get(), 10000); return { d: s.exists ? s.data() : null, sure: !(s.metadata && s.metadata.fromCache) }; }
+  /* kontots innehåll som det såg ut när enheten och servern senast var överens. Med det som grund går det att se vad som ändrats på var sida. */
+  var BK = "tufsa-synk";
+  function basLas() { try { var b = JSON.parse(localStorage.getItem(BK) || "null"); return b && b.uid === cloud.uid && b.d ? b.d : null; } catch (e) { return null; } }
+  function basSatt(d) { try { if (d) localStorage.setItem(BK, JSON.stringify({ uid: cloud.uid, d: d })); else localStorage.removeItem(BK); } catch (e) { try { localStorage.removeItem(BK); } catch (e2) { } } }
+  function slaIhop(bas, d) {
+    var p = (S.points || 0) - val(bas, "points"); KEYS.forEach(function (k) { S[k] = T.vagIhop(val(bas, k), val(d, k), S[k]); });
+    S.points = Math.max(0, val(d, "points") + p); S.sniff = nyaste(S.sniff); if (!S.pets.some(function (x) { return x.id === S.act; })) S.act = S.pets[0] ? S.pets[0].id : null;
+    ["name", "mail", "news"].forEach(function (k) { if (S.acct[k] === (bas.acct || {})[k] && d.acct[k] != null) S.acct[k] = d.acct[k]; }); S.mail = S.acct.mail;
+    S.acct.at = Math.max(Date.now(), (+d.at || 0) + 1); T.tidy(S); lastSig = sig(); T.save(); paint(); if (T.visaNytt) T.visaNytt();
+  }
+  /* skickar det som ändrats här. Har en annan enhet hunnit före läggs bådas ändringar ihop först, så att ingen skriver över den andra. */
   async function push() {
     if (cloud.state !== "moln" || !S.acct || !cloud.sure) return;
     if (pushing) { again = true; return; } pushing = true;
-    try { await ref().set(payload()); cloud.err = false; } catch (e) { fail(e); }
+    try { await skicka(); cloud.err = false; } catch (e) { fail(e); }
     pushing = false; if (again) { again = false; push(); }
+  }
+  async function skicka() {
+    var bas = basLas(), r = bas ? await read() : null; if (!S.acct) return;
+    if (r && r.d && r.d.acct && (+r.d.at || 0) !== (+bas.at || 0)) slaIhop(bas, r.d);
+    var o = payload(); await ref().set(o); basSatt(o);
   }
   async function sync() {
     if (cloud.state !== "moln" || !S.acct || cloud.busy) return; cloud.busy = true;
     try {
       var r = await read();
-      if (r.d && r.d.acct && (+r.d.at || 0) > (S.acct.at || 0)) { if (r.sure) cloud.sure = true; adopt(r.d); }
+      var bas = basLas(), egna = bas && (S.acct.at || 0) > (+bas.at || 0), nya = r.d && r.d.acct && (!bas || (+r.d.at || 0) !== (+bas.at || 0));
+      if (nya && egna && r.sure) { cloud.sure = true; await push(); }
+      else if (r.d && r.d.acct && (+r.d.at || 0) > (S.acct.at || 0)) { if (r.sure) cloud.sure = true; adopt(r.d); basSatt(r.d); }
       else if (r.sure) { cloud.sure = true; if (!r.d || (S.acct.at || 0) > (+r.d.at || 0)) await push(); }
       if (r.sure) { cloud.err = false; await syncShots(); } else if (cloud.n++ < 5) setTimeout(sync, 6000);
     } catch (e) { fail(e); if (cloud.state === "moln" && cloud.n++ < 5) setTimeout(sync, 6000); }
@@ -170,6 +194,11 @@
     if (!S.acct) return; var s = sig(); if (s === lastSig) return;
     lastSig = s; S.acct.at = Date.now(); clearTimeout(timer); timer = setTimeout(push, 1500);
   });
+
+  /* appen har legat i bakgrunden: hämta det som ändrats på en annan enhet */
+  var synkTid = Date.now();
+  document.addEventListener("visibilitychange", function () { if (document.hidden || cloud.state !== "moln" || !S.acct || Date.now() - synkTid < 20000) return; synkTid = Date.now(); cloud.n = 0; sync(); });
+  addEventListener("online", function () { if (cloud.state === "moln" && S.acct && cloud.err) { cloud.n = 0; sync(); } });
 
   function initial() { return esc((S.acct.name || "K").trim().charAt(0).toUpperCase() || "K"); }
   function paint() {
@@ -261,9 +290,9 @@
   /* foton på utloggade konton räknas från den kontots eget senaste besök, så de blir inte kvar på en delad dator */
   (function () { var o = valv(), n = 0; Object.keys(o).forEach(function (k) { n += T.fotoStad(o[k] && o[k].pets); }); if (n) try { localStorage.setItem(VK, JSON.stringify(o)); } catch (e) { } })();
   /* rumsbilderna följer kontot: undan vid utloggning, tillbaka vid inloggning */
-  function undan() { if (!S.acct) return; var l = shots; try { localStorage.removeItem(SK); if (l.length) localStorage.setItem(SK + "-" + S.acct.since, JSON.stringify(l)); } catch (e) { } shots = []; }
+  function undan() { if (!S.acct) return; var l = shots; try { localStorage.removeItem(SK); if (l.length) localStorage.setItem(SK + "-" + S.acct.since, JSON.stringify(l)); } catch (e) { } shots = []; shotSist = shotRa(); /* undanlagda, inte raderade: annars ser inloggningen dem som borttagna */ }
   function tillbaka() {
-    if (!S.acct) return; var k = SK + "-" + S.acct.since; try { var l = JSON.parse(localStorage.getItem(k) || "[]"); localStorage.removeItem(k); l.forEach(function (x) { if (x && IMGRE.test(x.img || "") && !shot(x.id)) shots.push(x); }); } catch (e) { }
+    if (!S.acct) return; shotFatt(); var k = SK + "-" + S.acct.since; try { var l = JSON.parse(localStorage.getItem(k) || "[]"); localStorage.removeItem(k); l.forEach(function (x) { if (x && IMGRE.test(x.img || "") && !shot(x.id)) shots.push(x); }); } catch (e) { }
     shots.sort(function (a, b) { return b.at - a.at; }); keepShots();
   }
   /* annat som hör till en person: omröstningar, senaste sökningar, bocklistor, ångerärenden och brevet */
@@ -303,7 +332,7 @@
   }
   ACT.acctOut = async function () {
     clearTimeout(timer); if (T.studioUt) T.studioUt();
-    if (cloud.state === "moln" && cloud.sure) { try { await limit(ref().set(payload()), 8000); } catch (e) { fail(e); } shots = []; keepShots(); }
+    if (cloud.state === "moln" && cloud.sure) { try { await limit(skicka(), 8000); } catch (e) { fail(e); toast("Det gick inte att nå kontot, så det senaste är inte sparat där. Kontrollera uppkopplingen och logga ut igen."); return; } basSatt(null); shots = []; keepShots(); }
     else { var v = payload(); v.pets = JSON.parse(JSON.stringify(S.pets)); if (!valvSatt(S.acct.mail, v)) { toast("Det finns inte plats att spara kontot här. Ladda ner dina uppgifter innan du loggar ut."); return; } undan(); }
     egetUndan(); wipe(); toast("Du är utloggad. Allt finns kvar på kontot."); T.go("hem");
   };
@@ -311,7 +340,7 @@
   ACT.acctDel = async function () {
     clearTimeout(timer);
     if (cloud.state === "moln") {
-      try { var q = await limit(col().get(), 10000); for (var i = 0; i < q.docs.length; i++) await col().doc(q.docs[i].id).delete(); await ref().delete(); } catch (e) { fail(e); toast("Det gick inte att nå kontot. Försök igen om en stund."); return; }
+      try { var q = await limit(col().get(), 10000); for (var i = 0; i < q.docs.length; i++) await col().doc(q.docs[i].id).delete(); await ref().delete(); basSatt(null); } catch (e) { fail(e); toast("Det gick inte att nå kontot. Försök igen om en stund."); return; }
     }
     valvSatt(S.acct && S.acct.mail, null);
     EGET.concat(S.acct ? [EK + "-" + S.acct.since] : []).forEach(function (k) { try { localStorage.removeItem(k); } catch (e) { } });
@@ -328,7 +357,7 @@
   function shotLabel(x) { var p = prod(x.pid), m = more(x.more).length; return p ? p.n + (x.sz && x.sz !== "En storlek" ? ", " + x.sz : "") + (p.col[x.ci] ? ", " + p.col[x.ci].n : "") + (m ? " och " + m + (m === 1 ? " produkt till" : " produkter till") : "") : "Sparad bild"; }
   function all(x) { return [{ pid: x.pid, ci: x.ci, sz: x.sz }].concat(more(x.more)); }
   function saveShot(x, fore, ar) {
-    if (!S.acct) return false;
+    if (!S.acct) return false; shotFatt();
     var s = { id: "b" + Date.now().toString(36) + Math.floor(Math.random() * 1e6).toString(36), img: x.img, pid: x.pid, ci: x.ci || 0, sz: x.sz || null, cm: x.cm || 0, at: Date.now(), more: more(x.more) };
     if (!IMGRE.test(s.img)) return false;
     if (shots.length >= MAXB) { toast("Du har " + MAXB + " sparade rumsbilder. Ta bort en i Mina bilder först, eller ladda ner den här.", T.visaBilder, "Mina bilder"); return null; }
@@ -414,7 +443,7 @@
       '<section class="panel stack">' + (T.live() ? '<h3>Leveransadress</h3><p class="note">Adressen fyller du i när du betalar.</p>' : '<h3>Leveransadress</h3>' + (ad && ad.adr ? "<p>" + esc(ad.adr) + "<br>" + esc(ad.post) + " " + esc(ad.ort) + '</p><div class="acts"><button class="linkbtn" data-act="addrDel">Ta bort adressen</button></div>' : '<p class="note">Ingen sparad adress. Kryssa i ”Spara adressen” i kassan, så fylls den i nästa gång.</p>')) +
       '<h3 style="margin-top:12px">Integritet</h3><p class="note">Bara du kan läsa det som sparas på kontot. Foton du laddar upp raderas om du inte har varit här på 30 dagar. <a href="#villkor/integritet">Så hanterar vi dina uppgifter</a>.</p><div class="acts"><button class="btn ghost sm" data-act="rgExport">Ladda ner mina uppgifter</button><button class="btn ghost sm" data-act="rgFotoAsk">Radera mina foton</button></div><div class="acts"><button class="btn ghost sm" data-act="acctOut">Logga ut</button><button class="linkbtn" data-act="acctDelAsk">Radera konto och allt innehåll</button></div></section></div>';
   }
-  ACT.addrDel = function () { S.addr = null; T.save(); T.render(); toast("Adressen är borttagen"); };
+  ACT.addrDel = function () { var a = S.addr; S.addr = null; T.save(); T.render(); toast("Adressen är borttagen", function () { S.addr = a; T.save(); T.render(); }); };
   /* önskelistan: köp direkt i rätt storlek; saknas måtten väljs storleken på produktsidan */
   function kopKnapp(p) {
     var f = T.fit(p, T.who(p)), sz = p.sizes ? f.size || (p.sizes.length === 1 ? p.sizes[0] : null) : null;
@@ -459,7 +488,7 @@
     isIn: function () { return !!S.acct; },
     open: function (f, why) { after = f || null; sheet(why); },
     login: function (f, why) { after = f || null; sheetIn(why); },
-    saveShot: saveShot, count: function () { return shots.length; },
+    saveShot: saveShot, harShot: function (u) { return shots.some(function (x) { return x.img === u; }); }, count: function () { return shots.length; },
     shots: function () { return shots.filter(function (x) { return prod(x.pid); }).map(function (x) { return { id: x.id, img: x.img, ts: x.at, label: shotLabel(x), items: all(x).filter(function (i) { return prod(i.pid); }).map(function (i) { return { id: i.pid, ci: i.ci, sz: i.sz }; }) }; }); },
     /* tar bort en rumsbild och ger tillbaka en ångra-funktion */
     taBort: function (id) {

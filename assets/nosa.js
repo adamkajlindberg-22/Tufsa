@@ -156,7 +156,28 @@
     var b = null; PG.forEach(function (p) { var n = norm(p[1]); if (n.length > 3 && !/^(butiken|villkor|om tufsa|nosa)$/.test(n) && q.indexOf(n) >= 0 && (!b || n.length > b[1].length)) b = p; });
     if (!b && /studion/.test(q)) b = PGM.provrummet; if (!b && /viktkurva|viktdagbok/.test(q)) b = PGM["omsorg/vikt"]; return b;
   }
+  /* "vilken klösbräda passar min katt?": finns varan svarar sortimentet, annars ett rakt nej i stället för ett allmänt svar */
+  function vilkenVara(q) {
+    var m = q.match(/^(?:vilken|vilket|vilka) ([a-zåäöé-]{4,}(?: [a-zåäöé-]{3,})?) (?:passar|är bäst för|är bra för|rekommenderar (?:ni|du) (?:till|för)|ska jag (?:köpa|välja) till) /); if (!m || !T.sokP || /storlek|färg|ras|foder|mat|mått|dos|ålder|temperatur|verktyg|sida|guide|försäkring|medicin|vaccin/.test(m[1]) || catAnswer(q)) return "";
+    var c = cur(), sp = spOf(q); if (sp && sp !== c.species) c = T.petFor(sp); var s = T.sokP(m[1]), l = s.p.filter(function (p) { return (p.a === "alla" || p.a === c.species) && !p.soldOut && !T.fit(p, c).no; });
+    if (s.t.ord.length && !s.nara && s.topp >= 14 && l.length) return "Till " + c.name + " passar " + lista(l, c);
+    return T.sokSaknas(m[1]) ? "Vi säljer inte " + m[1] + " just nu. Hela sortimentet finns i butiken, och du kan filtrera på det som passar " + c.name + ". {{butik}}" : "";
+  }
+  /* det som står i Djurpasset om det egna husdjuret */
+  function omDjuret(q) {
+    var c = cur(), egen = !T.isEx() && /(^| )(min|mitt|vår) (hund|katt|husdjur|valp|kattunge)s?( |\?|$)/.test(q); if (!egen || spOf(q) && spOf(q) !== c.species) return "";
+    if (/vad väger |hur mycket väger |hur tung |(^| )vikt(en)?( på| för|\?|$)/.test(q) && !/borde|ska|bör|idealvikt|normal|för (tung|tjock)|upp|ner/.test(q)) return c.name + " väger " + String(c.weight).replace(".", ",") + " kg enligt Djurpasset. Väg om då och då, så stämmer både maten och storlekarna. {{omsorg/vikt}}";
+    if (/hur gam(mal|malt)|vilken ålder|när (är|fyller|föddes)|födelsedag/.test(q) && !/människoår|mat|present|fira|(^| )(ska|måste|bör|får|kan|blir|innan|vara)( |$)/.test(q)) return c.born ? c.name + " är " + T.age(c) + ", född " + new Date(c.born + "T12:00").toLocaleDateString("sv-SE", { day: "numeric", month: "long", year: "numeric" }) + " enligt Djurpasset. {{djurpasset}}" : "Jag vet inte när " + c.name + " är född. Skriv in datumet i Djurpasset, så anpassas mat och råd efter åldern. {{djurpasset}}";
+    if (/(vad|vilka|vilken).*(allergi\S*|tål inte|inte tål)|har .*allergi/.test(q)) return (c.allergy || []).length ? c.name + " tål inte " + c.allergy.join(" och ") + " enligt Djurpasset. Butiken varnar när en vara innehåller det, och du kan klistra in innehållet på en förpackning i Matkollen. {{matkollen/innehall}}" : "Inga allergier är ifyllda för " + c.name + ". Lägg in dem i Djurpasset, så varnar butiken när en vara innehåller det " + c.name + " inte tål. {{djurpasset}}";
+    if (/(hund|katt|valp|husdjur)s? (storlek|mått)|vilka mått/.test(q)) { var h = c.species !== "katt", a = T.sizeOf(h ? "chest" : "catchest", c.chest), b = h ? T.sizeOf("neck", c.neck) : ""; if (a) return c.name + " har storlek " + a + (h ? " i selar, täcken och jackor" + (b ? " och " + b + " i halsband" : "") : " i kattsele") + ". Måtten i Djurpasset är bröst " + c.chest + " cm, hals " + c.neck + " cm och rygg " + c.back + " cm. Fabrikaten skiljer sig, så storleken på produktsidan är den som gäller. {{storleksguiden}}"; }
+    return "";
+  }
   function fraga1(q) {
+    var od = omDjuret(q); if (od) return od;
+    if (/(byt|bytt|väx?l)\S*( \S+){0,2} (husdjur|hund|katt|djur)( |\?|$)|(handla|köp|beställ)\S*( \S+){0,2} (till|åt) (min|vår|mina|våra|båda|den andra|flera) ?(hund|katt|husdjur)?\S*( |\?|$)(?!.*(present|storlek))|vem jag handlar|(två|flera|båda|tre) (hundar|katter|husdjur).*(välj|handla|butik|byt|storlek)/.test(q) && !/ras|foder|koppel|retur|presentkort|namn på/.test(q)) return "Överst i butiken och på produktsidan står det vem du handlar till. Tryck på ett annat husdjur där, så byts storlekar, varningar och tips direkt. Husdjuren finns också på kontosidan, som du når genom porträttet högst upp." + (T.pets().length > 1 ? "" : " Väljaren syns när du har lagt in mer än ett husdjur.") + " {{butik}} {{djurpasset}}";
+    if (/(ändra|rätta|fel|redigera|ta bort|skrev)\S*( \S+){0,4} (hälso)?dagbok\S*|dagbok\S*( \S+){0,4} (ändra|rätta|fel|redigera|ta bort)/.test(q)) return "Öppna Hälsodagboken och tryck på Ändra eller Ta bort bredvid anteckningen. Ångrar du dig finns en ångra-knapp direkt efteråt. {{omsorg/dagbok}}";
+    if (/vakt\S*( \S+){0,6} (alla|båda|flera|samma)|(alla|båda|flera)( \S+){0,6} vakt/.test(q) && !/boka|hitta|kosta/.test(q)) return "Ja. Fyll i vaktkortet för vart och ett under Omsorg och tryck på Skicka till hundvakten. Då kryssar du i vilka som ska med, och alla hamnar i samma länk. Telefonnumren behöver bara stå på ett av korten. {{omsorg}}";
+    if (/(tog|tagit|råkade ta|raderade|raderat|försvann)( \S+){0,4} (bort|misstag)|av misstag|ångra (det|borttag|senaste)|ångra-?knapp/.test(q) && !/order|beställ|köp|betal|konto|ätit|(^| )åt( |$)|svalt/.test(q)) return "När du tar bort något visas en ruta med Ångra i några sekunder, och då får du tillbaka det. Det gäller varor i varukorgen, favoriter, anteckningar, bilder och Djurpass. Är rutan borta lägger du till det på nytt.";
     if (!T.has("personligt") && /porträtt|namnskål|gravyr|gravera/.test(q) && !/byt|ångra|retur|reklam|fel/.test(q)) { var br = T.lik("id-bricka"); if (!br || !/grave|gravyr|bricka/.test(q)) return "Porträtt" + (br ? " och namnskålar" : ", namnskålar och gravyr") + " går inte att beställa just nu." + (br ? " Vi har däremot " + br.n + " för " + kr(br.pr) + ". [[" + br.id + "]]" : " Hela sortimentet finns i butiken. {{butik}}"); }
     if (T.live() && /presentkort/.test(q) && !/kod|använd|giltig|gäller|saldo|lösa in/.test(q)) return window.TS && TS.gift ? "Ja, vi har presentkort som kommer via e-post. Välj belopp och skriv en hälsning. {{presentkort}}" : "Vi säljer inte presentkort just nu. Du kan dela husdjurets önskelista i stället, så ser den som ger rätt sak och rätt storlek. {{onskelista}}";
     if (/(är|e) (du|det|nosa|jag) .*(människa|person|robot|bott?\b|\bai\b|dator|maskin)|pratar jag med|^vem är (du|nosa)|är du riktig/.test(q)) return "Nej, jag är en AI. Jag heter Nosa och kan butiken, verktygen och en hel del om hundar och katter, men jag är varken människa eller veterinär. Vill du nå oss som jobbar här mejlar du " + MAIL + ", så svarar vi inom ett dygn på vardagar.";
@@ -209,6 +230,18 @@
   function kand(p) { return !!p.m && p.m !== "Se beskrivningen"; }
   function mtr(p) { return kand(p) ? " Material: " + liten(p.m) + "." : ""; }
   function iButik(id) { var p = prod(id); return p ? " [[" + p.id + "]]" : ""; }
+  /* "leksaker mellan 50 och 150 kr", "något över 500 kronor", "billigaste sängen": samma tolkning av priset som i sökrutan */
+  function prisSvar(q) {
+    if (/gratis|frakt|veterinär|försäkring|presentkort/.test(q) || !T.sokTolka) return "";
+    var t = T.sokTolka(q), lo = t.lo, hi = t.hi, dyr = t.sort === "high"; if (lo == null && hi == null && !t.sort) return "";
+    var sq = q.replace(/(^| )(har|säljer|finns|visa|vad|vilken|vilket|vilka|är|er|era|ditt|mig|ni|det|du|vill|köpa|ge|något|någon|några|nåt|som|till|min|mitt|hunden|katten|hund|katt|valp|kostar|för)(?= |\?|$)/g, " ").replace(/\?/g, " ").trim(), nej = T.sokSaknas(sq);
+    var sp = spOf(q), k = kategori(q), l = D.P.filter(function (p) { return !p.soldOut && (!k || p.cat === k) && (!sp || p.a === "alla" || p.a === sp) && (lo == null || p.pr >= lo) && (hi == null || p.pr <= hi); }).sort(function (a, b) { return a.pr - b.pr; });
+    if (nej && !k) return "Vi säljer inte " + (typeof nej === "string" ? nej : "det") + " just nu. Hela sortimentet finns i butiken. {{butik}}";
+    if (!l.length) return "Inget i den prisklassen just nu. I butiken sorterar du på pris. {{butik}}";
+    if (dyr) l.reverse(); if (lo != null && hi != null) { var mitt = (lo + hi) / 2; l.sort(function (a, b) { return Math.abs(a.pr - mitt) - Math.abs(b.pr - mitt); }); }
+    var tl = sp ? " till " + (sp === "katt" ? "katter" : "hundar") : "", gr = lo != null || hi != null;
+    return (lo != null && hi != null ? "Mellan " + lo + " och " + hi + " kr finns " : hi != null ? "Det här kostar högst " + hi + " kr: " : lo != null ? "Det här kostar " + lo + " kr eller mer: " : (dyr ? "Dyrast" : "Billigast") + tl + " just nu är ") + l.slice(0, 4).map(function (p) { return p.n + " för " + kr(p.pr) + " [[" + p.id + "]]"; }).join(", ") + (l.length > 4 && gr ? ". Det finns " + l.length + " varor i den prisklassen." : ".") + " I butiken filtrerar du på pris. {{butik}}";
+  }
   function kategori(q) { var c = null; Object.keys(CATW).forEach(function (k) { if (!c && CATW[k].test(q)) c = k; }); return c; }
   /* "regnjackan" och "vintertäcket" pekar på en produkt om bara en heter så */
   function ordProd(q) {
@@ -231,7 +264,6 @@
   }
   function stl(key, span) { var a = T.sizeOf(key, span[0]), b = T.sizeOf(key, span[1]); return a && b && a !== b ? a + " eller " + b : a || b || ""; }
   function vem(q) { return /kattung/.test(q) ? "kattungen" : /valp/.test(q) ? "valpen" : spOf(q) === "katt" ? "katten" : "hunden"; }
-  function andra(q) { return spOf(q) && spOf(q) !== cur().species ? T.petFor(spOf(q)) : cur(); }
   function vaxtLista(q) {
     var sp = spOf(q) || cur().species, v = T.matkollVaxt ? T.matkollVaxt(sp) : null; if (!v) return "";
     var j = v.j.filter(function (x) { return !/kattgräs|inkalilja|basilika/.test(x); }).slice(0, 8), a = (sp === "katt" ? ["liljor"] : []).concat(v.a.filter(function (x) { return /monstera|fredskalla|svärmor|drakträd|fikus|kottepalm|aloe|cyklamen/.test(x); }));
@@ -283,7 +315,7 @@
     [/sörjer|saknar sin/, function (q) { return "Ja, husdjur kan sörja: de äter mindre, letar eller sover mer. Behåll rutinerna, gå lite extra promenader eller lek mer, och låt " + vem(q) + " vara nära om den vill. Vänta med ett nytt husdjur tills ni har landat. Äter " + vem(q) + " inte på ett dygn ringer du veterinären."; }],
     [/(innan|före|tänka på).*skaffa|skaffa.*(tänka på|hund|katt)/, function () { return "Räkna på tiden först: promenader varje dag, träning, semester och vem som passar när du jobbar. Räkna sedan på pengarna: foder, försäkring, vaccin, utrustning och en buffert för veterinären. Välj ras efter ert liv och inte efter utseendet, och träffa gärna en vuxen hund eller katt av samma sort. {{start}}"; }],
     /* resten av frågorna kunder ställer, med svar i stället för varulistor */
-    [/(under|max|högst|för|kostar) (\d{2,4})( kr| kronor|$|\?)|billig(t|a|ast)?|dyrast/, function (q) { var m = q.match(/(under|max|högst|för|kostar) (\d{2,4})/), sp = spOf(q), k = kategori(q), l = D.P.filter(function (p) { return (!k || p.cat === k) && (!sp || p.a === "alla" || p.a === sp) && (!m || p.pr <= +m[2]); }).sort(function (a, b) { return a.pr - b.pr; }); if (/gratis|frakt|veterinär|försäkring/.test(q)) return ""; if (/dyrast/.test(q)) l.reverse(); var tl = sp ? " till " + (sp === "katt" ? "katter" : "hundar") : ""; if (!l.length) return "Inget i den prisklassen just nu. Den billigaste varan i butiken ser du om du sorterar på pris. {{butik}}"; return (m ? "Det här kostar högst " + m[2] + " kr: " : /dyrast/.test(q) ? "Dyrast" + tl + " just nu är " : "Billigast" + tl + " just nu är ") + l.slice(0, 4).map(function (p) { return p.n + " för " + kr(p.pr) + " [[" + p.id + "]]"; }).join(", ") + (l.length > 4 && m ? ". Det finns " + l.length + " varor i den prisklassen." : ".") + " I butiken filtrerar du på pris. {{butik}}"; }],
+    [/(under|max|högst|för|kostar|över|minst|mer än|dyrare än|mellan|runt|kring|omkring|cirka|ca|från|upp till) \d{2,5}( ?(kr|kronor))?( ?(-|–|och|till) ?\d{2,5})?( ?kr| ?kronor|:-|$|\?)|billig(t|a|ast)?|dyrast/, prisSvar],
     [/(på|till|innan|före) (lördag|söndag|helgen|måndag|tisdag|onsdag|torsdag|fredag)|i ?morgon.*(hem|lever|paket)|hem.*i ?morgon/, function (q) { return /lek|promenad|väder|veterinär/.test(q) ? "" : "Vi levererar på vardagar. " + levTid() + " Personliga produkter tar 5–8 vardagar."; }],
     [/(byta|byter|ändra)\S*( \S+){0,3} färg/, function (q) { return /sid|app|tema|knapp|husdjurets|päls/.test(q) ? "" : "Mejla support@tufs.se med ordernumret så snart du kan, så ändrar vi färgen om paketet inte är packat. Har det kommit fram kan du ångra köpet inom 14 dagar, eller lämna tillbaka det oanvänt inom 30, och beställa den andra färgen. Storleksbyte gör du själv. {{ordrar}}"; }],
     [/(fel|annan) (vara|sak|produkt|grej)|saknas( \S+){0,3} (paket|order)|(paket|order)\S*( \S+){0,2} saknas/, function () { return "Tråkigt, det rättar vi. Mejla support@tufs.se med ordernumret och en bild på det du fick, så skickar vi rätt vara och en returetikett. Du betalar inget för vårt fel. {{ordrar}}"; }],
@@ -313,7 +345,7 @@
     [/(vem|vad) är (doris|sixten|bamse)|varför (ser|visas|står)( \S+){0,3} (doris|sixten)|exempeldjur|inte min (hund|katt)/, function () { return "Doris och Sixten är exempeldjur, så att du ser hur allt fungerar innan du har lagt in ditt eget husdjur. Skapa ett Djurpass, så byts namn, storlekar, tips och bilder ut mot ditt husdjur överallt. Det tar en minut. {{djurpasset}}"; }],
     [/visningsversion|på riktigt.*(butik|köp)|riktig butik/, function () { return T.live() ? "Butiken är öppen, och köpen är på riktigt." : "Just nu är Tufsa en visningsversion: produkter, priser och omdömen är exempel, och inga köp genomförs. Verktygen fungerar på riktigt, så prova gärna Provrummet, Matkollen och Djurpasset. {{provrummet}} {{matkollen}} {{djurpasset}}"; }],
     [/promenadkoll\S*.*(vet|väder|hämtar|stämmer)|(vet|hämtar).*vädret/, function () { return "Vädret kommer från SMHI för den ort du väljer. Promenadkollen lägger ihop temperatur, vind och nederbörd med päls, storlek och ålder i Djurpasset. Du kan också ställa in vädret själv. {{promenadkollen}}"; }],
-    [/(dela|skicka|visa)\S*( \S+){0,3} (djurpass\S*|vaktkort\S*)|vakt.*(dela|skicka)/, function () { return "Gör ett Vaktkort under Omsorg. Det samlar mat, rutiner, mediciner och nödnummer på ett kort som du delar eller skriver ut till den som passar. Djurpasset ligger kvar hos dig. {{omsorg}}"; }],
+    [/(dela|skicka|visa)\S*( \S+){0,3} (djurpass\S*|vaktkort\S*)|vakt.*(dela|skicka)/, function () { return "Gör ett Vaktkort under Omsorg. Det samlar mat, rutiner, mediciner och nödnummer på ett kort som du delar eller skriver ut till den som passar. Har du flera husdjur får alla plats i samma länk. Djurpasset ligger kvar hos dig. {{omsorg}}"; }],
     [/(flera|hela|båda).*(familj|sambo|hushåll|oss).*konto|konto.*(familj|sambo|tillsammans)|dela( \S+){0,2} konto/, function () { return T.live() ? "Logga in med samma e-post på era telefoner, så ser ni samma Djurpass, önskelista och ordrar. {{konto}}" : "Kontot ligger i den här webbläsaren i visningsversionen, så det syns bara på den enheten. Ladda ner dina uppgifter under Villkor, Integritet, och läs in filen på den andra telefonen, så får ni samma Djurpass. {{konto}}"; }],
     [/(lägg|skriv|fyll|ändra)\S*( \S+){0,3} (mått|måtten|vikt|vikten)/, function () { return "Öppna Djurpasset, välj ditt husdjur och tryck på Redigera. Fyll i vikt, bröst, hals och rygg, så räknas storlekarna om i hela butiken. Vet du inte måtten uppskattar Tufsa dem efter ras och vikt tills du har mätt. {{djurpasset}} {{storleksguiden}}"; }],
     [/(bada|badar|duscha|duschar|tvätta|tvättar)( \S+){0,2} (en |min )?(katt|katten)/, function () { return "Det behövs sällan, för katter tvättar sig själva. Måste det till, till exempel vid smuts eller olja: ljummet vatten i ett handfat med en handduk i botten, schampo för katt, undvik huvudet och torka med handduk. Avbryt om katten blir rädd. Har den fått något giftigt i pälsen ringer du veterinären först."; }],
@@ -675,7 +707,7 @@
     if (p.sizes && p.sizes.length > 1) out += " Storlekar: " + p.sizes.join(", ") + ".";
     if (f.no) out += " Den är gjord för " + (p.a === "hund" ? "hundar" : "katter") + ", så den passar inte " + c.name + ".";
     else if (f.warn) out += " Obs: " + f.warn;
-    else if (f.size) out += " För " + c.name + " blir det " + (f.size === "En storlek" ? "en storlek" : "storlek " + f.size) + (bh ? " efter rasens vanliga mått" : "") + "." + (f.grow ? " " + f.grow + "." : "");
+    else if (f.size) out += " För " + c.name + " blir det " + (f.size === "En storlek" ? "en storlek" : "storlek " + f.size) + (bh ? " efter rasens vanliga mått" : "") + "." + (f.nara ? " " + f.nara : "") + (f.grow ? " " + f.grow + "." : "");
     else if (f.none) out += " " + f.msg + ".";
     if (/material|gjord av|tvätt|sköt/.test(q) && kand(p)) out += " Material: " + p.m + ".";
     if (p.d && !/kostar|pris/.test(q)) out += " " + (p.ext && p.d.length > 220 ? p.d.slice(0, 220).replace(/\s+\S*$/, "") + "…" : p.d);
@@ -722,6 +754,9 @@
       if (!who) return p.a === "alla" || p.a === sp;
       var f = T.fit(p, who); return !p.soldOut && !f.no && !f.warn && !f.none && (cat !== "*" || !p.studio);
     }).sort(function (a, b) { return (b.best || 0) - (a.best || 0); }).slice(0, cat === "*" ? 4 : 3);
+    /* allt faller bort för att husdjuret inte tål det: säg det i stället för att föreslå det ändå */
+    var ejTal = !list.length && who && D.P.filter(function (p) { var f = T.fit(p, who); return p.cat === cat && !p.soldOut && !f.no && f.warn; });
+    if (ejTal && ejTal.length) return "Just nu har vi inget i " + catN + " som jag vill föreslå till " + who.name + ". " + ejTal.slice(0, 2).map(function (p) { return p.n + ": " + T.fit(p, who).warn.charAt(0).toLowerCase() + T.fit(p, who).warn.slice(1); }).join(" ") + " Uppgiften kommer från Djurpasset och går att ändra där. {{djurpasset}}";
     if (!list.length) list = D.P.filter(function (p) { return (cat === "*" || p.cat === cat) && (!sp || p.a === "alla" || p.a === sp); }).slice(0, 3);
     if (!list.length) return "Just nu har vi inget i " + catN + " för " + (sp === "katt" ? "katter" : "hundar") + ". Hela sortimentet finns i butiken. {{butik}}";
     var sz = function (p) { if (!who) return ""; var f = T.fit(p, who); return f.size && f.size !== "En storlek" ? ", storlek " + f.size : ""; };
@@ -732,7 +767,11 @@
   function spOf(ql) { var bh = breedHit(ql); if (bh) return bh.sp; var k = /katt|kissen|kattunge|kattlåda|klös/.test(ql), h = /hund|valp|koppel|vovve/.test(ql); if (k && !h) return "katt"; if (h && !k) return "hund"; if (k && h) { var fk = ql.match(/(?:får|kan|tål|ska|bör|ge) (?:min |en |vår )?(katt|hund|valp)/); if (fk) return fk[1] === "katt" ? "katt" : "hund"; } var c = cur(); return c && !k && !h ? c.species : ""; }
   function real(t) { return !T.live() ? t : t.replace(/\[\[([a-z0-9-]+)\]\]/g, function (m, id) { var p = T.lik(id); return p ? "[[" + p.id + "]]" : ""; }); }
   function fitSp(t, sp) { t = real(t); return sp ? t.replace(/\[\[([a-z0-9-]+)\]\]/g, function (m, id) { var p = prod(id); return p && p.a !== "alla" && p.a !== sp ? "" : m; }) : t; }
-  function local(q) { var r = local0(q); if (r && r.t) r.t = fitSp(r.t, spOf(norm(q))); return r; }
+  /* står ett husdjurs namn i frågan gäller svaret det husdjuret, även om ett annat är valt i butiken. Namnet byts mot "min hund", så att alla frågor känns igen. */
+  function namngiven(q) { var t = T.ex && T.isEx() ? [] : T.pets(), l = t.filter(function (p) { return p.name && p.name.length > 1 && new RegExp("(^|[^a-zåäöé])" + norm(p.name).replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "s?(?![a-zåäöé])").test(norm(q)); }); return l.length === 1 ? l[0] : null; }
+  function utanNamn(q, p) { return String(q).replace(new RegExp("(^|[^a-zåäöéA-ZÅÄÖÉ])(?:(?:min|vår) (?:hund|katt|valp|kattunge|kisse) )?" + p.name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "(s?)(?![a-zåäöéA-ZÅÄÖÉ])", "gi"), function (m, f, s) { return f + (p.species === "katt" ? "min katt" : "min hund") + (s ? "s" : ""); }); }
+  function somHusdjur(p, f) { if (!p) return f(); var a = S.act; S.act = p.id; try { return f(); } finally { S.act = a; } }
+  function local(q) { var p = namngiven(q), x = p ? utanNamn(q, p) : q; return somHusdjur(p, function () { var r = local0(x); if (r && r.t) r.t = fitSp(r.t, spOf(norm(x))); return r; }); }
   function local0(q) {
     var ql = norm(q), v = T.view(), here = v.name === "produkt" ? prod(v.arg) : null;
     /* "får hunden äta X?" besvaras ur Matkollen. Har det redan hänt gäller veterinärsvaret. */
@@ -747,7 +786,7 @@
     if (VET.test(ql) || VET3.test(ql) && !VARA.test(ql)) return { t: VETMSG, alert: 1 };
     if (ig) return ig;
     if (VET2.test(ql)) { var kv = kbSvar(ql); return kv ? { t: kv } : { t: VETMSG, alert: 1 }; }
-    var fr = fraga1(ql) || engelska(ql); if (fr) return { t: fr };
+    var fr = vilkenVara(ql) || fraga1(ql) || engelska(ql); if (fr) return { t: fr };
     if (T.sokP) { var vs = varuSvar(ql); if (vs) return { t: vs }; }
     var ks = kbSvar(ql); if (ks) return { t: (/(^|\s)(har|fick|fått|blev|blivit|åt|gick|kom|tog) /.test(ql) && !/veterinär/.test(ks) ? sjukRad(ql) : "") + ks };
     if (/frakt|leverans|leveranstid|när kommer|skickas|hemleverans|ombud|express|paketbox/.test(ql) && !/retur|byt/.test(ql)) return { t: shipAnswer() + (/när kommer/.test(ql) ? " Har du redan beställt följer du paketet under Ordrar. {{ordrar}}" : "") };
@@ -806,14 +845,15 @@
   var TOOLS = [
     { name: "search_products", description: "Söker i Tufsas sortiment på ord, kategori eller behov. Returnerar upp till 8 produkter med pris och om de passar kundens husdjur.", inputSchema: { type: "object", properties: { query: { type: "string", description: "Sökord, till exempel 'sele som inte trycker' eller 'klösträd'" }, species: { type: "string", enum: ["hund", "katt", "alla"] } }, required: ["query"] },
       execute: function (inp) {
-        var w = norm(inp.query || "").split(/\s+/).filter(function (x) { return x.length > 2; }), sp = inp.species;
-        var hits = D.P.map(function (p) { var hay = norm(p.n + " " + p.cat + " " + (p.t || []).join(" ") + " " + (p.d || "") + " " + (p.m || "")), s = 0; w.forEach(function (x) { if (hay.indexOf(x) >= 0) s++; }); return [s, p]; })
-          .filter(function (x) { return x[0] > 0 && (!sp || sp === "alla" || x[1].a === sp || x[1].a === "alla"); }).sort(function (a, b) { return b[0] - a[0]; }).slice(0, 8);
-        return hits.map(function (x) { var i = prodInfo(x[1]); return { id: i.id, namn: i.namn, pris: i.pris, for: i.for, passar_djuret: i.passar_djuret }; });
+        /* samma sökning som i butiken: förstår pris, storlek, "utan kyckling" och stavfel */
+        var q = String(inp.query || ""), sp = inp.species, nej = T.sokSaknas(q);
+        var hits = T.sokP(q).p.filter(function (p) { return !sp || sp === "alla" || p.a === sp || p.a === "alla"; }).slice(0, 8);
+        if (!hits.length || nej) return { traffar: [], besked: "Vi säljer inte " + (nej || "det") + " just nu." };
+        return hits.map(function (x) { var i = prodInfo(x); return { id: i.id, namn: i.namn, pris: i.pris, for: i.for, slut_i_lager: i.slut_i_lager, passar_djuret: i.passar_djuret }; });
       } },
     { name: "get_product", description: "Hämtar allt om en produkt: pris, färger, storlekar, material, beskrivning och vilken storlek som passar kundens husdjur.", inputSchema: { type: "object", properties: { id: { type: "string" } }, required: ["id"] },
       execute: function (inp) { var p = prod(inp.id); if (!p) throw new Error("Ingen produkt med id " + inp.id); return prodInfo(p); } },
-    { name: "read_page", description: "Läser en av Tufsas sidor som text, så som kunden ser den. Sidor: " + PG.map(function (p) { return p[0]; }).join(", ") + ".", inputSchema: { type: "object", properties: { page: { type: "string" } }, required: ["page"] },
+    { name: "read_page", description: "Läser en av Tufsas sidor som text, så som kunden ser den. Sidor: " + PG.map(function (p) { return p[0]; }).filter(function (n) { return n !== "nosa"; }).join(", ") + ".", inputSchema: { type: "object", properties: { page: { type: "string" } }, required: ["page"] },
       execute: function (inp) { var t = pageText(inp.page); if (!t) throw new Error("Sidan finns inte"); return { sida: inp.page, text: t }; } },
     { name: "faq", description: "Butikens vanliga frågor och svar.", inputSchema: { type: "object", properties: {} },
       execute: function () { return D.FAQ.map(function (f) { return { fraga: f[0], svar: f[1] }; }); } }
@@ -828,26 +868,27 @@
     var ql = norm(q);
     var va = local(q); if (va && va.alert) { addMsg({ r: "alert", t: va.t }); draw(); return; }
     busy = true; live = ""; draw();
-    var out = null;
+    /* kommer inget på 40 sekunder svarar Nosa med det hon själv kan, i stället för att prickarna står kvar */
+    var out = null, tyst = null, sen = false, c0 = ctl = new AbortController(), vanta = function () { clearTimeout(tyst); tyst = setTimeout(function () { sen = true; c0.abort(); }, 40000); }, avbrott = new Promise(function (_, nej) { c0.signal.addEventListener("abort", function () { nej({ name: "AbortError" }); }); });
+    avbrott.catch(function () { }); vanta();
     try {
-      var sample = window.claude && await claude.use("sample"); if (!sample) throw { code: "none" };
-      if (!lim) { try { lim = await sample.limits(); } catch (e) { lim = {}; } }
+      var sample = window.claude && await Promise.race([claude.use("sample"), avbrott]); if (!sample) throw { code: "none" };
+      if (!lim) { try { lim = await Promise.race([sample.limits(), avbrott]); } catch (e) { if (e && e.name === "AbortError") throw e; lim = {}; } }
       var web = !!(lim && lim.webSearch) && !SITE.test(ql);
       var hist = S.chat.slice(-10).filter(function (m) { return m.r === "me" || m.r === "ai"; }).map(function (m) { return { role: m.r === "me" ? "user" : "assistant", content: m.t }; });
       while (hist.length && hist[0].role !== "user") hist.shift();
       hist[0] = { role: "user", content: rules(web) + "\n\nSAMTALET BÖRJAR HÄR.\n\nKund: " + hist[0].content };
-      ctl = new AbortController();
-      var opts = { cache: false, signal: ctl.signal, onText: function (e) { live = e.text || ""; drawLive(); } };
+      var opts = { cache: false, signal: c0.signal, onText: function (e) { vanta(); if (!c0.signal.aborted) { live = e.text || ""; drawLive(); } } };
       if (web) opts.webSearch = true; else opts.tools = TOOLS;
-      var r = await sample(hist, opts);
+      var r = await Promise.race([sample(hist, opts), avbrott]);
       var txt = (r && r.text || "").trim(); if (!txt) throw { code: "empty" };
       out = { r: "ai", t: txt, src: (r.sources || []).filter(function (s) { return /^https:\/\//.test(s.url || ""); }).slice(0, 4).map(function (s) { return { url: s.url, title: s.title || s.url }; }) };
     } catch (e) {
-      if (e && e.name === "AbortError") { busy = false; live = ""; draw(); return; }
+      clearTimeout(tyst); if (e && e.name === "AbortError" && !sen) { busy = false; live = ""; draw(); return; }
       if (e && e.code === "rate_limited") out = { r: "ai", t: "Jag har fått väldigt många frågor just nu. Vänta en liten stund och fråga igen." };
       else { var l = local(q); out = { r: l.alert ? "alert" : "ai", t: l.t }; }
     }
-    busy = false; live = ""; ctl = null; addMsg(out); draw();
+    clearTimeout(tyst); busy = false; live = ""; ctl = null; addMsg(out); draw();
   }
   function hello() {
     var c = cur();
@@ -858,7 +899,7 @@
     if (p) return ["Vilken storlek passar " + c.name + "?", "Vad kostar frakten?", "Kan jag byta om den inte passar?", hund ? "Hur vänjer jag hunden vid sele?" : "Hur vänjer jag katten vid nya saker?"];
     return hund ? ["Hur mycket mat behöver en vuxen hund?", "Vad kostar frakten?", "Hur fungerar Provrummet?", "Hur vänjer jag hunden vid att vara ensam?"] : ["Hur får jag katten att dricka mer?", "Vad kostar frakten?", "Hur fungerar Provrummet?", "Hur får jag katten att sluta klösa på soffan?"];
   }
-  function clean(t) { return t.replace(/\[\[[a-z0-9-]+\]\]/g, "").replace(/\{\{[a-z\/]+\}\}/g, "").replace(/\*\*([^*]+)\*\*/g, "$1").replace(/[ \t]+\n/g, "\n").replace(/ {2,}/g, " ").replace(/ ([.,])/g, "$1").trim(); }
+  function clean(t) { return t.replace(/\[\[[a-z0-9-]+\]\]/g, "").replace(/\{\{[a-z\/-]+\}\}/g, "").replace(/(\[\[?|\{\{?)[a-z0-9\/-]*$/, "").replace(/\*\*([^*]+)\*\*/g, "$1").replace(/[ \t]+\n/g, "\n").replace(/ {2,}/g, " ").replace(/ ([.,])/g, "$1").trim(); }
   function msgEl(m) {
     var d = document.createElement("div"); d.className = "msg " + (m.r === "me" ? "me" : m.r === "alert" ? "ai alert" : "ai");
     var ids = [], pages = [];
@@ -924,7 +965,7 @@
   ACT.nosaSug = function (el) { ask(el.textContent); };
   ACT.nosaFr = function (el) { var b = $(".nosa-chat"); ask(el.textContent); if (b) b.scrollIntoView({ block: "center", behavior: matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth" }); };
   ACT.nosaStop = function () { if (ctl) try { ctl.abort(); } catch (e) { } };
-  ACT.nosaClear = function () { if (ctl) try { ctl.abort(); } catch (e) { } S.chat.length = 0; save(); busy = false; draw(); toast("Samtalet är rensat"); };
+  ACT.nosaClear = function () { if (ctl) try { ctl.abort(); } catch (e) { } var old = S.chat.slice(); S.chat.length = 0; save(); busy = false; draw(); toast("Samtalet är rensat", old.length ? function () { S.chat = old.concat(S.chat); save(); draw(); } : null); };
   ON.nosaSave = function (el) { S.chatSave = el.checked; save(); toast(el.checked ? "Samtalet sparas i den här webbläsaren" : "Samtalet sparas inte"); };
   document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !panel.hidden) { e.stopPropagation(); closeP(); } }, true);
   /* På mobil täcker panelen sidan: en länk i ett svar stänger den, så att man ser sidan man går till. */

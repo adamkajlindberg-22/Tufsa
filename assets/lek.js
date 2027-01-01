@@ -131,9 +131,9 @@
 
   V.lek = function () {
     var c = T.cur(); if (lk.act !== c.id || (lk.kort && lista(c).indexOf(lk.kort) < 0)) { lk.act = c.id; lk.kort = null; lk.sett = []; }
-    var g = grupp(c), fl = S.pets.length > 1 ? S.pets : [];
+    var g = grupp(c);
     return '<div class="wrap lk"><header class="page-head"><span class="eyebrow">Leklådan</span><h1>Vad hittar vi på, ' + esc(c.name) + '?</h1><p class="lead">Dra ett kort och ha roligt en stund. Det mesta har du redan hemma.</p></header>' +
-      (fl.length ? '<div class="chips lk-pets" role="group" aria-label="Husdjur">' + fl.map(function (p) { return '<button type="button" class="chip" data-act="lekPet" data-id="' + esc(p.id) + '" aria-pressed="' + (p.id === c.id) + '">' + esc(p.name) + "</button>"; }).join("") + "</div>" : "") +
+      T.petRad({ act: "lekPet", cls: "lk-pets" }) +
       '<div class="lk-g"><div class="lk-h"><div class="lk-kort" id="lkKort" aria-live="polite">' + kort(c) + '</div></div><div class="stack"><section class="panel stack lk-val"><div><b class="lk-l">Hur lång tid har ni?</b>' + val("lekTid", [[5, "5 min"], [15, "En kvart"], [30, "Gott om tid"]], lk.tid) + '</div><div><b class="lk-l">Vad är ni sugna på?</b>' + val("lekTyp", [["", "Överraska oss"], ["n", "Nosen"], ["k", "Fart"], ["i", "Trick"], ["l", "Lugnt"]], lk.typ) + "</div>" + (g ? '<p class="note">' + (g === "v" ? "Lekar som är för tunga för en växande " + (c.species === "katt" ? "kattunge" : "valp") + " är borttagna." : "Lekar med hopp och tvära vändningar är borttagna, eftersom " + esc(c.name) + " är senior.") + "</p>" : "") + '</section><div id="lkVecka">' + vecka(c) + "</div></div></div>" + alla(c) +
       '<p class="note lk-k">Räkna in godiset i dagsmängden. <a href="#omsorg/vikt">Räkna ut dagsmängden</a>. Är ' + esc(c.name) + " skadad, sjuk eller ovanligt trött frågar du veterinären först. Var alltid med när ni leker.</p></div>";
   };
@@ -341,9 +341,9 @@
   }
   var KALL = [["dvm360, syn hos hund och katt", "https://www.dvm360.com/view/vision-in-dogs-and-cats"], ["Neitz med flera, hundens färgseende", "https://www.cambridge.org/core/product/5A30E35A384D10B6A2B46B01C896D3D5"], ["Clark och Clark, kattens färgseende", "https://pubmed.ncbi.nlm.nih.gov/27720709/"]];
   V.djurogon = function () {
-    var c = T.cur(), k = c.species === "katt", m = mark(c), n = esc(c.name), fl = T.pets().length > 1 ? T.pets() : [];
+    var c = T.cur(), k = c.species === "katt", m = mark(c), n = esc(c.name);
     return '<div class="wrap do"><header class="page-head"><span class="eyebrow">Djurögon</span><h1>Se världen som ' + n + '.</h1><p class="lead">' + (k ? "Katter" : "Hundar") + " ser blått och gult, men rött och grönt blir nästan samma färg. Dra i bilden, så märker du skillnaden.</p></header>" +
-      (fl.length ? '<div class="chips lk-pets" role="group" aria-label="Husdjur">' + fl.map(function (p) { return '<button type="button" class="chip" data-act="doPet" data-v="' + esc(p.id) + '" aria-pressed="' + (p.id === c.id) + '">' + esc(p.name) + (p.ex ? " <small>exempel</small>" : "") + "</button>"; }).join("") + "</div>" : "") +
+      T.petRad({ act: "doPet", k: "v", ex: 1, cls: "lk-pets" }) +
       '<div class="do-g">' + stage("doStage", '<canvas class="ai-before" id="doDu" role="img" aria-label="Bollen så som du ser den"></canvas>', '<canvas class="ai-after" id="doHen" role="img" aria-label="Bollen så som ' + n + ' ser den"></canvas>', c.name) +
       '<div class="do-val"><div><b class="lk-l" id="doFl">Bollens färg</b><div class="dots do-dots" role="group" aria-labelledby="doFl">' + FARG.map(function (f, i) { return '<button type="button" class="dot" style="--c:' + f[1] + '" data-act="doFarg" data-i="' + i + '" aria-pressed="' + (i === st.f) + '" aria-label="' + f[0] + '"></button>'; }).join("") + '</div></div><div><b class="lk-l" id="doMl">Var ligger den?</b><div class="chips" role="group" aria-labelledby="doMl">' + Object.keys(MARK).map(function (x) { return '<button type="button" class="chip" data-act="doMark" data-v="' + x + '" aria-pressed="' + (x === m) + '">' + MARK[x][0] + "</button>"; }).join("") + '</div></div><div id="doSvar" aria-live="polite">' + svar(c) + "</div></div></div>" +
       '<section class="do-lek" id="doLekB">' + lek(c) + '</section><section class="do-eg' + (st.eg ? " har" : "") + '" id="doEg">' + egen(c) + '</section><div id="doVaror">' + varor(c) + "</div>" +
@@ -355,12 +355,13 @@
   ACT.doMark = function (el) { st.m = el.dataset.v; om(); $("#doVaror").innerHTML = varor(T.cur()); if (!st.lek || st.lek.klar) { st.lek = null; lekRita(); } };
   ACT.doPet = function (el) { S.act = el.dataset.v; T.save(); T.render(); };
   ACT.doSkym = function (el) { st.skym = +el.dataset.v; egRita('[data-act=doSkym][data-v="' + st.skym + '"]'); };
+  document.addEventListener("tufsa-foton-bort", function () { st.eg = null; st.skym = 0; });
   function egRita(fok) { var b = $("#doEg"); if (!b) return; b.innerHTML = egen(T.cur()); b.classList.toggle("har", !!st.eg); egDuk(); var e = fok && $(fok, b); if (e) e.focus({ preventScroll: true }); if (T.cmpWatch) T.cmpWatch(); }
   ON.doFil = function (el) {
-    var f = el.files && el.files[0]; el.value = ""; if (!f) return; if (!/^image\//.test(f.type)) { T.toast("Välj en bildfil"); return; }
-    var u = URL.createObjectURL(f), im = new Image(); im.onerror = function () { URL.revokeObjectURL(u); T.toast("Bilden gick inte att läsa. Prova en annan."); };
-    im.onload = function () { var k = Math.min(1, 1400 / Math.max(im.naturalWidth, im.naturalHeight)), c = document.createElement("canvas"); c.width = Math.round(im.naturalWidth * k); c.height = Math.round(im.naturalHeight * k); c.getContext("2d").drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(u); st.eg = c; st.skym = 0; egRita("[data-act=doSpar]"); var r = $("#doEg").getBoundingClientRect(); if (r.top < 60 || r.top > innerHeight * .4) scrollTo({ top: scrollY + r.top - 84, behavior: lugn() ? "auto" : "smooth" }); }; im.src = u;
+    var f = el.files && el.files[0]; el.value = ""; if (!f) return; var nu = ++filVal;
+    T.lasFoto(f, 1400).then(function (r) { if (nu !== filVal) return; if (r.fel) { T.toast(r.fel); return; } st.eg = r.c; st.skym = 0; var b = $("#doEg"); if (!b) { T.toast("Fotot är inlagt i Djurögon", function () { T.go("djurogon"); }, "Visa"); return; } egRita("[data-act=doSpar]"); var q = b.getBoundingClientRect(); if (q.top < 60 || q.top > innerHeight * .4) scrollTo({ top: scrollY + q.top - 84, behavior: lugn() ? "auto" : "smooth" }); });
   };
+  var filVal = 0;
   ACT.doSpar = async function (el) {
     var c = T.cur(), a = st.skym ? bild(st.eg, "", 1) : st.eg, b = bild(st.eg, c.species, st.skym), w = a.width, h = a.height, o = document.createElement("canvas"), x = o.getContext("2d"), lod = w >= h, fs = Math.round(Math.max(w, h) / 38);
     if (lod) { o.width = w; o.height = h; x.drawImage(a, 0, 0); x.drawImage(b, w / 2, 0, w / 2, h, w / 2, 0, w / 2, h); x.fillStyle = "#fff"; x.fillRect(w / 2 - 2, 0, 4, h); } else { o.width = w * 2 + 8; o.height = h; x.fillStyle = "#fff"; x.fillRect(0, 0, o.width, h); x.drawImage(a, 0, 0); x.drawImage(b, w + 8, 0); }

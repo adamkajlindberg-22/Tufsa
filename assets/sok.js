@@ -78,16 +78,24 @@
   function strikt(a, b) { var v = lika(a, b); return v >= 9 ? v : b.length > a.length && b.slice(-a.length) === a ? 8 : 0; }
   function tolka(q) {
     var r = { lo: null, hi: null, sort: "", sp: "", ord: [], ras: null }, s = " " + String(q || "").toLowerCase().replace(/(\d)[\s\u00a0](\d{3})\b/g, "$1$2") + " ";
-    s = s.replace(/\b(\d{2,5})\s*(?:-|–|till)\s*(\d{2,5})\s*(kr|kronor|:-)/, function (m, a, b) { r.lo = +a; r.hi = +b; return " "; });
-    s = s.replace(/(under|max|högst|upp till|billigare än|mindre än)\s*(\d{2,5})(\s*(kr|kronor|:-))?/, function (m, k, a) { r.hi = +a; return " "; });
-    s = s.replace(/(över|minst|dyrare än|mer än)\s*(\d{2,5})\s*(kr|kronor|:-)/, function (m, k, a) { r.lo = +a; return " "; });
+    /* priser. Ett tal med en annan enhet efter sig (30 kg, 50 cm, 2 år) är inget pris. */
+    var KR = "\\s*(?:kronor|kr\\.?|:-|sek)(?![a-zåäö])", EJ = "(?!\\d|[.,]\\d|\\s*(?:kg|kilo|gram|g|cm|mm|m|meter|ml|cl|dl|l|liter|år|mån|mån\\w+|vecko?r|dagar|timm\\w+|minut\\w*|km|gånger|grader|°|%|st|pack)(?![a-zåäö]))", pris = function (re, fn) { s = s.replace(new RegExp(re), function (m, a, b) { fn(+a, +b); return " "; }); }, spann = function (a, b) { r.lo = Math.min(a, b); r.hi = Math.max(a, b); };
+    pris("(?:mellan |från )?(\\d{2,5})(?:" + KR + ")?\\s*(?:-|–|till|och)\\s*(\\d{2,5})" + KR, spann);
+    pris("mellan (\\d{2,5})\\s*(?:-|–|till|och)\\s*(\\d{2,5})" + EJ, spann);
+    pris("(?:under|max|högst|upp till|billigare än|mindre än)\\s*(\\d{2,5})(?:" + KR + "|" + EJ + ")", function (a) { r.hi = a; });
+    pris("(?:över|minst|dyrare än|mer än|från)\\s*(\\d{2,5})(?:" + KR + "|" + EJ + ")", function (a) { r.lo = a; });
+    pris("(?:runt|kring|omkring|cirka|ca\\.?)\\s*(\\d{2,5})" + KR, function (a) { spann(Math.round(a * 0.7), Math.round(a * 1.3)); });
+    pris("(?: för)?\\s(\\d{2,5})" + KR, function (a) { if (r.hi == null && r.lo == null) r.hi = a; });
+    /* "sele till hund under 30 kg": husdjurets vikt är inget sökord. "Hundfoder 12 kg" är det däremot. */
+    if (!/foder|mat |mat$|säck|strö|sand/.test(s)) s = s.replace(/ (?:(?:som )?väger|på|under|över|om|ca|cirka|runt) (?:ca |cirka |under |över |runt )?\d{1,3}(?:[.,]\d)?(?:\s*(?:-|–|till)\s*\d{1,3})?\s*(?:kg|kilo)(?= )/, " ");
+    s = s.replace(/ (\d{1,3})\s*(?:-|–|till)\s*(\d{1,3})\s*(?:cm|centimeter)(?= )/, function (m, a, b) { r.cm = (+a + +b) / 2; return " "; });
     /* "halsband 40 cm": måttet blir en storlek i stället för ett sökord */
     s = s.replace(/ (\d{1,3})(?:[.,](\d))?\s*(cm|centimeter|m|meter|mm)(?= )/, function (m, a, b, e) { var v = +(a + "." + (b || 0)); if (/^mm/.test(e)) return m; r.cm = /^m/.test(e) ? v * 100 : v; return " "; });
     /* "utan kyckling", "kycklingfritt": det som står efter utan ska bort, inte fram */
     r.utan = []; var MAT = "kyckling|nöt|nötkött|lamm|lax|fisk|vete|spannmål|ägg|majs|soja|gris|fläsk|anka|kalkon|mjölk|laktos|gluten|socker|ris|vilt|ren";
     s = s.replace(new RegExp(" (?:utan|ej|inte|fri från|fritt från) (" + MAT + ")(?: (?:och|eller) (" + MAT + "))?(?= )", "g"), function (m, a, b) { r.utan.push(a); if (b) r.utan.push(b); return " "; });
     s = s.replace(/ (kyckling|nöt|lamm|fisk|ägg|soja|gris|mjölk|laktos|spannmål|gluten|majs|vete)s?fri(tt|a)?(?= )/g, function (m, a) { r.utan.push(a); return " "; }).replace(/ utan (?=[a-zåäö])/g, " ");
-    s = s.replace(/ kat(?=(sele|sand|lada|låda|bur|träd|hylla|leksak|mat|säng|bädd|skål))/g, " katt").replace(/billig(a|t|ast|aste|are)?(?=\s)/, function () { r.sort = "low"; return " "; });
+    s = s.replace(/ kat(?=(sele|sand|lada|låda|bur|träd|hylla|leksak|mat|säng|bädd|skål))/g, " katt").replace(/ billig(a|t|ast|aste|are)?(?![a-zåäö])/, function () { r.sort = "low"; return " "; }).replace(/ dyr(a|t|ast|aste|are)?(?![a-zåäö])/, function () { r.sort = "high"; return " "; });
     r.ras = A.rasIText(s); var rw = {}; if (r.ras) { r.sp = r.ras.sp; [r.ras.b.n].concat(r.ras.b.a || []).forEach(function (n) { platt(n).split(" ").forEach(function (w) { rw[stam(w)] = 1; }); }); }
     s = s.replace(/ (?:storlek|stl\.?) (xxs|xs|s|m|l|xl|xxl)(?= )| (xxs|xs|m|l|xl|xxl)(?= )/, function (m, a, b) { var z = (a || b).toUpperCase(); if (!D.P.some(function (p) { return harStl(p, z); })) { r.xStl = z; return " "; } r.stl = z; return " "; });
     platt(s).split(" ").forEach(function (w) { if (!w || STOPP.test(w) || rw[stam(w)]) return; if (DJUR[w]) { r.sp = DJUR[w]; if (/^valp|^kattung/.test(w)) r.unge = w; return; } r.ord.push(w.replace(/([dt])ret$/, "$1er")); });
@@ -126,7 +134,7 @@
     if (!ut.length && giltiga && t.ord.length > 1) { ut = valj(Math.max(1, giltiga)).filter(function (r) { return r[1] >= 16; }); if (!ut.length) ut = valj(1).filter(function (r) { return r[1] >= 18; }); nara = !!ut.length; }
     /* har något en riktig träff i namnet visas inte sådant som bara nämner ordet i förbifarten */
     var topp = Math.max.apply(0, ut.map(function (r) { return r[1]; }).concat(0)); if (!tom && !t.sort) ut = ut.filter(function (r) { return r[1] >= topp * .6; });
-    ut.sort(function (a, b) { return t.sort === "low" ? a[0].pr - b[0].pr : b[1] - a[1] || (b[0].best || 0) - (a[0].best || 0); });
+    ut.sort(function (a, b) { return t.sort ? (a[0].pr - b[0].pr) * (t.sort === "low" ? 1 : -1) : b[1] - a[1] || (b[0].best || 0) - (a[0].best || 0); });
     return { p: ut.map(function (r) { return r[0]; }), nara: nara, t: t, sp: sp, stlSaknas: stlSaknas || t.xStl || "", topp: tom ? 99 : topp / t.ord.length };
   }
   var sreg = null, sregP = null;
@@ -142,7 +150,7 @@
     ord.forEach(function (w) { var ex = function (f) { var b = 0; R.forEach(function (x, i) { var v = 0; for (var k in x.o) v = Math.max(v, f(w, k) * x.o[k]); if (v) { s[i] += v; n[i]++; b = 1; } }); return b; }; ex(function (a, b) { var l = lika(a, b); return l >= 7 ? l : 0; }) || ex(fel); });
     return R.map(function (x, i) { return [x, s[i], n[i]]; }).filter(function (r) { return r[1] >= 14 && r[2] >= Math.ceil(ord.length / 2); }).sort(function (a, b) { return b[2] - a[2] || b[1] - a[1]; }).slice(0, 3).map(function (r) { return r[0]; });
   }
-  T.sokP = produkter;
+  T.sokP = produkter; T.sokTolka = tolka;
   function saknad(t) { var x = null; t.ord.some(function (w) { return !sortord(w).some(function (k) { return D.P.some(function (p) { return p.kind === k; }); }) && (x = SAKNAS[w] || SAKNAS[stam(w)] || SAKNAS[w.replace(/^(hund|katt)/, "")] || SAKNAS[stam(w.replace(/^(hund|katt)/, ""))]); }); return x; }
   T.sokSaknas = function (q) { var r = produkter(q); return r.topp < 20 || r.nara ? saknad(r.t) : null; };
   T.sokSidor = function (q) { return sidor(tolka(q)).map(function (g) { return g.h; }); };

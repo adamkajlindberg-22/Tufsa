@@ -280,8 +280,7 @@
 
   /* ---------- läs in bilden ---------- */
   function setPhoto(im, isEx) {
-    var m = Math.min(1, 1400 / Math.max(im.naturalWidth, im.naturalHeight)), c = document.createElement("canvas");
-    c.width = Math.round(im.naturalWidth * m); c.height = Math.round(im.naturalHeight * m); var bg = c.getContext("2d"); bg.fillStyle = "#F4EFE4"; bg.fillRect(0, 0, c.width, c.height); bg.drawImage(im, 0, 0, c.width, c.height);
+    var c = im; if (isEx) { var m = Math.min(1, 1400 / Math.max(im.naturalWidth, im.naturalHeight)); c = document.createElement("canvas"); c.width = Math.round(im.naturalWidth * m); c.height = Math.round(im.naturalHeight * m); c.getContext("2d").drawImage(im, 0, 0, c.width, c.height); }
     hm.res = null; hm.src = isEx ? im.src : c.toDataURL("image/jpeg", 0.86); hm.ar = c.width / c.height; hm.ex = !!isEx; hm.blob = null; hm.meas = null; hm.set = false; hm.auto = true; hm.flip = false; hm.label = ""; hm.cam = null; hm.pap = null; hm.letar = false; hm.src0 = hm.src; hm.pg = true; hm.nej = false; hm.cv = isEx ? null : c;
     /* liten kopia för att läsa av ljuset i bilden */
     var s = document.createElement("canvas"); s.width = 48; s.height = Math.max(8, Math.round(48 / hm.ar));
@@ -289,8 +288,8 @@
     if (!isEx && c.toBlob) c.toBlob(function (b) { hm.blob = b; }, "image/jpeg", 0.8);
     if (isEx) { hm.a = { x: 0.04, y: 0.82 }; hm.b = { x: 0.96, y: 0.82 }; hm.kind = "eget"; hm.cm = 290; hm.label = "Väggens bredd"; hm.pos = { x: 0.62, y: 0.88 }; hm.dir = 1; raknaKam(); stall(false); hm.set = true; }
     else { hm.a = { x: 0.32, y: 0.8 }; hm.b = { x: 0.62, y: 0.8 }; hm.kind = "a4"; hm.cm = 29.7; hm.pos = { x: 0.5, y: 0.8 }; hm.dir = 1; hm.letar = true; }
-    render();
-    if (!isEx) setTimeout(function () { var u = hm.src0; try { hm.pap = T.golv.hitta(c, c.width, c.height); } catch (e) { hm.pap = null; } if (hm.src0 !== u) return; hm.letar = false; if (hm.pap) langs(); if (T.view().name === "provrummet") { keep(); var st = $(".hm-svar"); if (st && matchMedia("(max-width:940px)").matches) st.scrollIntoView({ block: "nearest", behavior: "smooth" }); } }, 420);
+    var har = function () { var v = T.view(); return v.name === "provrummet" && v.arg === "rummet"; }; if (har()) render(); else if (!isEx) toast("Rumsbilden är inlagd", function () { T.go("provrummet/rummet"); }, "Visa");
+    if (!isEx) setTimeout(function () { var u = hm.src0; try { hm.pap = T.golv.hitta(c, c.width, c.height); } catch (e) { hm.pap = null; } if (hm.src0 !== u) return; hm.letar = false; if (hm.pap) langs(); if (har()) { keep(); var st = $(".hm-svar"); if (st && matchMedia("(max-width:940px)").matches) st.scrollIntoView({ block: "nearest", behavior: "smooth" }); } }, 420);
     setTimeout(function () { if ($("#hmStage")) toStage(); }, 80);
   }
   function keep() { var y = scrollY; render(); scrollTo(0, y); }
@@ -325,16 +324,18 @@
   function toStage() { var s = $("#hmStage"), r = s && s.getBoundingClientRect(); if (r && (r.top < 50 || r.top > innerHeight * .5 || innerWidth > 940 && r.bottom > innerHeight - 8 && r.top > 120)) scrollTo({ top: Math.max(0, scrollY + r.top - 84), behavior: "smooth" }); }
   ON.hmFile = function (el) {
     var f = el.files && el.files[0]; el.value = "";
-    if (!f || !/^image\//.test(f.type)) { toast("Välj en bildfil"); return; }
+    if (!f) return;
     if (!T.acct.isIn() && left() <= 0) { gate(); return; }
-    var r = new FileReader();
-    r.onload = function () { var im = new Image(); im.onload = function () { if (!T.acct.isIn()) { S.tries++; T.save(); } setPhoto(im, false); }; im.onerror = function () { toast("Bilden gick inte att läsa. Prova en annan."); }; im.src = r.result; };
-    r.readAsDataURL(f);
+    var nu = ++rumVal; T.lasFoto(f, 1400).then(function (r) { if (nu !== rumVal) return; if (r.fel) { toast(r.fel); return; } if (!T.acct.isIn()) { S.tries++; T.save(); } setPhoto(r.c, false); });
   };
+  var rumVal = 0; /* det senast valda rummet gäller, även om ett tidigare blir klart efteråt */
   function gate() { T.acct.open(function () { render(); }, "Skapa ett konto för fler bilder."); }
   ACT.hmGate = gate;
-  ACT.hmEx = function () { var im = new Image(); im.onload = function () { setPhoto(im, true); }; im.onerror = function () { toast("Exempelbilden gick inte att läsa"); }; im.src = T.IMG + "ai-rum-fore.webp"; };
-  ACT.hmNew = function () { hm.src = null; hm.src0 = null; hm.cam = null; hm.pap = null; hm.letar = false; hm.px = null; hm.blob = null; hm.extra = []; hm.pet = false; hm.res = null; render(); };
+  ACT.hmEx = function () { var nu = ++rumVal, im = new Image(); im.onload = function () { if (nu === rumVal) setPhoto(im, true); }; im.onerror = function () { toast("Exempelbilden gick inte att läsa"); }; im.src = T.IMG + "ai-rum-fore.webp"; };
+  function tomRum() { hm.src = null; hm.src0 = null; hm.cam = null; hm.pap = null; hm.letar = false; hm.px = null; hm.blob = null; hm.extra = []; hm.pet = false; hm.res = null; }
+  ACT.hmNew = function () { tomRum(); render(); };
+  /* "Radera mina foton" gäller också rumsbilden som ligger framme */
+  document.addEventListener("tufsa-foton-bort", tomRum);
   ACT.homeThis = function (el) { var f = hm.src && HUNG[P().kind]; hm.pid = el.dataset.id; hm.ci = +el.dataset.ci || 0; hm.sz = el.dataset.sz || null; hm.from = can(hm.pid) ? hm.pid : null; hm.res = null; if (hm.src) stall(f); T.go("provrummet/rummet"); };
 
   /* ---------- ljuset i bilden ---------- */
@@ -470,7 +471,7 @@
     render(); toast(nx.n + " ligger i bilden. Dra den på plats eller byt produkt.");
   };
   ACT.hmSel = function (el) { var k = +el.dataset.k, x = hm.extra[k]; hm.extra[k] = { pid: hm.pid, ci: hm.ci, sz: sizeKey(P()), pos: hm.pos, flip: hm.flip }; hm.pid = x.pid; hm.ci = x.ci; hm.sz = x.sz; hm.pos = x.pos; hm.flip = x.flip; render(); };
-  ACT.hmDrop = function (el) { hm.extra.splice(+el.dataset.k, 1); render(); };
+  ACT.hmDrop = function (el) { var k = +el.dataset.k, x = hm.extra.splice(k, 1)[0], n = x && prod(x.pid); render(); if (x) toast((n ? n.n : "Produkten") + " är borttagen ur bilden", function () { if (items().length >= MAXN) return; hm.extra.splice(Math.min(k, hm.extra.length), 0, x); render(); }); };
   /* djuret ställs där det är som mest plats, en bit från produkterna */
   ACT.hmPet = function () {
     hm.pet = !hm.pet;
@@ -493,7 +494,7 @@
   };
   ACT.hmPicOff = function () { hm.res = null; render(); };
   function picOf() { return { mode: "rum", ex: hm.ex, before: hm.src, after: hm.res.src, label: hm.res.label, kind: hm.res.kind, stamp: hm.res.kind === "ai" ? "AI-genererad förhandsvisning" : "AI-genererat exempel", w: Math.round(1000 * hm.ar), h: 1000, items: items().map(function (it) { return { id: it.pid, ci: it.ci, sz: it.sz }; }) }; }
-  ACT.hmPicSave = function (el) { T.studioSave(picOf(), el); };
+  ACT.hmPicSave = function (el) { T.studioSave(picOf(), el, hm.res); };
   ACT.hmPicDl = function (el) { T.studioDl(picOf(), el); };
   ACT.hmPicDela = function (el) { T.studioDela(picOf(), el); };
 
@@ -540,8 +541,8 @@
   };
   ACT.hmSave = function () {
     if (!T.acct.isIn()) { T.acct.open(function () { render(); setTimeout(ACT.hmSave, 400); }, "Skapa ett konto för att spara bilden."); return; }
-    var u = compose(); if (!u) { toast("Bilden gick inte att spara. Prova igen."); return; }
-    var ok = T.acct.saveShot({ img: u, pid: hm.pid, ci: hm.ci, sz: sizeKey(P()), cm: hm.cm, more: hm.extra.map(function (it) { return { pid: it.pid, ci: it.ci, sz: geoOf(it).sz }; }) }, hm.src, hm.ar); if (ok) toast("Bilden är sparad i Mina bilder", T.visaBilder, "Visa"); else if (ok === false) toast("Bilden gick inte att spara. Prova igen.");
+    var u = compose(); if (!u) { toast("Bilden gick inte att spara. Prova igen."); return; } if (u === hm.sparad && T.acct.harShot(u)) { toast("Den här bilden är redan sparad", T.visaBilder, "Visa"); return; }
+    var ok = T.acct.saveShot({ img: u, pid: hm.pid, ci: hm.ci, sz: sizeKey(P()), cm: hm.cm, more: hm.extra.map(function (it) { return { pid: it.pid, ci: it.ci, sz: geoOf(it).sz }; }) }, hm.src, hm.ar); if (ok) { hm.sparad = u; toast("Bilden är sparad i Mina bilder", T.visaBilder, "Visa"); } else if (ok === false) toast("Bilden gick inte att spara. Prova igen.");
   };
 
   /* ---------- vyn ---------- */
@@ -589,7 +590,7 @@
       '<div class="panel stack"><h3>' + (hm.extra.length ? "Byt den valda produkten" : "Byt produkt") + '</h3><div class="plist hm-list">' + (function (ml) { return T.merLista("rum", ml.length + "", ml.length, { auto: 1e4, minst: ml.map(function (q) { return q.id; }).indexOf(p.id) + 1, html: function (a, z) { return ml.slice(a, z).map(function (q) { return '<button class="pick" data-act="hmPick" data-id="' + q.id + '" aria-pressed="' + (q.id === p.id) + '"><span class="th">' + T.thumb(q) + "</span><span><b>" + esc(q.n) + "</b><small>" + Object.keys(q.dim).map(function (k) { return q.dim[k][BYH[q.kind] ? 1 : 0]; }).join(" / ") + " cm " + (BYH[q.kind] ? "hög" : "bred") + "</small></span><b>" + kr(q.pr) + "</b></button>"; }).join(""); } }); })(list()) + "</div></div>";
     var sx = shotEx();
     if (hm.res) stage = '<div class="ai-stage ai-cmp" id="hmRes" style="aspect-ratio:' + hm.ar.toFixed(4) + ";--r:" + hm.ar.toFixed(4) + ';--s:50%"><img class="ai-before" src="' + hm.src + '" alt="Före"><img class="ai-after" src="' + hm.res.src + '" alt="Efter: ' + esc(hm.res.label) + '"><span class="ai-lab l">Före</span><span class="ai-lab r">Efter</span><i class="ai-bar" aria-hidden="true"><b></b></i><input class="ai-range" type="range" min="0" max="100" value="50" data-on="shotSlide" aria-label="Jämför före och efter">' + (hm.res.kind === "ai" ? '<span class="ai-stamp">AI-genererad förhandsvisning</span>' : "") + "</div>";
-    if (hm.set) stage += hm.res ? '<div class="acts hm-pic"><button class="btn pri" data-act="hmPicOff">Flytta produkten</button><button class="btn sun" data-act="hmPicSave">Spara bilden</button>' + (canShare() ? '<button class="btn ghost" data-act="hmPicDela">Dela</button>' : "") + '<button class="btn ghost" data-act="hmPicDl">Ladda ner</button></div>'
+    if (hm.set) stage += hm.res ? '<div class="acts hm-pic"><button class="btn pri" data-act="hmPicOff">Flytta produkten</button><button class="btn sun" data-act="hmPicSave"' + (hm.res.sparad ? " disabled>Sparad" : ">Spara bilden") + "</button>" + (canShare() ? '<button class="btn ghost" data-act="hmPicDela">Dela</button>' : "") + '<button class="btn ghost" data-act="hmPicDl">Ladda ner</button></div>'
       : sx || T.aiLive() ? '<div class="acts hm-pic"><button class="btn sun" data-act="hmPic"' + (hm.busy ? " disabled" : "") + ">" + (hm.busy ? "AI:n arbetar…" : sx ? "Visa som färdig bild" : "Gör bilden verklig med AI") + '</button><span class="note">' + (sx ? "Med ljus och skuggor från rummet. Dra för att jämföra." : "Fotot skickas till vår bildserver och sparas inte där.") + "</span></div>" : "";
     return '<div class="fitroom hm"><div class="stack hm-left">' + stage + '<div class="acts hm-under"><span class="note">' + (hm.ex ? "Exempelrummet. Byt till en egen bild för att se den hemma hos dig." : (hm.cam ? "Montage i skala, inte ett foto. Räkna med några centimeters marginal." : "Montage i skala, inte ett foto. Måttet stämmer där du mätte.")) + '</span></div></div><div class="stack">' + s2 + s3 + '</div></div>';
   }

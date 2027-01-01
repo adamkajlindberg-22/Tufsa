@@ -289,7 +289,6 @@ window.TS = (function () {
   }
   function cached() { return idb("readonly", function (st) { return st.get(KEY); }); }
   function store(list) { return idb("readwrite", function (st) { return st.put({ at: Date.now(), name: api.name, currency: api.currency, list: list }, KEY); }); }
-  api.clearCache = function () { return idb("readwrite", function (st) { return st.clear(); }); };
 
   function hamta(vidSida) { return load(vidSida).catch(function (e) { return retry(e, vidSida); }).then(function (list) { store(list); return list; }); }
 

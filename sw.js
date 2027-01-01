@@ -1,5 +1,5 @@
 /* Tufsa: enkel offline-cache. Filmer hämtas alltid från nätet (spolning kräver byte-intervall). */
-var V = "tufsa-v65";
+var V = "tufsa-v66";
 var SHELL = ["./", "index.html", "manifest.webmanifest", "assets/site.css", "assets/fonts/serif.woff2", "assets/fonts/sans.woff2", "404.html", "assets/art.js", "assets/adress.js", "assets/data.js", "assets/app.js", "assets/views.js", "assets/konto.js", "assets/hemma.js", "assets/config.js", "assets/shopify.js", "assets/passa.js", "assets/studio.js", "assets/omsorg.js", "assets/halsa.js", "assets/matkoll.js", "assets/lek.js", "assets/rita.js", "assets/skala.js", "assets/nosa.js", "assets/skarp.js", "assets/sok.js", "assets/sniffa.js", "assets/lista.js", "assets/regler.js", "assets/brev.js", "assets/gravyr.js", "assets/extra.js", "assets/wow.js", "assets/web.js", "icons/icon-192.png"];
 /* visas i stället för en bild som inte har hunnit sparas när nätet är borta */
 var TOM = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400"><rect width="400" height="400" fill="#EFE7D6"/><g fill="#CFC3A8"><ellipse cx="200" cy="228" rx="46" ry="38"/><ellipse cx="140" cy="184" rx="18" ry="25"/><ellipse cx="180" cy="150" rx="18" ry="26"/><ellipse cx="222" cy="150" rx="18" ry="26"/><ellipse cx="261" cy="184" rx="18" ry="25"/></g></svg>';

@@ -46,6 +46,8 @@
   function gen(n) { return T.gen(n); }
   /* utan foto ritas husdjuret, så att kortet aldrig har en tom ruta */
   function face(pet) { return photo(pet) || "data:image/svg+xml;charset=utf-8," + encodeURIComponent(T.A.pet(pet, { noShadow: 1 }).replace("<svg ", '<svg width="400" height="320" ')); }
+  /* i den lilla runda bilden ska ansiktet synas, inte hela kroppen */
+  function nara(pet) { return pet.photo || pet.av || photo(pet); }
   function photo(pet) { var m = T.model(pet); return (m && m.img) || pet.photo || pet.av || ""; }
 
   /* ---------- Påminnelser ---------- */
@@ -186,12 +188,20 @@
     var c = care(pet), al = pet.allergy && pet.allergy.length ? "Tål inte " + pet.allergy.join(", ") + "." : "";
     function row(k, h) { var v = c[k]; return v ? '<div class="vk-row"><dt>' + h + "</dt><dd>" + esc(v) + "</dd></div>" : ""; }
     function tel(k, n) { var v = c[k]; return v ? '<a href="tel:' + esc(v.replace(/[^0-9+]/g, "")) + '">' + esc(v) + "</a>" : ""; }
-    return '<article class="vk" id="vkCard" aria-label="Vaktkort för ' + esc(pet.name) + '"><header class="vk-h"><span class="vk-av">' + (photo(pet) ? '<img src="' + esc(photo(pet)) + '" alt="">' : T.avatar(pet)) + '</span><div><span class="vk-eb">Vaktkort</span><h3>' + esc(pet.name) + "</h3><p>" + [T.breedName(pet), T.age(pet)].filter(Boolean).map(esc).join(" · ") + " · " + String(pet.weight).replace(".", ",") + " kg</p></div></header>" +
+    return '<article class="vk" id="vkCard" aria-label="Vaktkort för ' + esc(pet.name) + '"><header class="vk-h"><span class="vk-av">' + (photo(pet) ? '<img src="' + esc(nara(pet)) + '" alt="">' : T.avatar(pet)) + '</span><div><span class="vk-eb">Vaktkort</span><h3>' + esc(pet.name) + "</h3><p>" + [T.breedName(pet), T.age(pet)].filter(Boolean).map(esc).join(" · ") + " · " + String(pet.weight).replace(".", ",") + " kg</p></div></header>" +
       (al ? '<p class="vk-al">' + esc(al) + "</p>" : "") +
       '<dl class="vk-dl">' + row("mat", "Mat") + row("rutin", "Rutiner") + row("med", "Mediciner") + row("mer", "Bra att veta") + "</dl>" +
       (c.vet || c.vetTel || c.nod || c.nodTel ? '<div class="vk-call">' + (c.vet || c.vetTel ? "<div><small>Veterinär</small><b>" + esc(c.vet || "Kliniken") + "</b>" + tel("vetTel") + "</div>" : "") + (c.nod || c.nodTel ? '<div class="nk"><small>Nödkontakt</small><b>' + esc(c.nod || "Ring") + "</b>" + tel("nodTel") + "</div>" : "") + "</div>" : '<p class="vk-tom">' + (fyllt(c, FIELDS) ? "Lägg till ett telefonnummer, så kan vakten ringa om något händer." : "Fyll i mat, rutiner och telefonnummer, så växer kortet fram här.") + "</p>") +
       '<footer class="vk-f">' + (c.fors ? "<span>" + esc(c.fors) + "</span>" : "") + (c.chip ? "<span>ID " + esc(c.chip) + "</span>" : "") + '<span class="vk-brand">tufsa</span></footer></article>';
   }
+  /* numren är oftast desamma för alla husdjur i familjen */
+  function telFran(pet, c, fl) { return pet.ex || fyllt(c, fl) ? null : S.pets.filter(function (p) { return p.id !== pet.id && fyllt(p.care || {}, fl); })[0]; }
+  function sammaTel(pet, c, fl) { var q = telFran(pet, c, fl); return q ? '<button type="button" class="btn ghost sm wide" data-act="omTel">Samma nummer som för ' + esc(q.name) + "</button>" : ""; }
+  ACT.omTel = function () {
+    var pet = T.cur(), c = care(pet), fl = FIELDS.filter(function (f) { return GRUPP[1][2].indexOf(f[0]) >= 0; }), q = telFran(pet, c, fl); if (!q) return;
+    fl.forEach(function (f) { c[f[0]] = (q.care || {})[f[0]] || ""; }); persist(); paint(); var d = $("#vk-vet"); if (d) { var g = d.closest("details"); if (g) g.open = true; d.focus({ preventScroll: true }); }
+    toast("Numren är ifyllda", function () { fl.forEach(function (f) { delete c[f[0]]; }); persist(); paint(); });
+  };
   function vakt(pet) {
     var c = care(pet);
     return '<div class="om-grid vk-grid"><form class="panel stack om-form" onsubmit="return false" aria-label="Uppgifter till vaktkortet">' +
@@ -199,7 +209,7 @@
       '<div class="vk-pg"><span id="vkPg">' + pgText(c) + '</span><i aria-hidden="true"><b id="vkPb" style="width:' + fyllt(c, FIELDS) * 10 + '%"></b></i></div>' +
       GRUPP.map(function (g, gi) {
         var fl = FIELDS.filter(function (f) { return g[2].indexOf(f[0]) >= 0; }), open = gi === 0 || (window.innerWidth > 900 && gi === 1);
-        return '<details class="vk-gr wide"' + (open ? " open" : "") + "><summary><b>" + g[1] + '</b><small id="vkG-' + g[0] + '">' + fyllt(c, fl) + " av " + fl.length + '</small></summary><div class="vk-gf">' + fl.map(function (f) {
+        return '<details class="vk-gr wide"' + (open ? " open" : "") + "><summary><b>" + g[1] + '</b><small id="vkG-' + g[0] + '">' + fyllt(c, fl) + " av " + fl.length + '</small></summary><div class="vk-gf">' + (g[0] === "tel" ? sammaTel(pet, c, fl) : "") + fl.map(function (f) {
         var id = "vk-" + f[0];
         return '<label class="f' + (f[3] ? " wide" : "") + '" for="' + id + '">' + f[1] + (f[3] ? '<textarea class="field" id="' + id + '" rows="2" maxlength="240" data-on="omVk" data-k="' + f[0] + '" placeholder="' + esc(f[2]) + '">' + esc(c[f[0]] || "") + "</textarea>" : '<input class="field" id="' + id + '" maxlength="60"' + (f[4] ? ' type="tel" inputmode="tel"' : "") + ' data-on="omVk" data-k="' + f[0] + '" placeholder="' + esc(f[2]) + '" value="' + esc(c[f[0]] || "") + '">') + "</label>";
       }).join("") + "</div></details>"; }).join("") +
@@ -259,7 +269,7 @@
     try { await document.fonts.ready; } catch (e) { }
     g.fillStyle = "#FBF6EC"; g.fillRect(0, 0, W, 4000);
     g.fillStyle = "#1A4A36"; g.fillRect(0, 0, W, 300);
-    var img = await loadImg(face(pet));
+    var img = await loadImg(nara(pet) || face(pet));
     if (photo(pet)) cover(g, img, 64, 64, 172, 172, 86);
     else { g.save(); g.beginPath(); g.arc(150, 150, 86, 0, 7); g.fillStyle = "#F7BE38"; g.fill(); g.clip(); if (img) g.drawImage(img, 38, 62, 232, 186); g.restore(); }
     g.fillStyle = "#F7BE38"; g.font = "600 26px " + SANS; g.fillText("VAKTKORT", 270, 108);
@@ -357,7 +367,7 @@
     om.tab = Object.keys(ADRT).filter(function (k) { return ADRT[k] === (arg || ""); })[0] || "vakt";
     var pet = T.cur(), ex = T.isEx();
     return '<div class="wrap"><header class="page-head"><span class="eyebrow">Omsorg</span><h1>Allt runt omkring ' + esc(pet.name) + '.</h1><p class="lead">Ett kort till den som passar ' + esc(pet.name) + ", koll på vikt och mat, en hälsodagbok, påminnelser i din egen kalender och en efterlysning om det värsta händer.</p></header>" +
-      '<div class="tabs">' + T.pets().map(function (p) { return '<button class="chip" data-act="petSel" data-v="' + p.id + '" aria-pressed="' + (p.id === pet.id) + '">' + T.petNamn(p) + "</button>"; }).join("") + (ex ? '<a class="chip" href="#djurpasset" data-act="petAdd">+ Lägg till husdjur</a>' : "") + "</div>" +
+      T.petRad({ act: "petSel", k: "v", ex: 1, cls: "lk-pets" }) + (ex ? '<div class="tabs"><a class="chip" href="#djurpasset" data-act="petAdd">+ Lägg till husdjur</a></div>' : "") +
       '<div class="om-tabs" role="tablist" aria-label="Omsorg">' + TABS.map(function (t, i) { return '<button role="tab" id="omt-' + t[0] + '" class="om-tab t' + i + '" data-act="omTab" data-t="' + t[0] + '" aria-selected="' + (om.tab === t[0]) + '" aria-controls="omBody"><b>' + (t[0] === "borta" ? "Om " + esc(pet.name) + " försvinner" : t[1]) + "</b><small>" + ["Till den som passar " + esc(pet.name), "Kurva och dagsmängd", "Skriv upp, visa veterinären", "Klor, mått, vaccin och mer", "Efterlysning och vad du gör"][i] + "</small></button>"; }).join("") + "</div>" +
       '<div id="omBody" role="tabpanel" aria-labelledby="omt-' + om.tab + '">' + body(pet) + '</div>' + (T.resaKort ? T.resaKort() : "") + '<div class="block tight"></div></div>';
   };

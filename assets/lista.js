@@ -124,10 +124,10 @@
   };
   ACT.roSend = async function () {
     if (pick.length < 2) return;
-    var c = T.cur(), o = { k: rid(), w: me(), p: c.name, i: pick.map(function (id) { return [id, ciOf(id)]; }) }, code = enc(o), all = polls();
+    var fr = T.view(), c = T.cur(), o = { k: rid(), w: me(), p: c.name, i: pick.map(function (id) { return [id, ciOf(id)]; }) }, code = enc(o), all = polls();
     all[o.k] = { t: Date.now(), c: code, p: c.name, i: pick.slice(), v: [] }; keepPolls(all); T.closeAll();
     await send(pollUrl(o), "Vad ska " + c.name + " få?", "Hjälp mig att välja till " + c.name + ". Tryck på din favorit.", "Länken är kopierad. Skicka den till familjen.");
-    T.go("rosta/" + code);
+    var v = T.view(); if (v.name === fr.name && v.arg === fr.arg) T.go("rosta/" + code); /* har kunden gått vidare under tiden får hen vara där */
   };
   function cleanPoll(o) {
     if (!o || typeof o.k !== "string" || !/^[a-z0-9]{4,12}$/.test(o.k) || !Array.isArray(o.i)) return null;
