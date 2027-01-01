@@ -3565,6 +3565,17 @@ body{overflow-wrap:break-word}
 @media (max-height:520px){.drawer{display:block;overflow:auto}.drawer .items{overflow:visible}.drawer header{position:sticky;top:0;background:var(--bg);z-index:2}}
 /* förstorad text: rubriken på filmen är redan stor och ska inte växa in under menyn */
 .sf h1,.sf h2{-webkit-text-size-adjust:none;text-size-adjust:none}
+/* EU:s meddelande om reklamationsrätten: visas i sin egen storlek, så att texten alltid går att läsa. På smala skärmar går det att dra i sidled. */
+.eu-rekl{margin:0;display:grid;gap:10px;min-width:0}.eu-r{overflow:auto;border:1px solid var(--line);border-radius:16px;background:#fff;-webkit-overflow-scrolling:touch}
+.eu-r img{display:block;width:max(100%,560px);max-width:none;height:auto}.eu-rekl figcaption{font-size:14px}.eu-rekl a{overflow-wrap:anywhere}
+.rekl-box{max-width:680px}
+/* butikens egna foton visas hela. Fonden är fotots egna kanter, utdragna åt sidorna */
+.pdp-stage>.pg-b{position:absolute;inset:0;overflow:hidden;display:block}.pg-b::before,.pg-b::after{content:"";position:absolute;top:-6%;bottom:-6%;width:56%;background:var(--b) 0 50%/5000% 100% no-repeat;filter:blur(7px)}
+.pg-b::before{left:-4%}.pg-b::after{right:-4%;background-position:100% 50%}
+.pdp-stage>img.hel{position:relative;object-fit:contain}
+.f>.field{min-width:0;max-width:100%}.stack>.panel{min-width:0}
+/* korttitlar och namn avstavas inte: långa ord krymper i stället (ryms i app.js) */
+.vd-t b,.pass h2,.pass-card h2,.acct-card h2{-webkit-hyphens:manual;hyphens:manual}
 
 /* Webbversionen: installationskort */
 #installCard{position:fixed;z-index:80;left:50%;transform:translateX(-50%);bottom:24px;width:min(440px,calc(100% - 24px));display:flex;align-items:center;gap:12px;padding:12px 12px 12px 14px;background:var(--panel);border:1px solid var(--line);border-radius:18px;box-shadow:0 18px 40px -18px rgba(14,42,30,.45);animation:icIn .4s ease both}

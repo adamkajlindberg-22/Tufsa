@@ -15,7 +15,7 @@ window.TS = (function () {
     else if (!CFG.domain) { var s = sessionStorage.getItem("tufsa-butik"); if (s && /^[a-z0-9-]+\.mock\.shop$/.test(s)) CFG = { domain: s, test: true }; }
   } catch (e) { }
   var on = !!CFG.domain && !inClaude;
-  var VER = CFG.apiVersion || "2026-07", NS = "tufsa";
+  var VER = CFG.apiVersion || "2026-10", NS = "tufsa";
   var country = CFG.country || "SE", language = CFG.language || "SV";
   var api = { on: on, test: !!CFG.test, domain: CFG.domain || "", currency: "SEK", name: "", count: 0, utanBild: [], fel: [], error: null };
   if (!on) { api.ready = Promise.resolve(false); return api; }
@@ -178,7 +178,7 @@ window.TS = (function () {
     if (val("tillverkare")) p.maker = val("tillverkare"); if (val("varningar")) p.varn = val("varningar");
     /* djur */
     var dj = (val("djur") || "").toLowerCase();
-    if (!/^(hund|katt|alla)$/.test(dj)) { var isK = /katt|\bcat|kitten|kattunge/.test(text), isH = /hund|\bdog|valp|puppy/.test(text); dj = isK && !isH ? "katt" : isH && !isK ? "hund" : "alla"; }
+    if (!/^(hund|katt|alla)$/.test(dj)) { var isK = /katt|\bcat|kitten|kattunge/.test(text), isH = /hund|\bdog|valp|puppy/.test(text); dj = isK && !isH ? "katt" : isH && !isK ? "hund" : "alla"; if (!isK && !isH) p.artOkand = 1; }
     p.a = dj;
     /* lägsta pris de senaste 30 dagarna: ett tal, eller ett per storlek som {"S": 449, "L": 749}. compareAtPrice används inte. */
     var lo = json(val("lagsta_pris_30")), low = 0; if (lo && typeof lo === "object" && !Array.isArray(lo)) { p.lows = {}; Object.keys(lo).forEach(function (k) { var n = num(lo[k]); if (n > 0) p.lows[k] = n; }); var bil = variants.filter(function (v) { return v.pr === p.pr; })[0], sk = bil && Object.keys(bil.o).map(function (k) { return bil.o[k]; }).filter(function (x) { return p.lows[x]; })[0]; low = sk ? p.lows[sk] : 0; } else low = num(val("lagsta_pris_30")); if (low > p.pr) p.low30 = low;

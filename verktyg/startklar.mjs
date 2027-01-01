@@ -17,11 +17,12 @@ const L = w.TUFSA_LEVERANS || {};
 if (!(L.min >= 1 && L.max >= L.min) || !(L.frakt >= 0) || !(L.fri >= 0)) maste.push("Leverans: frakt eller leveranstid är fel ifylld (TUFSA_LEVERANS).");
 if (tom(F.orgnr)) maste.push("Företaget: organisationsnummer saknas.");
 if (F.exempel || /exempel/i.test(F.adress)) maste.push("Företaget: adressen är ett exempel.");
+if (tom(F.telefon)) maste.push("Företaget: telefonnummer saknas (TUFSA_FIRMA.telefon). Distansavtalslagen kräver att det står bland företagsuppgifterna.");
 if (!F.granskad) maste.push("Villkoren: inte granskade av jurist (TUFSA_FIRMA.granskad).");
 if (/github\.io/.test(w.TUFSA_SOK.adress)) maste.push("Adressen: sidan ligger på GitHub Pages, som inte tillåter e-handel.");
 if (!w.TUFSA_SOK.visa) bor.push("Sökmotorer: sidan är dold för Google (TUFSA_SOK.visa).");
 if (tom(w.TUFSA_AI.url)) bor.push("Provrummet: ingen bildserver. Egna foton visas som ett montage.");
-if (tom(w.TUFSA_KLAVIYO.publicKey)) bor.push("Mejl: Klaviyo saknas. Tufsabrevet och bevakningar är dolda.");
+if (tom(w.TUFSA_KLAVIYO.publicKey)) maste.push("Ångra köp: utan Klaviyo öppnas ett mejl i kundens mejlprogram och inget mottagningsbevis skickas automatiskt. Distansavtalslagen 2 kap. 10 a § kräver det. Tufsabrevet och bevakningar är också dolda."); /* alternativ: en egen server som skickar beviset */
 if (/^pk_/.test(w.TUFSA_KLAVIYO.publicKey || "")) maste.push("Mejl: Klaviyo-nyckeln är privat. Byt till den publika.");
 if (tom(w.TUFSA_GOOGLE.clientId)) bor.push("Inloggning: Google är inte inkopplat, så knappen är dold.");
 
@@ -39,6 +40,7 @@ if (w.TS.on) {
     if (w.TS.fel.length) maste.push(`Går inte att läsa, så produkten visas inte (${w.TS.fel.length}): ${w.TS.fel.slice(0, 4).join("; ")}`);
     if (w.TS.truncated) maste.push("Butiken har fler produkter än sidan hämtar. Höj TUFSA_SHOP.maxProducts.");
     koll(P.filter((p) => !(p.pr > 0)), "Pris saknas", maste);
+    koll(P.filter((p) => p.artOkand), "Djurart saknas, så sidan kan inte säga vem varan passar (tufsa.djur: hund, katt eller alla)", maste);
     koll(P.filter((p) => !p.maker), "Tillverkare saknas (tufsa.tillverkare)", maste);
     koll(P.filter((p) => p.wear && p.sizes && p.sizes.length > 1 && !p.sz), "Storlekstabell saknas, så storleken kan inte räknas ut", maste);
     const AT = ["foder", "tillskott", "pase", "ben"];
@@ -49,6 +51,10 @@ if (w.TS.on) {
     koll(P.filter((p) => p.col.length > 1 && p.col.some((k) => k.okand)), "Färgprov saknas, så färgen visas som text (swatch på färgvalet)", bor);
     koll(P.filter((p) => !p.gc && p.variants.some((v) => !(v.pr > 0))), "Pris 0 kr på minst en variant", maste);
     koll(P.filter((p) => p.low30 && p.low30 > p.pr * 3), "Lägsta pris de senaste 30 dagarna ser fel ut (tufsa.lagsta_pris_30)", maste);
+    /* sedan 2026 är allmänna miljöpåståenden och klimatkompensation otillåtna utan bevis (direktiv 2024/825), och en tillverkargaranti över två år ska visas med EU:s GARAN-märkning */
+    const txt = (p) => [p.n, p.d, p.html, p.orig && p.orig.text].filter(Boolean).join(" ").replace(/<[^>]+>/g, " ");
+    koll(P.filter((p) => /miljövänlig|miljösmart|klimatsmart|klimatneutral|klimatkompenser|koldioxidneutral|naturvänlig|hållbart val|(^|[^a-zåäö])(eko|grönt|grön) val|eco[- ]?friendly|sustainable|biologiskt nedbrytbar/i.test(txt(p))), "Miljöord i texten som kräver bevis eller certifiering. Skriv vad som gäller i stället, t.ex. andelen återvunnet material", maste);
+    koll(P.filter((p) => /([3-9]|1\d|2\d|tre|fyra|fem|tio)\s*års?\s*garanti|livstids ?garanti|lifetime warranty/i.test(txt(p))), "Garanti över två år i texten. Ger tillverkaren den gratis för hela varan ska EU:s GARAN-märkning visas vid produkten", bor);
     koll(P.filter((p) => p.m === "Se beskrivningen"), "Material saknas", bor);
     koll(P.filter((p) => !p.d), "Beskrivning saknas", bor);
     koll(P.filter((p) => p.wear && !p.cuts), "Frilagd bild saknas, så plagget inte kan provas på eget foto", bor);

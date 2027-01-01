@@ -486,10 +486,10 @@
   function egenMittAv(ph, id) { var p = prod(id), sp = vyn(ph), L = T.passa.lagen(sp, ph.w, ph.h, pk(ph)), k = T.passa.prickar([p.id], sp); return k.reduce(function (a, q) { return [a[0] + L[q][0] / k.length, a[1] + L[q][1] / k.length]; }, [0, 0]).map(function (v) { return Math.round(Math.min(100, Math.max(0, v * 100))) + "%"; }).join(" "); };
   /* ger bildens adress direkt om den finns, annars räknas den ut och f anropas */
   T.egenBild = function (p, ci, max, f) {
-    var ph = egenFoto(p); if (!ph) return ""; var key = [ph.id, ph.src.length, JSON.stringify(pk(ph)), p.id, ci || 0, max].join("|"); if (EG[key]) return EG[key].u || "";
-    EG[key] = {}; EGL.push(key);
+    var ph = egenFoto(p); if (!ph) return ""; var key = [ph.id, ph.src.length, JSON.stringify(pk(ph)), p.id, ci || 0, max].join("|"); if (EG[key]) { if (!EG[key].u && f) EG[key].v.push(f); return EG[key].u || ""; }
+    var eg = EG[key] = { v: f ? [f] : [] }; EGL.push(key); /* v: alla som väntar på samma bild, även kort som ritats om under tiden */
     egKo = egKo.then(function () { return fotoFor(ph); }).then(function (im) { return T.passa.bild(im, [{ pid: p.id, ci: ci || 0 }], vyn(ph), pk(ph), max); }).then(function (c) { return new Promise(function (r) { c.toBlob(r, "image/jpeg", .88); }); }).then(function (b) {
-      EG[key].u = URL.createObjectURL(b); while (EGL.length > 60) { var o = EGL.shift(); if (EG[o] && EG[o].u) URL.revokeObjectURL(EG[o].u); delete EG[o]; } if (f) f(EG[key].u);
+      eg.u = URL.createObjectURL(b); while (EGL.length > 60) { var o = EGL.shift(); if (EG[o] && EG[o].u) URL.revokeObjectURL(EG[o].u); delete EG[o]; } eg.v.splice(0).forEach(function (g) { try { g(eg.u); } catch (e) { } });
     }).catch(function () { delete EG[key]; EGL = EGL.filter(function (x) { return x !== key; }); });
     return "";
   };

@@ -54,7 +54,7 @@
   function parse(s) { if (!s) return null; var p = s.split("-"); var d = new Date(+p[0], +p[1] - 1, +p[2]); return isNaN(d) ? null : d; }
   function addDays(d, n) { var x = new Date(d); x.setDate(x.getDate() + n); return x; }
   function addMonths(d, n) { var x = new Date(d), dag = x.getDate(); x.setDate(1); x.setMonth(x.getMonth() + n); x.setDate(Math.min(dag, new Date(x.getFullYear(), x.getMonth() + 1, 0).getDate())); return x; }
-  function puppy(pet) { if (!pet.born) return false; return (Date.now() - new Date(pet.born)) / (864e5 * 30.44) < (pet.species === "hund" && +pet.weight > 25 ? 18 : 12); }
+  function puppy(pet) { if (!pet.born) return false; return T.manSedan(pet.born) < (pet.species === "hund" && +pet.weight > 25 ? 18 : 12); }
   function nice(d) { var t = today(), n = Math.round((d - t) / 864e5); return n < 0 ? "nu" : n === 0 ? "i dag" : n === 1 ? "i morgon" : n < 7 ? "om\u00a0" + n + "\u00a0dagar" : d.getDate() + "\u00a0" + MON[d.getMonth()] + (d.getFullYear() !== t.getFullYear() ? " " + d.getFullYear() : ""); }
 
   /* Typer: every = återkommer med fast intervall från startdatum; date = kunden anger datum, yearly upprepar. */

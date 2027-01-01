@@ -9,11 +9,11 @@
   /* ---------- företagsuppgifter ---------- */
   function F() {
     var f = window.TUFSA_FIRMA || {};
-    return { namn: f.namn || "Tufsa AB", orgnr: f.orgnr || "", adress: f.adress || "", epost: f.epost || "support@tufs.se", exempel: f.exempel !== false };
+    return { namn: f.namn || "Tufsa AB", orgnr: f.orgnr || "", adress: f.adress || "", epost: f.epost || "support@tufs.se", telefon: f.telefon || "", exempel: f.exempel !== false };
   }
   function firmaRad() {
     var f = F();
-    return esc(f.namn) + ", " + (f.orgnr ? "org.nr " + esc(f.orgnr) : "org.nr fylls i före lansering") + (f.adress ? ", " + esc(f.adress) : "") + ", " + esc(f.epost) + "." + (f.exempel ? " Adressen är ett exempel i visningsversionen." : "");
+    return esc(f.namn) + ", " + (f.orgnr ? "org.nr " + esc(f.orgnr) : "org.nr fylls i före lansering") + (f.adress ? ", " + esc(f.adress) : "") + ", " + esc(f.epost) + (f.telefon ? ", tel. " + esc(f.telefon) : "") + "." + (f.exempel ? " Adressen är ett exempel i visningsversionen." : "");
   }
   T.firma = F;
   function foot() {
@@ -35,6 +35,16 @@
   T.prisKort = function (p) { return sankt(p) ? '<span class="pr-sale" title="Sänkt. Lägsta pris de senaste 30 dagarna: ' + kr(p.low30) + '">' + T.pris(p) + "</span>" : T.pris(p); };
   T.prisEx = function () { return '<span class="pd-ex"><b>399 kr</b> <span>lägsta pris de senaste 30 dagarna: 449 kr</span></span>'; };
 
+  /* ---------- reklamationsrätten ----------
+     EU:s gemensamma meddelande, enligt förordning (EU) 2025/1960. Filen är EU:s original och får inte beskäras, färgas om
+     eller göras om till ett annat format. Den ska gå att läsa i den storlek den visas, och länken under ska alltid finnas. */
+  function reklBild() {
+    return '<figure class="eu-rekl"><div class="eu-r" tabindex="0" role="region" aria-label="EU:s meddelande om reklamationsrätten"><img src="' + window.TUFSA_ADR.asset("assets/img/reklamationsratt-eu.svg") + '" width="595" height="842" loading="lazy" alt="Reklamationsrätt. Du har minst två års reklamationsrätt för en vara du köpt i EU. Du kan reklamera en vara som inte motsvarar beskrivningen eller inte fungerar som avsett. Säljaren är ansvarig för brister som fanns när varan levererades och måste då erbjuda gratis reparation eller gratis byte av varan, och i vissa fall prisavdrag eller alla pengarna tillbaka. Kontakta säljaren så snart som möjligt och visa upp bevis på köpet."></div><figcaption><a href="https://europa.eu/youreurope/reklamationsr%C3%A4tt" target="_blank" rel="noopener">europa.eu/youreurope/reklamationsrätt</a></figcaption></figure>';
+  }
+  ACT.rekl = function () {
+    T.modal('<span class="eyebrow">När något är fel</span><h2>Din reklamationsrätt.</h2><p>I Sverige har du tre år på dig att reklamera fel som fanns när du fick varan. Mejla ' + esc(F().epost) + ' med en bild och ditt ordernummer, så löser vi det.</p>' + reklBild() + '<div class="acts"><button class="btn pri" data-act="close">Stäng</button><a class="btn ghost" href="#villkor/tvist">Läs villkoren</a></div>', "rekl-box");
+  };
+
   /* ---------- villkoren ---------- */
   function personlig(p) { return p && p.cat === "personligt" && p.studio; }
   function secs() {
@@ -54,7 +64,7 @@
       ["integritet", "Integritet", integritet()],
       ["lagring", "Cookies och lagring", lagring()],
       ["sakerhet", "Produktsäkerhet", "<p>Varje produktsida anger tillverkare, ansvarig aktör inom EU, artikelnummer och varningar. Upptäcker du en säkerhetsbrist: sluta använda produkten och mejla " + esc(f.epost) + ".</p>"],
-      ["tvist", "Reklamation och tvist", "<p>Du har tre års reklamationsrätt för fel som fanns när du fick varan. Reklamera inom skälig tid, och inom två månader räknas alltid som skälig tid. Kan vi inte komma överens kan du vända dig till Allmänna reklamationsnämnden, arn.se. Vi följer nämndens rekommendationer.</p>"],
+      ["tvist", "Reklamation och tvist", "<p>Du har tre års reklamationsrätt för fel som fanns när du fick varan. Reklamera inom skälig tid, och inom två månader räknas alltid som skälig tid. Visar sig felet inom två år räknas det som att det fanns från början, om vi inte kan visa något annat. Vi lagar eller byter varan utan kostnad. Går det inte får du prisavdrag eller pengarna tillbaka.</p><p>Mejla " + esc(f.epost) + " med en bild och ditt ordernummer. Kan vi inte komma överens kan du vända dig till Allmänna reklamationsnämnden, arn.se. Vi följer nämndens rekommendationer.</p>" + reklBild()],
       ["tillganglighet", "Tillgänglighet", "<p>Sidan ska gå att använda med tangentbord, skärmläsare och förstoring. <a href=\"#tillganglighet\">Läs hur vi arbetar med tillgänglighet</a>.</p>"]
     ].filter(Boolean);
   }
@@ -123,9 +133,9 @@
       (l.length > 1 ? '<label class="f" for="rgO">Order<select class="field" id="rgO" data-ch="rgOrder">' + l.map(function (x) { return '<option value="' + esc(x.nr) + '"' + (x.nr === o.nr ? " selected" : "") + ">" + esc(x.nr) + ", " + dstr(x.at) + "</option>"; }).join("") + "</select></label>" : '<p class="note">Order ' + esc(o.nr) + ", beställd " + dstr(o.at) + ".</p>") +
       '<fieldset class="rg-items"><legend>Varor jag ångrar</legend>' + items + "</fieldset>" +
       (days > 35 ? '<p class="note">Det har gått mer än 30 dagar sedan leveransen, så både ångerfristen och det öppna köpet har troligen gått ut. Är det fel på varan har du tre år på dig att reklamera. Mejla då ' + esc(f.epost) + ".</p>" : days > 16 ? '<p class="note">Det har gått mer än 14 dagar sedan leveransen, så ångerfristen kan ha gått ut. Oanvända varor kan du ändå lämna tillbaka med 30 dagars öppet köp.</p>' : "") +
-      '<div class="row"><label class="f" for="rgB">Beställd den<input class="field" id="rgB" type="date" max="' + iso(Date.now()) + '" value="' + iso(o.at) + '" required></label><label class="f" for="rgM">Mottagen den' + (days < 2 ? ", om du har fått den" : "") + '<input class="field" id="rgM" type="date" max="' + iso(Date.now()) + '" value="' + (days < 2 ? "" : iso(o.at + 2 * 864e5)) + '"' + (days < 2 ? "" : " required") + "></label>"+'</div>' +
+      '<div class="row"><label class="f" for="rgB">Beställd den<input class="field" id="rgB" type="date" max="' + iso(Date.now()) + '" value="' + iso(o.at) + '" required></label><label class="f" for="rgM">Mottagen den' + (days < 3 ? ", om du har fått den" : "") + '<input class="field" id="rgM" type="date" max="' + iso(Date.now()) + '" value="' + (days < 3 ? "" : iso(o.at + 3 * 864e5)) + '"' + (days < 3 ? "" : " required") + "></label>"+'</div>' +
       '<div class="row"><label class="f" for="rgN">Ditt namn<input class="field" id="rgN" required maxlength="80" autocomplete="name" value="' + esc(a.name || ag.who.n || "") + '"></label><label class="f" for="rgE">E-post<input class="field" id="rgE" type="email" required maxlength="120" autocomplete="email" value="' + esc(a.mail || S.mail || ag.who.e || "") + '"></label></div>' +
-      '<label class="f" for="rgA">Din adress<input class="field" id="rgA" required maxlength="160" autocomplete="street-address" value="' + esc(ad.adr ? ad.adr + ", " + ad.post + " " + ad.ort : ag.who.a || "") + '"></label>' +
+      '<label class="f" for="rgA"><span>Din adress <small class="note">valfritt</small></span><input class="field" id="rgA" maxlength="160" autocomplete="street-address" value="' + esc(ad.adr ? ad.adr + ", " + ad.post + " " + ad.ort : ag.who.a || "") + '"></label>' +
       '<label class="f" for="rgW">Vill du berätta varför? Frivilligt<textarea class="field" id="rgW" rows="2" maxlength="400"></textarea></label>' +
       '<p class="note">Datum: ' + dstr(Date.now()) + ". Du kan också mejla " + esc(f.epost) + " eller skriva ut blanketten och skicka den med posten.</p>" +
       '<div class="acts"><button class="btn pri">Bekräfta ånger</button><button type="button" class="btn ghost" data-act="rgPrint">Skriv ut blanketten</button></div></form>' +
@@ -139,7 +149,7 @@
   T.ON.rgOrder = function (el) { ag.nr = el.value; ag.sel = {}; ag.sent = null; T.render(); };
   ACT.rgSend = function (fm) {
     var o = order(), pick = Object.keys(ag.sel).filter(function (k) { return ag.sel[k]; }).map(Number);
-    var need = [["#rgN", "Skriv ditt namn"], ["#rgE", "Skriv din e-post"], ["#rgA", "Skriv din adress"]];
+    var need = [["#rgN", "Skriv ditt namn"], ["#rgE", "Skriv din e-post"]];
     for (var i = 0; i < need.length; i++) { var el = $(need[i][0], fm); if (!el.value.trim() || !el.checkValidity()) { el.focus(); toast(need[i][1]); return; } }
     if (!pick.length) { var c = $(".rg-items input:not(:disabled)", fm); if (c) c.focus(); toast("Kryssa i vilka varor du ångrar"); return; }
     var now = Date.now(), mail = $("#rgE", fm).value.trim();

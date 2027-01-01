@@ -350,7 +350,7 @@
   };
   /* växande djur: valpar och kattungar byter storlek, så de får en påminnelse om att mäta om */
   function growth(p) {
-    if (!p || !p.born) return null; var m = Math.floor((Date.now() - new Date(p.born)) / (864e5 * 30.44)), lim = p.species === "hund" ? (+p.weight > 25 ? 18 : 12) : 12;
+    if (!p || !p.born) return null; var m = T.manSedan(p.born), lim = p.species === "hund" ? (+p.weight > 25 ? 18 : 12) : 12;
     if (m < 0 || m >= lim) return null; var n = new Date(Date.now() + 28 * 864e5);
     return { m: m, next: n.getDate() + " " + T.D.MONTHS[n.getMonth()].toLowerCase(), txt: p.name + " är " + (m < 1 ? "under en månad" : m === 1 ? "en månad" : m + " månader") + " och växer fortfarande. Mät " + (p.species === "hund" ? "bröstomfånget" : "kroppen") + " var fjärde vecka, så byter du till nästa storlek i tid." };
   }

@@ -202,7 +202,7 @@ def orderbekraftelse(t):
         intro("Order " + t.x("{{ order_name }}", "#1042"), hej, "Vi har fått din beställning och packar den med omsorg. Du får ett nytt mejl med spårningslänk när paketet lämnar lagret.") + \
         button("Följ din order", t.x("{{ order_status_url }}", SITE + "#ordrar")) + paw(t) + items(lines, "Din beställning") + tot + \
         two(label("Leveransadress") + adr, label("Leveranssätt") + lev + "<br>Lagervaror 2–4 vardagar, personliga produkter 5–8") + \
-        box(h2("Passar det inte?") + p(f'Första storleksbytet är gratis, och du startar det själv under <a href="{SITE}#ordrar" style="color:{C["brand"]}">Ordrar och byten</a>. Du har också 14 dagars ångerrätt och 30 dagars öppet köp. <a href="{SITE}#angra" style="color:{C["brand"]}">Ångra köp</a>.', 15, align="left", pad="0")) + signoff(t)
+        box(h2("Passar det inte?") + p(f'Första storleksbytet är gratis, och du startar det själv under <a href="{SITE}#ordrar" style="color:{C["brand"]}">Ordrar och byten</a>. Du har också 14 dagars ångerrätt och 30 dagars öppet köp. <a href="{SITE}#angra" style="color:{C["brand"]}">Ångra köp</a>.', 15, align="left", pad="0 0 12px") + p(f'Är det fel på varan har du tre års reklamationsrätt. <a href="{SITE}#villkor/tvist" style="color:{C["brand"]}">Läs om din reklamationsrätt</a>.', 15, align="left", pad="0")) + signoff(t)
 
 def skickad(t):
     ex = [("skur-regnjacka", "Regngul / S", 1), ("knut-rep", "Hav", 1)]

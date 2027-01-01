@@ -6,7 +6,7 @@
    Fält som redan finns hoppas över. */
 import { readFileSync } from "node:fs";
 
-const store = process.env.SHOPIFY_STORE, token = process.env.SHOPIFY_ADMIN_TOKEN, version = process.env.SHOPIFY_API_VERSION || "2026-07";
+const store = process.env.SHOPIFY_STORE, token = process.env.SHOPIFY_ADMIN_TOKEN, version = process.env.SHOPIFY_API_VERSION || "2026-10";
 if (!store || !token) { console.error("Ange SHOPIFY_STORE och SHOPIFY_ADMIN_TOKEN i miljön."); process.exit(1); }
 
 const defs = JSON.parse(readFileSync(new URL("./metafalt.json", import.meta.url), "utf8"));

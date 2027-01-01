@@ -118,7 +118,7 @@ Undantag: när bildservern för AI-bilder är påkopplad (`TUFSA_AI` i `assets/c
 2. **Hämta Storefront-nyckeln.** Installera Shopifys kanal **Headless** och skapa en Storefront. Den publika nyckeln (public access token) är gjord för att ligga i webbläsaren och ger bara läsrätt till publicerade produkter och rätt att skapa varukorgar.
 3. **Fyll i `assets/config.js`:**
    ```js
-   window.TUFSA_SHOP = { domain: "dinbutik.myshopify.com", token: "<publik Storefront-nyckel>", apiVersion: "2026-07", country: "SE", language: "SV" };
+   window.TUFSA_SHOP = { domain: "dinbutik.myshopify.com", token: "<publik Storefront-nyckel>", apiVersion: "2026-10", country: "SE", language: "SV" };
    ```
 4. **Publicera produkterna** i Headless-kanalen. Bara publicerade produkter syns.
 

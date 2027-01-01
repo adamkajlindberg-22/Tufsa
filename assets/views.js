@@ -165,7 +165,7 @@
     if (c.species === "hund") { t.push(c.weight > 20 ? "Y-sele fördelar trycket över bröstbenet och passar hundar som drar." : "Lätta hundar behöver smala band och små spännen. Välj XS eller S i halsband."); t.push(c.activity === "hög" ? "Hög aktivitet: en slickmatta eller ett tuggben ger vila mellan passen." : "Fem minuters nosarbete tröttar ut mer än en lång promenad."); if (c.weight < 8) t.push("Små hundar fryser fortare. Täcke under nollan är ingen lyx."); }
     else { t.push("Katter vill klösa högt och stadigt. Välj ett klösträd som är högre än katten är lång."); t.push(c.home === "lägenhet" ? "Innekatt: vägghyllor ger nya vägar utan att ta golvyta." : "Utekatt: halsband ska alltid ha säkerhetsspänne som löser ut."); }
     if (c.allergy && c.allergy.length) t.push("Allergi mot " + c.allergy.join(" och ") + ": vi varnar på produkter som innehåller det.");
-    if (b) t.push(b.days === 0 ? c.name + " fyller " + b.age + " år i dag." : b.days === 1 ? c.name + " fyller " + b.age + " år i morgon." : c.name + " fyller " + b.age + " år om " + b.days + " dagar.");
+    if (b) t.push(b.days === 0 ? c.name + " fyller " + b.age + " år i dag." : b.days === 1 ? c.name + " fyller " + b.age + " år i morgon." : c.name + " fyller " + b.age + " år " + (b.days > 60 ? "den " + new Date(Date.now() + b.days * 864e5).toLocaleDateString("sv-SE", { day: "numeric", month: "long" }) + "." : "om " + b.days + " dagar."));
     return t;
   }
   /* Efter ett nytt Djurpass: fyra tydliga nästa steg i stället för en tom sida. */

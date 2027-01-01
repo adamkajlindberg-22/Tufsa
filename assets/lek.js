@@ -409,9 +409,9 @@
     if (k === "mat") return ["matkollen", "matkoll", "Får " + n + " äta det?", "Skriv vad det gäller, så får du svar direkt.", "rosa"];
     if (k === "innehall") return ["matkollen/innehall", "pase", "Passar maten " + n + "?", "Klistra in innehållet från foderpåsen.", "sol"];
     if (k === "ogon") return ["djurogon", "ogon", "Se världen som " + n, "Vilken färg syns bäst på bollen?", "himmel"];
-    if (k === "dagbok") return ["omsorg/dagbok", "", "Skriv upp det i hälsodagboken", "Nästa gång veterinären frågar har du svaret.", "salvia"];
-    if (k === "prova") return ["provrummet", "", "Prova på " + n, "Se plagget på ditt eget foto innan du köper.", "sol"];
-    if (k === "pass") return ["djurpasset", "", T.isEx() ? "Skapa ett Djurpass" : "Öppna " + gen(n) + " Djurpass", "Måtten väljer storlek i hela butiken.", "salvia"];
+    if (k === "dagbok") return ["omsorg/dagbok", "dagbok", "Skriv upp det i hälsodagboken", "Nästa gång veterinären frågar har du svaret.", "salvia"];
+    if (k === "prova") return ["provrummet", "prova", "Prova på " + n, "Se plagget på ditt eget foto innan du köper.", "sol"];
+    if (k === "pass") return ["djurpasset", "pass", T.isEx() ? "Skapa ett Djurpass" : "Öppna " + gen(n) + " Djurpass", "Måtten väljer storlek i hela butiken.", "salvia"];
   }
   function ruta(k) { var x = kort(k), b = x[1] && T.rita(x[1]); return '<a class="vd-t ' + x[4] + '" href="#' + x[0] + '">' + (b ? '<span class="vd-b" aria-hidden="true">' + b + "</span>" : "") + "<b>" + esc(x[2]) + "</b><span>" + esc(x[3]) + "</span>" + PIL + "</a>"; }
 
@@ -439,6 +439,6 @@
   var hem0 = T.AFTER.hem; T.AFTER.hem = function (a) { hem0(a); ang(); };
 
   /* nästa steg: tre verktyg som hör ihop med det man just gjorde */
-  var EFTER = { matkollen: ["mangd", "ogon", "lek"], promenadkollen: ["lek", "ogon", "resa"], lek: ["ogon", "mat", "promenad"], resekollen: ["vakt", "promenad", "mat"], djurogon: ["lek", "promenad", "mat"], storleksguiden: ["prova", "pass", "promenad"], sasong: ["promenad", "lek", "resa"] };
+  var EFTER = { matkollen: ["mangd", "ogon", "lek"], promenadkollen: ["lek", "ogon", "resa"], lek: ["ogon", "mat", "promenad"], resekollen: ["vakt", "promenad", "mat"], djurogon: ["lek", "promenad", "mat"], storleksguiden: ["prova", "pass", "promenad"], sasong: ["mat", "lek", "resa"] };
   T.vidare = function (namn) { var l = EFTER[namn]; return l ? '<section class="wrap vd-v" aria-labelledby="vdV"><h2 id="vdV">Fortsätt med ' + esc(T.cur().name) + '.</h2><div class="vd-s3">' + l.map(ruta).join("") + "</div></section>" : ""; };
 })();

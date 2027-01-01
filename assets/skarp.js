@@ -49,7 +49,7 @@
       '<label class="f" for="saV">Varor du ångrar<textarea class="field" id="saV" rows="3" required maxlength="600" placeholder="Till exempel: sele i storlek M, 1 st">' + val("w") + "</textarea></label>" +
       '<label class="f" for="saM">Mottagen den<input class="field" id="saM" type="date" value="' + val("m") + '"></label>' +
       '<div class="row"><label class="f" for="saN">Ditt namn<input class="field" id="saN" required maxlength="80" autocomplete="name" value="' + val("n", a.name) + '"></label><label class="f" for="saE">E-post<input class="field" id="saE" type="email" required maxlength="120" autocomplete="email" value="' + val("e", a.mail) + '"></label></div>' +
-      '<label class="f" for="saA">Din adress<input class="field" id="saA" required maxlength="160" autocomplete="street-address" value="' + val("a") + '"></label>' +
+      '<label class="f" for="saA"><span>Din adress <small class="note">valfritt</small></span><input class="field" id="saA" maxlength="160" autocomplete="street-address" value="' + val("a") + '"></label>' +
       '<div class="acts"><button class="btn pri" id="saGo">Bekräfta ånger</button><button type="button" class="btn ghost" data-act="rgPrint">Skriv ut blanketten</button></div></form>' +
       '<aside class="stack rg-side"><div class="panel stack tint-sun"><h3>Bara fel storlek?</h3><p>Första storleksbytet är gratis, och du slipper betala returfrakten.</p><a class="btn pri sm" href="#ordrar">Byt storlek i stället</a></div>' +
       '<div class="panel stack tint-sage"><h3>Så går det till</h3><ol class="rg-ol"><li>Skicka blanketten. Vi svarar med returadressen.</li><li>Skicka tillbaka varan inom 14 dagar.</li><li>Pengarna kommer tillbaka på samma sätt som du betalade.</li></ol><p class="note">Läs mer om ångerrätt, returfrakt och undantag i <a href="#villkor/anger">villkoren</a>.</p></div></aside></div><div class="block tight"></div></div>';
@@ -57,7 +57,7 @@
   AFTER.angra = function () { };
   ACT.skAng = function (f) {
     var g = function (id) { return $("#" + id, f).value.trim(); }, v = { o: g("saO"), w: g("saV"), m: g("saM"), n: g("saN"), e: g("saE"), a: g("saA") };
-    ag = { v: v, sent: 1, t: "Till " + (F.namn || "Tufsa AB") + ", " + MAIL + "\n\nJag meddelar härmed att jag frånträder mitt avtal om köp av följande varor:\n" + v.w + "\n\nOrdernummer: " + v.o + (v.m ? "\nMottagen den: " + v.m : "") + "\nNamn: " + v.n + "\nAdress: " + v.a + "\nE-post: " + v.e + "\nDatum: " + dag(new Date()) };
+    ag = { v: v, sent: 1, t: "Till " + (F.namn || "Tufsa AB") + ", " + MAIL + "\n\nJag meddelar härmed att jag frånträder mitt avtal om köp av följande varor:\n" + v.w + "\n\nOrdernummer: " + v.o + (v.m ? "\nMottagen den: " + v.m : "") + "\nNamn: " + v.n + (v.a ? "\nAdress: " + v.a : "") + "\nE-post: " + v.e + "\nDatum: " + dag(new Date()) };
     var nu = new Date(); ag.nar0 = dag(nu) + " kl. " + nu.toLocaleTimeString("sv-SE", { hour: "2-digit", minute: "2-digit" }); var klar = function (satt) { ag.sent = satt; ag.nar = ag.nar0; if (T.view().name !== "angra") return; T.render(); window.scrollTo(0, 0); var s = $(".rg-sent"); if (s) s.focus({ preventScroll: true }); };
     var brev = function () { klar("mejl"); T.mejla("Ånger av köp, order " + v.o, ag.t); };
     if (!T.mailOn()) { brev(); return; }
